@@ -696,6 +696,8 @@ a.srow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .p-hero .who .avatar.xxl { box-shadow: 0 0 0 5px var(--surface); }
 .p-hero .who h1 { font-size: 24px; }
 .p-hero .p-name { gap: 2px; }
+.p-h1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-ico { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--elev); color: var(--fg2); }
 /* Artifact comment, same day ("one row each button"): the card's actions stack, one full-width button per row. */
 .p-hero .acts { grid-template-columns: minmax(0, 1fr); }
 .p-hero .acts .btn { justify-content: center; }
@@ -705,6 +707,13 @@ a.srow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .hero h1 { overflow-wrap: anywhere; }
 .avatar.xxl { width: 88px; height: 88px; border-radius: 50%; font-size: 30px; font-weight: 800; background: var(--accent); color: var(--on-accent); } /* circle: owner comment, November 11, 2026 */
 .avatar.xxl.photo { background: var(--elev); }
+/* Socials row on the profile card (owner artifact comment, November 28, 2026): icon buttons only. */
+.soc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg); }
+.soc:hover { border-color: var(--accent); color: var(--accent); }
+.soc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Game page names (owner artifact comment, November 28, 2026: "Nickname, full name"): the nickname leads, the full name sits under it. */
+.vs-n small { font-size: 12px; color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rtr-line { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--bg); min-width: 0; }
 .rtr-line code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 14px; letter-spacing: .4px; overflow-wrap: anywhere; }
 .private { border-style: dashed; border-color: var(--border-strong); background: transparent; box-shadow: none; }
@@ -1004,6 +1013,14 @@ button.chip.wc-chip:focus-visible { outline: 2px solid var(--accent); outline-of
 .sh-img { position: relative; display: block; padding: 0; border: 3px solid transparent; border-radius: 23px; background: none; color: inherit; font: inherit; cursor: pointer; line-height: normal; text-align: left; }
 .sh-img.on { border-color: var(--accent); }
 .sh-img:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Owner chat, November 30, 2026: the share images tilt toward the pointer with a soft spotlight (like spell.sh's tilt card).
+   Mouse and pen: the card leans away from the pointer (up to 12°) and lifts 3%; it eases back when the pointer leaves.
+   Touch: the card tilts toward the finger while pressed and eases back on release or when the carousel scrolls. */
+.sh-dlg .sh-tiles:not(.idpick) { padding-top: 20px; padding-bottom: 12px; }
+.sh-img { transition: transform .2s ease-out; will-change: transform; }
+.sh-glare { position: absolute; inset: 0; z-index: 1; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .15), transparent 40%); }
+.sh-img.tilt .sh-glare { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .sh-img { transform: none !important; } .sh-glare { display: none; } }
 .sh-chk { position: absolute; top: -11px; left: -11px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--surface); background: var(--overlay); color: transparent; font-size: 15px; font-weight: 800; font-style: normal; }
 .sh-img.on .sh-chk { background: var(--accent); color: var(--on-accent); }
 .sh-eye { position: absolute; top: 15px; right: 15px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
@@ -1357,6 +1374,277 @@ html { overscroll-behavior-y: contain; }
 .mark-logo { height: 52px; }
 .foot-logo { height: 20px; }
 .qc-logo { height: 18px; }
+/* P-SESSION: the public session page, /s/<slug> (D-2026-11-28-01). Copied from the Queue prototype's Q-PUBLIC page (same
+   tokens); rules whose class names this file already uses for other things are scoped to .pub-page. */
+.acct { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.acct:hover, .acct[aria-expanded="true"] { border-color: var(--border-strong); }
+.acct .avatar { width: 32px; height: 32px; font-size: 12px; }
+.acct-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmenu-list.acct-menu { min-width: 272px; padding: 6px; gap: 0; }
+.acct-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+.acct-head .avatar { width: 40px; height: 40px; font-size: 14px; }
+.acct-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.acct-head-text b { font-size: 15px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-head-text span { font-size: 12px; color: var(--fg2); font-family: var(--mono, ui-monospace, monospace); letter-spacing: .2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+.cmenu-list.acct-menu button { flex-direction: row; align-items: center; gap: 12px; padding: 8px 10px; font-weight: 600; }
+.cmenu-list.acct-menu button > svg:first-child { color: var(--fg2); flex: none; }
+.cmenu-list.acct-menu button .grow { flex: 1; }
+.cmenu-list.acct-menu button .trail { color: var(--fg3); display: inline-flex; }
+.cmenu-list.acct-menu button.danger > svg:first-child { color: var(--error); }
+.pub-top .top-in { gap: 10px; }
+.courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.court { display: flex; flex-direction: column; gap: 10px; border-radius: var(--r); padding: 14px; border: 1px solid var(--border-strong); background: var(--surface); min-height: 180px; min-width: 0; box-shadow: var(--shadow); }
+.court.busy { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-subtle), transparent 70%), var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 0 18px 2px color-mix(in srgb, var(--accent) 38%, transparent); }
+.court .ct { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.court .ct h3 { font-size: 16px; }
+.cmenu { position: relative; }
+.cmenu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 200px; padding: 6px; background: var(--elev); border: 1px solid var(--border-strong); border-radius: var(--r-sm); box-shadow: var(--shadow); }
+.cmenu-list button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cmenu-list button:hover:not(:disabled), .cmenu-list button:focus-visible { background: var(--accent-subtle); }
+.cmenu-list button:disabled { color: var(--fg3); cursor: not-allowed; }
+.cmenu-list button.danger:not(:disabled) { color: var(--error); }
+.pitch { position: relative; aspect-ratio: 134 / 61; border-radius: 6px; overflow: hidden; container-type: inline-size; --court-c: var(--court); --court-l: var(--court-line); }
+.pitch.tall { aspect-ratio: 134 / 122; }
+.pitch.empty { --court-c: var(--court-free); --court-l: var(--court-free-line); }
+.court-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sides { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.sides > .side { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), auto); align-content: center; justify-content: center; gap: 2px 10px; padding: 4px 6px; min-width: 0; }
+.pf { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; }
+.pf:hover .avatar { box-shadow: 0 0 0 2px var(--accent); }
+.pf-face { position: relative; display: block; line-height: 0; }
+.pf .avatar { width: clamp(34px, 15cqw, 64px); height: clamp(34px, 15cqw, 64px); font-size: clamp(12px, 4.4cqw, 19px); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); }
+.pf.lv-beginner .avatar { box-shadow: 0 0 0 3px var(--lv-beg); } .pf.lv-intermediate .avatar { box-shadow: 0 0 0 3px var(--lv-int); } .pf.lv-advanced .avatar { box-shadow: 0 0 0 3px var(--lv-adv); }
+.side.n2 .avatar { width: clamp(30px, 13cqw, 52px); height: clamp(30px, 13cqw, 52px); font-size: clamp(11px, 3.8cqw, 16px); }
+.side.n3 .avatar { width: clamp(26px, 10cqw, 40px); height: clamp(26px, 10cqw, 40px); font-size: clamp(10px, 3cqw, 14px); }
+.side.n4 .avatar, .side.n5 .avatar { width: clamp(24px, 6.5cqw, 32px); height: clamp(24px, 6.5cqw, 32px); font-size: clamp(10px, 2cqw, 12px); }
+.pf-n { font-size: clamp(11px, 4cqw, 15px); font-weight: 700; line-height: 1.3; color: #fff; background: rgba(0, 0, 0, 0.72); padding: 0 7px; border-radius: 999px; max-width: clamp(64px, 24cqw, 120px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side.n3 .pf-n { font-size: clamp(11px, 3.4cqw, 13px); }
+.side.n4 .pf-n, .side.n5 .pf-n { font-size: 11px; max-width: 52px; }
+.free-lbl { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; color: var(--fg2); }
+.qtile { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r); border: 1px solid var(--border-strong); background: var(--surface); min-width: 0; box-shadow: var(--shadow); }
+.qt-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.qt-pos { font-family: var(--mono); font-weight: 700; }
+.qfaces { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; }
+.qf { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.qf .avatar { width: 44px; height: 44px; font-size: 15px; }
+.qtile .qf { --ring: var(--border-strong); }
+.qtile .qf.lv-beginner { --ring: var(--lv-beg); } .qtile .qf.lv-intermediate { --ring: var(--lv-int); } .qtile .qf.lv-advanced { --ring: var(--lv-adv); }
+.qtile .qf .avatar { outline: 3px solid var(--ring); outline-offset: 2px; }
+.qtile .qf .pf-g { top: -6px; right: -9px; }
+.qtile .vs { font-size: 10px; text-align: center; }
+.skill-mix { display: flex; flex-direction: column; gap: 6px; }
+.skill-mix .sm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12px; }
+.skill-mix .sm-head b { color: var(--fg); }
+.skill-mix .sm-head span { color: var(--fg2); }
+.skill-mix .sm-bar { position: relative; display: flex; gap: 2px; height: 10px; background: none; overflow: visible; }
+.skill-mix .sm-bar i { position: relative; display: block; flex-basis: 0; min-width: 4px; cursor: default; outline-offset: 2px; }
+.skill-mix .sm-bar i:first-child { border-radius: 999px 0 0 999px; }
+.skill-mix .sm-bar i:last-child { border-radius: 0 999px 999px 0; }
+.skill-mix .sm-bar i:only-child { border-radius: 999px; }
+.skill-mix .sm-bar i::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: var(--r-sm); background: var(--overlay); color: var(--fg); font-size: 12px; font-style: normal; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 5; }
+.skill-mix .sm-bar i:hover::after, .skill-mix .sm-bar i:focus-visible::after { opacity: 1; }
+.skill-mix .sm-bar.empty { height: 10px; border-radius: 999px; background: var(--border); }
+.skill-mix .sm-beginner { background: var(--lv-beg); }
+.skill-mix .sm-intermediate { background: var(--lv-int); }
+.skill-mix .sm-advanced { background: var(--lv-adv); }
+.skill-mix .sm-none { background: var(--border-strong); }
+.join-card { border-color: var(--accent); }
+.jc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.jc-open { font-size: 13px; color: var(--fg2); }
+.jc-open b { font-size: 20px; color: var(--accent); }
+.jc-open.full { color: var(--warn); font-weight: 600; }
+.jc-btn { width: 100%; min-height: 44px; }
+.pp-fire.pod-fire { position: absolute; z-index: 0; left: 50%; bottom: calc(100% - 96px); transform: translateX(-50%); width: 180px; height: 150px; max-width: none; max-height: none; margin: 0; image-rendering: pixelated; pointer-events: none; }
+.pod-list { display: flex; flex-direction: column; }
+.pod-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: inherit; font: inherit; text-align: left; }
+.pod-row + .pod-row { box-shadow: 0 -1px 0 var(--border); }
+button.pod-row { cursor: pointer; }
+button.pod-row:hover { background: var(--elev); }
+.pod-row .avatar { width: 40px; height: 40px; }
+.pod-row b { overflow-wrap: anywhere; }
+.pod-row .pr-rec { display: flex; gap: 12px; font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; text-align: right; }
+.pod-row .pr-rec b { color: var(--fg); }
+@media (max-width: 420px) { .pod-row { grid-template-columns: 40px minmax(0, 1fr); } .pod-row .pr-rec { grid-column: 2; text-align: left; } }
+.pub-hm { display: flex; flex-direction: column; gap: 8px; }
+.hm-count { display: inline-flex; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.hm-count b { font-size: 30px; font-weight: 800; line-height: 1; }
+.pq-first { margin-bottom: 6px; }
+.qtile.pq-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 14px 16px; }
+.pq-row .qt-head { flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.pq-row .qt-pos { font-size: 16px; }
+.pq-row .qfaces { flex-wrap: nowrap; justify-content: flex-start; gap: 4px 12px; }
+.pq-row .qf { width: 52px; }
+.qtile.pq .qf .avatar { width: 36px; height: 36px; font-size: 12px; }
+.qtile.pq .qf-n { font-size: 12px; max-width: 52px; }
+.pq-row .vs { font-size: 11px; opacity: .8; }
+.qtile.pqc { position: relative; grid-template-columns: 44px auto auto auto; justify-content: start; align-items: center; gap: 6px 14px; padding: 10px 44px 10px 12px; }
+.pqc .pq-team { display: flex; flex-direction: row; align-items: center; min-width: 0; padding-left: 10px; }
+.pqc .qf { width: auto; min-width: 0; margin-left: -10px; }
+.pqc .qf { position: relative; }
+.pqc .qf:nth-child(1) { z-index: 5; } .pqc .qf:nth-child(2) { z-index: 4; } .pqc .qf:nth-child(3) { z-index: 3; } .pqc .qf:nth-child(4) { z-index: 2; } .pqc .qf:nth-child(5) { z-index: 1; }
+.qtile.pqc .qf .avatar { width: 34px; height: 34px; font-size: 11px; outline-width: 2px; outline-offset: 0; box-shadow: 0 0 0 2px var(--surface); }
+.pub-details { gap: 12px; }
+.pf-lead { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.pf-big { display: flex; flex-direction: column; gap: 4px; }
+.pf-big b { font-size: 18px; }
+.pf-l { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--fg3); }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.pf-tile { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+.pf-tile b { font-size: 15px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pqc .pq-eye { position: absolute; top: 6px; right: 6px; }
+@media (max-width: 640px) { .qtile.pq-row.pqc { grid-template-columns: 34px auto auto auto; } .pqc .qt-head { grid-row: auto; align-self: center; } .pqc .vs { text-align: center; } .pqc .pq-team { flex-wrap: wrap; row-gap: 4px; } }
+.pq-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (max-width: 640px) {
+  .qtile.pq-row { grid-template-columns: 46px minmax(0, 1fr); gap: 8px 12px; }
+  .pq-row .qt-head { grid-row: 1 / span 3; align-self: start; }
+  .pq-row .qfaces { flex-wrap: wrap; }
+  .pq-row .vs { text-align: left; }
+}
+.pq-scroll { max-height: 380px; overflow-y: auto; padding: 4px; margin: -4px; overscroll-behavior: contain; }
+.pq-scroll:not(.at-end) { -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
+.qtile.pq .status-line { font-size: 11px; }
+.qtile.pq.next { border-color: var(--warn); background: linear-gradient(180deg, var(--warn-subtle), transparent 70%), var(--surface); box-shadow: 0 0 0 1px var(--warn), 0 0 16px 2px color-mix(in srgb, var(--warn) 45%, transparent); }
+
+.mn-stats { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.mn-games, .mn-w, .mn-l { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--bg); min-width: 0; }
+.mn-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mn-big b { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -1px; }
+.mn-big span { font-size: 13px; color: var(--fg2); }
+.mn-bar { height: 8px; border-radius: 999px; background: var(--elev); overflow: hidden; }
+.mn-bar i { display: block; height: 100%; background: var(--warn); border-radius: 999px; }
+.mn-bar.done i { background: var(--accent); }
+.mn-ok { color: var(--accent); font-weight: 600; }
+.mn-wl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mn-w, .mn-l { align-items: center; text-align: center; }
+.mn-w b, .mn-l b { font-size: 32px; line-height: 1; font-weight: 800; }
+.mn-w span, .mn-l span { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--fg2); }
+.mn-w { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-subtle); }
+.mn-w b { color: var(--accent); }
+.mn-l { border-color: color-mix(in srgb, var(--error) 45%, transparent); background: var(--error-subtle); }
+.mn-l b { color: var(--error); }
+.st-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.st-table th { text-align: left; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--fg2); padding: 4px 6px; border-bottom: 1px solid var(--border-strong); }
+.st-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+.st-table .n { text-align: right; width: 42px; }
+.st-table tbody tr:first-child td { font-weight: 700; color: var(--accent); }
+.st-table td { vertical-align: middle; }
+.aw-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.aw-face .avatar { width: 60px; height: 60px; font-size: 20px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--border-strong); }
+.aw-txt { flex: 1; }
+.aw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 560px) { .aw-grid { grid-template-columns: minmax(0, 1fr); } }
+.aw-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 18px 18px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface); text-align: center; box-shadow: var(--shadow); }
+.aw-card.aw-mvp { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: radial-gradient(120% 80% at 50% 0%, var(--accent-subtle), transparent 70%), var(--surface); }
+.aw-card .aw-txt { flex: none; align-items: center; gap: 4px; }
+.aw-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--fg2); background: var(--elev); }
+.aw-mvp .aw-pill { color: var(--on-accent); background: var(--accent); }
+.aw-pill svg { width: 13px; height: 13px; }
+.aw-card .aw-face .avatar { width: 88px; height: 88px; font-size: 28px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--border-strong); }
+.aw-card.aw-mvp .aw-face .avatar { width: 96px; height: 96px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent), 0 0 28px 4px color-mix(in srgb, var(--accent) 35%, transparent); }
+.aw-stand { font-size: 13px; color: var(--fg2); } .aw-stand b { color: var(--fg); }
+.aw-mvp .aw-stand b { color: var(--accent); }
+.aw-card.aw-mvp { overflow: hidden; isolation: isolate; } .aw-card .aw-pill, .aw-card .aw-txt, .aw-card .aw-share { position: relative; z-index: 1; }
+.aw-fx { position: relative; display: grid; place-items: center; padding-top: 18px; margin-top: -10px; }
+.aw-fx .aw-face { position: relative; z-index: 1; }
+.aw-fire { position: absolute; z-index: 0; left: 50%; bottom: 30px; transform: translateX(-50%); width: 160px; height: 151px; margin: 0; pointer-events: none; }
+.aw-name { font-size: 20px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.aw-card .aw-share { align-self: stretch; margin: auto 0 0; }
+.aw-card.aw-off { flex-direction: row; text-align: left; padding: 12px 14px; gap: 12px; }
+.aw-card.aw-off .aw-txt { flex: 1; align-items: flex-start; }
+.aw-card.aw-off .aw-face .avatar { width: 44px; height: 44px; font-size: 15px; box-shadow: none; }
+.aw-card.aw-off .aw-name { font-size: 15px; }
+.aw-card.aw-off .aw-share { align-self: center; margin: 0; flex: none; }
+.aw-share { flex: none; align-self: center; }
+.aw-share svg { width: 15px; height: 15px; }
+.pub-hero { display: flex; flex-direction: column; gap: 10px; }
+.pub-side, .pub-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pub-date { color: var(--accent); font-weight: 700; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.pcard { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); min-width: 0; }
+.pgrid.pub { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; }
+@media (max-width: 640px) { .pgrid.pub { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pgrid.pub .pcard.pub .avatar { max-width: 88px; } .pub-cap .pgrid.pub > :nth-child(n+10) { display: none; } }
+@media (min-width: 641px) { .pub-cap .pgrid.pub > :nth-child(n+13) { display: none; } }
+.pub-cap { position: relative; }
+.pub-hosts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pub-host { display: flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 4px 14px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font: inherit; color: inherit; text-align: left; }
+.pub-host .avatar { width: 36px; height: 36px; flex: none; font-size: 13px; }
+.pub-host .ph-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.pub-host.pub-link { cursor: pointer; }
+.pub-host .you-tag { padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; line-height: 1.4; }
+.pub-host.pub-link:hover { border-color: var(--border-strong); }
+.pub-more { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding-bottom: 6px; background: linear-gradient(to bottom, transparent, var(--bg) 70%); color: var(--fg); }
+.pub-more .pm-count { font-size: 13px; color: var(--fg2); }
+.pub-more .pm-text { font-weight: 700; }
+.pub-more .pm-btn { min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 800; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
+.pub-more .pm-btn svg { width: 16px; height: 16px; }
+@media (min-width: 641px) { .pub-more:not(.more-d) { display: none; } }
+.pcard.pub { flex-direction: column; gap: 14px; text-align: center; padding: 0; border: 0; background: none; --ring: var(--border-strong); }
+.pcard.pub.lv-beginner { --ring: var(--lv-beg); }
+.pcard.pub.lv-intermediate { --ring: var(--lv-int); }
+.pcard.pub.lv-advanced { --ring: var(--lv-adv); }
+.pcard.pub .avatar { width: 80%; max-width: 77px; height: auto; aspect-ratio: 1; margin-top: 8px; outline: 5px solid var(--ring); outline-offset: 4px; font-size: clamp(14px, 4.5vw, 22px); }
+.wl-av { position: relative; display: block; width: 100%; }
+.wl-av .avatar { margin-inline: auto; }
+.wl-n { position: absolute; top: 4px; right: calc(50% - 44px); min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--fg); border: 2px solid var(--ring); }
+.pgrid.pub.wl .pcard.pub .avatar { opacity: .85; }
+.pcard.pub.empty .avatar { background: none; outline: 3px dashed var(--border-strong); outline-offset: 4px; }
+.pcard.pub.empty b { color: var(--fg3); font-weight: 500; }
+.pcard.pub b { display: block; font-size: 17px; line-height: 1.25; }
+.pcard.pub .you-tag { display: inline-block; margin-top: -6px; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; line-height: 1.4; }
+.pcard.pub.me .avatar { --ring: var(--accent); }
+.club-open { font: inherit; color: inherit; background: none; border: 0; padding: 0; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; border-radius: var(--r-sm); }
+.club-open .main { display: flex; flex-direction: column; gap: 2px; }
+.club-open:hover .avatar, .club-open:focus-visible .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.pub-face { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.pub-face:hover .avatar, .pub-face:focus-visible .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.pub-face:focus-visible { outline: none; }
+.pcard b { overflow-wrap: anywhere; font-weight: 600; font-size: 14px; }
+.aw-face { flex: none; line-height: 0; }
+.pub-page .lb-stack { display: inline-flex; flex: none; align-items: center; padding-left: 10px; }
+.pub-page .lb-stack > * { margin-left: -10px; position: relative; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.pub-page .lb-stack > *:nth-child(1) { z-index: 6; } .lb-stack > *:nth-child(2) { z-index: 5; } .lb-stack > *:nth-child(3) { z-index: 4; } .lb-stack > *:nth-child(4) { z-index: 3; } .lb-stack > *:nth-child(5) { z-index: 2; }
+.pub-page .lb-stack > *:hover, .pub-page .lb-stack > *:focus-visible { z-index: 7; }
+.pub-page .lb-stack { flex-wrap: wrap; row-gap: 4px; }
+.pub-page .lb-p.tied, .pub-page .lb-who.tied { flex-direction: column; align-items: flex-start; gap: 4px; }
+.pub-page .lb-who.tied { display: flex; }
+.pub-page .lb-p.tied b, .pub-page .lb-who.tied > span:last-child { overflow-wrap: anywhere; }
+.pub-page .lb-me { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: var(--accent-subtle); }
+.pub-page .lb-me-go { cursor: pointer; }
+.pub-page .lb-me-go:hover { border-color: var(--accent); }
+.pub-page .lb-me-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pub-page .lb-me-av .avatar { width: 48px; height: 48px; font-size: 16px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.pub-page .lb-me .lb-pos { flex: 1; min-width: 0; }
+.pub-page .lb-share { flex: none; }
+.pub-page .lb-table tr.flash td { animation: lb-flash 1.6s ease-out; }
+.pub-page .lb-pos { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pub-page .lb-pos .label { width: 100%; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--fg2); font-weight: 700; }
+.pub-page .lb-pos b { font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1; }
+.pub-page .lb-rec { display: flex; gap: 14px; font-size: 13px; color: var(--fg2); } .lb-rec b { font-size: 18px; color: var(--fg); margin-right: 2px; }
+.pub-page .lb-card { padding: 4px 8px; }
+.pub-page .lb-table td { vertical-align: middle; } .lb-table .pos { width: 36px; color: var(--fg2); }
+.pub-page .lb-table tr.me td { background: var(--accent-subtle); font-weight: 700; }
+.pub-page .lb-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.pub-page .lb-face .avatar { width: 28px; height: 28px; font-size: 11px; }
+@keyframes lb-flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: var(--accent-subtle); } }
+/* Page frame: one column up to 1100px; from there the join card sits in a sticky side column beside the tabs. */
+.wrap.pub-page { max-width: 792px; padding-bottom: 48px; }
+.pub-back { margin-bottom: -8px; }
+.pub-page .pub-hero .li .chip { flex: none; }
+.pub-proto { margin-top: 8px; }
+@media (min-width: 1100px) {
+  .wrap.pub-page.pub-two { max-width: 1212px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-auto-flow: row dense; column-gap: 28px; row-gap: 20px; align-items: start; }
+  .pub-two > .pub-hero, .pub-two > .pub-refresh, .pub-two > .pub-back { grid-column: 1 / -1; }
+  .pub-two > .pub-side { grid-column: 2; position: sticky; top: 76px; }
+  .pub-two > .pub-main { grid-column: 1; }
+  .wrap.pub-page.pub-one { max-width: 992px; }
+}
+.pub-page .lb-pos { font-family: inherit; text-align: left; font-size: inherit; color: inherit; }
+.pub-page .gm + .gm { margin-top: 4px; }
+.pub-page .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pub-qm { margin-bottom: 4px; }
+@media (max-width: 420px) { .acct-name { max-width: 9ch; } .cmenu-list.acct-menu { min-width: min(272px, calc(100vw - 32px)); } }
 </style>
 
 <div id="app"></div>
@@ -1690,6 +1978,13 @@ const svg = (body, w = 16, sw = 2.2) => `<svg width="${w}" height="${w}" viewBox
 const LOGO = {"fullD": "<svg class=\"lg-d\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 324.21 120.56\"><g opacity=\".2\"><path fill=\"#71c173\" d=\"M60.29,120.46C27.08,120.46.07,93.44.07,60.23S27.08.01,60.29.01s60.22,27.02,60.22,60.22-27.02,60.22-60.22,60.22ZM60.29,4.83C29.74,4.83,4.88,29.68,4.88,60.23s24.85,55.4,55.4,55.4,55.4-24.85,55.4-55.4S90.84,4.83,60.29,4.83Z\"/></g><g opacity=\".4\"><path fill=\"#71c173\" d=\"M60.29,107.61c-26.12,0-47.37-21.25-47.37-47.37S34.17,12.86,60.29,12.86s47.37,21.25,47.37,47.37-21.25,47.37-47.37,47.37ZM60.29,17.68c-23.47,0-42.56,19.09-42.56,42.56s19.09,42.56,42.56,42.56,42.56-19.09,42.56-42.56-19.09-42.56-42.56-42.56Z\"/></g><path fill=\"#71c173\" d=\"M60.29,94.76c-19.04,0-34.53-15.49-34.53-34.53s15.49-34.53,34.53-34.53,34.53,15.49,34.53,34.53-15.49,34.53-34.53,34.53ZM60.29,30.52c-16.38,0-29.71,13.33-29.71,29.71s13.33,29.71,29.71,29.71,29.71-13.33,29.71-29.71-13.33-29.71-29.71-29.71Z\"/><circle fill=\"#71c173\" cx=\"105.26\" cy=\"60.23\" r=\"6.42\"/><path fill=\"#fff\" d=\"M143.95,81.51V31.47h19.1c11.36,0,18,5.75,18,15.61,0,6.71-3.15,11.5-9.04,13.9l9.51,20.54h-9.58l-8.49-18.69h-10.75v18.69h-8.76ZM152.71,55.08h10.34c5.54,0,8.83-2.94,8.83-8.01s-3.29-7.8-8.83-7.8h-10.34v15.81Z\"/><path fill=\"#fff\" d=\"M202.28,46.73c10.47,0,18.07,7.26,18.07,17.8s-7.6,17.8-18.07,17.8-18.07-7.26-18.07-17.8,7.6-17.8,18.07-17.8ZM202.28,74.87c5.75,0,9.72-4.18,9.72-10.34s-3.97-10.34-9.72-10.34-9.72,4.17-9.72,10.34,3.97,10.34,9.72,10.34Z\"/><path fill=\"#fff\" d=\"M229.8,81.51v-26.83h-6.5v-6.98h6.5v-10.54h8.35v10.54h6.57v6.98h-6.57v26.83h-8.35Z\"/><path fill=\"#fff\" d=\"M271.14,55.29h-3.08c-6.02,0-9.79,3.22-9.79,9.79v16.43h-8.35v-33.75h7.87l.48,4.93c1.44-3.35,4.66-5.61,9.17-5.61,1.16,0,2.33.14,3.7.48v7.73Z\"/><path fill=\"#fff\" d=\"M273.95,71.85c0-6.23,4.52-10.13,12.53-10.75l10.13-.75v-.75c0-4.59-2.74-6.43-6.98-6.43-4.93,0-7.67,2.05-7.67,5.61h-7.12c0-7.32,6.02-12.12,15.2-12.12s14.72,4.93,14.72,14.31v20.54h-7.32l-.62-5c-1.44,3.49-6.02,5.89-11.29,5.89-7.19,0-11.57-4.17-11.57-10.54ZM296.68,67.82v-1.78l-7.05.55c-5.2.48-7.19,2.19-7.19,4.93,0,3.08,2.05,4.59,5.82,4.59,5.13,0,8.42-3.08,8.42-8.28Z\"/><path fill=\"#fff\" d=\"M313.04,76.92c0-3.01,2.53-5.48,5.54-5.48s5.54,2.46,5.54,5.48-2.53,5.41-5.54,5.41-5.54-2.46-5.54-5.41Z\"/></svg>", "fullL": "<svg class=\"lg-l\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 321.79 120.89\"><path fill=\"#83ae87\" d=\"M60.38.02C27.09.02,0,27.1,0,60.4s27.09,60.38,60.38,60.38,60.38-27.09,60.38-60.38S93.68.02,60.38.02ZM114.58,60.4c0,29.88-24.31,54.19-54.19,54.19S6.19,90.28,6.19,60.4,30.5,6.2,60.38,6.2s54.19,24.31,54.19,54.19Z\"/><path fill=\"#518757\" d=\"M60.38,12.75c-26.27,0-47.65,21.38-47.65,47.65s21.38,47.65,47.65,47.65,47.65-21.38,47.65-47.65S86.66,12.75,60.38,12.75ZM101.85,60.4c0,22.86-18.6,41.46-41.46,41.46s-41.46-18.6-41.46-41.46S37.52,18.93,60.38,18.93s41.46,18.6,41.46,41.46Z\"/><path fill=\"#2d6e36\" d=\"M60.38,25.48c-19.25,0-34.92,15.67-34.92,34.92s15.67,34.92,34.92,34.92,34.92-15.67,34.92-34.92-15.67-34.92-34.92-34.92ZM89.11,60.4c0,15.84-12.89,28.73-28.73,28.73s-28.73-12.89-28.73-28.73,12.89-28.73,28.73-28.73,28.73,12.89,28.73,28.73Z\"/><circle fill=\"#2d6e36\" cx=\"104.94\" cy=\"60.4\" r=\"7.07\"/><path d=\"M143.14,81.26V31.68h18.92c11.26,0,17.84,5.7,17.84,15.46,0,6.65-3.12,11.39-8.95,13.77l9.43,20.35h-9.5l-8.41-18.52h-10.65v18.52h-8.68ZM151.82,55.08h10.24c5.49,0,8.75-2.92,8.75-7.94s-3.26-7.73-8.75-7.73h-10.24v15.67Z\"/><path d=\"M200.93,46.81c10.38,0,17.91,7.19,17.91,17.63s-7.53,17.63-17.91,17.63-17.91-7.19-17.91-17.63,7.53-17.63,17.91-17.63ZM200.93,74.68c5.7,0,9.63-4.14,9.63-10.24s-3.93-10.24-9.63-10.24-9.63,4.14-9.63,10.24,3.93,10.24,9.63,10.24Z\"/><path d=\"M228.21,81.26v-26.59h-6.44v-6.92h6.44v-10.45h8.28v10.45h6.51v6.92h-6.51v26.59h-8.28Z\"/><path d=\"M269.17,55.29h-3.05c-5.97,0-9.7,3.19-9.7,9.7v16.28h-8.27v-33.44h7.8l.47,4.88c1.42-3.32,4.61-5.56,9.09-5.56,1.15,0,2.31.14,3.66.47v7.66Z\"/><path d=\"M271.96,71.7c0-6.17,4.48-10.04,12.41-10.65l10.04-.75v-.75c0-4.54-2.71-6.38-6.92-6.38-4.88,0-7.6,2.04-7.6,5.56h-7.05c0-7.26,5.97-12.01,15.06-12.01s14.58,4.88,14.58,14.18v20.35h-7.26l-.61-4.95c-1.42,3.46-5.97,5.83-11.19,5.83-7.12,0-11.46-4.14-11.46-10.45ZM294.48,67.7v-1.76l-6.99.54c-5.15.47-7.12,2.17-7.12,4.88,0,3.05,2.03,4.54,5.76,4.54,5.09,0,8.34-3.05,8.34-8.21Z\"/><path d=\"M310.69,76.72c0-2.98,2.51-5.43,5.49-5.43s5.49,2.44,5.49,5.43-2.51,5.36-5.49,5.36-5.49-2.44-5.49-5.36Z\"/></svg>", "miniD": "<svg class=\"lg-d\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120.49 120.48\"><g opacity=\".2\"><path fill=\"#71c173\" d=\"M60.26,120.47C27.05,120.47.04,93.45.04,60.25S27.05.02,60.26.02s60.22,27.02,60.22,60.22-27.02,60.22-60.22,60.22ZM60.26,4.84C29.71,4.84,4.86,29.7,4.86,60.25s24.85,55.4,55.4,55.4,55.4-24.85,55.4-55.4S90.81,4.84,60.26,4.84Z\"/></g><g opacity=\".4\"><path fill=\"#71c173\" d=\"M60.26,107.62c-26.12,0-47.37-21.25-47.37-47.37S34.14,12.87,60.26,12.87s47.37,21.25,47.37,47.37-21.25,47.37-47.37,47.37ZM60.26,17.69c-23.47,0-42.56,19.09-42.56,42.56s19.09,42.56,42.56,42.56,42.56-19.09,42.56-42.56-19.09-42.56-42.56-42.56Z\"/></g><path fill=\"#71c173\" d=\"M60.26,94.77c-19.04,0-34.53-15.49-34.53-34.53s15.49-34.53,34.53-34.53,34.53,15.49,34.53,34.53-15.49,34.53-34.53,34.53ZM60.26,30.54c-16.38,0-29.71,13.33-29.71,29.71s13.33,29.71,29.71,29.71,29.71-13.33,29.71-29.71-13.33-29.71-29.71-29.71Z\"/><circle fill=\"#71c173\" cx=\"105.23\" cy=\"60.25\" r=\"6.42\"/></svg>", "miniL": "<svg class=\"lg-l\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120.84 120.79\"><path fill=\"#83ae87\" d=\"M60.42,0C27.12,0,.04,27.09.04,60.39s27.09,60.38,60.38,60.38,60.38-27.09,60.38-60.38S93.71,0,60.42,0ZM114.61,60.39c0,29.88-24.31,54.19-54.19,54.19S6.22,90.27,6.22,60.39,30.53,6.19,60.42,6.19s54.19,24.31,54.19,54.19Z\"/><path fill=\"#518757\" d=\"M60.42,12.73c-26.27,0-47.65,21.38-47.65,47.65s21.38,47.65,47.65,47.65,47.65-21.38,47.65-47.65S86.69,12.73,60.42,12.73ZM101.88,60.39c0,22.86-18.6,41.46-41.46,41.46s-41.46-18.6-41.46-41.46S37.55,18.92,60.42,18.92s41.46,18.6,41.46,41.46Z\"/><path fill=\"#2d6e36\" d=\"M60.42,25.46c-19.25,0-34.92,15.67-34.92,34.92s15.67,34.92,34.92,34.92,34.92-15.67,34.92-34.92-15.67-34.92-34.92-34.92ZM89.15,60.39c0,15.84-12.89,28.73-28.73,28.73s-28.73-12.89-28.73-28.73,12.89-28.73,28.73-28.73,28.73,12.89,28.73,28.73Z\"/><circle fill=\"#2d6e36\" cx=\"104.97\" cy=\"60.39\" r=\"7.07\"/></svg>"};
 const rotraLogo = (kind = 'full', cls = '') => `<span class="rlogo rlogo-${kind}${cls ? ` ${cls}` : ''}" role="img" aria-label="ROTRA">${kind === 'mini' ? LOGO.miniD + LOGO.miniL : kind === 'resp' ? `<span class="rl-full">${LOGO.fullD}${LOGO.fullL}</span><span class="rl-mini">${LOGO.miniD}${LOGO.miniL}</span>` : LOGO.fullD + LOGO.fullL}</span>`;
 const rotraLogoDark = (cls = '') => `<span class="rlogo rlogo-full rlogo-fixed${cls ? ` ${cls}` : ''}" role="img" aria-label="ROTRA">${LOGO.fullD}</span>`;
+// Social link icons for the profile card's Socials row (owner artifact comment, November 28, 2026). Simple line glyphs.
+const SOC_ICON = {
+  facebook: svg('<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>', 20, 2),
+  instagram: svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>', 20, 2),
+  youtube: svg('<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>', 20, 2),
+  linkedin: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-6.5M12 13.2c0-1.6 1.1-2.7 2.5-2.7s2.5.9 2.5 2.7V17"/>', 20, 2),
+};
 const I = {
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
@@ -1926,6 +2221,7 @@ const matchFromLabel = () => {
   const p = S.viewId && ['profile', 'rank'].includes(S.screen) ? profileOf(S.viewId) : null;
   if (S.screen === 'history') return 'Games';
   if (S.screen === 'sessions') return 'Sessions';
+  if (S.screen === 'session') return 'Session page';
   if (p) return hiddenFromViewer(p) ? maskName(p.name) : p.name;
   return S.screen === 'board' ? 'Leaderboard' : 'Back';
 };
@@ -1939,14 +2235,18 @@ function viewMatch() {
   const drawn = gameFrom(g, owner.name, lead), at = (i) => ({ s, gi: i, ownerName: owner.name });
   const shareCtx = (n, i) => (owner.id === S.me && n === owner.name ? { sid: s.id, gi: i } : null);
   const court = gameRow(funNote(drawn), matchWho(lead, owner), shareCtx(lead, gi), at(gi), { open: false, rings: true, mask: true, wcMid: S.viewId });
-  const title = s.pageGone ? esc(s.title) : `<button type="button" class="sh-linkish" data-act="sessionPage" data-title="${esc(s.title)}">${esc(s.title)}</button>`;
+  const title = s.pageGone ? esc(s.title) : `<button type="button" class="sh-linkish" data-act="sessionPage" data-sid="${esc(s.id)}">${esc(s.title)}</button>`;
   // Owner artifact comment, November 26, 2026: "design it like this [ COURT ] [ vs card ], only show stats when a person is clicked
   // from the vs card. The person click will show the stats, will show the win rate, will show the games played before the match."
   // The court sits beside a vs card (above it on phones). Nothing else shows until a player on the vs card is tapped; then a stats
   // card opens under both: their record and win rate in this session before this game, their win rate this year (registered,
   // visible profiles only), and the games they played before this one.
   const people = (names) => names.map((n) => { const who = matchWho(n, owner), q = who.guest ? { real: false, name: n } : { real: true, p: who }, hid = faceMasked(q);
-    return { n, who, hid, shown: who.id === S.me ? 'You' : hid ? maskName(n) : n, pic: avatar(who.guest ? { ...who, name: hid ? maskName(n) : n } : hid ? maskedView(who) : who) }; });
+    // Owner artifact comment, November 28, 2026: "Nickname, full name". A registered, visible player shows the nickname first with the
+    // full name under it; guests, masked players and players without a nickname show one name. "You" keeps the full name under it.
+    const nick = !who.guest && !hid && who.nick ? who.nick : '';
+    const top = who.id === S.me ? 'You' : hid ? maskName(n) : nick || n, sub = who.id === S.me ? (nick ? `${nick} · ${n}` : n) : nick ? n : '';
+    return { n, who, hid, shown: top, sub, pic: avatar(who.guest ? { ...who, name: hid ? maskName(n) : n } : hid ? maskedView(who) : who) }; });
   const left = people([lead, ...drawn.partner]), right = people(drawn.opp), all = [...left, ...right];
   // Owner artifact comment, same day, on a team: "you can click on the pair and opens the players on the bottom, individual player
   // opens one card". mtPick holds the picked names: one player, or a whole team.
@@ -1956,7 +2256,7 @@ function viewMatch() {
   // Owner artifact comment, same day, on the VS card: "remove the skill label, just use the skill borders". The picture's ring is the
   // skill group (the court's colours); the accessible name still says it.
   const vsP = (x, side) => { const g = x.who.guest ? 'none' : skillGroupOf(x.who), gl = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', none: x.who.guest ? 'Guest' : 'No skill group shown' }[g];
-    return `<button type="button" class="vs-p lv-${g}${isOn(x) ? ' on' : ''}" data-act="mtPick" data-n="${esc(x.n)}" aria-pressed="${isOn(x)}" aria-label="${esc(x.shown)}, ${gl}. Show stats">${x.pic}<span class="vs-n"><b>${esc(x.shown)}</b></span></button>`; };
+    return `<button type="button" class="vs-p lv-${g}${isOn(x) ? ' on' : ''}" data-act="mtPick" data-n="${esc(x.n)}" aria-pressed="${isOn(x)}" aria-label="${esc(x.shown)}, ${gl}. Show stats">${x.pic}<span class="vs-n"><b>${esc(x.shown)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`; };
   const wcg = partial ? null : wcGame(left.map((x) => x.n), right.map((x) => x.n), drawn.res);
   const vsTeam = (list, side, w) => { const on = list.length > 1 && list.every(isOn), lab = !partial ? (w ? 'Won' : 'Lost') : 'Not counted';
     const wcs = wcg ? wcg[side] : null, wchip = wcs ? `<button type="button" class="chip wc-chip${wcs.fav ? ' ok' : ''}" data-act="openWinChance" data-mid="${esc(S.viewId)}" data-lead="${esc(lead)}" aria-haspopup="dialog" aria-label="Win chance ${wcs.pct}%${wcs.fav ? ', favored' : ''}. Explain">${wcs.pct}%</button>` : '';
@@ -1968,7 +2268,7 @@ function viewMatch() {
     const asN = earlier.map(({ y }) => gameFrom(y, owner.name, n)).filter((y) => y.kind !== 'partial'), w = asN.filter((y) => y.res === 'W').length, l = asN.length - w;
     const yr = !pick.who.guest && !pick.hid && pick.who.sessions ? (() => { const c = pick.who.sessions.filter((x) => x.ago >= 0 && x.ago <= YEAR_DAYS()).flatMap((x) => x.games.filter((y) => y.kind === 'counted')); return c.length ? Math.round((c.filter((y) => y.res === 'W').length / c.length) * 100) : null; })() : null;
     const a = pick.who.guest ? `data-name="${esc(pick.hid ? maskName(n) : n)}"` : `data-id="${esc(pick.who.id)}"`;
-    return `<section class="card stack mt-stats" aria-live="polite"><div class="between"><div class="row" style="gap:10px">${pick.pic}<div class="stack tight" style="gap:0"><h2>${esc(pick.shown)}</h2><span class="small muted">Before this game</span></div></div>
+    return `<section class="card stack mt-stats" aria-live="polite"><div class="between"><div class="row" style="gap:10px">${pick.pic}<div class="stack tight" style="gap:0"><h2>${esc(pick.shown)}</h2>${pick.sub ? `<span class="small muted">${esc(pick.sub)}</span>` : ''}<span class="small muted">Before this game</span></div></div>
         <div class="row"><button type="button" class="btn xs" data-act="openProfileCard" ${a}>Profile</button><button type="button" class="btn xs ghost" data-act="mtPick" data-n="${esc(n)}" aria-label="Close ${esc(pick.shown)}'s stats">Close</button></div></div>
       ${/* Owner artifact comment, same day, on these figures: "use the same style as when you open a profile using the dialog, remember the
         background grid design". The profile card's stats block: win rate on the left with the fire, counts on the right, the accent grid. */ ''}
@@ -2002,7 +2302,7 @@ function sessionBlock(s, kinds, own = false, who = null, gf = null) {
   const games = s.games.filter((g) => kinds.includes(g.kind) && (!gf || gf(g)));
   if (!games.length) return '';
   return `<section class="sess"><div class="sess-head"><div style="min-width:0"><h3>${esc(s.title)}</h3><p class="small muted">${fmtDay(s.ago)} · ${esc(s.club)}${s.ranked === false ? ` · ${chip('Not ranked', 'warn')}` : ''}</p></div>
-    ${s.pageGone ? '<span class="small muted">Session page no longer available</span>' : `<button class="btn xs ghost" data-act="sessionPage" data-title="${esc(s.title)}">Session page ${I.ext}</button>`}</div>
+    ${s.pageGone ? '<span class="small muted">Session page no longer available</span>' : `<button class="btn xs ghost" data-act="sessionPage" data-sid="${esc(s.id)}">Session page</button>`}</div>
     ${own && kinds.includes('counted') ? shareRow(s) : ''}
     ${games.map((g) => gameRow(g, who, own ? { sid: s.id, gi: s.games.indexOf(g) } : null, { s, gi: s.games.indexOf(g) })).join('')}</section>`;
 }
@@ -2028,37 +2328,494 @@ function eligibility(p, own, st) {
     ${boxes}</section>`;
 }
 
-// ---------- Top bar ----------
-// Owner artifact comment, November 26, 2026, on the dock: "there should be settings and if there is a game it should be
-// leaderboard ( back to session / incoming session ) profile". Signed in: Leaderboard · the session slot · My profile ·
-// Settings. Owner, same day: "back to session is too long, keep the words small one word or 2": the slot reads
-// "Live now" or "Next up" (the full words stay in its accessible name). Then: "maybe just PLAY and if about to start say READY":
-// "Play" while live, "Ready" when the next session is today, "Next up" when it is a later day. The session slot shows only when the player has a game: "Back to session" while one is happening now, else
-// "Incoming session" for the next one they are in. It opens that session's page. Visitors keep Leaderboard · Sign in.
-function navSession() {
-  const mine = S.me ? mySessions() : [];
-  const live = mine.find((m) => m.status === 'live');
-  const end = (m) => (m.time || '').split('–')[1] || '';
-  const start = (m) => { const t = (m.time || '').split('–')[0]; return /[AP]M/.test(t) ? t : `${t} ${(end(m).match(/[AP]M/) || [''])[0]}`.trim(); };
-  if (live) return { slug: live.slug, label: 'Play', full: 'Back to session', live: true, when: `Now · until ${end(live)}` };
-  const next = mine.filter((m) => m.day >= 0).sort((a, b) => a.day - b.day)[0];
-  return next ? { slug: next.slug, label: next.day === 0 ? 'Ready' : 'Next up', full: 'Incoming session', live: false, today: next.day === 0, when: `${next.day === 0 ? 'Today' : fmtDay(-next.day).split(',')[0]} · ${start(next)}` } : null;
+// ---------- P-SESSION: the public session page, /s/<slug> (D-2026-11-28-01) ----------
+// D-2026-11-28-01: the public session page moved from the Queue app to the Player app at /s/<slug>. Player links open it in the
+// same tab, and its look is unchanged: it keeps its own account bar and gets no Player top bar, nav, dock or bands.
+// Ported from the Queue prototype's Q-PUBLIC page (viewPublic and its helpers): same markup, copy and rules. Only the data access
+// is new: pubSession() turns this prototype's fixtures into the session the page draws. Finished sessions come from a player's
+// sessions and games (MIGS_SESSIONS, genSessions); upcoming and live ones from SESSION_DIR and MY_SESSIONS. Fictional data.
+const SES_TIMES = { 'Sunday Night Queue': '6:00–9:00 PM', 'Thursday Open Play': '7:00–10:00 PM', 'Friday Night Smash': '8:00–11:00 PM', 'Saturday Doubles Night': '2:00–5:00 PM', 'Lunch Break Doubles': '12:00–2:00 PM', 'Saturday Morning Rally': '8:00–11:00 AM', 'Wednesday Ladder Night': '7:00–10:00 PM' };
+const SES_VENUE = { c1: ['Lahug Covered Court', 'Salinas Dr, Lahug, Cebu City'], c2: ['IT Park Sports Center', 'Inez Villa St, Apas, Cebu City'], c3: ['Mandaue Shuttle Courts', 'A. S. Fortuna St, Mandaue City'], c4: ['Talamban Shuttle Courts', 'Talamban, Cebu City'] };
+const SES_FEE = { c1: 150, c2: 180, c3: 120, c4: 100 };
+// Upcoming and live sessions (slugs from SESSION_DIR): courts, how many players are in, mode, minimum games, fee.
+const SES_UP = {
+  's-tonight': { courts: 3, n: 20, mode: 'fair', min: 5, guests: 2, notes: 'Bring your own shuttles if you like a faster bird. Water and towels at the counter.' },
+  's-thu-open': { courts: 2, n: 13, mode: 'chill', min: 4 },
+  's-fri-smash': { courts: 2, n: 16, wl: 3, mode: 'hard', min: 5 },
+  's-sat-doubles': { courts: 2, n: 9, mode: 'fair', min: 4, doublesOnly: true, ranked: false, scoring: '31' },
+};
+const SES_MODES = {
+  chill: { label: 'Chill', text: 'Aims for roughly 30% easy games per player.' },
+  fair: { label: 'Fair', text: 'Mainly level-matched games, roughly 10% easy games.' },
+  hard: { label: 'Hard', text: 'Demanding runs, including 2–3 consecutive games.' },
+};
+const SES_SCORING = {
+  31: { label: '16/31', text: 'One game to 31. Change sides at 16. Deuce at 30–30.' },
+  21: { label: '11/21', text: 'One game to 21. Change sides at 11. Deuce at 20–20.' },
+};
+const sesLink = (slug) => `/player/s/${encodeURIComponent(slug)}`;
+const fmtSesDate = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtSesRange = (a, b) => `${fmtTime(a)}–${fmtTime(b)}`;
+const fmtSesDur = (a, b) => { const m = Math.round((b - a) / 60000); return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+const peso = (v) => `₱${Math.round(v || 0).toLocaleString()}`;
+// "6:00–9:00 PM" on the day `ago` days back (negative is ahead) → start and end times.
+function sesTimes(ago, text) {
+  const m = /(\d+):(\d+)\s*(AM|PM)?\s*[–-]\s*(\d+):(\d+)\s*(AM|PM)/.exec(text || '') || [null, '7', '00', null, '10', '00', 'PM'];
+  const h24 = (h, mer) => (h % 12) + (mer === 'PM' ? 12 : 0);
+  const endMer = m[6], startMer = m[3] || ((+m[1] % 12) > (+m[4] % 12) ? (endMer === 'PM' ? 'AM' : 'PM') : endMer);
+  const d = dayOf(ago), at = (h, min) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, min).getTime();
+  return { start: at(h24(+m[1], startMer), +m[2]), end: at(h24(+m[4], endMer), +m[5]) };
 }
+const sesBand = (lv) => (lv == null || !LEVELS[lv] ? 'none' : ['beginner', 'intermediate', 'advanced'][LEVELS[lv].tier]);
+const BAND_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', none: 'No level' };
+const sesGuest = (n) => ({ guest: true, id: `x-${n}`, name: n, photo: hashStr(n) % 4 !== 0 });
+const guestLevel = (n) => 1 + (hashStr(`lv-${n}`) % 6);
+const sesClubId = (name) => Object.keys(CLUB_DIR).find((k) => CLUB_DIR[k].name === name) || 'c1';
+// Visible members of a club, in a fixed order per session (profiles the Player pages already show).
+const sesPool = (clubId, seed) => clubMembers(clubId).filter((e) => !e.hiddenDir && !S.accounts[e.id]).map((e) => profileOf(e.id)).filter(Boolean)
+  .sort((a, b) => hashStr(`${seed}-${a.id}`) - hashStr(`${seed}-${b.id}`));
+
+// A finished session: one player's session from their history (the id names the owner, like the match page's ids).
+function sesFinishedOf(sid) {
+  const ownerId = /^m\d+$/.test(sid) ? 'u1' : (/^(.+)-s\d+$/.exec(sid) || [])[1];
+  const owner = ownerId && (Object.hasOwn(S.accounts, ownerId) || /^b\d+$/.test(ownerId)) ? profileOf(ownerId) : null;
+  const x = owner && owner.sessions.find((y) => y.id === sid);
+  return x ? { owner, x } : null;
+}
+// Adapter: the session the ported Q-PUBLIC functions draw.
+// { id, title, clubId, club, status: prepared|active|finalized, start, end, venue, address, courts, formats, mode, scoring, minimum,
+//   due, ranked, notes, roster: [{ p, level, present }], waitlist: [{ p, level }], hosts: [p], acceptReq, published, standings,
+//   source (finished: { owner, x }), live (active: { onCourt, queue }), my (the viewer's live record) }
+function pubSession(slug) {
+  if (SESSION_DIR[slug]) return pubUpcoming(slug);
+  const f = sesFinishedOf(slug);
+  return f ? pubFinished(slug, f.owner, f.x) : null;
+}
+function sesBase(o) {
+  const [venue, address] = SES_VENUE[o.clubId] || SES_VENUE.c1;
+  return { venue, address, due: SES_FEE[o.clubId] ?? 150, acceptReq: true, notes: '', waitlist: [], hosts: [], ...o, courts: Array.from({ length: o.courts }, (_, i) => `Court ${i + 1}`), club: CLUB_DIR[o.clubId].name };
+}
+function pubFinished(sid, owner, x) {
+  const clubId = sesClubId(x.club), { start, end } = sesTimes(x.ago, SES_TIMES[x.title]);
+  const people = new Map([[owner.name, owner]]);
+  x.games.forEach((g) => [...g.partner, ...g.opp].forEach((n) => { if (!people.has(n)) people.set(n, matchWho(n, owner)); }));
+  const pos = x.pos || 2 + (hashStr(sid) % 5);
+  const want = Math.min(16, Math.max(people.size, pos + 3, 10));
+  sesPool(clubId, sid).forEach((p) => { if (people.size < want && !people.has(p.name)) people.set(p.name, p); });
+  const lvOf = (p) => (p.guest ? guestLevel(p.name) : p.level);
+  const roster = [...people.values()].map((p) => ({ p, level: lvOf(p), present: false }));
+  // Records: the owner's from their games; the others' from their games against or with the owner plus the rest of their
+  // night (not in this prototype's data), set so the owner finishes where their history says (x.pos).
+  const counts = (g) => g.kind === 'counted' || g.kind === 'unranked';
+  const rec = new Map(roster.map((r) => [r.p.name, { w: 0, l: 0 }]));
+  x.games.filter(counts).forEach((g) => {
+    const won = g.res === 'W';
+    [owner.name, ...g.partner].forEach((n) => { const r = rec.get(n); if (won) r.w++; else r.l++; });
+    g.opp.forEach((n) => { const r = rec.get(n); if (won) r.l++; else r.w++; });
+  });
+  const ow = rec.get(owner.name);
+  const others = roster.filter((r) => r.p.name !== owner.name).sort((a, b) => hashStr(`${sid}-r-${a.p.name}`) - hashStr(`${sid}-r-${b.p.name}`));
+  others.forEach((r, k) => {
+    const kr = rec.get(r.p.name);
+    if (k < pos - 1) { kr.w = Math.max(kr.w, ow.w + (pos - 1 - k)); kr.l = Math.max(kr.l, k % 2); }
+    else { kr.w = Math.max(kr.w, Math.max(0, ow.w - (k % 3))); kr.l = Math.max(kr.l, ow.l + 1 + (k % 2)); }
+  });
+  const rows = roster.map((r) => { const v = rec.get(r.p.name); return { p: r.p, w: v.w, l: v.l, g: v.w + v.l }; }).filter((r) => r.g > 0);
+  rows.sort((a, b) => b.w - a.w || a.l - b.l || a.p.name.localeCompare(b.p.name));
+  rows.forEach((r, i) => { const prev = rows[i - 1]; r.pos = !prev ? 1 : prev.w === r.w && prev.l === r.l ? prev.pos : prev.pos + 1; });
+  const fmts = new Set(x.games.filter((g) => g.kind !== 'fun').map((g) => (g.partner.length ? 'Doubles' : 'Singles')));
+  return sesBase({
+    id: sid, title: x.title, clubId, status: 'finalized', start, end, courts: clubId === 'c1' ? 3 : 2,
+    formats: ['Singles', 'Doubles'].filter((f) => fmts.has(f)).join(' + ') || 'Doubles', mode: 'fair',
+    scoring: x.games.some((g) => /31/.test(g.score || '')) ? '31' : '21', minimum: 4, ranked: x.ranked !== false,
+    roster, hosts: others[0] ? [others[0].p] : [], gone: !!x.pageGone,
+    // A history session with no flag reads as shared; MIGS_SESSIONS says when the club hasn't shared the results yet.
+    published: x.published === false ? null : { slides: [0, 1], offDay: false }, standings: rows, source: { owner, x },
+  });
+}
+function pubUpcoming(slug) {
+  const d = SESSION_DIR[slug], cfg = SES_UP[slug] || { courts: 2, n: 10, mode: 'fair', min: 4 };
+  const base = MY_SESSIONS.find((m) => m.slug === slug);
+  // Whose sessions these are: the signed-in player (any account, like Home), else Migs, so visitors see the same roster masked.
+  const hero = S.me || 'u1', mine = (S.me ? mySessions() : MY_SESSIONS).find((m) => m.slug === slug);
+  const at = mine || base || { day: (INVITE_TIMES[slug] || {}).day ?? 6, time: (INVITE_TIMES[slug] || {}).time || SES_TIMES[d.title] };
+  const { start, end } = sesTimes(-at.day, at.time || SES_TIMES[d.title]);
+  const live = !!base && base.status === 'live';
+  const pool = sesPool(d.club, slug), cap = cfg.courts * 8;
+  const roster = pool.slice(0, cfg.n - (cfg.guests || 0)).map((p) => ({ p, level: p.level, present: true }));
+  ['Rico Santos', 'Joanna Lim'].slice(0, cfg.guests || 0).forEach((n) => roster.push({ p: sesGuest(n), level: guestLevel(n), present: true }));
+  const waitlist = pool.slice(cfg.n, cfg.n + (cfg.wl || 0)).map((p) => ({ p, level: p.level }));
+  const me = profileOf(hero);
+  if (mine && ['live', 'confirmed'].includes(mine.status)) { roster.splice(Math.min(3, roster.length), roster.length >= cfg.n ? 1 : 0, { p: me, level: me.level, present: true }); }
+  if (mine && mine.status === 'waitlist') waitlist.splice(Math.max(0, (mine.n || 1) - 1), 0, { p: me, level: me.level });
+  if (live) [5, 9].forEach((i) => { const r = roster[i]; if (r && r.p.id !== hero && !r.p.guest) r.present = false; });
+  const s = sesBase({
+    id: slug, title: d.title, clubId: d.club, status: live ? 'active' : 'prepared', start, end, courts: cfg.courts,
+    formats: cfg.doublesOnly ? 'Doubles' : 'Singles + Doubles', mode: cfg.mode, scoring: cfg.scoring || '21', minimum: cfg.min,
+    ranked: cfg.ranked !== false, notes: cfg.notes || '', roster, waitlist, capacity: cap, hosts: roster[1] ? [roster[1].p] : [], published: null, standings: [],
+  });
+  if (live) {
+    // Courts now and the read-only queue: who is on each court and the next matches, from the present players.
+    const here = roster.filter((r) => r.present).map((r) => r.p), heroIn = here.find((p) => p.id === hero);
+    const rest = here.filter((p) => p !== heroIn), take = (n) => rest.splice(0, n);
+    const t0 = start + 75 * 60000;
+    const onCourt = [
+      { court: 'Court 1', teamA: take(2), teamB: take(2), status: 'playing', startedAt: t0 },
+      { court: 'Court 2', teamA: heroIn ? [heroIn, ...take(1)] : take(2), teamB: take(2), status: 'playing', startedAt: t0 + 6 * 60000 },
+      { court: 'Court 3', teamA: take(2), teamB: take(2), status: 'oncourt', startedAt: null },
+    ].slice(0, cfg.courts);
+    const queue = [];
+    for (let i = 0; i < 6 && rest.length >= 2; i++) { const single = i === 3; queue.push({ id: `${slug}-q${i + 1}`, teamA: take(single ? 1 : 2), teamB: take(single ? 1 : 2) }); if (rest.length < 4) rest.push(...onCourt[0].teamA, ...onCourt[0].teamB); }
+    s.live = { onCourt, queue: queue.filter((m) => m.teamA.length && m.teamB.length) };
+    s.my = { g: 3, w: 2, l: 1 };
+  }
+  return s;
+}
+const sesCap = (s) => s.capacity || s.courts.length * 8;
+const sesOpen = (s) => Math.max(0, sesCap(s) - s.roster.length);
+
+// ---------- Q-PUBLIC audience (ported) ----------
+// D-2026-11-09-02. Who is looking: a visitor (not signed in) or a signed-in ROTRA player (in the session or not).
+const pubSignedIn = () => !!S.me;
+const pubViewer = () => (S.me ? profileOf(S.me) : null);
+// D-2026-11-09-02: registered players show their full name with the nickname under it, to signed-in players only. Guests stay masked.
+// #715: an always-private player is masked for everyone (the player sees their own name).
+const showsFull = (p) => pubSignedIn() && !!p && !p.guest && (!p.alwaysPrivate || p.id === S.me);
+const pubNameText = (p) => (showsFull(p) ? p.name : maskName(p.name));
+const pubNameHtml = (p) => (showsFull(p) ? `<b>${esc(p.name)}</b>${p.nick ? `<br><span class="small muted">${esc(p.nick)}</span>` : ''}` : `<b>${esc(maskName(p.name))}</b>`);
+// Owner comment, November 11, 2026: an always-private player's face is public; only the name and details are hidden.
+const pubAvatarOf = (p) => (showsFull(p) || (pubSignedIn() && p.alwaysPrivate) ? avatar(p) : avatar(p.guest ? { ...p, name: maskName(p.name) } : maskedView(p)));
+const pubProfileAttrs = (p) => (p.guest ? `data-act="openProfileCard" data-name="${esc(showsFull(p) ? p.name : maskName(p.name))}"` : `data-act="openProfileCard" data-id="${esc(p.id)}"`);
+// Signed-in Players can open a participant's profile card. The viewer's own tile carries a “You” label.
+const pubTile = (p, cls, title, inner) => { const me = !!p && p.id === S.me; const body = me ? `${inner}<span class="you-tag">You</span>` : inner; cls = me ? `${cls} me` : cls; return pubSignedIn() && p ? `<button type="button" class="${cls} pub-link" ${pubProfileAttrs(p)} ${title} aria-label="${me ? `${esc(p.name)} (you) · view your profile` : `${esc(pubNameText(p))} · view profile`}">${body}</button>` : `<div class="${cls}" ${title}>${body}</div>`; };
+const pubHostsHtml = (s) => { const hs = s.hosts; return hs.length ? `<section class="stack" aria-label="Hosts"><h3>Hosts · ${hs.length}</h3><ul class="pub-hosts">${hs.map((p) => `<li>${pubTile(p, 'pub-host', '', `${pubAvatarOf(p)}<span class="ph-name">${pubNameHtml(p)}</span>`)}</li>`).join('')}</ul></section>` : ''; };
+// For a signed-in player, every face on the page opens the same profile card as the Participants tiles. Visitors keep plain faces.
+const pubFace = (p, cls, label, inner) => (pubSignedIn() && p
+  ? `<button type="button" class="${cls} pub-face" ${pubProfileAttrs(p)} aria-label="${esc(label)}. View profile">${inner}</button>`
+  : `<span class="${cls}" aria-label="${esc(label)}">${inner}</span>`);
+const pubLvOf = (lv) => `lv-${sesBand(lv)}`;
+const pubLvP = (s, p) => { const r = s.roster.find((x) => x.p === p); return pubLvOf(r ? r.level : null); };
+const sesCourtSVG = (n) => {
+  const one = (y) => `<g transform="translate(0 ${y})"><rect width="134" height="61" fill="var(--court-c)"/>
+    <g fill="none" stroke="var(--court-l)" stroke-width="1.5" vector-effect="non-scaling-stroke"><rect x="0.75" y="0.75" width="132.5" height="59.5" vector-effect="non-scaling-stroke"/><path d="M0 4.6H134M0 56.4H134M7.6 0V61M126.4 0V61M47.2 0V61M86.8 0V61M0 30.5H47.2M86.8 30.5H134" vector-effect="non-scaling-stroke"/></g></g>`;
+  return `<svg class="court-svg" viewBox="0 0 134 ${61 * n}" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n }, (_, i) => one(i * 61)).join('')}
+    <path d="M67 0V${61 * n}" stroke="var(--court-l)" stroke-width="3" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>`;
+};
+// A finished session's match history: this prototype's game rows (the Queue page's history is modelled on them), newest first.
+// Until the club shares the results, a signed-in player sees only their own matches; visitors see a sign-in line.
+function pubHistory(s) {
+  if (!pubSignedIn()) return '<section class="stack" id="pub-history" aria-label="Match history"><h2>Match history</h2><p class="small muted">Log in with ROTRA Player to see the match history.</p></section>';
+  const { owner, x } = s.source, v = pubViewer(), pub = s.published;
+  const played = x.games.map((g, gi) => ({ g, gi })).reverse();
+  const inIt = (g) => v && (v.name === owner.name || g.partner.includes(v.name) || g.opp.includes(v.name));
+  const mine = played.filter(({ g }) => inIt(g)), tab = S.ui.pubHistTab === 'all' ? 'all' : 'mine', list = tab === 'all' ? (pub ? played : []) : mine;
+  const seg = `<div class="seg" role="tablist" aria-label="Match history">${[['mine', `Yours · ${mine.length}`], ['all', `All · ${played.length}`]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" aria-pressed="${tab === k}" data-act="pubHistTab" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const count = `<span class="hm-count"><b class="tnum" id="hm-n">${list.length}</b> <span id="hm-w">${list.length === 1 ? 'match' : 'matches'}</span></span>`;
+  const row = ({ g, gi }) => { const lead = inIt(g) ? v.name : owner.name, who = lead === owner.name ? owner : matchWho(lead, owner);
+    return gameRow(funNote(gameFrom(g, owner.name, lead)), who, owner.id === S.me && lead === owner.name ? { sid: x.id, gi } : null, { s: x, gi, ownerName: owner.name }, { mask: true }); };
+  const body = tab === 'all' && !pub ? '<p class="small muted">The club hasn\'t shared the results yet. Every match shows here once they do.</p>'
+    : list.length ? `<div class="pub-hm">${list.map(row).join('')}</div>` : `<p class="muted">${tab === 'mine' ? 'You didn\'t play a match in this session.' : 'No matches recorded.'}</p>`;
+  return `<section class="stack" id="pub-history" aria-label="Match history"><div class="between"><h2>Match history</h2>${tab === 'all' && !pub ? '' : count}</div>${seg}${body}</section>`;
+}
+// The podium, as the Queue page's session podium (D-2026-11-25-04): 1st in the middle with pixel fire behind it; a shared place stacks
+// the pictures and opens the Podium place dialog. Names and pictures are never masked on a leaderboard.
+const POD_PLACE = ['First', 'Second', 'Third'], POD_SHORT = ['1st', '2nd', '3rd'];
+const standGroups = (st) => st.reduce((out, r) => { const g = out[out.length - 1]; if (g && g.pos === r.pos) g.rows.push(r); else out.push({ pos: r.pos, w: r.w, l: r.l, rows: [r] }); return out; }, []);
+const groupGames = (g) => { const a = g.rows.map((r) => r.g), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? `${lo}` : `${lo}–${hi}`; };
+const podOpen = (p) => (!pubSignedIn() ? '' : p.guest ? `data-act="openProfileCard" data-name="${esc(p.name)}"` : `data-act="openProfileCard" data-id="${esc(p.id)}"`);
+function pubPodium(s) {
+  const st = s.standings, embers = Array.from({ length: 14 }, (_, k) => `<i style="left:${4 + ((k * 37) % 92)}%;animation-delay:${((k * 0.73) % 5).toFixed(2)}s;animation-duration:${4 + (k % 4)}s"></i>`).join('');
+  const places = standGroups(st).filter((g) => g.pos <= 3);
+  const step = (k) => {
+    const pl = places.find((x) => x.pos === k + 1), rows = pl ? pl.rows : [];
+    const block = `<span class="pod-step" aria-hidden="true"><b>${k + 1}</b><small>${POD_SHORT[k]}</small></span>`;
+    if (!rows.length) return `<div class="pod p${k + 1} empty" role="group" aria-label="${POD_PLACE[k]} place, no one yet"><span class="pod-who"><span class="avatar pod-none" aria-hidden="true"></span><b class="pod-name" aria-hidden="true">No one yet</b><span class="pod-lv" aria-hidden="true">&nbsp;</span></span>${block}</div>`;
+    const fire = k === 0 ? `${(setTimeout(ppFireStart), '')}<canvas class="pp-fire pod-fire" width="48" height="40" data-heat="34" aria-hidden="true"></canvas>` : '';
+    const one = rows.length === 1, names = rows.map((r) => r.p.name), words = (r) => `${r.w} ${r.w === 1 ? 'win' : 'wins'}, ${r.l} ${r.l === 1 ? 'loss' : 'losses'}`;
+    const shown = rows.length > 3 ? rows.slice(0, 2) : rows;
+    const faces = one ? avatar(rows[0].p) : `<span class="pod-stack">${shown.map((r) => avatar(r.p)).join('')}${rows.length > 3 ? `<span class="avatar pod-more" aria-hidden="true">+${rows.length - 2}</span>` : ''}</span>`;
+    const tap = one ? podOpen(rows[0].p) : `data-act="openPubPlace" data-sid="${esc(s.id)}" data-pos="${pl.pos}"`;
+    const label = one ? `${POD_PLACE[k]} place, ${names[0]}, ${words(rows[0])}` : `${POD_PLACE[k]} place, shared by ${rows.length} players: ${names.join(', ')}. ${words(rows[0])} each. Show who`;
+    const inner = `<span class="pod-who">${fire}${faces}${(one ? names : names.slice(0, 2)).map((n) => `<b class="pod-name">${esc(n)}</b>`).join('')}${!one && names.length > 2 ? `<span class="small muted">+${names.length - 2} more</span>` : ''}<span class="pod-lv">${rows[0].w} W · ${rows[0].l} L${one ? '' : ' each'}</span></span>${block}`;
+    return tap ? `<button type="button" class="pod p${k + 1}${one ? '' : ' shared'}${rows.some((r) => r.p.id === S.me) ? ' me' : ''}" ${tap} aria-label="${esc(label)}">${inner}</button>`
+      : `<div class="pod p${k + 1}" role="group" aria-disabled="true" aria-label="${esc(label)}">${inner}</div>`;
+  };
+  return `<section class="podium" aria-labelledby="pod-pub"><span class="embers" aria-hidden="true">${embers}</span>
+    <div class="pod-head"><h2 id="pod-pub">Top three</h2><span class="small muted">This session · ${st.length} ${st.length === 1 ? 'player' : 'players'}</span></div>
+    <div class="pod-stage">${[0, 1, 2].map(step).join('')}</div></section>`;
+}
+// The session's standings with the viewer's position on top. Before the club shares the results, only the viewer's own record shows.
+function pubLeaderboard(s) {
+  const st = s.standings, me = S.me, i = me ? st.findIndex((r) => r.p.id === me) : -1, mine = i >= 0 ? st[i] : null;
+  const myPos = mine ? mine.pos : 0, tiedWith = mine ? st.filter((r) => r.pos === myPos).length - 1 : 0;
+  const shared = !!s.published && s.published.slides.includes(0);
+  const rec = (r) => `<span class="lb-rec"><span><b class="tnum">${r.w}</b> W</span><span><b class="tnum">${r.l}</b> L</span><span><b class="tnum">${r.g}</b> games</span></span>`;
+  const meCard = !pubSignedIn() ? '' : mine
+    ? (shared ? `<div class="lb-me lb-me-go" role="button" tabindex="0" data-act="lbJumpMe" aria-label="Your position, number ${myPos} of ${st.length}${tiedWith ? `, tied with ${tiedWith} ${tiedWith === 1 ? 'other' : 'others'}` : ''}. Go to your row"><span class="lb-me-av">${avatar(mine.p)}</span><div class="lb-pos"><span class="label">Your position</span><b class="tnum">#${myPos}</b><span class="small muted">of ${st.length}${tiedWith ? ` · tied with ${tiedWith} ${tiedWith === 1 ? 'other' : 'others'}` : ''}</span></div>${rec(mine)}${s.source.owner.id === S.me && s.source.x.published === true ? `<button type="button" class="btn sm lb-share" data-act="openShare" data-kind="result" data-sid="${esc(s.id)}">${I.share} Share</button>` : `<button type="button" class="btn sm lb-share" data-act="pubProto" data-v="Share your finish">${I.share} Share</button>`}</div>`
+      : `<div class="lb-me"><span class="lb-me-av">${avatar(mine.p)}</span><div class="lb-pos"><span class="label">Your night</span></div>${rec(mine)}</div>`)
+    : '<div class="lb-me"><span class="muted">You didn\'t play a counted game in this session.</span></div>';
+  if (!shared) return `<section class="stack" aria-label="Leaderboard">${meCard}<p class="small muted">${pubSignedIn() ? 'The full leaderboard shows once the club shares the results.' : 'Results for this session have not been shared.'}</p></section>`;
+  // D-2026-11-25-04: leaderboards always show the full name and picture, so this table doesn't mask.
+  const row = (g) => { const mineRow = g.rows.some((r) => r.p.id === me); return `<tr${mineRow ? ' class="me" id="lb-me-row" aria-current="true"' : ''}><td class="pos tnum">${g.pos}</td><td><span class="lb-who${g.rows.length > 1 ? ' tied' : ''}"><span class="lb-stack">${g.rows.map((r) => (pubSignedIn() ? `<button type="button" class="lb-face pub-face" ${podOpen(r.p)} aria-label="${esc(r.p.name)}. View profile">${avatar(r.p)}</button>` : `<span class="lb-face">${avatar(r.p)}</span>`)).join('')}</span><span>${g.rows.map((r) => esc(r.p.id === me ? `${r.p.name} (you)` : r.p.name)).join(', ')}</span></span></td><td class="n">${g.w}</td><td class="n">${g.l}</td><td class="n">${groupGames(g)}</td></tr>`; };
+  return `<section class="stack" aria-label="Leaderboard">${meCard}
+    <div class="between"><span class="small muted">${st.length} players</span><button class="btn sm" data-act="pubProto" data-v="Share leaderboard">${I.share} Share leaderboard</button></div>
+    ${pubPodium(s)}
+    <div class="card lb-card"><table class="st-table lb-table"><thead><tr><th>#</th><th>Player</th><th class="n">W</th><th class="n">L</th><th class="n">G</th></tr></thead><tbody>${standGroups(st).map(row).join('')}</tbody></table></div>
+    <p class="small muted">Wins first, then fewer losses. Players with the same wins and losses share a position. Counted games only.</p></section>`;
+}
+// Awards (prototype formula, as on the Queue page): MVP is the session's best record; Most Improved a top-half player who beat
+// their recent club sessions. Shown once the club shares the Awards slide.
+function pubAwards(s) {
+  const st = s.standings.filter((r) => r.g >= 2), mvp = st[0] || null;
+  const imp = st.slice(1).filter((r) => r.w > r.l).sort((a, b) => hashStr(`${s.id}-imp-${a.p.name}`) - hashStr(`${s.id}-imp-${b.p.name}`))[0] || null;
+  const prior = imp ? 5 + (hashStr(imp.p.name) % 6) : 0;
+  const card = (r, label, why, tone) => { const p = r.p, name = pubNameText(p); return `<article class="aw-card${tone ? ` aw-${tone}` : ''}"><span class="aw-pill">${tone === 'mvp' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ''}${label}</span>${tone === 'mvp' ? `<div class="aw-fx">${(setTimeout(ppFireStart), '')}<canvas class="pp-fire aw-fire" width="36" height="34" data-heat="26" aria-hidden="true"></canvas>${pubFace(p, 'aw-face', name, pubAvatarOf(p))}</div>` : pubFace(p, 'aw-face', name, pubAvatarOf(p))}<div class="aw-txt"><b class="aw-name">${esc(name)}</b><span class="aw-stand"><b>#${r.pos}</b> of ${s.standings.length} · <b>${r.w}</b> won · ${r.l} lost</span><span class="small muted">${why}</span></div><button type="button" class="btn sm aw-share" data-act="pubProto" data-v="Share ${esc(label)}" aria-label="Share ${esc(label)}: ${esc(name)}">${I.share} Share</button></article>`; };
+  const cards = s.published.slides.includes(1) ? [mvp ? card(mvp, 'MVP', 'Won more than expected for their level, partners and opponents.', 'mvp') : '', imp ? card(imp, 'Most Improved', `Played above their last ${prior} sessions at this club.`, 'imp') : ''].filter(Boolean) : [];
+  if (!cards.length) return '';
+  return `<section class="stack aw-sec" aria-label="Awards"><div class="between"><h2>Awards</h2><button type="button" class="btn sm" data-act="pubProto" data-v="Share awards">${I.share} Share awards</button></div><div class="aw-grid">${cards.join('')}</div>
+    <p class="small muted">Prototype formula. ROTRA hasn't settled the award maths yet.</p></section>`;
+}
+// D-2026-11-09-04: "Updated 7:42 PM · Refresh". Only data refreshes; at most once every 10 seconds.
+function refreshBar() {
+  const at = S.ui.pubRefreshedAt || S.ui.pubOpenedAt || Date.now(), wait = S.ui.pubRefreshedAt && Date.now() - S.ui.pubRefreshedAt < 10000;
+  return `<div class="between small muted pub-refresh" aria-live="polite"><span>Updated ${fmtTime(at)}</span><button class="btn xs" data-act="pubRefresh" ${wait ? 'disabled title="Refresh again in a few seconds" aria-label="Refresh. Refresh again in a few seconds"' : ''}>Refresh</button></div>`;
+}
+const pubSide = (ids, team, s) => `<div class="side n${Math.min(ids.length, 5)}" style="--rows:${ids.length <= 2 ? ids.length : ids.length <= 4 ? 2 : 3}" role="group" aria-label="Team ${team}">${ids.map((p) => pubFace(p, `pf ${pubLvP(s, p)}`, `${p.id === S.me ? 'You' : pubNameText(p)}, Team ${team}`, `<span class="pf-face">${pubAvatarOf(p)}</span><span class="pf-n">${esc(p.id === S.me ? 'You' : pubNameText(p).split(' ')[0])}</span>`)).join('')}</div>`;
+// D-2026-11-09-04: Courts now, inside Details. Names per D-02, "Started 7:31 PM", no score and no running time.
+function courtsNow(s) {
+  const cards = s.courts.map((label) => {
+    const m = s.live.onCourt.find((x) => x.court === label);
+    if (!m) return `<div class="court"><div class="ct"><h3>${esc(label)}</h3>${chip('Free')}</div><div class="pitch empty" role="img" aria-label="${esc(label)} is free">${sesCourtSVG(1)}<span class="free-lbl">Free</span></div></div>`;
+    const playing = m.status !== 'oncourt';
+    return `<div class="court ${playing ? 'busy' : 'oncourt'}"><div class="ct"><h3>${esc(label)}</h3>${playing ? chip('Playing', 'ok') : chip('Getting ready')}</div>
+      <div class="pitch" role="img" aria-label="${esc(`Team A ${m.teamA.map(pubNameText).join(', ')} versus Team B ${m.teamB.map(pubNameText).join(', ')}`)}">${sesCourtSVG(1)}<div class="sides">${pubSide(m.teamA, 'A', s)}${pubSide(m.teamB, 'B', s)}</div></div>
+      <p class="small muted">${m.startedAt ? `Started ${fmtTime(m.startedAt)}` : 'Waiting to start'}</p></div>`;
+  }).join('');
+  return `<section class="stack" aria-label="Courts now"><h2>Courts now</h2><div class="courts">${cards}</div></section>`;
+}
+function pubQueue(s) {
+  const q = s.live.queue;
+  const tile = (m, i) => `<article class="qtile pq pq-row pqc${i === 0 ? ' next' : ''}" aria-label="Queue position ${i + 1}${i === 0 ? ', next match' : ''}"><div class="qt-head"><span class="qt-pos">#${i + 1}</span>${i === 0 ? chip('Next', 'warn') : ''}</div>${[m.teamA, m.teamB].map((ids) => `<div class="pq-team">${ids.map((p) => pubFace(p, `qf ${pubLvP(s, p)}`, pubNameText(p), pubAvatarOf(p))).join('')}</div>`).join('<div class="vs">VS</div>')}<button type="button" class="btn xs ghost icon-btn pq-eye" data-act="pubQueueMatch" data-sid="${esc(s.id)}" data-mid="${esc(m.id)}" data-pos="${i + 1}" aria-label="View queue match #${i + 1}" title="View match"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></article>`;
+  if (!q.length) return '<p>No matches queued yet.</p>';
+  return `<div class="pq-first">${tile(q[0], 0)}</div>${q.length > 1 ? `<div class="pq-scroll" tabindex="0" role="region" aria-label="Rest of the queue, #2 onward, scrolls"><div class="pq-grid">${q.slice(1).map((m, i) => tile(m, i + 1)).join('')}</div></div>` : ''}`;
+}
+function skillMix(rows, cap) {
+  const n = (g) => rows.filter((r) => sesBand(r.level) === g).length;
+  const items = ['beginner', 'intermediate', 'advanced', 'none'].map((k) => [k, BAND_LABEL[k], n(k)]).filter(([, , c]) => c > 0);
+  const total = items.reduce((t, [, , c]) => t + c, 0), open = cap ? cap - total : 0;
+  if (!total) return '<div class="skill-mix"><div class="sm-head"><b>Skill mix</b><span>No players yet</span></div><div class="sm-bar empty"></div></div>';
+  const tip = (l, c) => (l === 'No level' ? `${c} with no level` : `${l}: ${c} player${c === 1 ? '' : 's'}`);
+  return `<div class="skill-mix"><div class="sm-head"><b>Skill mix</b></div>
+    <div class="sm-bar" role="group" aria-label="Skill mix">${items.map(([k, l, c]) => `<i class="sm-${k}" style="flex-grow:${c}" tabindex="0" role="img" data-tip="${tip(l, c)}" aria-label="${tip(l, c)}"></i>`).join('')}${open > 0 ? `<i class="sm-open" style="flex-grow:${open}" tabindex="0" role="img" data-tip="${open} open slot${open === 1 ? '' : 's'}" aria-label="${open} open slot${open === 1 ? '' : 's'}"></i>` : ''}</div></div>`;
+}
+const pubReqOf = (s) => (S.ui.pubReq || {})[`${S.me || 'visitor'}:${s.id}`] || null;
+function joinCard(s) {
+  if (s.status !== 'prepared' && s.status !== 'active') return '';
+  const v = pubViewer(), open = sesOpen(s);
+  const slots = s.status === 'active' ? '<span class="jc-open">Additional players can be admitted</span>' : open ? `<span class="jc-open"><b class="tnum">${open}</b> slot${open === 1 ? '' : 's'} left</span>` : '<span class="jc-open full">All slots taken</span>';
+  // D-2026-11-09-02: a signed-in ROTRA player joins with one tap; the request carries their account. One open request per account.
+  if (v) {
+    if (s.roster.some((r) => r.p.id === v.id)) return '';
+    const wl = s.waitlist.findIndex((w) => w.p.id === v.id), req = pubReqOf(s);
+    if (wl >= 0) return `<section class="card stack join-card">${notice('ok', `<b>Confirmed · waitlist #${wl + 1}</b><br>You're on the waitlist. ${open > 0 ? `${open} slot${open === 1 ? ' is' : 's are'} open. Ask to join from the waitlist and the Queue Master confirms it.` : 'Ask the Queue Master about a slot.'}`)}${open > 0 ? '<button class="btn primary jc-btn" data-act="pubProto" data-v="Join from waitlist">Join from waitlist</button>' : ''}</section>`;
+    // Owner comment, November 11, 2026: no join requests once the session has started; the Queue Master adds late players at the venue.
+    if (s.status === 'active') return '<section class="card join-card"><p class="small muted">The session has started, so online join requests are closed. Ask the Queue Master at the venue to add you.</p></section>';
+    if (req === 'pending') return `<section class="card stack join-card">${notice('warn', `<b>Request sent</b><br>Thanks, ${esc(v.name)}. ${open ? '' : 'You asked to be waitlisted. '}The Queue Master confirms every request, usually at the venue. Your ${open ? 'slot' : 'place'} isn't held until they do.`)}<button class="btn jc-btn" data-act="pubCancelReq" data-sid="${esc(s.id)}">Cancel request</button></section>`;
+    if (s.acceptReq === false) return '<section class="card join-card"><p class="small muted">This session isn\'t taking requests online. Contact the Queue Master to play.</p></section>';
+    return `<section class="card stack join-card"><div class="jc-top"><h2>Want to play?</h2>${slots}</div>
+    ${s.roster.length ? skillMix(s.roster, sesCap(s)) : ''}
+    <p class="small muted">${open ? '' : 'Confirmed players join the waitlist. '}One tap sends your request and the Queue Master confirms it.</p>
+    <button class="btn primary jc-btn" data-act="pubSendReq" data-sid="${esc(s.id)}">Request to join as ${esc(v.name)}</button></section>`;
+  }
+  if (s.status === 'active') return '<section class="card join-card"><p class="small muted">The session has started, so online join requests are closed. Ask the Queue Master at the venue to add you.</p></section>';
+  if (s.acceptReq === false) return '<section class="card join-card"><p class="small muted">This session isn\'t taking requests online. Contact the Queue Master to play.</p></section>';
+  return `<section class="card stack join-card"><div class="jc-top"><h2>Want to play?</h2>${slots}</div>
+    ${s.roster.length ? skillMix(s.roster, sesCap(s)) : ''}
+    <p class="small muted">${open ? '' : 'Confirmed guests join the waitlist. '}Send a quick request and the Queue Master confirms it.</p>
+    <button class="btn primary jc-btn" data-act="pubOpenJoin" data-sid="${esc(s.id)}">Request to join</button></section>`;
+}
+// D-2026-11-09-03/04/05/08: the My night card for a signed-in player confirmed in the session (or waitlisted).
+function myNight(s) {
+  const v = pubViewer(); if (!v) return '';
+  const r = s.roster.find((x) => x.p.id === v.id), wi = s.waitlist.findIndex((x) => x.p.id === v.id);
+  if (!r && wi < 0) return '';
+  // Owner request, November 9, 2026: players can invite only until the session starts.
+  const invite = s.acceptReq !== false && s.status === 'prepared' ? '<button class="btn" data-act="pubProto" data-v="Invite">Invite</button>' : '';
+  if (!r) return `<section class="card stack"><span class="label">My night</span><p>Waitlist #${wi + 1} · you get a slot if one opens</p>${invite ? `<div class="row acts">${invite}</div>` : ''}</section>`;
+  const st = s.status === 'finalized' ? s.standings.find((x) => x.p.id === v.id) || { w: 0, l: 0, g: 0 } : s.my && s.status === 'active' ? s.my : { w: 0, l: 0, g: 0 };
+  const g = st.g, lines = [], acts = [], key = `${v.id}:${s.id}`;
+  let hl = false, stats = '';
+  // Owner request, November 9, 2026: games played and Won / Lost as big numbers, with a progress bar toward the minimum.
+  const statBlock = (min) => {
+    const pct = min > 0 ? Math.min(100, Math.round((g / min) * 100)) : 0, done = min > 0 && g >= min;
+    return `<div class="mn-stats" role="group" aria-label="Your night so far"><div class="mn-games"><div class="mn-big"><b class="tnum">${g}</b><span>game${g === 1 ? '' : 's'} played${min > 0 ? ` · minimum ${min}` : ''}</span></div>${min > 0 ? `<div class="mn-bar${done ? ' done' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${min}" aria-valuenow="${Math.min(g, min)}" aria-label="Games toward the minimum"><i style="width:${pct}%"></i></div>${done ? '<span class="small mn-ok">Minimum reached</span>' : `<span class="small muted">${min - g} more to reach the minimum</span>`}` : ''}</div>
+      <div class="mn-wl"><div class="mn-w"><b class="tnum">${st.w}</b><span>Won</span></div><div class="mn-l"><b class="tnum">${st.l}</b><span>Lost</span></div></div></div>`;
+  };
+  let inMatch = false;
+  if (s.status === 'prepared') {
+    lines.push(`Confirmed · starts ${fmtSesDate(s.start)}, ${fmtTime(s.start)}`);
+    if ((S.ui.pubCant || {})[key]) lines.push('Told the QM you can\'t make it');
+    else acts.push(`<button class="btn" data-act="pubCantMakeIt" data-sid="${esc(s.id)}">I can't make it</button>`);
+    acts.push('<button class="btn" data-act="pubProto" data-v="Transfer my slot">Transfer my slot</button>');
+  } else if (s.status === 'finalized') {
+    lines.push('Session finished'); stats = statBlock(0);
+  } else {
+    const has = (ids) => ids.some((p) => p.id === v.id), inM = (mm) => has(mm.teamA) || has(mm.teamB);
+    const a = s.live.onCourt.find(inM), qi = s.live.queue.findIndex(inM), m = a || s.live.queue[qi];
+    const withVs = (mm) => { const mine = has(mm.teamA) ? mm.teamA : mm.teamB, opp = mine === mm.teamA ? mm.teamB : mm.teamA; const partners = mine.filter((p) => p.id !== v.id).map(pubNameText); return `${partners.length ? `with ${partners.join(', ')} ` : ''}vs ${opp.map(pubNameText).join(', ')}`; };
+    stats = statBlock(s.minimum); inMatch = !!m;
+    if (a) { hl = true; lines.push(`You're on ${a.court} · ${withVs(a)}`); }
+    else if (m) lines.push(`In queue #${qi + 1} · ${withVs(m)}`);
+    else lines.push('Not in a queued match');
+    acts.push('<button class="btn primary" data-act="pubProto" data-v="Request a match">Request a match</button>');
+    acts.push('<button class="btn" data-act="pubProto" data-v="I\'m leaving">I\'m leaving</button>');
+  }
+  // Owner comment, November 11, 2026: no "Move me to the waitlist" while you're in a match (on court, playing or queued).
+  if (s.status !== 'finalized' && !inMatch) acts.push('<button class="btn" data-act="pubProto" data-v="Move me to the waitlist">Move me to the waitlist</button>');
+  if (invite) acts.push(invite);
+  return `<section class="card stack${hl ? ' hl' : ''}" aria-label="My night"><span class="label">My night</span>${stats}${lines.map((t) => `<p>${t}</p>`).join('')}${acts.length ? `<div class="row acts">${acts.join('')}</div>` : ''}</section>`;
+}
+// Session page account bar (owner request, November 10, 2026): who is signed in, Log in or Sign out. Replaces the Player top bar here.
+const I_DOWN = svg('<path d="m6 9 6 6 6-6"/>', 16, 2.4), I_OUT = svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 18);
+function pubTopBar() {
+  const v = S.me && S.accounts[S.me], open = !!S.ui.pubMenu;
+  const account = v
+    ? `<div class="cmenu"><button class="acct" data-act="pubMenu" aria-haspopup="menu" aria-expanded="${open}" aria-label="Signed in as ${esc(v.name)}. Account menu">${avatar(v)}<span class="acct-name">${esc(v.nick || v.name.split(' ')[0])}</span>${I_DOWN}</button>${open ? `<div class="cmenu-list acct-menu" role="menu" aria-label="Account">
+      <div class="acct-head">${avatar(v)}<div class="acct-head-text"><b>${esc(v.name)}</b>${v.rtr ? `<span>${esc(v.rtr)}</span>` : ''}</div></div>
+      <div class="acct-sep" role="separator"></div>
+      <button role="menuitem" data-act="pubMyProfile">${NI.user}<span class="grow">My ROTRA profile</span></button>
+      <button role="menuitem" class="danger" data-act="pubSignOut">${I_OUT}<span class="grow">Sign out</span></button>
+    </div>` : ''}</div>`
+    : '<button class="btn sm" data-act="pubLogIn" aria-label="Log in with ROTRA Player">Log in</button>';
+  return `<header class="top"><div class="top-in">
+    <div class="brand" aria-label="ROTRA">${rotraLogo('full', 'brand-logo')}</div>
+    <div class="grow"></div>
+    <button class="btn xs ghost icon-btn" data-act="toggleTheme" aria-label="Switch to ${isDark() ? 'light' : 'dark'} mode" title="${isDark() ? 'Light' : 'Dark'} mode">${isDark() ? I.sun : I.moon}</button>
+    <button class="btn xs" data-act="openDemo">Prototype</button>
+    ${account}
+  </div></header>`;
+}
+// Where the page's back button goes: the page the Session page button or session link was on.
+const sesFromLabel = () => {
+  if (S.screen === 'match') return 'Game';
+  if (S.screen === 'home') return 'Home';
+  if (S.screen === 'club') return CLUB_DIR[S.viewId] ? CLUB_DIR[S.viewId].name : 'Club';
+  if (S.screen === 'history' && S.viewId === S.me) return 'Your games';
+  return matchFromLabel();
+};
+function openSessionPage(slug) {
+  if (!slug) return;
+  if (S.screen !== 'session') S.ui.sesFrom = { to: S.screen, id: S.viewId, label: sesFromLabel() };
+  S.ui.pubTab = 'auto'; S.ui.pubHistTab = 'mine'; S.ui.pubMenu = false; S.ui.pubOpenedAt = Date.now(); S.ui.pubRefreshedAt = null;
+  go('session', slug);
+}
+// ---------- Q-PUBLIC (ported view) ----------
+function viewSessionPage() {
+  S.ui.fullscreen = true;
+  const s = pubSession(S.viewId), from = S.ui.sesFrom, back = `<div class="pub-back">${backBtn('sesBack', from ? from.label : (S.me ? 'Home' : 'Leaderboard'))}</div>`;
+  if (!s || s.gone) return `${pubTopBar()}<main class="wrap pub-page pub-one">${back}<div class="page-head"><h1>${s ? 'Session page no longer available' : 'Session not found'}</h1></div>
+    ${notice('', s ? `The club's page for <b>${esc(s.title)}</b> (${fmtSesDate(s.start)}) is no longer available. The games stay in each player's history.` : `No session has the link <span class="mono">${esc(sesLink(S.viewId || ''))}</span>. Check the link and try again.`)}</main>`;
+  const pub = s.published, lbShared = s.status === 'finalized' && !!pub && pub.slides.includes(0);
+  // A finished session whose results are shared opens on its Leaderboard; anything else opens on Details.
+  const tab = S.ui.pubTab === 'auto' || !S.ui.pubTab || (S.ui.pubTab === 'leaderboard' && !lbShared) ? (lbShared ? 'leaderboard' : 'details') : S.ui.pubTab;
+  const fullRoster = pubSignedIn();
+  const side = s.status === 'cancelled' ? `<section class="card stack join-card">${notice('warn', '<b>This session is cancelled.</b>')}</section>` : joinCard(s);
+  const night = s.status === 'cancelled' ? '' : myNight(s);
+  const details = () => {
+    // Owner artifact comment, November 19, 2026: When and Where lead as two cards; the rest are fact tiles (label, value, one muted line).
+    const tile = (l, v, sub) => `<div class="pf-tile"><span class="pf-l">${l}</span><b>${v}</b>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>`;
+    return `<section class="stack pub-details">
+      <div class="pf-lead"><div class="card pf-big"><span class="pf-l">When</span><b>${fmtSesDate(s.start)}</b><span>${fmtSesRange(s.start, s.end)} · ${fmtSesDur(s.start, s.end)}</span></div>
+        <div class="card pf-big"><span class="pf-l">Where</span><b>${esc(s.venue)}</b>${s.address ? `<span class="muted">${esc(s.address)}</span>` : ''}</div></div>
+      <div class="pf-grid">
+        ${tile('Courts', `${s.courts.length} court${s.courts.length === 1 ? '' : 's'}`, s.courts.map(esc).join(', '))}
+        ${tile('Formats', s.formats)}
+        ${tile('Mode', SES_MODES[s.mode].label, SES_MODES[s.mode].text)}
+        ${tile('Levels', 'All levels', '')}
+        ${tile('Scoring', SES_SCORING[s.scoring].label, SES_SCORING[s.scoring].text)}
+        ${tile('Minimum', `${s.minimum} games`, 'per player')}
+        ${tile('Payment', s.due ? peso(s.due) : 'Free', s.due ? 'per player · paid at the venue' : '')}
+        ${s.ranked ? '' : tile('Rankings', 'Not ranked', "Wins here don't count toward the ROTRA leaderboards or win rate.")}
+      </div>
+      ${s.notes ? `<div class="card stack tight"><span class="pf-l">Notes</span><p style="margin:0">${esc(s.notes)}</p></div>` : ''}
+      <p class="small muted">Slots are confirmed by the Queue Master.</p></section>`;
+  };
+  const participants = () => `<section class="stack">${pubHostsHtml(s)}${fullRoster && s.roster.length ? '<p class="small muted">Tap a player to see their profile and stats.</p>' : ''}${s.roster.length ? `<div class="${fullRoster ? '' : 'pub-cap'}"><div class="pgrid pub">${s.roster.map((r) => pubTile(r.p, `pcard pub lv-${sesBand(r.level)}`, r.level != null ? `title="${esc(lvLabel(r.level))}"` : '', `${pubAvatarOf(r.p)}<div style="min-width:0">${pubNameHtml(r.p)}</div>`)).join('')}${s.status === 'finalized' ? '' : Array.from({ length: sesOpen(s) }, () => '<div class="pcard pub empty" aria-hidden="true"><span class="avatar"></span><div><b>Open</b></div></div>').join('')}</div>${!fullRoster && s.roster.length > 9 ? `<div class="pub-more ${s.roster.length > 12 ? 'more-d' : ''}"><span class="pm-count">${s.roster.length} players are in</span>${s.acceptReq === false || !['prepared', 'active'].includes(s.status) ? '<span class="pm-text">Full roster is for confirmed participants.</span>' : `<span class="small muted">Full roster is for confirmed participants.</span><button class="btn primary pm-btn" data-act="pubOpenJoin" data-sid="${esc(s.id)}">${I.lock} Join to see the full roster</button>`}</div>` : ''}</div>` : '<div class="card empty">Players have not been added yet.</div>'}${s.waitlist.length ? `<h3>Waitlist · ${s.waitlist.length}</h3><div class="pgrid pub wl">${s.waitlist.map((w, i) => pubTile(w.p, `pcard pub lv-${sesBand(w.level)}`, w.level != null ? `title="${esc(lvLabel(w.level))}"` : '', `<span class="wl-av">${pubAvatarOf(w.p)}<i class="wl-n" aria-hidden="true">${i + 1}</i></span><div style="min-width:0"><span class="sr-only">Waitlist number ${i + 1}: </span>${pubNameHtml(w.p)}</div>`)).join('')}</div><p class="small muted">Waitlisted players get a slot if one opens, in this order. Ask the Queue Master.</p>` : ''}</section>`;
+  return `${pubTopBar()}<main class="wrap pub-page${side ? ' pub-two' : ' pub-one'}">
+    ${back}
+    <section class="pub-hero">
+      <span class="pub-date">${fmtSesDate(s.start)} · ${fmtSesRange(s.start, s.end)}</span>
+      <h1>${esc(s.title)}</h1>
+      <div class="li" style="padding:0"><button type="button" class="club-open" data-act="openClubCard" data-id="${esc(s.clubId)}" aria-label="${esc(s.club)}, organizer. View club profile">${avatar({ name: s.club })}<span class="main"><b>${esc(s.club)}</b><span class="small muted">Organizer</span></span></button>${s.status === 'active' ? chip('Happening now', 'ok') : s.status === 'finalized' ? chip('Finished') : s.status === 'cancelled' ? chip('Cancelled') : ''}</div>
+    </section>
+    ${refreshBar()}
+    ${side ? `<aside class="pub-side">${side}</aside>` : ''}<div class="pub-main">${night}
+    <div class="tabs" role="tablist" style="display:flex">${[['details', 'Details'], ['participants', `Participants · ${s.roster.length}`], ...(lbShared ? [['leaderboard', 'Leaderboard']] : [])].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-act="pubTab" data-k="${k}">${l}</button>`).join('')}</div>
+    ${tab === 'details' ? details() : tab === 'leaderboard' && lbShared ? pubLeaderboard(s) : tab === 'leaderboard' ? '' : participants()}
+    ${tab === 'details' && pubSignedIn() && s.status === 'active' ? courtsNow(s) : ''}
+    ${tab === 'details' && s.status === 'finalized' ? pubHistory(s) : ''}${tab === 'details' && s.status !== 'finalized' ? `<section class="stack" aria-label="Queue"><h2>Queue</h2>${pubSignedIn() ? (s.status === 'active' ? `<p class="small muted">Read-only · Last synced queue</p>${pubQueue(s)}` : '<p class="small muted">Read-only · Last synced queue</p><p>No matches queued yet.</p>') : '<p class="small muted">Log in with ROTRA Player to see the queue.</p>'}</section>` : ''}
+    ${s.status === 'finalized' && tab === 'details' ? (pub ? pubAwards(s) : '<section class="card empty">Results for this session have not been shared.</section>') : ''}
+    <p class="small muted pub-proto">Prototype · the public session page (D-2026-11-28-01), opened in the same tab from ROTRA Players. Sample data from this prototype.</p>
+  </div></main>`;
+}
+// Podium place dialog (a shared place on the podium) and the queue match dialog (the eye on a queue tile).
+const SHEETS_PUB = {
+  pubPlace(sh) {
+    const s = pubSession(sh.sid), g = s && standGroups(s.standings).find((x) => x.pos === +sh.pos), place = `${POD_SHORT[+sh.pos - 1] || `#${sh.pos}`} place`;
+    if (!g) return sheetWrap(place, '<div class="empty">No one is in this place now.</div>', '<button class="btn" data-act="closeSheet" data-autofocus>Close</button>');
+    const row = (r) => { const tap = podOpen(r.p), tag = tap ? 'button' : 'div'; return `<${tag} ${tap ? `type="button" ${tap}` : ''} class="pod-row">${avatar(r.p)}<span style="min-width:0"><b>${esc(r.p.name)}</b></span><span class="small muted">${r.w} W · ${r.l} L · ${r.g} games</span></${tag}>`; };
+    return sheetWrap(`${place} · ${g.rows.length} players`, `<p class="small muted">Same wins and losses: ${g.w} W and ${g.l} L each.</p><div class="pod-list">${g.rows.map(row).join('')}</div>`, '<button class="btn" data-act="closeSheet" data-autofocus>Close</button>');
+  },
+  pubJoin(sh) {
+    const s = pubSession(sh.sid);
+    return sheetWrap('Request to join', `<p>Log in with ROTRA Player and your request carries your account, so the Queue Master knows who you are. New to ROTRA? Register first; you come back here signed in.</p>${s ? `<p class="small muted">${esc(s.title)} · ${fmtSesDate(s.start)}, ${fmtSesRange(s.start, s.end)} · ${esc(s.club)}</p>` : ''}`,
+      `<button class="btn" data-act="closeSheet">Cancel</button><button class="btn" data-act="pubRegister" data-sid="${esc(sh.sid)}">Register</button><button class="btn primary" data-act="pubLogIn" data-autofocus>Log in</button>`);
+  },
+  pubQueueMatch(sh) {
+    const s = pubSession(sh.sid), m = s && s.live && s.live.queue.find((x) => x.id === sh.mid);
+    if (!m) return sheetWrap('Queue match', '<div class="empty">This match is no longer in the queue.</div>', '<button class="btn" data-act="closeSheet" data-autofocus>Close</button>');
+    const names = (ids) => ids.map((p) => (p.id === S.me ? 'You' : pubNameText(p))).join(' and ');
+    return sheetWrap(`Queue #${esc(sh.pos)}`, `<div class="pitch pub-qm" role="img" aria-label="${esc(`${names(m.teamA)} versus ${names(m.teamB)}`)}">${sesCourtSVG(1)}<div class="sides">${pubSide(m.teamA, 'A', s)}${pubSide(m.teamB, 'B', s)}</div></div>
+      <p class="small muted">${esc(names(m.teamA))} vs ${esc(names(m.teamB))} · read-only. The Queue Master may change the queue before this match starts.</p>`, '<button class="btn" data-act="closeSheet" data-autofocus>Close</button>');
+  },
+};
+const ACT_PUB = {
+  sessionPage: (el) => openSessionPage(el.dataset.sid || el.dataset.slug),
+  sesBack: () => { const f = S.ui.sesFrom; S.ui.sesFrom = null; S.ui.pubMenu = false; if (f && f.to !== 'session') go(f.to, f.id); else go(S.me ? 'home' : 'board'); },
+  pubTab: (el) => { S.ui.pubTab = el.dataset.k; render(); },
+  pubHistTab: (el) => { S.ui.pubHistTab = el.dataset.k; render(); },
+  pubRefresh: () => { if (S.ui.pubRefreshedAt && Date.now() - S.ui.pubRefreshedAt < 10000) return; S.ui.pubRefreshedAt = Date.now(); render(); setTimeout(() => { if (S.screen === 'session') render(); }, 10100); },
+  pubMenu: () => { S.ui.pubMenu = !S.ui.pubMenu; render(); },
+  pubLogIn: () => { S.ui.pubMenu = false; S.ui.after = { to: 'session', id: S.viewId }; S.ui.sheet = null; go('login'); },
+  pubRegister: (el) => { S.ui.sheet = null; const s = pubSession(el.dataset.sid); setRegCtx(s ? s.clubId : null, s && SESSION_DIR[s.id] ? s.id : null, null); go('register'); },
+  pubSignOut: () => { S.ui.pubMenu = false; S.me = null; render(); toast('Signed out'); },
+  pubMyProfile: () => { S.ui.pubMenu = false; go('profile', S.me); },
+  pubOpenJoin: (el) => { S.ui.sheet = { type: 'pubJoin', sid: el.dataset.sid }; render(); },
+  pubSendReq: (el) => { S.ui.pubReq = { ...(S.ui.pubReq || {}), [`${S.me}:${el.dataset.sid}`]: 'pending' }; render(); toast('Request sent'); },
+  pubCancelReq: (el) => { const r = { ...(S.ui.pubReq || {}) }; delete r[`${S.me}:${el.dataset.sid}`]; S.ui.pubReq = r; render(); toast('Request cancelled'); },
+  pubCantMakeIt: (el) => { S.ui.pubCant = { ...(S.ui.pubCant || {}), [`${S.me}:${el.dataset.sid}`]: true }; render(); toast('The Queue Master knows you can\'t make it'); },
+  pubQueueMatch: (el) => { S.ui.sheet = { type: 'pubQueueMatch', sid: el.dataset.sid, mid: el.dataset.mid, pos: el.dataset.pos }; render(); },
+  openPubPlace: (el) => { S.ui.sheet = { type: 'pubPlace', sid: el.dataset.sid, pos: el.dataset.pos }; render(); },
+  lbJumpMe: () => { const row = document.getElementById('lb-me-row'); if (row) row.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); },
+  pubProto: (el) => toast(`Prototype: ${el.dataset.v} works as on the Queue prototype's session page`),
+};
+// Close the account menu on a tap outside it.
+document.addEventListener('click', (ev) => { if (S.ui.pubMenu && !ev.target.closest('.cmenu')) { S.ui.pubMenu = false; render(); } });
+
+// ---------- Top bar ----------
+// Signed in: Leaderboard · My profile · Settings (owner, November 28, 2026: the Play / Ready / Next up session slot is
+// removed from the top bar and the dock). Visitors keep Leaderboard · Sign in.
 function navItems(dock) {
   const me = S.me && S.accounts[S.me];
   const mine = me && ((['profile', 'rank', 'history', 'sessions'].includes(S.screen) && S.viewId === S.me) || ['edit', 'id', 'account', 'verify'].includes(S.screen));
   const ic = (k) => (dock ? NI[k] : '');
   const lbl = (t) => (dock ? `<span>${t}</span>` : t);
-  const ses = me ? navSession() : null;
-  const sesTitle = ses && SESSION_DIR[ses.slug] ? SESSION_DIR[ses.slug].title : '';
   return [
     `<button data-act="go" data-to="board" ${S.screen === 'board' ? 'aria-current="page"' : ''}>${ic('trophy')}${lbl('Leaderboard')}</button>`,
-    ses ? (() => { const inner = lbl(ses.label);
-      return `<a class="nav-ses${dock ? ` px${ses.live ? ' live' : ''}` : ''}" href="/queue/s/${encodeURIComponent(ses.slug)}" aria-label="${ses.full}: ${esc(sesTitle)}">${dock ? `<span class="px-face">${inner}</span>` : inner}</a>`; })() : '',
     me ? `<button data-act="openProfile" data-id="${me.id}" ${mine ? 'aria-current="page"' : ''}>${ic('user')}${lbl('My profile')}</button>` : `<button data-act="go" data-to="login" ${['login', 'forgot', 'reset'].includes(S.screen) ? 'aria-current="page"' : ''}>${ic('user')}${lbl('Sign in')}</button>`,
-    // Owner artifact comment, November 26, 2026: "remove settings if there is an active session and if the upcoming session is
-    // within the day". Settings stays reachable from the Your account card on My profile.
-    me && !(ses && (ses.live || ses.today)) ? `<button data-act="go" data-to="settings" ${S.screen === 'settings' ? 'aria-current="page"' : ''}>${ic('gear')}${lbl('Settings')}</button>` : '',
+    // Owner artifact comment, November 28, 2026: "please remove the Play and Next buttons here". The session slot is gone from
+    // the top bar and the dock, so Settings always shows for a signed-in player (it was hidden while the slot read Play or Ready).
+    me ? `<button data-act="go" data-to="settings" ${S.screen === 'settings' ? 'aria-current="page"' : ''}>${ic('gear')}${lbl('Settings')}</button>` : '',
   ].join('');
 }
 function topBar() {
@@ -2444,14 +3201,18 @@ function viewProfile() {
     <aside class="side stack">
       <section class="card hero p-hero">
         <div class="hero-top"><div class="hero-banner bn-${esc(bannerOf(p))}" aria-hidden="true"></div>${own ? `<button type="button" class="bn-cam" data-act="openBanner" aria-label="Change banner" title="Change banner">${I.edit}</button>` : ''}</div>
-        <div class="who">${own ? `<span class="av-edit">${avatar(p, 'xxl', true)}<button type="button" class="av-cam" data-act="openAvatar" aria-label="Change profile picture" title="Change profile picture">${I.edit}</button></span>` : avatar(p, 'xxl', true)}<div style="min-width:0" class="stack tight p-name"><h1>${esc(p.nick || p.name)}</h1>${p.nick ? `<p class="muted">${esc(p.name)}</p>` : ''}${own ? `<div class="row">${chip('This is you', 'ok')}<button type="button" class="chip-btn" data-act="goVerify" style="background:none;border:0;padding:0;cursor:pointer">${verifyChip(S.accounts[S.me])}</button></div>` : `<div class="row">${isUnclaimed(p) ? unclaimedChip() : publicVerifyChip(p)}</div>`}</div></div>
+        <div class="who">${own ? `<span class="av-edit">${avatar(p, 'xxl', true)}<button type="button" class="av-cam" data-act="openAvatar" aria-label="Change profile picture" title="Change profile picture">${I.edit}</button></span>` : avatar(p, 'xxl', true)}<div style="min-width:0" class="stack tight p-name"><h1 class="p-h1">${esc(p.nick || p.name)}${genderIcon(p)}</h1>${p.nick ? `<p class="muted">${esc(p.name)}</p>` : ''}${own ? `<div class="row">${chip('This is you', 'ok')}${posChip(p)}<button type="button" class="chip-btn" data-act="goVerify" style="background:none;border:0;padding:0;cursor:pointer">${verifyChip(S.accounts[S.me])}</button></div>` : `<div class="row">${isUnclaimed(p) ? unclaimedChip() : publicVerifyChip(p)}${posChip(p)}</div>`}</div></div>
         ${isUnclaimed(p) && !own ? heroFacts(p, pos) : ''}
         <div class="stack tight"><span class="label">Player ID</span>
           <div class="rtr-line"><code id="rtr-${p.id}">${esc(p.rtr)}</code><button class="btn xs" data-act="copyId" data-id="${p.id}" aria-label="Copy player ID">${I.copy} Copy</button></div>
           <span class="hint">Shows the city and date this profile was first created. It isn't where ${own ? 'you live or which club you play for' : 'this player lives or which club they play for'}.</span></div>
+        ${/* Owner artifact comment, November 28, 2026: "there should be socials section here, it should just show icons for available
+          social links". Icons only, one per link the player added; the links left About. */ ''}
+        ${links.length ? `<div class="stack tight"><span class="label">Socials</span><div class="soc-row">${links.map(([k, v]) => `<a class="soc" href="${esc(v)}" target="_blank" rel="noopener noreferrer" aria-label="${SOCIAL[k].label}" title="${SOCIAL[k].label}">${SOC_ICON[k]}</a>`).join('')}</div></div>` : ''}
         ${own ? `<div class="acts"><button class="btn sm" data-act="openEdit">${I.edit} Edit profile</button><button class="btn sm" data-act="go" data-to="id">${I.qr} My player ID</button><button class="btn sm" data-act="go" data-to="verify">${NI.shield} Verification</button><button class="btn sm" data-act="openShare" data-kind="profile">${I.share} Share profile</button></div>` : `<div class="acts"><button class="btn sm primary" data-act="openCompare" data-id="${p.id}">${I.versus} Compare with ${S.me ? 'me' : 'my results'}</button><button class="btn sm" data-act="openShare" data-kind="profile" data-pid="${p.id}">${I.share} Share profile</button></div>`}
       </section>
-      ${own ? privatePanel(p) : clubsPanel(p, false)}
+      ${/* Owner artifact comment, November 28, 2026: "There should be a box here called YOUR CLUBS". */ ''}
+      ${own ? clubsPanel(p, true) + privatePanel(p) : clubsPanel(p, false)}
     </aside>
     <div class="stack" style="gap:20px">
       ${!S.online && own ? notice('warn', 'Saved copy. Your rank and games may have changed since this device was last online.') : ''}
@@ -2463,14 +3224,8 @@ function viewProfile() {
       ${weeklyPerf(p, true)}
       ${latestSessionsCard(p)}
       ${recentGamesCard(p)}
-      <section class="card stack"><h2>About</h2>
-        ${p.gender || own ? `<div class="stack tight"><span class="label">Gender</span><p>${p.gender ? GENDER_LABEL[p.gender] : '<span class="muted">Not added</span>'}</p></div>` : ''}
-        <div class="stack tight"><span class="label">Where they play</span><p>${p.courtPos ? esc(courtLabel(p.courtPos)) : `<span class="muted">${own ? 'You haven\'t' : 'This player hasn\'t'} added this yet.</span>`}</p></div>
-        ${(p.skills || []).length + (p.skillsOther || []).length ? `<div class="stack tight"><span class="label">Shots</span><div class="row" style="gap:6px">${[...(p.skills || []).map((k) => (SKILLS.find(([x]) => x === k) || [k, k])[1]), ...(p.skillsOther || [])].map((l) => chip(esc(l))).join('')}</div></div>` : ''}
-        ${favLabel(p) ? `<div class="stack tight"><span class="label">Favorite player</span><p>${esc(favLabel(p))}</p></div>` : ''}
-        <div class="stack tight"><span class="label">Experience</span><p>${expText(p) || '<span class="muted">Not added</span>'}</p>${expText(p) ? '<span class="hint">Self-reported. Clubs may use it for a first assessment; it doesn\'t add rank points.</span>' : ''}</div>
-        ${links.length ? `<div class="stack tight"><span class="label">Links</span><div class="links">${links.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${I.ext}<span>${esc(v.replace(/^https?:\/\/(www\.)?/, ''))}</span><small>${SOCIAL[k].label}</small></a>`).join('')}</div></div>` : ''}
-      </section>
+      ${/* Owner artifact comment, November 28, 2026, on the About card: "remove this". Gender, where they play, shots, favorite
+        player and experience no longer show on the profile; they stay in Edit profile. */ ''}
     </div>
   </div></main>`;
 }
@@ -2519,7 +3274,7 @@ function mySessionsCard() {
   const stat = (m) => (m.status === 'live' ? chip('Happening now', 'ok') : m.status === 'confirmed' ? chip('Confirmed', 'solid') : m.status === 'waitlist' ? chip(`Waitlist #${m.n}`, 'warn') : chip('Requested', 'warn'));
   return `<section class="card stack"><h2>Upcoming sessions</h2>${list.length ? `<div>${list.map((m) => {
     const d = SESSION_DIR[m.slug];
-    return `<a class="srow" href="/queue/s/${encodeURIComponent(m.slug)}"><span class="main"><b>${esc(d.title)}</b><span class="small muted">${fmtDay(-m.day)} · ${m.time} · ${esc(CLUB_DIR[d.club].name)}</span></span>${stat(m)}</a>`;
+    return `<a class="srow" href="${sesLink(m.slug)}" data-act="sessionPage" data-slug="${esc(m.slug)}"><span class="main"><b>${esc(d.title)}</b><span class="small muted">${fmtDay(-m.day)} · ${m.time} · ${esc(CLUB_DIR[d.club].name)}</span></span>${stat(m)}</a>`;
   }).join('')}</div>` : '<div class="empty">No upcoming sessions. Sessions you join from a club\'s session link show here.</div>'}
     ${done.length ? `<span class="label">Finished</span><div>${done.map((s) => `<div class="srow"><span class="main"><b>${esc(s.title)}</b><span class="small muted">${fmtDay(s.ago)} · ${esc(s.club)}</span></span>${s.published ? `<button class="btn xs" data-act="openShare" data-kind="result" data-sid="${s.id}">${I.share} Share result</button>` : '<span class="small muted srow-note">Results not shared yet by the club.</span>'}</div>`).join('')}</div>` : ''}</section>`;
 }
@@ -2533,7 +3288,7 @@ function currentSessionCard() {
   const d = SESSION_DIR[live.slug];
   return `<section class="card hl stack home-now"><div class="between"><h2>Current session</h2>${chip('Happening now', 'ok')}</div>
     <div class="home-now-body"><div class="stack tight" style="min-width:0"><b class="home-now-title">${esc(d.title)}</b><span class="small muted">${fmtDay(-live.day)} · ${live.time} · ${esc(CLUB_DIR[d.club].name)}</span></div>
-    <a class="btn primary" href="/queue/s/${encodeURIComponent(live.slug)}">Open session page</a></div></section>`;
+    <a class="btn primary" href="${sesLink(live.slug)}" data-act="sessionPage" data-slug="${esc(live.slug)}">Open session page</a></div></section>`;
 }
 function viewHome() {
   const p = profileOf(S.me);
@@ -2600,7 +3355,7 @@ function clubMembers(id) {
 // Upcoming (scheduled and live, never cancelled) and done sessions from the last 90 days. `ago` is days back; negative is ahead.
 function clubSessions(id) {
   const up = MY_SESSIONS.filter((m) => SESSION_DIR[m.slug].club === id).map((m) => ({ slug: m.slug, title: SESSION_DIR[m.slug].title, ago: -m.day, time: m.time, live: m.status === 'live', done: false }));
-  const done = MIGS_SESSIONS.filter((x) => x.club === CLUB_DIR[id].name).map((x) => ({ title: x.title, ago: x.ago, time: '', live: false, done: true, gone: !!x.pageGone }));
+  const done = MIGS_SESSIONS.filter((x) => x.club === CLUB_DIR[id].name).map((x) => ({ id: x.id, title: x.title, ago: x.ago, time: '', live: false, done: true, gone: !!x.pageGone }));
   return { up: up.sort((a, b) => b.ago - a.ago), all: [...up, ...done] };
 }
 const monthIdx = (d) => d.getFullYear() * 12 + d.getMonth();
@@ -2629,8 +3384,8 @@ function clubCalendarFull(sessions, off, selT) {
   const inMonth = sessions.filter((x) => monthIdx(dayOf(x.ago)) === idx).sort((a, b) => b.ago - a.ago);
   const dayList = sel ? (byDay[selK] || []) : [];
   const card = (x) => (x.done
-    ? `<div class="cal-card ${kindOf(x)}"><span class="cal-time">${fmtDay(x.ago)}</span><b>${esc(x.title)}</b>${x.gone ? '<span class="small muted">Session page no longer available</span>' : `<button type="button" class="btn xs ghost" data-act="sessionPage" data-title="${esc(x.title)}">Session page ${I.ext}</button>`}${chip('Done')}</div>`
-    : `<a class="cal-card ${kindOf(x)}" href="/queue/s/${encodeURIComponent(x.slug)}"><span class="cal-time">${fmtDay(x.ago)}${x.time ? ` · ${esc(x.time)}` : ''}</span><b>${esc(x.title)}</b>${chip(x.live ? 'Happening now' : 'Scheduled', x.live ? 'ok' : 'warn')}</a>`);
+    ? `<div class="cal-card ${kindOf(x)}"><span class="cal-time">${fmtDay(x.ago)}</span><b>${esc(x.title)}</b>${x.gone ? '<span class="small muted">Session page no longer available</span>' : `<button type="button" class="btn xs ghost" data-act="sessionPage" data-sid="${esc(x.id)}">Session page</button>`}${chip('Done')}</div>`
+    : `<a class="cal-card ${kindOf(x)}" href="${sesLink(x.slug)}" data-act="sessionPage" data-slug="${esc(x.slug)}"><span class="cal-time">${fmtDay(x.ago)}${x.time ? ` · ${esc(x.time)}` : ''}</span><b>${esc(x.title)}</b>${chip(x.live ? 'Happening now' : 'Scheduled', x.live ? 'ok' : 'warn')}</a>`);
   const grid = `<div class="cal-grid2" role="group" aria-label="${esc(title)}">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w) => `<span class="cal-wd2" aria-hidden="true">${w}</span>`).join('')}${cells.join('')}</div>`;
   const legend = '<div class="between small muted"><div class="row" style="gap:12px"><span><i class="cal-key2 live"></i>Happening now</span><span><i class="cal-key2 prep"></i>Scheduled</span><span><i class="cal-key2 done"></i>Done</span></div><span>Tap a date to see its sessions.</span></div>';
   const list = sel ? `<div class="stack tight"><span class="label">${esc(sel.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))}</span>${dayList.length ? dayList.map(card).join('') : '<div class="empty">No sessions this day.</div>'}</div>` : '';
@@ -2671,11 +3426,11 @@ function viewClub() {
     return hid ? `<div class="mcell">${inner}</div>` : `<button type="button" class="mcell" data-act="openProfileCard" data-id="${e.id}" aria-label="${esc(e.name)}, ${lvLabel(e.level)}">${inner}</button>`;
   };
   const sessionRow = (x) => (x.done
-    ? `<div class="urow">${dblk(x.ago)}<span class="main"><b>${esc(x.title)}</b><span class="small muted">${when(x)}</span></span><span class="row">${stat(x)}${x.gone ? '<span class="small muted srow-note">Session page no longer available</span>' : `<button class="btn xs ghost" data-act="sessionPage" data-title="${esc(x.title)}">Session page ${I.ext}</button>`}</span></div>`
-    : `<a class="urow" href="/queue/s/${encodeURIComponent(x.slug)}">${dblk(x.ago)}<span class="main"><b>${esc(x.title)}</b><span class="small muted">${when(x)}</span></span>${stat(x)}</a>`);
+    ? `<div class="urow">${dblk(x.ago)}<span class="main"><b>${esc(x.title)}</b><span class="small muted">${when(x)}</span></span><span class="row">${stat(x)}${x.gone ? '<span class="small muted srow-note">Session page no longer available</span>' : `<button class="btn xs ghost" data-act="sessionPage" data-sid="${esc(x.id)}">Session page</button>`}</span></div>`
+    : `<a class="urow" href="${sesLink(x.slug)}" data-act="sessionPage" data-slug="${esc(x.slug)}">${dblk(x.ago)}<span class="main"><b>${esc(x.title)}</b><span class="small muted">${when(x)}</span></span>${stat(x)}</a>`);
   const nextCard = next ? `<section class="card next-card${next.live ? ' live' : ''}" aria-label="Next session">
       ${dblk(next.ago)}<div class="main"><span class="label">${next.live ? 'Happening now' : 'Next up'}</span><b class="next-title">${esc(next.title)}</b><span class="small muted">${when(next)}${next.live ? ' · courts are running' : ''}</span></div>
-      <a class="btn sm primary" href="/queue/s/${encodeURIComponent(next.slug)}">${next.live ? 'Watch live' : 'Open session page'}</a></section>` : '';
+      <a class="btn sm primary" href="${sesLink(next.slug)}" data-act="sessionPage" data-slug="${esc(next.slug)}">${next.live ? 'Watch live' : 'Open session page'}</a></section>` : '';
   return `<main class="wrap club-page">
     <div class="page-head">${backBtn('goBoard', 'Leaderboard')}</div>
     <section class="card hero club-hero">
@@ -3070,6 +3825,13 @@ function field(id, label, path, value, err, o = {}) {
 const fieldsBasics = (base, d, e, pre) => `<div class="fgrid">${field(`${pre}-name`, 'Full name', `${base}.name`, d.name, e.name, { req: true, pub: true, ac: 'name' })}${field(`${pre}-nick`, 'Nickname', `${base}.nick`, d.nick, e.nick, { pub: true, hint: 'Optional' })}</div>${genderSelect(base, d, pre)}`;
 // Gender (owner, November 19, 2026): optional for now, public, and it sets the match category. Male or Female.
 const GENDER_LABEL = { male: 'Male', female: 'Female' };
+// Owner artifact comment, November 28, 2026, on the profile name: "add a gender icon if applicable". A small Mars or Venus mark after
+// the name when the player added their gender; nothing when they didn't.
+const GENDER_SVG = {
+  male: svg('<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5 20 4M15 4h5v5"/>', 18, 2.2),
+  female: svg('<circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/>', 18, 2.2),
+};
+const genderIcon = (p) => (p.gender && GENDER_SVG[p.gender] ? `<span class="g-ico g-${p.gender}" role="img" aria-label="${GENDER_LABEL[p.gender]}" title="${GENDER_LABEL[p.gender]}">${GENDER_SVG[p.gender]}</span>` : '');
 const genderSelect = (base, d, pre) => `<label class="field" for="${pre}-gender"><span>Gender · <span class="hint">public</span></span><select class="input" id="${pre}-gender" data-bind="${base}.gender">
     <option value="" ${d.gender ? '' : 'selected'}>Not added yet</option><option value="male" ${d.gender === 'male' ? 'selected' : ''}>Male</option><option value="female" ${d.gender === 'female' ? 'selected' : ''}>Female</option></select>
     <span class="hint">Optional for now. Clubs use it to name your matches: Men's, Women's or Mixed Doubles. Until you add it, your matches count as Genderless.</span></label>`;
@@ -3092,6 +3854,9 @@ const SKILLS = [['netting', 'Netting'], ['smash', 'Smash'], ['jump', 'Jump smash
 const FAV_PLAYERS = [['lindan', 'Lin Dan'], ['lcw', 'Lee Chong Wei'], ['axelsen', 'Viktor Axelsen'], ['momota', 'Kento Momota'], ['taufik', 'Taufik Hidayat'], ['chenlong', 'Chen Long'], ['marin', 'Carolina Marín'], ['tty', 'Tai Tzu-ying'], ['anseyoung', 'An Se-young'], ['other', 'Others']];
 const gameOf = (d) => ({ courtPos: d.courtPos || '', skills: [...(d.skills || [])], skillsOther: [...(d.skillsOther || [])], fav: d.fav || '', favOther: d.fav === 'other' ? String(d.favOther || '').trim() : '' });
 const courtLabel = (k) => (COURT_POS.find(([x]) => x === k) || [])[1] || '';
+// Owner artifact comment, November 28, 2026, on the profile card: add a pill saying "front court" player. Where they play shows as a
+// pill beside the name's chips: "Front court player", "Back court player" or "All-round player"; none when it isn't set.
+const posChip = (p) => (p.courtPos && courtLabel(p.courtPos) ? chip(`${courtLabel(p.courtPos)} player`, 'solid') : '');
 const favLabel = (p) => (p.fav === 'other' ? p.favOther : (FAV_PLAYERS.find(([x]) => x === p.fav) || [])[1]) || '';
 const pickCourt = (base, d) => `<div class="ob-opts" role="radiogroup" aria-label="Where you play">${COURT_POS.map(([k, l, t]) => `<button type="button" class="ob-opt has-art" role="radio" aria-checked="${d.courtPos === k}" data-act="pickSet" data-path="${base}.courtPos" data-v="${k}"><span class="ob-art" style="background-image:url('${COURT_POS_ART[k]}')" aria-hidden="true"></span><span class="ob-opt-body"><b>${l}</b><span class="small muted">${t}</span></span><i class="ob-check" aria-hidden="true">${I.check}</i></button>`).join('')}</div>`;
 // Owner artifact comment, November 19, 2026: "add Others. like let them add more": Others opens a field to add your own shots
@@ -3912,7 +4677,7 @@ const SAVE_PHOTOS = IS_IOS && (!!navigator.share || new URLSearchParams(location
 const savePhotosHint = (n) => `<p class="sh-photos-hint">Save to Photos opens the share menu. Tap <b>${n > 1 ? `Save ${n} Images` : 'Save Image'}</b> there.</p>`;
 const savePhotosBtn = (act, n) => `<button class="btn" data-act="${act}" ${n ? '' : 'disabled'}>Save to Photos</button>`;
 const SH_SIZE = { story: [270, 480], post: [320, 400], square: [320, 320] };
-const shPick = (o) => `<div class="sh-pick"><button type="button" class="sh-img${o.on ? ' on' : ''}" ${o.pick} aria-pressed="${o.on}" aria-label="${o.label}${o.hint ? `, ${o.hint}` : ''}. ${o.on ? 'Picked' : 'Not picked'}">${o.card}<i class="sh-chk" aria-hidden="true">✓</i></button><button type="button" class="sh-eye" ${o.view} aria-label="View ${o.label} full screen" title="View full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="sh-cap"><b>${o.label}</b>${o.hint ? `<span class="small muted">${o.hint}</span>` : ''}</span></div>`;
+const shPick = (o) => `<div class="sh-pick"><button type="button" class="sh-img${o.on ? ' on' : ''}" ${o.pick} aria-pressed="${o.on}" aria-label="${o.label}${o.hint ? `, ${o.hint}` : ''}. ${o.on ? 'Picked' : 'Not picked'}">${o.card}<i class="sh-glare" aria-hidden="true"></i><i class="sh-chk" aria-hidden="true">✓</i></button><button type="button" class="sh-eye" ${o.view} aria-label="View ${o.label} full screen" title="View full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="sh-cap"><b>${o.label}</b>${o.hint ? `<span class="small muted">${o.hint}</span>` : ''}</span></div>`;
 const shViewer = (o) => { const [w, h] = SH_SIZE[o.fmt], s = Math.max(0.5, Math.min((innerWidth - 32) / w, (innerHeight - 160) / h, 2.4));
   return `<div class="sh-view" role="dialog" aria-modal="true" aria-label="${o.label}, full screen" ${o.close}><button type="button" class="sh-view-x" ${o.close} aria-label="Close full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sh-view-fit" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"><div class="sh-view-in" style="transform:scale(${s.toFixed(3)})">${o.card}</div></div><div class="sh-view-bar"><b>${o.label}</b><button type="button" class="btn primary" ${SAVE_PHOTOS ? o.dl.replace(/data-act="(\w+)"/, 'data-act="$1" data-photos="1"') : o.dl}>${SAVE_PHOTOS ? 'Save to Photos' : 'Download'}</button></div></div>`; };
 // Share carousel (artifact comment, November 13, 2026): mouse drag scrolls the strip (touch scrolls natively), a drag never counts as
@@ -3926,6 +4691,18 @@ document.addEventListener('pointerdown', (e) => { const el = e.target.closest &&
 document.addEventListener('pointermove', (e) => { const d = SHCAR.drag; if (!d) return; const dx = e.clientX - d.x; if (!SHCAR.moved && Math.abs(dx) > 6) { SHCAR.moved = true; d.el.classList.add('dragging'); } if (SHCAR.moved) d.el.scrollLeft = d.left - dx; }, true);
 document.addEventListener('pointerup', () => { const d = SHCAR.drag; if (!d) return; SHCAR.drag = null; if (SHCAR.moved) { d.el.classList.remove('dragging'); setTimeout(() => { SHCAR.moved = false; }, 0); } }, true);
 document.addEventListener('click', (e) => { if (SHCAR.moved && e.target.closest && e.target.closest('.sh-dlg .sh-tiles')) { e.preventDefault(); e.stopImmediatePropagation(); SHCAR.moved = false; } }, true);
+// Owner chat, November 30, 2026: share images tilt toward the pointer with a spotlight (see the .sh-glare CSS note).
+const SHTILT = { el: null, lim: 12, s: 1.03, rm: matchMedia('(prefers-reduced-motion: reduce)') };
+const shTiltOff = () => { const b = SHTILT.el; if (!b) return; SHTILT.el = null; b.classList.remove('tilt'); b.style.transform = ''; };
+const shTiltAt = (b, e) => { if (SHTILT.rm.matches) return; if (SHTILT.el !== b) { shTiltOff(); SHTILT.el = b; b.classList.add('tilt'); }
+  const r = b.getBoundingClientRect(), px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), L = SHTILT.lim, s = SHTILT.s;
+  b.style.transform = `perspective(1200px) rotateX(${((0.5 - py) * 2 * L).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * L).toFixed(2)}deg) scale3d(${s}, ${s}, ${s})`;
+  b.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`); b.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`); };
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; if (SHCAR.moved) { shTiltOff(); return; } const b = e.target.closest && e.target.closest('.sh-dlg .sh-img'); if (b) shTiltAt(b, e); else shTiltOff(); });
+document.addEventListener('pointerout', (e) => { if (SHTILT.el && e.target.closest && e.target.closest('.sh-img') === SHTILT.el && !SHTILT.el.contains(e.relatedTarget)) shTiltOff(); });
+document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const b = e.target.closest && e.target.closest('.sh-dlg .sh-img'); if (b) shTiltAt(b, e); });
+['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => { if (e.pointerType === 'touch') shTiltOff(); }));
+document.addEventListener('scroll', (e) => { if (SHTILT.el && e.target instanceof Element && e.target.matches('.sh-dlg .sh-tiles')) shTiltOff(); }, true);
 const shareFmtOf = (sh) => (SHARE_FMTS.some(([k]) => k === sh.fmt) ? sh.fmt : 'post');
 const copyField = (id, value, label, act) => `<div class="copy-field"><label class="label" for="${id}">${label}</label><div class="cf-box"><input id="${id}" readonly value="${esc(value)}" onfocus="this.select()"><button type="button" class="cf-btn" data-act="${act}" aria-label="Copy ${label.toLowerCase()}" title="Copy">${I.copy}</button></div></div>`;
 const sharePerson = (name) => ({ id: name, name: shareName(name), photo: !SHARE_MASKED.has(name) });
@@ -4160,7 +4937,7 @@ const SHEETS_SESSION = (sh) => {
   const r = sessRecord(x), who = p.id === S.me ? 'Your' : `${esc(p.nick || p.name)}'s`;
   return sheetWrap(esc(x.title), `<div class="ls-head">${sessDate(x.ago)}<div class="main"><b>${fmtDay(x.ago)}</b><span class="small muted">${esc(x.club)}${x.ranked === false ? ` · ${chip('Not ranked', 'warn')}` : ''}</span></div><span class="ls-rec big"><b class="tnum"><span class="w">${r.w}W</span> · <span class="l">${r.l}L</span></b><span class="small muted">counted</span></span></div>
     <div><span class="label">${who} matches · ${r.n}</span>${x.games.map((g, gi) => gameRow(g.kind === 'fun' ? { ...g, note: 'Fun game' } : g, p, p.id === S.me ? { sid: x.id, gi } : null, { s: x, gi })).join('')}</div>`,
-    `<button class="btn" data-act="closeSheet" data-autofocus>Close</button>${p.id === S.me ? `<button class="btn" data-act="openShare" data-kind="perf" data-sid="${esc(x.id)}">${I.share} Share performance</button>` : ''}${x.pageGone ? '' : `<button class="btn primary" data-act="sessionPage" data-title="${esc(x.title)}">Session page ${I.ext}</button>`}`);
+    `<button class="btn" data-act="closeSheet" data-autofocus>Close</button>${p.id === S.me ? `<button class="btn" data-act="openShare" data-kind="perf" data-sid="${esc(x.id)}">${I.share} Share performance</button>` : ''}${x.pageGone ? '' : `<button class="btn primary" data-act="sessionPage" data-sid="${esc(x.id)}">Session page</button>`}`);
 };
 // P-WIN-CHANCE (D-2026-11-27-03): the breakdown behind the win chance on a game. Opened from the Game page; rows and numbers come from wcGame.
 const SHEETS_WINCHANCE = (sh) => {
@@ -4515,7 +5292,6 @@ const ACT = {
       toast(`${SHARE_FMTS.find(([k]) => k === fmt)[1]} image downloaded`);
     }, 'image/png')), i * 400));
   },
-  sessionPage: (el) => toast(`Opens the public page for ${el.dataset.title} (see the Queue prototype)`),
   copyRtr: (el) => copyText(el.dataset.v, el),
   copyId: (el) => { const p = profileOf(el.dataset.id); copyText(p.rtr, document.getElementById(el.dataset.big ? 'rtr-big' : `rtr-${p.id}`)); },
   pickSet: (el) => { const cur = el.dataset.path.split('.').reduce((o, k) => o && o[k], S); setPath(el.dataset.path, cur === el.dataset.v ? '' : el.dataset.v); render(); },
@@ -4531,8 +5307,8 @@ const ACT = {
   obSkip: () => { const o = S.ui.ob; o.err = ''; if (o.step === 1) o.d.courtPos = ''; if (o.step === 2) { o.d.skills = []; o.d.skillsOther = []; } if (o.step === 3) { o.d.fav = ''; o.d.favOther = ''; } if (o.step < 3) { o.step += 1; render(); window.scrollTo(0, 0); return; } finishOnboard(); },
   obBack: () => { const o = S.ui.ob; o.err = ''; if (o.step > 1) { o.step -= 1; render(); return; } o.det = editFields(profileOf(o.id)); o.detErr = {}; S.screen = 'obDetails'; render(); window.scrollTo(0, 0); },
   obDetailsBack: () => { S.screen = 'onboard'; render(); window.scrollTo(0, 0); },
-  signOut: () => { S.me = null; S.ui.sheet = null; S.ui.edit = null; go('board'); toast('Signed out'); },
-  demoSignIn: () => { S.ui.sheet = null; signIn('u1'); },
+  signOut: () => { S.me = null; S.ui.sheet = null; S.ui.edit = null; go(S.screen === 'session' ? 'session' : 'board'); toast('Signed out'); },
+  demoSignIn: () => { S.ui.sheet = null; if (S.screen === 'session') S.ui.after = { to: 'session', id: S.viewId }; signIn('u1'); },
   openEdit: () => { S.ui.edit = null; S.ui.editErr = {}; S.ui.editFail = ''; S.ui.editTab = 'basics'; go('edit'); },
   cancelEdit: () => go('profile', S.me),
   discard: () => { const g = S.ui.pendingGo || { to: 'profile', id: S.me }; S.ui.edit = null; S.ui.editOrig = null; S.ui.editErr = {}; S.ui.editFail = ''; S.ui.pendingGo = null; S.ui.sheet = null; go(g.to, g.id); },
@@ -5067,6 +5843,7 @@ function prototypePath() {
   if (['profile', 'history', 'rank', 'sessions'].includes(S.screen)) path = S.viewId ? `/players/${encodeURIComponent(S.viewId)}${S.screen === 'history' ? '/games' : S.screen === 'rank' ? '/rank' : S.screen === 'sessions' ? '/sessions' : ''}` : '/rank';
   if (S.screen === 'club') path = `/clubs/${encodeURIComponent(S.viewId)}`;
   if (S.screen === 'match') path = `/matches/${encodeURIComponent(S.viewId || '')}`;
+  if (S.screen === 'session') path = `/s/${encodeURIComponent(S.viewId || '')}`;
   if (S.screen === 'clubMembers') path = `/clubs/${encodeURIComponent(S.viewId)}/members`;
   if (S.screen === 'clubBoard') path = `/clubs/${encodeURIComponent(S.viewId)}/leaderboard`;
   if (S.screen === 'notfound') path = `/find/${encodeURIComponent(S.ui.findId || S.viewId || 'unknown')}`;
@@ -5091,6 +5868,9 @@ function applyPrototypeRoute(url) {
   const find = path.match(/^\/find\/([^/]+)$/);
   const matchPage = path.match(/^\/matches\/([^/]+)$/);
   if (matchPage) { screen = 'match'; id = decodeURIComponent(matchPage[1]); } // an unknown id shows the page's not-found state
+  // D-2026-11-28-01: the public session page, /s/<slug>. An unknown slug shows the page's not-found state.
+  const sessionPageRoute = path.match(/^\/s\/([^/]+)$/);
+  if (sessionPageRoute) { screen = 'session'; id = decodeURIComponent(sessionPageRoute[1]); S.ui.pubTab = 'auto'; S.ui.pubOpenedAt = Date.now(); S.ui.sesFrom = null; }
   const clubMembersPage = path.match(/^\/clubs\/([^/]+)\/members$/);
   if (clubMembersPage) { id = decodeURIComponent(clubMembersPage[1]); if (!CLUB_DIR[id]) return false; screen = 'clubMembers'; S.ui.cm = { q: '', band: 'all' }; }
   const clubBoardPage = path.match(/^\/clubs\/([^/]+)\/leaderboard$/);
@@ -5129,6 +5909,10 @@ function applyPrototypeRoute(url) {
   return true;
 }
 
+// The session page's dialogs and actions (P-SESSION above).
+Object.assign(SHEETS, SHEETS_PUB);
+Object.assign(ACT, ACT_PUB);
+
 // ---------- Render ----------
 let lastSheet = null;
 function render() {
@@ -5137,7 +5921,7 @@ function render() {
   const focusId = a && a.id && a !== document.body ? a.id : null;
   let sel = null;
   try { sel = a && typeof a.selectionStart === 'number' ? a.selectionStart : null; } catch (e) { sel = null; }
-  const views = { onboard: viewOnboard, obDetails: viewObDetails, register: () => viewClaim(true), registerDone: viewRegisterDone, joinClub: viewJoinClub, joinSession: viewJoinSession, gLink: viewGoogleLink, gRequired: viewGoogleRequired, notifs: viewNotifs, verify: viewVerify, settings: viewSettings, board: viewBoard, home: viewHome, profile: viewProfile, match: viewMatch, club: viewClub, clubMembers: viewClubMembers, clubBoard: viewClubBoard, rank: viewRank, sessions: viewSessions, history: viewHistory, compare: viewCompare, id: viewId, account: viewAccount, edit: viewEdit, login: viewLogin, forgot: viewForgot, reset: viewReset, claim: viewClaim, claimDone: viewClaimDone, notfound: viewNotFound, privacy: viewPrivacy, terms: viewTerms };
+  const views = { onboard: viewOnboard, obDetails: viewObDetails, register: () => viewClaim(true), registerDone: viewRegisterDone, joinClub: viewJoinClub, joinSession: viewJoinSession, gLink: viewGoogleLink, gRequired: viewGoogleRequired, notifs: viewNotifs, verify: viewVerify, settings: viewSettings, board: viewBoard, home: viewHome, profile: viewProfile, match: viewMatch, session: viewSessionPage, club: viewClub, clubMembers: viewClubMembers, clubBoard: viewClubBoard, rank: viewRank, sessions: viewSessions, history: viewHistory, compare: viewCompare, id: viewId, account: viewAccount, edit: viewEdit, login: viewLogin, forgot: viewForgot, reset: viewReset, claim: viewClaim, claimDone: viewClaimDone, notfound: viewNotFound, privacy: viewPrivacy, terms: viewTerms };
   if (needsGoogle() && S.gDeadline === 'passed' && !['gRequired', 'board', 'privacy', 'terms'].includes(S.screen)) S.screen = 'gRequired';
   if (S.screen === 'gRequired' && !needsGoogle()) S.screen = 'profile';
   const sh = S.ui.sheet;

@@ -123,7 +123,10 @@ export async function realCreateAdminPlayer(values: AdminPlayerCreateValues): Pr
   return playerOf(player)
 }
 
-/** Set gender for the selected players: one result per player, saved on `players.gender`. */
+/**
+ * Set gender for the selected players: one result per player, saved on `players.gender`, or on
+ * `club_players.gender` for an unclaimed person with no player row.
+ */
 export async function realSetAdminPlayersGender(input: {
   ids: string[]
   gender: 'male' | 'female' | null

@@ -41,6 +41,7 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
           clubId: true,
           displayName: true,
           nickname: true,
+          gender: true,
           addedAt: true,
           club: { select: { name: true } },
           privateInput: { select: { phoneE164: true } },
@@ -58,6 +59,8 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
         id: entry.id,
         name: first.displayName,
         nickname: entry.clubPlayers.find((p) => p.nickname)?.nickname ?? null,
+        // Set gender writes every current record of the person alike; the first one set is read.
+        gender: entry.clubPlayers.find((p) => p.gender)?.gender ?? null,
         rtrId: entry.rtrId,
         createdByClubId: entry.creatingClubId,
         createdOn,
@@ -113,6 +116,7 @@ async function readClubOnlyRecords(id?: string): Promise<AdminPlayerRow[]> {
       clubId: true,
       displayName: true,
       nickname: true,
+      gender: true,
       addedAt: true,
       revision: true,
       privateInput: { select: { phoneE164: true, email: true } },
@@ -130,6 +134,7 @@ async function readClubOnlyRecords(id?: string): Promise<AdminPlayerRow[]> {
       id: record.id,
       name: record.displayName,
       nickname: record.nickname,
+      gender: record.gender,
       rtrId: null,
       createdByClubId: record.clubId,
       createdOn: addedOn,
@@ -470,14 +475,12 @@ export async function updateAdminPlayerProfile(
   return player
 }
 
-const NO_STORED_GENDER =
-  "This record is saved by its club only. Its gender isn't connected to saved data yet."
-
 /**
  * Admin Players › Set gender (owner, November 25, 2026, D-2026-11-19-01): sets or clears (null) the
  * gender of every selected allocated player, registered or not, one transaction and one audit event
- * per player. The same value again is not a write. A club-only record or a shared entry has no
- * gender column yet, so that player reports a failure instead of an invented save. The player's
+ * per player. The same value again is not a write. An unclaimed person with no player row (an open
+ * shared entry, or an older club-only record) is saved on `club_players.gender`: every current
+ * record of that person, so each club reads the same value (owner, November 30, 2026). The
  * revision moves so an open Edit profile reloads before it saves over the change.
  */
 export async function setAdminPlayersGender(
@@ -518,17 +521,11 @@ export async function setAdminPlayersGender(
         return player.fullName
       })
       if (name === null) {
-        const entry = await prisma.sharedPlayerEntry.findUnique({
-          where: { id },
-          select: { id: true },
-        })
-        const clubOnly = entry
-          ? null
-          : await prisma.clubPlayer.findUnique({ where: { id }, select: { id: true } })
+        const unclaimed = await setUnclaimedGender(context, id, input.gender)
         results.push(
-          entry || clubOnly
-            ? { id, name: id, success: false, error: NO_STORED_GENDER }
-            : { id, name: id, success: false, error: 'Player not found. Reload the list.' },
+          unclaimed === null
+            ? { id, name: id, success: false, error: 'Player not found. Reload the list.' }
+            : { id, name: unclaimed, success: true },
         )
       } else results.push({ id, name, success: true })
     } catch {
@@ -536,4 +533,47 @@ export async function setAdminPlayersGender(
     }
   }
   return results
+}
+
+/**
+ * Set gender for an unclaimed person with no player row: the current, unlinked `club_players` rows
+ * of an open shared entry (`id` is the entry id), or the one club-only record (`id` is the club
+ * player id). One audit event for the person. Returns the name shown, or null when neither exists.
+ */
+async function setUnclaimedGender(
+  context: AdminContext,
+  id: string,
+  gender: 'male' | 'female' | null,
+): Promise<string | null> {
+  return prisma.$transaction(async (tx) => {
+    const entry = await tx.sharedPlayerEntry.findFirst({
+      where: { id, claimedPlayerId: null, retiredAt: null },
+      select: { id: true },
+    })
+    const where = entry
+      ? { sharedEntryId: id, playerId: null, removedAt: null }
+      : { id, sharedEntryId: null, playerId: null, removedAt: null }
+    const records = await tx.clubPlayer.findMany({
+      where,
+      orderBy: [{ addedAt: 'asc' }, { id: 'asc' }],
+      select: { id: true, displayName: true, gender: true },
+    })
+    const first = records[0]
+    if (!first) return null
+    const changed = records.filter((record) => record.gender !== gender)
+    if (changed.length) {
+      for (const record of changed)
+        await tx.clubPlayer.update({
+          where: { id: record.id },
+          data: { gender, revision: { increment: 1 } },
+        })
+      await recordAudit(tx, context, {
+        action: 'player.gender_set',
+        targetType: 'player',
+        targetId: id,
+        metadata: { name: first.displayName, before: first.gender, gender },
+      })
+    }
+    return first.displayName
+  })
 }

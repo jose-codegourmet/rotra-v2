@@ -2,6 +2,7 @@ import 'server-only'
 import { socialLinkKeys } from '@rotra/schema/social-link'
 import type { Prisma } from '../generated/prisma/client'
 import { ServiceError } from '../service/errors'
+import { PLAYER_NOT_AVAILABLE } from './archive'
 import { formatRtrId, nextPlayerSequence, rtrSyncDate } from './rtr-id'
 
 type Tx = Prisma.TransactionClient
@@ -128,6 +129,15 @@ export type EmailResolution =
   /** An unclaimed person; `created` when this save made the entry and its RTR ID */
   | { kind: 'unclaimed'; email: string | null; entryId: string; rtrId: string; created: boolean }
 
+/** Admin Archive: a club can't save or add an archived registered player (as in mock mode). */
+async function refuseArchivedPlayer(tx: Tx, playerId: string, field: string) {
+  const player = await tx.player.findUnique({
+    where: { id: playerId },
+    select: { archivedAt: true },
+  })
+  if (player?.archivedAt) throw new ServiceError('invalid', { [field]: PLAYER_NOT_AVAILABLE })
+}
+
 /**
  * What a club's email resolves to (D-2026-11-16-04): the registered player who has it, else the
  * open shared entry for it, else a new entry with a new RTR ID. Takes the email lock first.
@@ -142,8 +152,12 @@ export async function resolveEmail(
 ): Promise<EmailResolution | null> {
   await lockEmail(tx, email)
   const playerId = await registeredPlayerByEmail(tx, email)
-  if (playerId) return { kind: 'registered', email, playerId }
+  if (playerId) {
+    await refuseArchivedPlayer(tx, playerId, 'email')
+    return { kind: 'registered', email, playerId }
+  }
   const open = await openEntryByEmail(tx, email)
+  if (open?.archivedAt) throw new ServiceError('invalid', { email: PLAYER_NOT_AVAILABLE })
   if (open) return { kind: 'unclaimed', email, entryId: open.id, rtrId: open.rtrId, created: false }
   if (!create) return null
   const entry = await createSharedEntry(tx, clubId, { email }, now)
@@ -166,6 +180,7 @@ export async function resolveSocialKey(
 ): Promise<Extract<EmailResolution, { kind: 'unclaimed' }> | null> {
   await lockSocialKey(tx, key)
   const open = await openEntryBySocialKey(tx, key)
+  if (open?.archivedAt) throw new ServiceError('invalid', { player: PLAYER_NOT_AVAILABLE })
   if (open)
     return {
       kind: 'unclaimed',

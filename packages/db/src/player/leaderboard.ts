@@ -113,7 +113,8 @@ export async function readPeriodLeaderboard(
     }
   }
   const players = await db.player.findMany({
-    where: { id: { in: [...ids] }, idAllocation: { isNot: null } },
+    // Admin Archive takes the player off the leaderboard (as in mock mode); their facts stay.
+    where: { id: { in: [...ids] }, idAllocation: { isNot: null }, archivedAt: null },
     select: {
       id: true,
       fullName: true,

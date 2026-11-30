@@ -7,6 +7,7 @@ import { readShownProfileBanners } from '../admin/profile-banners'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import type { Prisma } from '../generated/prisma/client'
+import { clubPlayerNotArchived } from '../player/archive'
 import { readPlayerMatchHistory } from '../player/projections'
 import {
   normalizeEmail,
@@ -64,7 +65,8 @@ export type ClubPlayerDto = {
 /** Q-SAVED-PLAYERS: every player the club has saved, with identity, RTR ID and latest club level. */
 export async function listClubPlayers(context: ClubContext): Promise<ClubPlayerDto[]> {
   const rows = await prisma.clubPlayer.findMany({
-    where: { clubId: context.clubId, removedAt: null },
+    // Admin Archive hides the person from Saved players; their history stays.
+    where: { clubId: context.clubId, removedAt: null, AND: [clubPlayerNotArchived] },
     orderBy: { displayName: 'asc' },
     select: {
       id: true,
@@ -212,7 +214,7 @@ async function unclaimedByName(context: ClubContext, query: string) {
       removedAt: null,
       linkedToClubPlayerId: null,
       playerId: null,
-      sharedEntry: { claimedPlayerId: null, retiredAt: null },
+      sharedEntry: { claimedPlayerId: null, retiredAt: null, archivedAt: null },
     },
     select: { sharedEntryId: true, sharedEntry: { select: { id: true, rtrId: true } } },
     take: 100,
@@ -287,12 +289,15 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
       savedName:
         (saved.player?.profileState === 'claimed' && saved.player.fullName) || saved.displayName,
     }
+  // Admin Archive: an archived person isn't found (as in mock mode).
+  if (entry?.archivedAt) return NO_MATCH
   if (entry) return { player: await unclaimedResult(entry), savedName: null }
   const p = await prisma.player.findFirst({
     where: {
       id: playerId ?? undefined,
       profileState: 'claimed',
       hiddenFromDirectory: false,
+      archivedAt: null,
       idAllocation: { isNot: null },
     },
     select: {

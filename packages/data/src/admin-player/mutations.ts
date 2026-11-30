@@ -25,6 +25,7 @@ import { allocateMockRtrId, replaceRtrId } from '../player/unclaimed'
 import { realSetAdminVerificationOverride } from '../real/account-verification'
 import {
   realCreateAdminPlayer,
+  realSetAdminPlayersArchived,
   realSetAdminPlayersGender,
   realUpdateAdminPlayer,
 } from '../real/admin-players'
@@ -434,6 +435,13 @@ export async function changeAdminPlayers(input: {
 }) {
   await owner()
   reason(input.reason)
+  // Real mode saves Archive and Restore; Remove stays an in-memory mock (no removal persistence).
+  if (isRealDataMode() && input.action !== 'remove')
+    return realSetAdminPlayersArchived({
+      ids: [...new Set(input.ids)],
+      action: input.action,
+      reason: input.reason.trim(),
+    })
   const results: AdminPlayerBulkResult[] = []
   for (const id of [...new Set(input.ids)]) {
     try {

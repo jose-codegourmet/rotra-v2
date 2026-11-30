@@ -32,6 +32,9 @@ model SharedPlayerEntry {
   claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
   /// A club deleted the last current record pointing here before anyone registered.
   retiredAt       DateTime? @map("retired_at") @db.Timestamptz(6)
+  /// Admin Archive of an unclaimed person: hidden from club pickers and lookup; the clubs' records
+  /// and history stay. Null = current. Reversible (Restore).
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(6)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   revision        BigInt    @default(1)

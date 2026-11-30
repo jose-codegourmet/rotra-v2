@@ -41,6 +41,9 @@ model Player {
   nickname              String?
   /// Set by the player (registration, Edit profile). Public. Null = not added.
   gender                PlayerGender?
+  /// Admin Archive (player management): hidden from default directories, club pickers and the
+  /// leaderboard; sign-in and history stay. Null = current. Reversible (Restore).
+  archivedAt            DateTime?          @map("archived_at") @db.Timestamptz(6)
   avatarRef             String?            @map("avatar_ref")
   /// Picture before the most recent Admin picture change.
   avatarPreviousRef     String?            @map("avatar_previous_ref")

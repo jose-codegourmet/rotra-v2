@@ -417,6 +417,7 @@ export async function clubPlayerForProfile(
     select: {
       fullName: true,
       profileState: true,
+      archivedAt: true,
       idAllocation: { select: { rtrId: true } },
     },
   })
@@ -424,9 +425,12 @@ export async function clubPlayerForProfile(
     ? null
     : await tx.sharedPlayerEntry.findFirst({
         where: { id: profileId, claimedPlayerId: null, retiredAt: null },
-        select: { id: true },
+        select: { id: true, archivedAt: true },
       })
   if (!(player?.idAllocation && player.profileState === 'claimed') && !entry)
+    throw new ServiceError('not_found', { player: 'Player not available.' })
+  // Admin Archive: an archived person can't be added (as in mock mode).
+  if (player?.archivedAt || entry?.archivedAt)
     throw new ServiceError('not_found', { player: 'Player not available.' })
   const key = entry ? { sharedEntryId: entry.id } : { playerId: profileId }
   const saved = await tx.clubPlayer.findFirst({ where: { clubId: context.clubId, ...key } })

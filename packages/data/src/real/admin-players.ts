@@ -137,3 +137,16 @@ export async function realSetAdminPlayersGender(input: {
   )
   return results
 }
+
+/** Archive or Restore the selected players: one result per player (player management). */
+export async function realSetAdminPlayersArchived(input: {
+  ids: string[]
+  action: 'archive' | 'restore'
+  reason: string
+}): Promise<AdminPlayerBulkResult[]> {
+  const { results } = await realRequest<{ results: AdminPlayerBulkResult[] }>(
+    '/api/players/archive',
+    { method: 'PATCH', body: input },
+  )
+  return results
+}

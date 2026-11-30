@@ -90,7 +90,7 @@ Business sources: [configuration](../../../../business_logic/product/admin/modul
 
 ## F07 follow-up: player management (#335)
 
-The mock UI now supports player archive and eligibility-checked removal. Operational persistence must add archive timestamp and revision, retain audit identity/RTR ID after eligible removal, enforce all history/reference guards transactionally, and allow an Admin claim-link issuer with seven-day expiry and revocation. No schema or migration is introduced by #335. Claims across app origins require a shared server transport, not client storage.
+The mock UI now supports player archive and eligibility-checked removal. Archive and Restore persist in real mode since November 30, 2026 (migration `20261130000200_admin_player_archive`: `archived_at` on `players`, `shared_player_entries` and `club_players`, revision bumped, audited). Removal persistence must still retain audit identity/RTR ID after eligible removal, enforce all history/reference guards transactionally, and allow an Admin claim-link issuer with seven-day expiry and revocation. No schema or migration is introduced by #335. Claims across app origins require a shared server transport, not client storage.
 
 ## `player_password_reset_requests` (#491)
 

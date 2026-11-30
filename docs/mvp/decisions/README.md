@@ -125,7 +125,7 @@ This README holds the index, the status conventions and the entry template.
 | [D-2026-11-27-03](2026-11-27.md#d-2026-11-27-03) | Win chance in the Player app, with the breakdown dialog | approved 2026-11-27 | mockup only | needed | [Player Information](../workstreams/player.md) |
 | [D-2026-11-28-01](2026-11-28.md#d-2026-11-28-01) | The public session page moves to the Player app | approved 2026-11-28 | in progress | none | [Queue](../workstreams/queue.md), [Player Information](../workstreams/player.md) |
 | [D-2026-11-29-01](2026-11-29.md#d-2026-11-29-01) | One-off merge of a duplicate player, finished sessions included | approved 2026-11-29 | done (shared database, one transaction) | none | [Queue](../workstreams/queue.md), [Player](../workstreams/player.md) |
-| [D-2026-11-30-01](2026-11-30.md#d-2026-11-30-01) | Admin merges guests and unclaimed players into a registered player | approved 2026-11-30 | mockup only | none | [Admin](../workstreams/admin.md) |
+| [D-2026-11-30-01](2026-11-30.md#d-2026-11-30-01) | Admin merges guests and unclaimed players into a registered or unclaimed player | approved 2026-11-30 (amended same day) | mockup only | none | [Admin](../workstreams/admin.md) |
 
 ## Status conventions
 

@@ -42,3 +42,11 @@ Superseded by: none
 ## Real app work
 - `apps/admin`: the entry points, the two sheets and their hooks (mock store first: guests across clubs, merge in the mock store).
 - `packages/db` + a migration (real mode, separate ticket, owner to confirm the append-only exception first): the Admin merge service and Route Handler per the database design.
+
+## Follow-up, same day: unclaimed target
+- Owner: "can we make it unclaimed to unclaimed too? and guest to unclaimed?"; for the email: "Admin picks one".
+- **Merge records…** now shows for unclaimed players too (row menu, Actions sheet, profile button). Their search lists guests and other unclaimed players.
+- Review step for an unclaimed target adds "NAME stays unclaimed with the RTR ID …. Saved by more than one club, they aren't on the leaderboard until they register." and, when an unclaimed record merges in, the **Email to keep** radio group ("NAME (kept record)" selected by default, "NAME (RTR ID)") with "The other email is cleared. Registering with it later won't bring these games along."
+- Copy changed: profile twin notice now ends "If it is the same person, use Merge records… on the record to keep (a registered player, or else the unclaimed one)."; Duplicates hint "To combine them, open the record to keep and choose Merge records…".
+- Demo data: Gab Torres saved twice (`p17`, `p17b`, two emails) and a Gab Torres guest (`g6`); route `/admin/players/p17`. The same-session guest now clashes only with Miguel Santos (`clashWith`).
+- Docs updated: the same three docs, for the unclaimed target, the email choice and the leaderboard note.

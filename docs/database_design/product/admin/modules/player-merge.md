@@ -4,12 +4,12 @@
 
 ## Shape
 
-One Admin command merges one or two source records (a guest's `club_players` row, or an unclaimed person's shared entry with all its `club_players` rows) into a registered `players.id`, in **one transaction**. For each source `club_players` row:
+One Admin command merges one or two source records (a guest's `club_players` row, or an unclaimed person's shared entry with all its `club_players` rows) into a registered `players.id` or, since the same-day amendment, into an unclaimed person's shared entry, in **one transaction**. For each source `club_players` row:
 
 | Case | Target record | What happens to the source row |
 |---|---|---|
 | The registered player has a current record in that club | that record | `removed_at` + `linked_to_club_player_id` (as the Same person move) |
-| No current record in that club | the source row itself | `player_id` set to the registered player (as a claim); `shared_entry_id` kept |
+| No current record in that club | the source row itself | registered target: `player_id` set (as a claim), `shared_entry_id` kept; unclaimed target: `shared_entry_id` set to the target's entry (unique per club holds, since the target has no row there) |
 
 Then, for every source row that is removed:
 
@@ -23,14 +23,15 @@ Then, for every source row that is removed:
 | `session_result_snapshots` | the source `clubPlayerId` string replaced by the target's in `standings`, `awards`, `off_day` |
 | `club_player_claim_links` | active links revoked |
 | `shared_player_entries` | retired (`retired_at`, email and social key cleared); RTR ID kept, counters untouched |
-| `player_rank_current` | recomputed for the registered player (the `recomputeRank` rules) |
+| `player_rank_current` | registered target: recomputed (the `recomputeRank` rules); unclaimed target: none (no `players` row yet) |
+| target `shared_entry_id` email (unclaimed target) | set to the email Admin picked; the source entry's email is cleared when it is retired. Both emails are unique while open, so the source entry is retired before the target takes its email |
 | `admin_audit_events` | one event: target, every source id and kind, per-table counts, reason |
 
-For a source row that becomes the registered player's (other club), the facts, assessments, summaries and slots stay on it; only the player-id snapshot columns are set where empty.
+For a source row that becomes the registered player's (other club), the facts, assessments, summaries and slots stay on it; only the player-id snapshot columns are set where empty (registered target; nothing to set for an unclaimed target).
 
 ## Refusals (nothing changes)
 
-Target not registered; a source already removed or registered; more than two sources; a session holding slots for both a source and the target (unique `session_id, club_player_id` and `session_id, player_id_at_entry`); frozen host rows, slot transfers, trusted-host rows or history attributions on a source (until decided otherwise).
+Target neither registered nor an open unclaimed entry; target is itself a source; a source already removed or registered; more than two sources; a session holding slots for both a source and the target (unique `session_id, club_player_id` and `session_id, player_id_at_entry`); frozen host rows, slot transfers, trusted-host rows or history attributions on a source (until decided otherwise).
 
 ## Append-only exception — to decide before building
 

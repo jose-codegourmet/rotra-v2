@@ -267,6 +267,14 @@ button.brand { display: flex; align-items: baseline; gap: 8px; background: none;
 .sh-img { position: relative; display: block; padding: 0; border: 3px solid transparent; border-radius: 23px; background: none; color: inherit; font: inherit; cursor: pointer; line-height: normal; text-align: left; }
 .sh-img.on { border-color: var(--accent); }
 .sh-img:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Owner chat, November 30, 2026: the share images tilt toward the pointer with a soft spotlight (like spell.sh's tilt card).
+   Mouse and pen: the card leans away from the pointer (up to 12°) and lifts 3%; it eases back when the pointer leaves.
+   Touch: the card tilts toward the finger while pressed and eases back on release or when the carousel scrolls. */
+.sh-dlg .sh-tiles:not(.idpick) { padding-top: 20px; padding-bottom: 12px; }
+.sh-img { transition: transform .2s ease-out; will-change: transform; }
+.sh-glare { position: absolute; inset: 0; z-index: 1; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .15), transparent 40%); }
+.sh-img.tilt .sh-glare { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .sh-img { transform: none !important; } .sh-glare { display: none; } }
 .sh-chk { position: absolute; top: -11px; left: -11px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--surface); background: var(--overlay); color: transparent; font-size: 15px; font-weight: 800; font-style: normal; }
 .sh-img.on .sh-chk { background: var(--accent); color: var(--on-accent); }
 .sh-eye { position: absolute; top: 15px; right: 15px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
@@ -1888,7 +1896,7 @@ const SAVE_PHOTOS = IS_IOS && (!!navigator.share || new URLSearchParams(location
 const savePhotosHint = (n) => `<p class="sh-photos-hint">Save to Photos opens the share menu. Tap <b>${n > 1 ? `Save ${n} Images` : 'Save Image'}</b> there.</p>`;
 const savePhotosBtn = (act, n) => `<button class="btn" data-act="${act}" ${n ? '' : 'disabled'}>Save to Photos</button>`;
 const SH_SIZE = { story: [270, 480], post: [320, 400], square: [320, 320] };
-const shPick = (o) => `<div class="sh-pick"><button type="button" class="sh-img${o.on ? ' on' : ''}" ${o.pick} aria-pressed="${o.on}" aria-label="${o.label}${o.hint ? `, ${o.hint}` : ''}. ${o.on ? 'Picked' : 'Not picked'}">${o.card}<i class="sh-chk" aria-hidden="true">✓</i></button><button type="button" class="sh-eye" ${o.view} aria-label="View ${o.label} full screen" title="View full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="sh-cap"><b>${o.label}</b>${o.hint ? `<span class="small muted">${o.hint}</span>` : ''}</span></div>`;
+const shPick = (o) => `<div class="sh-pick"><button type="button" class="sh-img${o.on ? ' on' : ''}" ${o.pick} aria-pressed="${o.on}" aria-label="${o.label}${o.hint ? `, ${o.hint}` : ''}. ${o.on ? 'Picked' : 'Not picked'}">${o.card}<i class="sh-glare" aria-hidden="true"></i><i class="sh-chk" aria-hidden="true">✓</i></button><button type="button" class="sh-eye" ${o.view} aria-label="View ${o.label} full screen" title="View full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="sh-cap"><b>${o.label}</b>${o.hint ? `<span class="small muted">${o.hint}</span>` : ''}</span></div>`;
 const shViewer = (o) => { const [w, h] = SH_SIZE[o.fmt], s = Math.max(0.5, Math.min((innerWidth - 32) / w, (innerHeight - 160) / h, 2.4));
   return `<div class="sh-view" role="dialog" aria-modal="true" aria-label="${o.label}, full screen" ${o.close}><button type="button" class="sh-view-x" ${o.close} aria-label="Close full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sh-view-fit" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"><div class="sh-view-in" style="transform:scale(${s.toFixed(3)})">${o.card}</div></div><div class="sh-view-bar"><b>${o.label}</b><button type="button" class="btn primary" ${SAVE_PHOTOS ? o.dl.replace(/data-act="(\w+)"/, 'data-act="$1" data-photos="1"') : o.dl}>${SAVE_PHOTOS ? 'Save to Photos' : 'Download'}</button></div></div>`; };
 // Share carousel (artifact comment, November 13, 2026): mouse drag scrolls the strip (touch scrolls natively), a drag never counts as
@@ -1902,6 +1910,18 @@ document.addEventListener('pointerdown', (e) => { const el = e.target.closest &&
 document.addEventListener('pointermove', (e) => { const d = SHCAR.drag; if (!d) return; const dx = e.clientX - d.x; if (!SHCAR.moved && Math.abs(dx) > 6) { SHCAR.moved = true; d.el.classList.add('dragging'); } if (SHCAR.moved) d.el.scrollLeft = d.left - dx; }, true);
 document.addEventListener('pointerup', () => { const d = SHCAR.drag; if (!d) return; SHCAR.drag = null; if (SHCAR.moved) { d.el.classList.remove('dragging'); setTimeout(() => { SHCAR.moved = false; }, 0); } }, true);
 document.addEventListener('click', (e) => { if (SHCAR.moved && e.target.closest && e.target.closest('.sh-dlg .sh-tiles')) { e.preventDefault(); e.stopImmediatePropagation(); SHCAR.moved = false; } }, true);
+// Owner chat, November 30, 2026: share images tilt toward the pointer with a spotlight (see the .sh-glare CSS note).
+const SHTILT = { el: null, lim: 12, s: 1.03, rm: matchMedia('(prefers-reduced-motion: reduce)') };
+const shTiltOff = () => { const b = SHTILT.el; if (!b) return; SHTILT.el = null; b.classList.remove('tilt'); b.style.transform = ''; };
+const shTiltAt = (b, e) => { if (SHTILT.rm.matches) return; if (SHTILT.el !== b) { shTiltOff(); SHTILT.el = b; b.classList.add('tilt'); }
+  const r = b.getBoundingClientRect(), px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), L = SHTILT.lim, s = SHTILT.s;
+  b.style.transform = `perspective(1200px) rotateX(${((0.5 - py) * 2 * L).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * L).toFixed(2)}deg) scale3d(${s}, ${s}, ${s})`;
+  b.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`); b.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`); };
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; if (SHCAR.moved) { shTiltOff(); return; } const b = e.target.closest && e.target.closest('.sh-dlg .sh-img'); if (b) shTiltAt(b, e); else shTiltOff(); });
+document.addEventListener('pointerout', (e) => { if (SHTILT.el && e.target.closest && e.target.closest('.sh-img') === SHTILT.el && !SHTILT.el.contains(e.relatedTarget)) shTiltOff(); });
+document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const b = e.target.closest && e.target.closest('.sh-dlg .sh-img'); if (b) shTiltAt(b, e); });
+['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => { if (e.pointerType === 'touch') shTiltOff(); }));
+document.addEventListener('scroll', (e) => { if (SHTILT.el && e.target instanceof Element && e.target.matches('.sh-dlg .sh-tiles')) shTiltOff(); }, true);
 let SHP = null; // the open Share profile dialog: { id, pick, shv }
 function shareProfileSheet(id, o = {}) {
   SHP = { id, pick: Array.isArray(o.pick) ? o.pick : SHARE_FMTS.map(([k]) => k), shv: o.shv || null };

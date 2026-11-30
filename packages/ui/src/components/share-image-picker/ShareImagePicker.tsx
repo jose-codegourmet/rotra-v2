@@ -12,7 +12,13 @@ import {
 } from '@rotra/ui/share-card/helpers'
 import { ShareImageViewer } from '@rotra/ui/share-image-viewer'
 import { SnapCarousel } from '@rotra/ui/snap-carousel'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 export type ShareImagePickerItem = {
   /** Stable id: the format ('story' | 'post' | 'square') or a page number */
@@ -64,12 +70,36 @@ export type ShareImagePickerProps = {
   onError?: (message: string) => void
 }
 
+// 2026-11-30-share-image-tilt: up to 12° each way, lifted 3%, perspective 1200 px.
+const TILT_LIMIT = 12
+const TILT_SCALE = 1.03
+
+/** Leans the image away from the pointer and moves the spotlight under it. */
+function tiltTo(el: HTMLElement, event: ReactPointerEvent<HTMLElement>) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const rect = el.getBoundingClientRect()
+  const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+  const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+  el.dataset.tilt = ''
+  el.style.transform = `perspective(1200px) rotateX(${((0.5 - py) * 2 * TILT_LIMIT).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * TILT_LIMIT).toFixed(2)}deg) scale3d(${TILT_SCALE}, ${TILT_SCALE}, ${TILT_SCALE})`
+  el.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`)
+  el.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`)
+}
+
+/** Eases the image back flat and fades the spotlight. */
+function untilt(el: HTMLElement) {
+  delete el.dataset.tilt
+  el.style.transform = ''
+}
+
 /**
  * The share dialog body (2026-11-13 share dialog logs): every image at full size in a compact
  * carousel (SnapCarousel: drag with the mouse, swipe on touch, snapping to the centre; a drag never
  * counts as a click; fade masks only on a side with hidden images; dots under it). Tapping an image picks or
  * unpicks it; all start picked. The eye opens it full screen. Download N images and Share act on the
- * picked images. Then the big OR and the link field with the copy icon inside.
+ * picked images. Then the big OR and the link field with the copy icon inside. Each image tilts
+ * toward the pointer with a spotlight (mouse and pen on hover, touch while pressed; never with
+ * reduced motion).
  */
 export function ShareImagePicker({
   items,
@@ -230,6 +260,7 @@ export function ShareImagePicker({
         label="Images"
         startAt={startAt}
         dragIgnore="[data-share-eye]"
+        className="pt-5 pb-3"
         itemClassName="group relative flex flex-col items-center gap-2"
         items={items.map((item) => {
           const on = picked.includes(item.id)
@@ -242,8 +273,19 @@ export function ShareImagePicker({
                   aria-pressed={on}
                   aria-label={`${item.label}${item.hint ? `, ${item.hint}` : ''}. ${on ? 'Picked' : 'Not picked'}`}
                   onClick={() => toggle(item.id)}
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== 'touch') tiltTo(event.currentTarget, event)
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.pointerType === 'touch') tiltTo(event.currentTarget, event)
+                  }}
+                  onPointerLeave={(event) => untilt(event.currentTarget)}
+                  onPointerUp={(event) => {
+                    if (event.pointerType === 'touch') untilt(event.currentTarget)
+                  }}
+                  onPointerCancel={(event) => untilt(event.currentTarget)}
                   className={cn(
-                    'relative block cursor-pointer rounded-[23px] border-3 bg-transparent p-0 text-left leading-normal focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent',
+                    'group/tilt relative block cursor-pointer rounded-[23px] border-3 bg-transparent p-0 text-left leading-normal transition-transform duration-200 ease-out will-change-transform focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent',
                     on ? 'border-accent' : 'border-transparent',
                   )}
                 >
@@ -257,6 +299,10 @@ export function ShareImagePicker({
                   >
                     {item.image}
                   </span>
+                  <i
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-1 rounded-[20px] bg-[radial-gradient(circle_at_var(--gx,50%)_var(--gy,50%),var(--color-share-glare),transparent_40%)] opacity-0 transition-opacity duration-300 group-data-[tilt]/tilt:opacity-100 motion-reduce:hidden"
+                  />
                   <i
                     aria-hidden="true"
                     className={cn(

@@ -607,6 +607,8 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       playerId: true,
       nickname: true,
       avatarRef: true,
+      // A guest's or unclaimed record's own gender (D-2026-11-19-01); a linked row reads the player's.
+      gender: true,
       sharedEntry: { select: { rtrId: true, claimedPlayerId: true, retiredAt: true } },
       player: {
         select: {
@@ -713,13 +715,16 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
         },
       },
     })
-    // The match's name ("Mixed Doubles", D-2026-11-19-07) by the shared rule: each player's gender
-    // is their ROTRA profile's; a guest, a club-only record or a player who gave none counts as not
-    // given, which makes the match Genderless.
-    const genders = roster.map((entry) => ({
-      id: entry.id,
-      gender: people.get(entry.clubPlayerId)?.player?.gender ?? null,
-    }))
+    // The match's name ("Mixed Doubles", D-2026-11-19-07) by the shared rule: a registered player's
+    // gender is their ROTRA profile's; a guest's or unclaimed record's is the one saved on the club
+    // record (Admin Set gender). Anyone with none counts as not given, which makes it Genderless.
+    const genders = roster.map((entry) => {
+      const person = people.get(entry.clubPlayerId)
+      return {
+        id: entry.id,
+        gender: (person?.player ? person.player.gender : person?.gender) ?? null,
+      }
+    })
     /** A face on a Courts now tile or a queued match: first name by the signed-in name rule. */
     const faceOf = (sessionPlayerId: string) => {
       const entry = byId.get(sessionPlayerId)

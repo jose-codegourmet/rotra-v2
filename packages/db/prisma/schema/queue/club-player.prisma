@@ -16,6 +16,10 @@ model ClubPlayer {
   /// registered player it is the club nickname (D-2026-11-18-03), returned to that club's Queue
   /// Master reads only, never to public, player, results or leaderboard reads.
   nickname             String?
+  /// D-2026-11-19-01: the gender of a guest or unclaimed record (null = not given). Admin sets it
+  /// (Players › Set gender); for a shared entry, on every current record of that person. Ignored
+  /// once `player_id` is set: the player's own `players.gender` is read instead.
+  gender               PlayerGender?
   /// When the club first saved this player (Saved players "Added" sort/filter).
   addedAt              DateTime  @map("added_at") @db.Timestamptz(6)
   /// The club deleted this saved player (soft delete; history keeps the row). Null = current.

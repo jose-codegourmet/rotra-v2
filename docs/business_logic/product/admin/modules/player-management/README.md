@@ -6,7 +6,7 @@ The platform owner manages user information and approves phone/email changes. Pl
 
 A registered player may contact the owner or submit a request. The owner reviews and manually approves it in Admin. Exact identity checks, notification steps, rejection flow, and handling of lost access to both contacts are open.
 
-The RTR ID remains unchanged by contact changes. Since November 16, 2026 ([D-2026-11-16-04](../../../../../mvp/decisions/2026-11-16.md#d-2026-11-16-04)) it is no longer strictly permanent: Admin can change a player's registration place and date in Edit profile, the RTR ID follows, and after the **Change RTR ID?** confirmation the new ID replaces the old one on every record that holds it, in every club that saved the player. Whether an old ID in a QR code or link already shared still leads to the player is [open](../../../open-decisions.md). An unclaimed player now has a required email and an RTR ID; one saved by more than one club lists each club with that club's name for them and is not on the leaderboard until they register; an older unclaimed record with a phone and no email shows **Details required** (the club must add an email or delete the record; Admin can add it). Phone uniqueness must be respected; an approval cannot silently combine two people into one profile. Duplicates share a normalized name (case and spacing ignored), phone or email. Flag groups and their matching reason; never merge identities. Mistaken profile linking remains outside this scope.
+The RTR ID remains unchanged by contact changes. Since November 16, 2026 ([D-2026-11-16-04](../../../../../mvp/decisions/2026-11-16.md#d-2026-11-16-04)) it is no longer strictly permanent: Admin can change a player's registration place and date in Edit profile, the RTR ID follows, and after the **Change RTR ID?** confirmation the new ID replaces the old one on every record that holds it, in every club that saved the player. Whether an old ID in a QR code or link already shared still leads to the player is [open](../../../open-decisions.md). An unclaimed player now has a required email and an RTR ID; one saved by more than one club lists each club with that club's name for them and is not on the leaderboard until they register; an older unclaimed record with a phone and no email shows **Details required** (the club must add an email or delete the record; Admin can add it). Phone uniqueness must be respected; an approval cannot silently combine two people into one profile. Duplicates share a normalized name (case and spacing ignored), phone or email. Flag groups and their matching reason. Since November 30, 2026 ([D-2026-11-30-01](../../../../../mvp/decisions/2026-11-30.md#d-2026-11-30-01)) Admin can merge records into a registered player (see **Merge records** below); nothing is ever merged automatically or by name alone. Undoing a mistaken link or merge remains outside this scope.
 
 Admin cannot edit confirmed match results or permit reconstruction of lost offline records. User-information oversight is not a score-correction permission.
 
@@ -58,3 +58,19 @@ the chosen support channel. The player sets their password at the existing reset
 controls recovery expiry and single use. ROTRA also binds the issued token digest to the reviewed
 player/account, rejects unreviewed or replaced links, and records issuance/decline without secrets.
 Generating a replacement requires ownership confirmation again. Link issued is not delivery proof.
+
+## Merge records
+
+**Status:** approved November 30, 2026 ([D-2026-11-30-01](../../../../../mvp/decisions/2026-11-30.md#d-2026-11-30-01)); mockup only, not built.
+
+One person can end up with several records: a guest in one club, an unclaimed player saved by another, and their own registered account. Admin merges them into the **registered** player:
+
+- **Start:** from a registered player only (the Players row menu, the Actions sheet or the full profile: **Merge records…**). The target is always a registered player; guests and unclaimed players are only ever merged away.
+- **Pick:** Admin finds guests and unclaimed players by part of a name, exact RTR ID or exact email, across all clubs, and picks **up to two** records per merge.
+- **What moves:** everything the records hold: session slots in every state (finished sessions included), games and match facts, assessments, session summaries, payments, waitlist spots, join requests and host rows. Dates, scores and winners don't change. This is the one sanctioned exception to the append-only rule on finished results, and only Admin's merge uses it.
+- **Same club:** where the registered player already has a saved record in that club, the merged record is removed the way the Same person move removes it (hidden, linked to the registered player's record), and its history moves onto that record.
+- **Other club:** where the registered player has no saved record in that club yet, the merged record becomes theirs: it is joined to the account (like a claim) and keeps the club's own name and nickname for them.
+- **Same session:** if a merged record and the registered player both played in one session, the merge is refused and Admin is told which session. (The owner expects this never to happen; the check stays because one person can hold only one slot per session.)
+- **RTR IDs:** an unclaimed record's RTR ID is retired and never reused; no counter is rewound.
+- **Rank:** the registered player's rank and history are recalculated from the moved games.
+- **No undo.** Admin reviews every record, club and game count that moves, writes a reason and types the registered player's RTR ID to confirm. The merge is written to the audit record and the player's Record of actions.

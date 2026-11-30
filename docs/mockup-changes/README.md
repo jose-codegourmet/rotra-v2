@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
+NEW: 1 · IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -515,4 +515,5 @@ IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
 | [2026-11-27-queue-free-tab-always](2026-11-27-queue-free-tab-always.md) | Queue Payments: the Free tab always shows | payments-checklist | IN MOCK APP — PR #1169 |
 | [2026-11-27-queue-win-chance](2026-11-27-queue-win-chance.md) | Queue match cards: Win chance per pair, Upset mark, Even game by win chance | win-chance-chip (new), match-card, court-card, match-court, live-match-history, record-court-columns, auto-queue-workspace | IN MOCK APP — PR #1175 |
 | [2026-11-28-queue-add-player-saved-paging](2026-11-28-queue-add-player-saved-paging.md) | Queue Add player › Saved players: every word matches, 3 rows then Show more | add-player-sheet | MOCKUP ONLY — the real app already behaves this way (PR #1165); this log brings the mockup up to it |
+| [2026-11-30-admin-merge-records](2026-11-30-admin-merge-records.md) | Admin merges guests and unclaimed players into a registered player | admin-player-actions, admin-player-identity-card, confirm-sheet | NEW |
 <!-- status-index:end -->

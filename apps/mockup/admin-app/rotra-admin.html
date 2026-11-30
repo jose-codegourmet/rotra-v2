@@ -458,6 +458,13 @@ body:has(.player-select:checked) .shell-main { padding-bottom: 120px; }
 .tabs button .c { font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
 
 /* Admin specifics */
+.mg-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r); }
+.mg-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; min-height: 44px; }
+.mg-row:last-child { border-bottom: 0; }
+.mg-row.off { opacity: .6; cursor: not-allowed; }
+.mg-row input { margin-top: 3px; }
+.err-text { color: var(--error); }
+.mg-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .change { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .change > div { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
 .change > div.to { border-color: var(--accent); background: var(--accent-subtle); }
@@ -754,6 +761,17 @@ const demoGoogleEmails = { p2: 'bea.castillo.cebu@example.com', p4: 'kat.lim.sma
 // Owner, November 19, 2026: gender is optional for now (Male or Female). Sample values; the rest haven't added one.
 const demoGenders = { p1: null, p2: 'female', p3: 'male', p4: 'female', p5: 'male', p6: 'female', p7: 'male', p9: 'male', p9b: 'male', p10: 'female', p11: 'male', p14: 'male', p16: 'male', p18: 'female' };
 const GENDER_LABEL = { male: 'Male', female: 'Female' };
+// A club's guests: a name only, in one club, no RTR ID (D-2026-11-16-04). `clash` marks a guest who
+// played in the same session as the registered player it looks like, which blocks the merge.
+function seedGuests() {
+  return [
+    { id: 'g1', name: 'Miguel Santos', club: 'IT Park Badminton Club', games: 7, sessions: 3 },
+    { id: 'g2', name: 'Miguel Santos', club: 'Lahug Smash Club', games: 2, sessions: 1, clash: 'Lahug Smash Club · Oct 2' },
+    { id: 'g3', name: 'Bea C.', club: 'Talamban Racket Club', games: 3, sessions: 1 },
+    { id: 'g4', name: 'Carlo Medina', club: 'Molo Shuttle Club', games: 5, sessions: 2 },
+    { id: 'g5', name: 'Kat L.', club: 'IT Park Badminton Club', games: 1, sessions: 1 },
+  ];
+}
 function seedPlayers() {
   const out = [
     P('p1', 'Miguel Santos', 'Migs', 'RTR-PH-CEB-031526-0001', 'Lahug Smash Club', '+63 917 555 0142', 'migs.santos@example.com', 5, 12, { phoneHidden: true, registered: '2026-03-18', pic: { kind: 'char', charId: 'ch1', seed: 'base' } }),
@@ -914,6 +932,11 @@ if (!S.players.some((p) => !p.registered && p.email)) S.players = seedPlayers();
 // Supply the Google facts for existing demo saves without replacing players or their edits.
 S.players.forEach((p) => { if (p.claimed && p.googleEmail === undefined) p.googleEmail = demoGoogleEmails[p.id] ?? null; });
 S.players.forEach((p) => { if (p.gender === undefined) p.gender = demoGenders[p.id] ?? null; });
+// Merge records (D-2026-11-30-01): guests live in each club's Saved players; Admin sees them only in
+// the merge search. Older saves get the sample guests and Miguel Santos's unclaimed duplicate.
+if (!Array.isArray(S.guests)) S.guests = seedGuests();
+if (!Array.isArray(S.merged)) S.merged = [];
+if (!S.players.some((p) => p.id === 'p1u') && !S.merged.some((m) => m.id === 'p1u')) S.players.push(P('p1u', 'Miguel Santos', '', 'RTR-PH-CEB-091626-0058', 'Talamban Racket Club', '', 'migs.talamban@example.com', null, 4));
 S.clubs.forEach((c) => { if (!c.price) { const p = SEED_PRICE[c.id] || [1500, 15000]; c.price = { monthly: p[0], yearly: p[1] }; } });
 Object.assign(S.ui, { sheet: null, pendingGo: null, resetArmed: false, nav: false, upload: null });
 S.ui.login.pending = false;
@@ -1452,7 +1475,7 @@ function viewPlayers() {
         <label class="field"><span>Gender</span><select class="input" data-change="plGender">${[['all','All'],['male','Male'],['female','Female'],['none','Not given']].map(([v,l])=>`<option value="${v}" ${(S.ui.playersG||'all')===v?'selected':''}>${l}</option>`).join('')}</select></label>
         <label class="field"><span>Archive status</span><select class="input"><option>Active</option><option>Archived</option><option>All</option></select></label>
       </div>
-      <label class="pl-dup"><span class="stack tight"><b>Duplicates only</b><span class="small muted">Duplicate matches share a normalized name, phone or email. Flag only; never merge.</span></span><input type="checkbox" role="switch" class="pl-switch" aria-label="Duplicates only"></label>
+      <label class="pl-dup"><span class="stack tight"><b>Duplicates only</b><span class="small muted">Duplicate matches share a normalized name, phone or email. To combine them, open the registered player and choose Merge records…</span></span><input type="checkbox" role="switch" class="pl-switch" aria-label="Duplicates only"></label>
       <div class="pl-adv-foot"><button class="btn" data-act="clearPlayers">Clear filters</button><button class="btn primary" data-act="plAdv">Done</button></div></section>` : ''}
     <div class="pl-bulk"><label class="pl-all"><input type="checkbox" data-change="plSelectAll"> Select all on this page</label><button class="btn xs" type="button">Select all ${all.length} matching</button></div>
     <section class="${S.ui.playerGrid?'player-grid':'stack'}">${shown.map(p=>`<article class="card player-row" data-act="pmSheet" data-v="Quick view" data-id="${p.id}"><label class="player-selection"><input class="player-select" type="checkbox" data-id="${p.id}" data-change="plCount" aria-label="Select ${esc(p.name)}"></label>${avatar(p)}<div class="main"><button class="link" data-act="pmSheet" data-v="Quick view" data-id="${p.id}">${esc(p.name)}</button><p class="mono small">${esc(p.rtr)}</p><div class="row">${accountChips(p)}${needsDetails(p)?chip('Details required','warn'):''}${rankOf(p).chip}</div><p class="small muted">${esc(clubLine(p) || 'Created by Admin')} · Added ${fmtAdded(p)}</p></div><button class="btn" aria-label="Actions for ${esc(p.name)}" aria-haspopup="menu" data-act="pmMenu" data-id="${p.id}">⋯</button></article>`).join('') || '<div class="card empty">No players match. Clear filters.</div>'}</section>
@@ -1474,9 +1497,9 @@ function showPlayerActions(trigger,id) {
   const menu=document.createElement('div');
   menu.className='player-actions-popover'; menu.setAttribute('popover','auto'); menu.setAttribute('role','menu');
   menu.setAttribute('aria-label',trigger.getAttribute('aria-label'));
-  for(const action of ['Quick view','View full profile','View full history','Copy RTR ID','Copy registration link','Edit profile','Archive','Remove']) {
+  for(const action of ['Quick view','View full profile','View full history','Copy RTR ID','Copy registration link','Edit profile',...(playerOf(id)?.claimed?['Merge records…']:[]),'Archive','Remove']) {
     const button=document.createElement('button'); button.type='button'; button.setAttribute('role','menuitem'); button.textContent=action;
-    button.onclick=()=>{menu.hidePopover();playerManagementSheet(action,id)};
+    button.onclick=()=>{menu.hidePopover();action==='Merge records…'?mergeOpen(id):playerManagementSheet(action,id)};
     menu.append(button);
   }
   document.body.append(menu); menu.showPopover();
@@ -1617,7 +1640,7 @@ function playerManagementSheet(action,id) {
   const inviteFoot = `<button class="btn" data-act="pmSheet" data-v="Quick view" data-id="${id}">Back</button><button class="btn primary" data-act="copyInvite" data-id="${id}">Copy link</button>`;
   const editFoot = `<button class="btn" data-act="pmSheet" data-v="Quick view" data-id="${id}">Back</button><button class="btn primary" data-act="pmSave" data-id="${id}">Save changes</button>`;
   if (action === 'Edit profile' && p) PIC = { pid: p.id, draft: p.pic ? { ...p.pic } : null, page: 1, err: '' };
-  const body= action==='Quick view' ? qv() : action==='Invite to ROTRA' && p ? inviteBody() : action==='Edit profile' && p ? editBody() : action==='Games' ? '<p>Read-only. Admin cannot change ranks, winners or scores.</p><div class="toolbar"><button class="btn">Counted</button><button class="btn">Fun and partial</button><button class="btn">All</button></div><p>Date · Club · Session · Partner · Opponents · Score · Result · Counted for rank</p>' : action==='Actions' ? ['Quick view','View full profile','View full history','Copy RTR ID','Copy registration link','Edit profile','Archive','Restore','Remove'].map(x=>`<button class="btn" data-act="pmSheet" data-v="${x}" data-id="${id}">${x}</button>`).join('') : action==='Add player' || action==='Edit profile' ? `<div class="stack"><label>Full name<input class="input" value="${p?esc(p.name):''}"></label><label>Nickname<input class="input" value="${p?esc(p.nick||''):''}"></label>${action==='Add player'?'<label>Phone (optional)<input class="input"></label><label>Email (optional)<input class="input"></label><label>Place<select class="input"><option>Cebu City</option><option>Manila</option><option>Davao City</option></select></label><label>Club (optional)<select class="input"><option>Created by Admin</option></select></label>':`${!p?.claimed?'<label>Profile photo<input class="input" type="url"></label>':''}<label>Reason<textarea class="input"></textarea></label><p>Review before and after values before saving. Rank cannot be edited.</p>`}<button class="btn primary">${action==='Add player'?'Add player':'Review changes'}</button></div>` : `<p>${action} ${name}. ${action==='Remove'?'Permanent. Only records with no games and no claimed account.':'History is kept.'}</p><label>Reason<textarea class="input"></textarea></label>${action==='Remove'?'<label>Type the RTR ID<input class="input"></label>':''}<button class="btn primary">Confirm ${action}</button>`;
+  const body= action==='Quick view' ? qv() : action==='Invite to ROTRA' && p ? inviteBody() : action==='Edit profile' && p ? editBody() : action==='Games' ? '<p>Read-only. Admin cannot change ranks, winners or scores.</p><div class="toolbar"><button class="btn">Counted</button><button class="btn">Fun and partial</button><button class="btn">All</button></div><p>Date · Club · Session · Partner · Opponents · Score · Result · Counted for rank</p>' : action==='Actions' ? ['Quick view','View full profile','View full history','Copy RTR ID','Copy registration link','Edit profile',...(p?.claimed?['Merge records…']:[]),'Archive','Restore','Remove'].map(x=>x==='Merge records…'?`<button class="btn" data-act="mgOpen" data-id="${id}">${x}</button>`:`<button class="btn" data-act="pmSheet" data-v="${x}" data-id="${id}">${x}</button>`).join('') : action==='Add player' || action==='Edit profile' ? `<div class="stack"><label>Full name<input class="input" value="${p?esc(p.name):''}"></label><label>Nickname<input class="input" value="${p?esc(p.nick||''):''}"></label>${action==='Add player'?'<label>Phone (optional)<input class="input"></label><label>Email (optional)<input class="input"></label><label>Place<select class="input"><option>Cebu City</option><option>Manila</option><option>Davao City</option></select></label><label>Club (optional)<select class="input"><option>Created by Admin</option></select></label>':`${!p?.claimed?'<label>Profile photo<input class="input" type="url"></label>':''}<label>Reason<textarea class="input"></textarea></label><p>Review before and after values before saving. Rank cannot be edited.</p>`}<button class="btn primary">${action==='Add player'?'Add player':'Review changes'}</button></div>` : `<p>${action} ${name}. ${action==='Remove'?'Permanent. Only records with no games and no claimed account.':'History is kept.'}</p><label>Reason<textarea class="input"></textarea></label>${action==='Remove'?'<label>Type the RTR ID<input class="input"></label>':''}<button class="btn primary">Confirm ${action}</button>`;
   document.querySelectorAll('.scrim,.sheet').forEach(x=>x.remove());
   document.body.insertAdjacentHTML('beforeend',sheetWrap(action==='Edit profile'&&p?'Edit profile':action,body,action==='Quick view'?qvFoot:action==='Edit profile'&&p?editFoot:action==='Invite to ROTRA'&&p?inviteFoot:''));
   if(action==='Quick view'||((action==='Edit profile'||action==='Invite to ROTRA')&&p)) document.querySelector('.sheet').classList.add('player-side-panel');
@@ -1708,8 +1731,8 @@ function viewPlayer() {
       <section class="card stack"><h2>Record of actions</h2>${history.length ? `<ul class="log">${history.map((l) => `<li>${esc(l.text)}<span>${fmtAt(l.at)} · ${esc(l.actor)}</span></li>`).join('')}</ul>` : '<p class="small muted">No Admin actions recorded for this player.</p>'}</section>`,
   };
   return shell(`${backBtn('players', 'Players')}
-    <div class="hero">${avatar(p, 'lg', true)}<div class="main"><h1>${esc(p.name)}</h1><div class="row">${accountChips(p)}${needsDetails(p) ? chip('Details required', 'warn') : ''}${rk.chip}<span class="mono small muted">${esc(p.rtr)}</span></div></div></div>
-    ${twin.length ? notice('warn', `<b>Another player has the same name.</b> ${twin.map((x) => `<button class="link acc" data-act="openPlayer" data-id="${x.id}">${esc(x.name)}</button> (<span class="mono">${esc(x.rtr)}</span>)`).join(', ')} is a separate identity. Admin doesn't merge players.`) : ''}
+    <div class="hero">${avatar(p, 'lg', true)}<div class="main"><h1>${esc(p.name)}</h1><div class="row">${accountChips(p)}${needsDetails(p) ? chip('Details required', 'warn') : ''}${rk.chip}<span class="mono small muted">${esc(p.rtr)}</span></div>${p.claimed ? `<div class="row"><button class="btn sm" data-act="mgOpen" data-id="${p.id}">Merge records…</button></div>` : ''}</div></div>
+    ${twin.length ? notice('warn', `<b>Another player has the same name.</b> ${twin.map((x) => `<button class="link acc" data-act="openPlayer" data-id="${x.id}">${esc(x.name)}</button> (<span class="mono">${esc(x.rtr)}</span>)`).join(', ')} is a separate identity. ${p.claimed && twin.some((x) => !x.claimed) ? 'If it is the same person, use <b>Merge records…</b>.' : 'Admin merges records only into a registered player.'}`) : ''}
     <div class="tabs" role="tablist" aria-label="Player sections">${PT.map(([k, l, badge]) => `<button role="tab" id="ptab-${k}" aria-selected="${k === ptab}" aria-controls="player-panel" data-act="playerTab" data-v="${k}">${l}${badge}</button>`).join('')}</div>
     <div id="player-panel" role="tabpanel" aria-labelledby="ptab-${ptab}" class="stack" style="gap:20px">${panels[ptab]}</div>`);
 }
@@ -2306,6 +2329,102 @@ function toastUndo(text, undo) {
   setTimeout(() => el.remove(), 6000);
 }
 
+// ── Merge records (D-2026-11-30-01) ─────────────────────────────────────────────────────────────
+// Opened from a registered player. Admin finds up to two guests or unclaimed players by name, RTR ID or
+// email, reviews what moves, types the registered player's RTR ID and merges. Everything the records
+// hold moves to the registered player, finished sessions included; there is no undo.
+const MERGE_MAX = 2;
+let MG = null;
+const normName = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const mergeCandidates = () => [
+  ...S.guests.map((g) => ({ key: `g:${g.id}`, kind: 'guest', name: g.name, club: g.club, rtr: '', games: g.games, sessions: g.sessions, clash: g.clash || '' })),
+  ...S.players.filter((p) => !p.claimed).map((p) => ({ key: `p:${p.id}`, kind: 'unclaimed', name: p.name, club: clubLine(p), rtr: p.rtr, email: p.email, games: p.games ?? p.recent ?? 0, sessions: p.sessions ?? Math.max(1, Math.ceil((p.games ?? p.recent ?? 0) / 4)), clash: '' })),
+];
+const mergeMatches = (q) => {
+  const n = normName(q);
+  if (!n) return [];
+  return mergeCandidates().filter((c) => normName(c.name).includes(n) || (c.rtr && c.rtr.toLowerCase() === n) || (c.email && c.email.toLowerCase() === n));
+};
+const mgKindChip = (c) => chip(c.kind === 'guest' ? 'Guest' : 'Unclaimed');
+const mgRow = (c) => {
+  const on = MG.pick.includes(c.key), full = MG.pick.length >= MERGE_MAX && !on, off = !!c.clash || full;
+  return `<label class="mg-row ${off && !on ? 'off' : ''}"><input type="checkbox" data-change="mgPick" data-v="${c.key}" ${on ? 'checked' : ''} ${off && !on ? 'disabled' : ''}>
+    <span class="stack tight" style="min-width:0"><span class="row"><b>${esc(c.name)}</b>${mgKindChip(c)}</span>
+    <span class="small muted">${esc(c.club)}${c.rtr ? ` · <span class="mono">${esc(c.rtr)}</span>` : ''} · ${plural(c.games, 'game')} in ${plural(c.sessions, 'session')}</span>
+    ${c.clash ? `<span class="small err-text">Played in the same session as ${esc(MG.name)} (${esc(c.clash)}). Can't be merged.</span>` : ''}</span></label>`;
+};
+function mergeResults() {
+  const list = mergeMatches(MG.q);
+  return `${list.length ? `<div class="mg-list">${list.map(mgRow).join('')}</div>` : `<p class="small muted">${normName(MG.q) ? 'No guest or unclaimed player matches. Search by name, exact RTR ID or exact email.' : 'Type a name, an RTR ID or an email.'}</p>`}
+    <p class="small muted" id="mg-count" role="status">${MG.pick.length} of ${MERGE_MAX} selected. Merge up to ${MERGE_MAX} records at a time.</p>`;
+}
+function mergeOpen(id) {
+  const p = playerOf(id);
+  if (!p || !p.claimed) return;
+  MG = { id: p.id, name: p.name, q: p.name, pick: [] };
+  document.querySelectorAll('body > .scrim, body > .sheet, .player-actions-popover').forEach((x) => x.remove());
+  const body = `<div class="change"><div><span class="label">Records you pick</span><span>Guests and unclaimed players</span></div>${I.arrow}<div class="to"><span class="label">Into</span><b>${esc(p.name)}</b><span class="mono small">${esc(p.rtr)}</span></div></div>
+    <label class="field" for="mg-q"><span>Find records</span><input class="input" id="mg-q" type="search" value="${esc(MG.q)}" placeholder="Name, RTR ID or email" data-mg-q autocomplete="off"></label>
+    <div id="mg-results">${mergeResults()}</div>`;
+  document.body.insertAdjacentHTML('beforeend', sheetWrap(`Merge records into ${esc(p.name)}`, body, `<button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" id="mg-review" data-act="mgReview" disabled>Review merge</button>`));
+  document.getElementById('mg-q')?.focus();
+}
+const mgRefresh = () => { const box = document.getElementById('mg-results'); if (box) box.innerHTML = mergeResults(); const go = document.getElementById('mg-review'); if (go) go.disabled = !MG.pick.length; };
+document.addEventListener('input', (ev) => { if (MG && ev.target.matches && ev.target.matches('[data-mg-q]')) { MG.q = ev.target.value; mgRefresh(); } });
+function mergeReview() {
+  const p = playerOf(MG.id), picked = mergeCandidates().filter((c) => MG.pick.includes(c.key));
+  if (!p || !picked.length) return;
+  const rtrs = picked.filter((c) => c.rtr), games = picked.reduce((n, c) => n + c.games, 0), sessions = picked.reduce((n, c) => n + c.sessions, 0);
+  const edit = document.querySelector('body > .sheet');
+  edit.style.display = 'none';
+  const body = `${picked.map((c) => `<div class="change"><div><span class="label">${c.kind === 'guest' ? 'Guest' : 'Unclaimed'} · ${esc(c.club)}</span><b>${esc(c.name)}</b>${c.rtr ? `<span class="mono small">${esc(c.rtr)}</span>` : ''}<span class="small muted">${plural(c.games, 'game')} in ${plural(c.sessions, 'session')}</span></div>${I.arrow}<div class="to"><span class="label">Into</span><b>${esc(p.name)}</b><span class="mono small">${esc(p.rtr)}</span></div></div>`).join('')}
+    <ul class="mg-notes">
+      <li>All ${plural(games, 'game')} in ${plural(sessions, 'session')}, with their payments, assessments and finished results, move to ${esc(p.name)}, finished sessions included. Dates, scores and winners don't change.</li>
+      <li>Each club keeps its own saved name for them. In a club where ${esc(p.name)} has no saved record yet, that club's record becomes theirs.</li>
+      ${rtrs.length ? `<li>${rtrs.length === 1 ? 'The RTR ID' : 'The RTR IDs'} ${rtrs.map((c) => `<span class="mono">${esc(c.rtr)}</span>`).join(' and ')} ${rtrs.length === 1 ? 'is' : 'are'} retired and never given to anyone else. Links and QR codes with ${rtrs.length === 1 ? 'it' : 'them'} stop finding the player.</li>` : ''}
+      <li>The merged records leave Players and each club's Saved players.</li>
+    </ul>
+    ${notice('bad', "<b>This can't be undone.</b>")}
+    <label class="field" for="mg-reason"><span>Reason</span><textarea class="input" id="mg-reason" data-mg-ok placeholder="Why these records are the same person"></textarea></label>
+    <label class="field" for="mg-rtr"><span>Type ${esc(p.name)}'s RTR ID to confirm</span><input class="input mono" id="mg-rtr" data-mg-ok autocomplete="off" placeholder="${esc(p.rtr)}"></label>`;
+  document.body.insertAdjacentHTML('beforeend', sheetWrap(`Merge ${plural(picked.length, 'record')}?`, body,
+    `<button class="btn" data-act="mgBack">Back</button><button class="btn primary" id="mg-go" data-act="mgSave" disabled>Merge ${plural(picked.length, 'record')}</button>`, false)
+    .replace('class="scrim" data-act="closeSheet"', 'class="scrim pe-confirm"').replace('class="sheet"', 'class="sheet pe-confirm"').replace(/sheet-title/g, 'pe-confirm-title'));
+  document.getElementById('pe-confirm-title').focus();
+}
+document.addEventListener('input', (ev) => {
+  if (!MG || !ev.target.matches || !ev.target.matches('[data-mg-ok]')) return;
+  const p = playerOf(MG.id), go = document.getElementById('mg-go');
+  if (go) go.disabled = !(document.getElementById('mg-reason').value.trim() && document.getElementById('mg-rtr').value.trim().toUpperCase() === p.rtr);
+});
+function mergeSave() {
+  if (!S.online) { toast(OFFLINE_ERR); return; }
+  const p = playerOf(MG.id), picked = mergeCandidates().filter((c) => MG.pick.includes(c.key));
+  const reason = document.getElementById('mg-reason').value.trim();
+  if (!p || !picked.length || picked.some((c) => c.clash)) return;
+  const at = Date.now();
+  picked.forEach((c) => {
+    const [t, id] = c.key.split(':');
+    if (t === 'g') S.guests = S.guests.filter((g) => g.id !== id);
+    else S.players = S.players.filter((x) => x.id !== id);
+    S.merged.push({ id, kind: c.kind, name: c.name, club: c.club, rtr: c.rtr, games: c.games, into: p.id, at, reason });
+  });
+  p.recent += picked.reduce((n, c) => n + c.games, 0);
+  log('player', p.id, `Merged ${picked.map((c) => `${c.name} (${c.kind}, ${c.rtr || c.club}, ${plural(c.games, 'game')})`).join(' and ')} into this player. Reason: ${reason}`);
+  MG = null;
+  document.querySelectorAll('body > .scrim, body > .sheet').forEach((x) => x.remove());
+  save(); render();
+  toast(`${plural(picked.length, 'record')} merged into ${p.name}.`);
+}
+const MERGE_ACT = {
+  mgOpen: (el) => mergeOpen(el.dataset.id),
+  mgReview: () => mergeReview(),
+  mgBack: () => { document.querySelectorAll('body > .pe-confirm').forEach((x) => x.remove()); const s = document.querySelector('body > .sheet'); if (s) { s.style.display = ''; document.getElementById('mg-q')?.focus(); } },
+  mgSave: () => mergeSave(),
+};
+const MERGE_CHANGE = {
+  mgPick: (el) => { const k = el.dataset.v; MG.pick = el.checked ? [...new Set([...MG.pick, k])].slice(0, MERGE_MAX) : MG.pick.filter((x) => x !== k); mgRefresh(); },
+};
 const ACT = {
   go: (el) => go(el.dataset.to, undefined),
   openClubCard: (el) => clubCardSheet(el.dataset.id),
@@ -2820,6 +2939,8 @@ const CHANGE = {
   // Edit profile: the RTR ID preview follows the registration place and date.
   peRtr: (el) => { const p = playerOf(el.dataset.id), box = document.getElementById('pe-rtr'); if (p && box) box.textContent = rtrWith(p.rtr, pv('place'), pv('regDate')); },
 };
+Object.assign(ACT, MERGE_ACT);
+Object.assign(CHANGE, MERGE_CHANGE);
 document.addEventListener('change', (ev) => { const el = ev.target.closest('[data-change]'); if (el && CHANGE[el.dataset.change]) CHANGE[el.dataset.change](el); });
 document.addEventListener('submit', (ev) => {
   const f = ev.target.closest('[data-form]');

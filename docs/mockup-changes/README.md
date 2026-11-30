@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 1 · IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
+NEW: 4 · IN MOCK APP: 303 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -497,9 +497,9 @@ NEW: 1 · IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
 | [2026-11-25-queue-standings-image-shared-rows](2026-11-25-queue-standings-image-shared-rows.md) | Standings images: one row per position, and previews that are the images | result-slide-frame, export-images-sheet (export-frame-preview) | IN REAL MODE — #1135 |
 | [2026-11-25-queue-status-pills](2026-11-25-queue-status-pills.md) | Players cards and Main Queue: one status pill per player | player-pool-card, match-card (queue tile faces), a new status pill | IN REAL MODE — #1132 |
 | [2026-11-25-queue-upcoming-side-by-side](2026-11-25-queue-upcoming-side-by-side.md) | Courts tab: pairs side by side on upcoming cards, faces on Next eligible | match-card (compact), court card (free state) | IN REAL MODE — #1121 |
-| [2026-11-26-player-dock-settings-session](2026-11-26-player-dock-settings-session.md) | Player app: Settings page and a session slot in the main navigation | top bar, mobile dock, settings list (new) | IN REAL MODE — #1149 |
+| [2026-11-26-player-dock-settings-session](2026-11-26-player-dock-settings-session.md) | Player app: Settings page and a session slot in the main navigation | top bar, mobile dock, settings list (new) | IN REAL MODE — #1149 (superseded by 2026-11-28-player-remove-session-slot.md (the session slot)) |
 | [2026-11-26-player-match-court-vs-card](2026-11-26-player-match-court-vs-card.md) | Player app: Game page is the court beside a VS card; stats only for a tapped player | match court (unchanged), VS card (new), player stats card (new) | IN REAL MODE — #1150 |
-| [2026-11-26-player-session-button-options](2026-11-26-player-session-button-options.md) | Player app: four style options for the dock's session button | mobile dock | IN REAL MODE — #1149 (superseded by 2026-11-27-player-desktop-session-pill.md (desktop top-bar style only)) |
+| [2026-11-26-player-session-button-options](2026-11-26-player-session-button-options.md) | Player app: four style options for the dock's session button | mobile dock | IN REAL MODE — #1149 (superseded by 2026-11-27-player-desktop-session-pill.md (desktop top-bar style only); 2026-11-28-player-remove-session-slot.md (the session slot)) |
 | [2026-11-26-player-weekly-summary-box](2026-11-26-player-weekly-summary-box.md) | Player app: Weekly Performance summary in one box | weekly performance summary | IN REAL MODE — #1146 |
 | [2026-11-26-queue-console-no-courts-and-time](2026-11-26-queue-console-no-courts-and-time.md) | Queue app: live session header trimmed; Payments becomes a console tab | live session header actions | IN REAL MODE — #1136 |
 | [2026-11-26-queue-court-match-line](2026-11-26-queue-court-match-line.md) | Queue app: court card match line as #N header and pills | court card | IN REAL MODE — #1124 |
@@ -508,12 +508,17 @@ NEW: 1 · IN MOCK APP: 302 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 5
 | [2026-11-26-queue-inventory-deduct-at-session-done](2026-11-26-queue-inventory-deduct-at-session-done.md) | Session done takes the planned tubes off inventory stock | inventory-screen | IN MOCK APP — PR #1116 |
 | [2026-11-26-queue-name-hierarchy](2026-11-26-queue-name-hierarchy.md) | Queue app: player names read club nickname › nickname › full name everywhere | player name label (all face and tile variants) | IN REAL MODE — #1133 |
 | [2026-11-26-queue-player-status-icons](2026-11-26-queue-player-status-icons.md) | Queue app: player status pill uses icons; Players card footer holds edit and Present | StatusPill, LivePlayerCard | IN REAL MODE — #1132 |
-| [2026-11-27-player-desktop-session-pill](2026-11-27-player-desktop-session-pill.md) | Player desktop session link returns to the green pill | player-nav | IN REAL MODE — #1156 |
+| [2026-11-27-player-desktop-session-pill](2026-11-27-player-desktop-session-pill.md) | Player desktop session link returns to the green pill | player-nav | IN REAL MODE — #1156 (superseded by 2026-11-28-player-remove-session-slot.md (the session slot)) |
 | [2026-11-27-player-win-chance](2026-11-27-player-win-chance.md) | Player app: Win chance on finished games, with a breakdown dialog | win-chance-chip, game-court (the game row court), match-page team cards, a new win chance dialog | IN MOCK APP — PR #1175 |
 | [2026-11-27-queue-edit-player-limits](2026-11-27-queue-edit-player-limits.md) | Queue Edit player: only four fields; pencil on Roster and levels | edit-live-player-sheet, edit-pencil-button (new), player-pool-card, roster-card, roster-row, roster-panel | IN MOCK APP — PR #1170 |
 | [2026-11-27-queue-free-players-in-payments](2026-11-27-queue-free-players-in-payments.md) | Queue Payments: a player can play free | payments-panel, payment-card, payment-amount-sheet | IN MOCK APP — PR #1171 |
 | [2026-11-27-queue-free-tab-always](2026-11-27-queue-free-tab-always.md) | Queue Payments: the Free tab always shows | payments-checklist | IN MOCK APP — PR #1169 |
 | [2026-11-27-queue-win-chance](2026-11-27-queue-win-chance.md) | Queue match cards: Win chance per pair, Upset mark, Even game by win chance | win-chance-chip (new), match-card, court-card, match-court, live-match-history, record-court-columns, auto-queue-workspace | IN MOCK APP — PR #1175 |
+| [2026-11-28-player-game-nickname-full-name](2026-11-28-player-game-nickname-full-name.md) | Player Game page: nickname first, full name under it | match-vs-card, match-player-stats | NEW |
+| [2026-11-28-player-profile-socials-clubs](2026-11-28-player-profile-socials-clubs.md) | Player profile: Socials icons on the card, Your clubs box, no About card | profile-hero-card, clubs-panel | NEW |
+| [2026-11-28-player-remove-session-slot](2026-11-28-player-remove-session-slot.md) | Player navigation: the Play / Next up session slot is removed | player-nav | NEW |
+| [2026-11-28-player-session-page-in-players](2026-11-28-player-session-page-in-players.md) | The public session page opens inside the Players mockup | session-page (`@rotra/session-page`) | MOCKUP ONLY — the real Player app already serves the page at `/s/[slug]` (D-2026-11-28-01, PR #1204); this brings the Players mockup up to it |
 | [2026-11-28-queue-add-player-saved-paging](2026-11-28-queue-add-player-saved-paging.md) | Queue Add player › Saved players: every word matches, 3 rows then Show more | add-player-sheet | MOCKUP ONLY — the real app already behaves this way (PR #1165); this log brings the mockup up to it |
 | [2026-11-30-admin-merge-records](2026-11-30-admin-merge-records.md) | Admin merges guests and unclaimed players into a registered player | admin-player-actions, admin-player-identity-card, confirm-sheet | NEW |
+| [2026-11-30-share-image-tilt](2026-11-30-share-image-tilt.md) | Share dialogs: the share images tilt toward the pointer | share-image-picker | IN MOCK APP — #1213 |
 <!-- status-index:end -->

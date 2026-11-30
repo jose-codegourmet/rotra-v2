@@ -102,6 +102,8 @@
   --color-share-loss: var(--share-loss);
   /* Share dialog: the eye button over an image (.sh-eye), the same in both themes. */
   --color-share-eye: var(--share-eye);
+  /* Share dialog: the spotlight that follows the pointer over a tilted image (.sh-glare), both themes. */
+  --color-share-glare: var(--share-glare);
   /* The ROTRA logo artwork's own colours (docs/branding/materials/logo): Dark BG and Light BG files. */
   --color-logo-dark-mark: var(--logo-dark-mark);
   --color-logo-dark-type: var(--logo-dark-type);
@@ -174,6 +176,7 @@
   --share-loss: #ff5a5a;
   --share-glow: rgba(0, 255, 136, 0.16);
   --share-eye: rgba(0, 0, 0, 0.62);
+  --share-glare: rgba(255, 255, 255, 0.15);
   /* ROTRA logo artwork colours; the theme picks the Dark or Light file, the colours never change. */
   --logo-dark-mark: #71c173;
   --logo-dark-type: #ffffff;

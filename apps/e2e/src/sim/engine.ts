@@ -1,4 +1,4 @@
-import { readAccounts } from '../accounts.ts'
+import { seededPlayerIds } from '../accounts.ts'
 import { ApiError } from '../api/client.ts'
 import { firstFreeStart } from '../api/schedule.ts'
 import { readClock, setClock } from '../clock.ts'
@@ -49,6 +49,32 @@ export type Decided = {
 type Interval = { from: number; to: number | null }
 
 /**
+ * The virtual server clock as the simulations see it. One engine has its own; engines that run side
+ * by side (src/sim/together.ts) share one, because every server has a single clock.
+ */
+export class SimClock {
+  private last = { virtual: 0, real: 0 }
+  private pending: Promise<void> = Promise.resolve()
+
+  /** The server's virtual now (it keeps ticking in real time after each set). */
+  now() {
+    return this.last.virtual + (Date.now() - this.last.real)
+  }
+
+  /** Forward only, one set at a time: a target at or before now changes nothing. */
+  set(target: number) {
+    const run = this.pending.then(async () => {
+      const now = this.last.virtual ? this.now() : (await readClock('queue')).nowMs
+      if (target <= now + 250) return
+      await setClock(target)
+      this.last = { virtual: target, real: Date.now() }
+    })
+    this.pending = run.catch(() => undefined)
+    return run
+  }
+}
+
+/**
  * One simulated Queue Session through the real Route Handlers. The Queue Master's routine each
  * step: Match done on matches whose time is up, the step's disruption events, Auto Queue for
  * courts that just reached their planned start, keep the Main Queue topped up with Generate
@@ -82,14 +108,15 @@ export class Engine {
   private events: SimEvent[] = []
   private readonly seenPlaced = new Set<string>()
   private readonly notifiedCourts = new Set<string>()
-  private lastSet = { virtual: 0, real: 0 }
+  private readonly clock: SimClock
   private finished = false
   review?: DoneReview
   standings?: StandingRow[]
 
-  constructor(cfg: SimConfig, api: QueueMasterApi) {
+  constructor(cfg: SimConfig, api: QueueMasterApi, clock = new SimClock()) {
     this.cfg = cfg
     this.api = api
+    this.clock = clock
     this.rng = createRng(cfg.seed)
     this.mode = STRATEGIES[cfg.strategy]
   }
@@ -102,7 +129,7 @@ export class Engine {
   }
   /** The server's virtual now (it keeps ticking in real time after each set). */
   serverNow() {
-    return this.lastSet.virtual + (Date.now() - this.lastSet.real)
+    return this.clock.now()
   }
   minuteOf(ms: number) {
     return (ms - this.startAt) / MINUTE
@@ -164,11 +191,8 @@ export class Engine {
 
   // ---------- Clock ----------
 
-  private async setVirtual(target: number) {
-    const now = this.lastSet.virtual ? this.serverNow() : (await readClock('queue')).nowMs
-    if (target <= now + 250) return
-    await setClock(target)
-    this.lastSet = { virtual: target, real: Date.now() }
+  private setVirtual(target: number) {
+    return this.clock.set(target)
   }
   async advanceTo(minute: number) {
     if (minute < this.t) return
@@ -248,16 +272,20 @@ export class Engine {
   // ---------- Setup ----------
 
   async setup() {
+    await this.prepare()
+    await this.start()
+  }
+
+  /** Everything before the planned start: the session, its courts and roster, everyone Present. */
+  async prepare() {
     const { cfg, api } = this
     const shape = cfg.shape
     await finishRunningSessions(api)
     const base = (await readClock('queue')).nowMs
     // Clear of every session earlier runs left on this database (re-runs never reseed it).
-    this.startAt = firstFreeStart(
-      await api.busyWindows(),
-      base + 5 * MINUTE,
-      shape.hours * 60 * MINUTE + MINUTE,
-    )
+    this.startAt =
+      cfg.startAt ??
+      firstFreeStart(await api.busyWindows(), base + 5 * MINUTE, shape.hours * 60 * MINUTE + MINUTE)
     this.endAt = this.startAt + shape.hours * 60 * MINUTE
     this.sessionMinutes = shape.hours * 60
     const venueId = await api.addVenue(`Sim Hall ${cfg.id} ${cfg.seed}`)
@@ -279,8 +307,7 @@ export class Engine {
       })),
     })
 
-    const accounts = readAccounts()
-    const seeded = new Set(accounts.players.map((p) => p.playerId))
+    const seeded = seededPlayerIds()
     const saved = (await api.clubPlayers()).filter((p) => p.playerId && seeded.has(p.playerId))
     const budget = shape.courts * shape.playersPerCourt
     const total = shape.players + (cfg.overfill ?? 0)
@@ -313,7 +340,12 @@ export class Engine {
     this.queue = await api.readQueue(this.sessionId)
     this.session = await api.readSession(this.sessionId)
     for (const plugin of this.plugins) await plugin.prepare?.(this)
+  }
 
+  /** The clock to the planned start, Start session, the plugins' events, Auto Queue on. */
+  async start() {
+    const { cfg, api } = this
+    const shape = cfg.shape
     await this.setVirtual(this.startAt)
     await api.startSession(this.sessionId)
     await this.refresh()
@@ -562,6 +594,16 @@ export class Engine {
     if (!this.ended) candidates.push(this.sessionMinutes)
     const next = Math.min(...candidates.filter((x) => x > this.t))
     return Number.isFinite(next) ? next : null
+  }
+
+  /**
+   * One step of the routine for a caller that owns the clock (src/sim/together.ts): the next
+   * virtual minute this session needs, or null when it ran to its end (nothing left playing).
+   */
+  async tick() {
+    await this.step()
+    if (this.ended && !this.playing.size) return null
+    return this.nextMinute()
   }
 
   async run() {

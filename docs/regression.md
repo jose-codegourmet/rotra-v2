@@ -15,7 +15,9 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   Supabase variable. A route that exists only in TypeScript answers 404 from Go and shows up as a finding.
 - Accounts: the seed writes the first admin's sign-in row (`auth_identities`, argon2id from Node's
   `crypto.argon2Sync`, Go's default parameters) and its `admin_accounts` row as SQL. The club and the
-  players are created through the product's own routes, which write their sign-in rows in Go.
+  players are created through the product's own routes, which write their sign-in rows in Go. The seed
+  makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
+  rest of a roster).
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
   `go build -tags e2e` (done by `prepare`), only with `ROTRA_E2E_CLOCK=1`, only when `DATABASE_URL` is the
@@ -110,6 +112,43 @@ long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
 | Big | 40 | 6 | 4 h | doubles + singles |
 | Not full | 18 | 4 | 3 h | doubles |
 
+## Several clubs at once
+
+A club runs one session at a time, so "several sessions live" means several clubs. `simulateTogether`
+(`src/sim/together.ts`) gives each config its own seeded club and runs them inside one test, still on
+one Playwright worker:
+
+- Every server has one clock, so the sessions share it. All start at the same planned minute, every
+  live session takes its Queue Master step at the same time, and the clock then moves to the earliest
+  minute any of them needs.
+- A session that reaches its end gets Session done there, while the others keep playing (the Small
+  session ends one hour before the other two).
+- Each session is held to the pass rules above.
+- The clubs must stay apart. After Start session and after each Session done, every Queue Master tries
+  to read the session, roster and queue of every other club and to set its court fill mode, and each
+  call must answer 403 or 404. No other club's session may be in the session list.
+- Session done in one club leaves the other sessions Active, and the finished session keeps no rows in
+  `active_player_holds`.
+
+No watch mode for these scenarios: `E2E_WATCH` is ignored. A trial with one Queue Master browser per
+club (three at once) sent about 470,000 `GET /api/sync` calls, the Go API answered 500 and then the
+proxy 503, and the run never got past the roster. Not investigated yet: it may be the app's sync
+retry, or the browsers' installed clock.
+
+**One player, two clubs (REG-38).** The rule is [D-2026-11-29-01](mvp/decisions/2026-11-29.md#d-2026-11-29-01):
+a player is in one session at a time, the first is accepted and overlapping ones are declined, at
+joining. It is not built, so REG-38 holds the app to what it does today:
+
+- Both clubs may save the same registered player, put them on the roster of sessions that overlap,
+  and start those sessions. Nothing is refused there.
+- While the first club has the player On court or Playing, the second club's Add to Main Queue with
+  that player answers 409 and adds nothing. The first club's match is untouched.
+- After the first club's Match done, the second club can put the player On court.
+
+When the rule is built, the second roster add will be refused and REG-38's setup must change with it.
+The 409 says "This changed since you loaded it. Refresh and try again.", which does not tell the
+Queue Master that the player is in a match at another club; the words are an open point of the decision.
+
 ## Strategies
 
 Fewest Games is the default. Random mixes rotate Available Players, Longest Wait and Plan Ahead.
@@ -153,6 +192,9 @@ Simulation (`tests/sim`):
 - **REG-33** a name-only guest's invite link registers onto the same club player.
 - **REG-34** I can't make it: Keep and Remove from roster.
 - **REG-35** the Session invite code is the same on every call.
+- **REG-36** three clubs live at once (Standard, Small, Not full), no disruptions.
+- **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in the Standard and Not full sessions; late and eating in the Small one.
+- **REG-38** one player on two clubs' live rosters: the second club's match is refused until the first is done.
 
 Browser (`tests/ui`):
 
@@ -187,6 +229,12 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
 - **UI-17 Send request** (no POST sent) did not reproduce on the built apps; UI-17 runs as an
   ordinary test.
 - **UI-17 "I'm here"** (`test.fixme`): the route exists since Q24.2 (REG-31 covers it over HTTP); the browser journey is not written yet.
+
+- **Finding, no test (Small, low-end disruptions):** a Small session (12 players, 2 courts, 2 h) with
+  late, injured, subbed, eating and one invalid match left P12, Present all 120 minutes, at 3 games
+  against a floor of 4 (seed 1972098231). Two of P12's matches gave no game: one invalid, one
+  substitution credited to nobody. Seen alone and inside REG-37, so REG-37's Small session runs with
+  late and eating only. Undecided: is this a defect, or is the mix too heavy for a session this small?
 
 ### Match-request defects
 

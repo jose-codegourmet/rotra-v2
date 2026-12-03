@@ -102,6 +102,8 @@ export type SimConfig = {
   shape: Shape
   strategy: StrategyName
   seed: number
+  /** The planned start (epoch ms), set when several sessions start together; otherwise the first free window. */
+  startAt?: number
   /** Operator-set minimum (minimumIsCalculated false); calculated when left out. */
   operatorMinimum?: number
   /** Initial courts' own booking ends, by index (minutes from start). */

@@ -63,6 +63,14 @@ export async function simulate(cfg: SimConfig, testInfo: TestInfo = test.info())
     await client.dispose()
     await watcher?.dispose()
   }
+  const { outcome, failures, text } = await conclude(engine, testInfo, started)
+  if (failures.length) throw new Error(text.split('--- match log ---')[0])
+  return { engine, outcome }
+}
+
+/** A finished run's outcome against the pass rules, with its log attached and written to `.e2e/sim-logs`. */
+export async function conclude(engine: Engine, testInfo: TestInfo, started: number) {
+  const { cfg } = engine
   const outcome = evaluate(engine)
   const failures = [...engine.failures, ...outcome.failures]
   const text = report(engine, outcome, failures)
@@ -74,6 +82,5 @@ export async function simulate(cfg: SimConfig, testInfo: TestInfo = test.info())
     `[sim] ${cfg.id} seed=${cfg.seed} · minimum ${outcome.minimum} · games ${Math.min(...games)}–${Math.max(...games)} · ` +
       `${engine.decided.length} matches · ${failures.length ? `${failures.length} FAILURES` : 'ok'} · ${Math.round((Date.now() - started) / 1000)}s`,
   )
-  if (failures.length) throw new Error(text.split('--- match log ---')[0])
-  return { engine, outcome }
+  return { outcome, failures, text }
 }

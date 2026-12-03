@@ -213,7 +213,7 @@ Decided by the platform owner on October 27, 2026, while reviewing the [ROTRA Ad
 
 ## Settled by the product owner (October 31, 2026)
 
-Queue prepared capacity, individual court windows, Auto Queue generation (now called Generate matches) and draft transfer are recorded in [the owner review](../../decisions/2026-10-30-queue-flexibility/05-owner-review.md). Pairing weights, money and ranking formulas remain open where previously recorded; Generate matches pairing is now set by the match making factors ([D-2026-11-25-01](../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), November 25, 2026), which use tonight's results only and leave rank math open.
+Queue prepared capacity, individual court windows, Auto Queue generation (now called Generate matches) and draft transfer are recorded in [the owner review](../../decisions/2026-10-30-queue-flexibility/05-owner-review.md). Pairing weights, money and ranking formulas remain open where previously recorded; Generate matches pairing is now set by the match making factors ([D-2026-11-25-01](../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), November 25, 2026), which use tonight's results only and leave rank math open. December 3, 2026: below fair share of the minimum beats the Exhaustion rule, and substituted-in games count toward games in a row ([D-2026-12-03-01](../../mvp/decisions/2026-12-03.md#d-2026-12-03-01)); that settles the sessions doc's "players below the minimum take priority" against the Exhaustion rule.
 
 
 ## Guest registration settled on November 8, 2026 (#490)

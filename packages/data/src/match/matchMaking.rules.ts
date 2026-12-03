@@ -1,7 +1,7 @@
 import { PLAYING_LEVELS } from '../player/player.types'
 import type { QueueSession } from '../queue-session/queueSession.types'
 import type { SessionPlayer } from '../session-roster/sessionRoster.types'
-import { allPlayers, countedTeam } from './match.rules'
+import { allPlayers, countedTeam, gamesPlayed, queuedCount } from './match.rules'
 import type { Match, MatchLineup } from './match.types'
 
 /**
@@ -59,6 +59,97 @@ export const restAfter = (
   session: Pick<QueueSession, 'sessionMode'>,
   player: Pick<SessionPlayer, 'handicapSpots'> | undefined,
 ) => (session.sessionMode === 'hard' ? 3 : 2) - (player?.handicapSpots?.length ? 1 : 0)
+
+/** What the rested-for-turn rule reads of a Queue Session. */
+export type TurnSession = Pick<
+  QueueSession,
+  'sessionMode' | 'minimumGames' | 'startedAt' | 'scheduledStartAt' | 'scheduledEndAt'
+>
+/** What the rested-for-turn rule reads of a roster row. */
+export type TurnPlayer = Pick<
+  SessionPlayer,
+  'id' | 'present' | 'presentChangedAt' | 'gamesAdjustment' | 'handicapSpots'
+>
+
+/** The session's planned length in ms (an end before the start wraps past midnight, like `sessionMinutes`). */
+export const sessionLengthMs = (s: Pick<TurnSession, 'scheduledStartAt' | 'scheduledEndAt'>) =>
+  (s.scheduledEndAt > s.scheduledStartAt ? s.scheduledEndAt : s.scheduledEndAt + 86_400_000) -
+  s.scheduledStartAt
+
+/**
+ * Time Present so far, in ms (D-2026-12-03-01): since the later of the session start (started, else
+ * planned) and the player's last presence change; 0 while not Present. Limit: the roster keeps no
+ * presence history, so a player who left and came back is measured from their return only. Their
+ * fair share is undercounted and they get the fair-share priority later than a true count would.
+ */
+export function presentMsOf(
+  player: Pick<TurnPlayer, 'present' | 'presentChangedAt'>,
+  session: Pick<TurnSession, 'startedAt' | 'scheduledStartAt'>,
+  now: number,
+) {
+  if (!player.present) return 0
+  const from = Math.max(session.startedAt ?? session.scheduledStartAt, player.presentChangedAt ?? 0)
+  return Math.max(0, now - from)
+}
+
+/**
+ * Below fair share (D-2026-12-03-01): games < minimum × time Present ÷ session length, not floored.
+ * Compared in whole numbers (games × length < minimum × Present) so every copy agrees exactly.
+ */
+export const belowFairShare = (
+  games: number,
+  minimumGames: number,
+  presentMs: number,
+  sessionMs: number,
+) => sessionMs > 0 && games * sessionMs < minimumGames * presentMs
+
+/**
+ * Games in progress: On court or Playing matches with the player in them. They count toward games
+ * in a row (`streakOf`), so the fair-share test counts them as games too (D-2026-12-03-01): a
+ * player in their second game in a row is not one game short of their share.
+ */
+export const inProgressCount = (id: string, matches: readonly Match[]) =>
+  matches.filter(
+    (m) => (m.state === 'on_court' || m.state === 'active') && allPlayers(m).includes(id),
+  ).length
+
+/**
+ * Rested for the turn order (shared rule, D-2026-11-25-01 as changed by D-2026-12-03-01). A player
+ * is ranked as rested unless they are exhausted (games in a row ≥ `restAfter`) AND their games are at
+ * or above their fair share: an exhausted player below fair share still counts as rested. Games
+ * in a row include a match the player was substituted into, with or without credit. `planned` are
+ * the drafts this batch already made, in order: each one the player is in adds a game in a row and a
+ * game; each one without them resets the streak. Games = counted games (`gamesPlayed`) + games in
+ * progress (On court or Playing, `inProgressCount`) + waiting matches + planned drafts.
+ */
+export function restedForTurn(
+  input: {
+    player: TurnPlayer
+    matches: readonly Match[]
+    session: TurnSession
+    planned?: readonly MatchLineup[]
+  },
+  now: number,
+) {
+  const { player, matches, session, planned = [] } = input
+  let streak = streakOf(player.id, matches),
+    games =
+      gamesPlayed(player, matches as Match[]) +
+      inProgressCount(player.id, matches) +
+      queuedCount(player.id, matches as Match[])
+  for (const d of planned)
+    if (allPlayers(d).includes(player.id)) {
+      streak += 1
+      games += 1
+    } else streak = 0
+  if (streak < restAfter(session, player)) return true
+  return belowFairShare(
+    games,
+    session.minimumGames,
+    presentMsOf(player, session, now),
+    sessionLengthMs(session),
+  )
+}
 
 /**
  * Matches rested: matches that started since the player's last game ended (or since they became

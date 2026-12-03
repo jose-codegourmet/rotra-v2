@@ -30,8 +30,8 @@ func TestEveryV1CaseFilePassesThroughForOne(t *testing.T) {
 	if want := len(onDisk) - len(rulecases.GoCopyPending); total.Files != want {
 		t.Errorf("ran %d case files, %d are on disk: an area has no test", total.Files, want)
 	}
-	if total.Files != 50 || total.Cases != 493 {
-		t.Errorf("ran %d files and %d cases, want 50 and 493", total.Files, total.Cases)
+	if total.Files != 51 || total.Cases != 509 {
+		t.Errorf("ran %d files and %d cases, want 51 and 509", total.Files, total.Cases)
 	}
 }
 
@@ -51,8 +51,8 @@ func TestRunnersAreOnePerRuleAndFollowTheRuleset(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(rs.Runners(true)); n != 50 {
-		t.Errorf("%d runners, want 50", n)
+	if n := len(rs.Runners(true)); n != 51 {
+		t.Errorf("%d runners, want 51", n)
 	}
 	// A later version that changes one rule changes what its runner returns.
 	rs.CourtsNeeded = func(model.Format) int { return 9 }

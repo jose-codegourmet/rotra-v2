@@ -40,8 +40,17 @@ gets their fair share of games when real-life disruptions happen. Decisions:
 
 ## Pass rules
 
-- Every player reaches floor(minimum × minutes Present ÷ session minutes) counted games.
-- Players Present for the whole session differ by at most 2 games.
+- Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
+  games ([D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01)). Uncounted minutes are the
+  minutes the player spent in matches that counted for nobody for them: an invalid match, or a match
+  they were in under a substitution that gave them no credit (from its start or their substitution in,
+  to its end or their substitution out). The failure line shows them as `uncountedMinutes=Nm`, and the
+  player table has an `uncountedMin` column.
+- Players Present for the whole session differ by at most 2 **matches played**
+  ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)): every decided match they took part
+  in, including those that gave them no game (invalid, or a substitution not credited to them). The
+  failure line says "counting matches played (uncounted included)", and the player table has a
+  `played` column. The floor above stays on counted games.
 - The below-minimum list in the Session done review matches the expected list.
 
 ## Commands
@@ -193,7 +202,7 @@ Simulation (`tests/sim`):
 - **REG-34** I can't make it: Keep and Remove from roster.
 - **REG-35** the Session invite code is the same on every call.
 - **REG-36** three clubs live at once (Standard, Small, Not full), no disruptions.
-- **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in the Standard and Not full sessions; late and eating in the Small one.
+- **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in each session (Small: in minutes 20–90).
 - **REG-38** one player on two clubs' live rosters: the second club's match is refused until the first is done.
 
 Browser (`tests/ui`):
@@ -230,11 +239,17 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   ordinary test.
 - **UI-17 "I'm here"** (`test.fixme`): the route exists since Q24.2 (REG-31 covers it over HTTP); the browser journey is not written yet.
 
-- **Finding, no test (Small, low-end disruptions):** a Small session (12 players, 2 courts, 2 h) with
-  late, injured, subbed, eating and one invalid match left P12, Present all 120 minutes, at 3 games
-  against a floor of 4 (seed 1972098231). Two of P12's matches gave no game: one invalid, one
-  substitution credited to nobody. Seen alone and inside REG-37, so REG-37's Small session runs with
-  late and eating only. Undecided: is this a defect, or is the mix too heavy for a session this small?
+- **Resolved (Small, low-end disruptions; REG-09 random mix #2):** a Small session (seed 1972098231)
+  left P12 at 3 games against a floor of 4, and REG-09 random mix #2 left P07 at 4 against 5. Both had
+  lost games to an invalid match and an uncredited substitution, and the Exhaustion rule had held them
+  back for players with more games. Settled by [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01):
+  below fair share beats Exhaustion, and the floor drops for uncounted minutes. REG-37's Small session
+  runs the full mix again.
+- **Settled, REG-09 random mix #2 (seed 2139104660, ordinary test):** after D-2026-12-03-01 it passed
+  the floor but failed the fairness rule on counted games, spread 4 (P01=7, P05=P06=11). P01 had lost 3
+  games: two substitutions the sim made with P01 coming in, credited to nobody (#5, #19), and the
+  invalid #23; matches played ranged 9–11. The owner decided that the fairness check counts matches
+  played ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)).
 
 ### Match-request defects
 

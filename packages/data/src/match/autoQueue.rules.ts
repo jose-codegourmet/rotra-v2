@@ -21,13 +21,17 @@ import {
 } from './match.rules'
 import type { MatchLineup } from './match.types'
 import {
+  belowFairShare,
   compareKeys,
   freshPick,
+  inProgressCount,
   lastTwoGames,
   matchesRested,
   nightGames,
   partnersIn,
+  presentMsOf,
   restAfter,
+  sessionLengthMs,
   streakOf,
   whoseTurnText,
 } from './matchMaking.rules'
@@ -356,7 +360,21 @@ export function generateAutoQueueMatches({
       }
   }
   for (const m of retained) planDraft(m)
-  const tired = (p: SessionPlayer) => (streak.get(p.id) ?? 0) >= restAfter(session, p)
+  // Exhausted and at or above fair share (D-2026-12-03-01): the same test as `restedForTurn`, on the
+  // batch's running streak and load, plus games in progress (Plan Ahead's pool has players still on a
+  // court; their game counts toward the streak, so it counts as a game here too). An exhausted player
+  // below fair share still ranks as rested.
+  const sessionMs = sessionLengthMs(session)
+  const presentMs = new Map(players.map((p) => [p.id, presentMsOf(p, session, now)]))
+  const inProgress = new Map(players.map((p) => [p.id, inProgressCount(p.id, ctx.matches)]))
+  const tired = (p: SessionPlayer) =>
+    (streak.get(p.id) ?? 0) >= restAfter(session, p) &&
+    !belowFairShare(
+      (load.get(p.id) ?? 0) + (inProgress.get(p.id) ?? 0),
+      session.minimumGames,
+      presentMs.get(p.id) ?? 0,
+      sessionMs,
+    )
   // 2. Fresh faces: anyone the player partnered or faced in either of their last 2 games
   // (completed, On court, Playing, or an earlier draft in this batch), unless they are a bagging pair.
   const metIn = (a: string, b: string) =>
@@ -401,8 +419,8 @@ export function generateAutoQueueMatches({
         stopReason: '',
         error: queuedNote(notEnoughPlayersText(0, limit, mode), 0),
       }
-    // Whose turn: rested players first (an exhausted player is used only when the match can't be
-    // made otherwise), then each tab's own order (load = games played + planned).
+    // Whose turn: rested players first (an exhausted player at or above fair share is used only when
+    // the match can't be made otherwise), then each tab's own order (load = games played + planned).
     const turnKey = (p: SessionPlayer): number[] => {
       const l = load.get(p.id) ?? 0
       return [

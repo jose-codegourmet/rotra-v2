@@ -159,6 +159,9 @@ Decisions: [D-05](../decisions/2026-11-07.md#d-2026-11-07-05), [D-06](../decisio
 - [D-2026-11-26-10](../decisions/2026-11-26.md#d-2026-11-26-10) — player status pill as icons with a legend, Edit player as a corner circle, In queue and Playing filters (mockup only).
 - [D-2026-11-28-01](../decisions/2026-11-28.md#d-2026-11-28-01) — the public session page is served by the Player app at `/s/[slug]`; Queue's `/s/[slug]` redirects there; links open in the same tab (in source, not browser-checked).
 - [D-2026-11-29-01](../decisions/2026-11-29.md#d-2026-11-29-01) — a player is in one session at a time across clubs: the first is accepted, overlapping ones are declined (not built; open points with the owner).
+- [D-2026-12-03-01](../decisions/2026-12-03.md#d-2026-12-03-01) — below fair share (minimum × time Present ÷ session length) beats the Exhaustion rule in Generate matches; substituted-in games count toward games in a row; the simulation floor drops only for uncounted minutes (implemented on a branch, not merged).
+- [D-2026-12-03-02](../decisions/2026-12-03.md#d-2026-12-03-02) — the console keeps filling open courts on load; a court fill that places nothing does not bump the queue revision (in progress, separate branch).
+- [D-2026-12-03-03](../decisions/2026-12-03.md#d-2026-12-03-03) — the regression simulation's fairness check counts matches played, not counted games (simulation only; implemented on a branch, not merged).
 
 ## Blocking open decisions
 

@@ -11,8 +11,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { Script } from 'node:vm'
-import { REPO_ROOT, readTutorials } from '../tutorials/files.ts'
-import { stripBold, type Tutorial } from '../tutorials/parse.ts'
+import { REPO_ROOT, readTutorials } from '@rotra/data/tutorial/files'
+import { stripBold, type Tutorial } from '@rotra/data/tutorial/parse'
 
 const README = path.join(REPO_ROOT, 'docs/tutorials/README.md')
 const FAQ_FILE = path.join(REPO_ROOT, 'docs/tutorials/queue/faq.md')

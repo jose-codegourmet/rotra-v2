@@ -102,6 +102,9 @@ importers:
       '@rotra/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@rotra/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@types/node':
         specifier: ^24
         version: 24.12.3
@@ -305,6 +308,9 @@ importers:
       '@rotra/rule-cases':
         specifier: workspace:*
         version: link:../rule-cases
+      '@types/node':
+        specifier: ^24
+        version: 24.12.3
       '@types/react':
         specifier: ~19.2.14
         version: 19.2.14

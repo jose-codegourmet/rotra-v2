@@ -16,8 +16,8 @@
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { REPO_ROOT, readTutorials } from '../tutorials/files.ts'
-import { parseCapture, type Tutorial, type TutorialStep } from '../tutorials/parse.ts'
+import { REPO_ROOT, readTutorials } from '@rotra/data/tutorial/files'
+import { parseCapture, type Tutorial, type TutorialStep } from '@rotra/data/tutorial/parse'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('@playwright/test') as typeof import('@playwright/test')

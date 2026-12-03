@@ -580,6 +580,12 @@
     "./onboarding-step-form": "./src/forms/onboarding-step-form/OnboardingStepForm.tsx",
     "./your-details-form": "./src/forms/your-details-form/YourDetailsForm.tsx",
     "./your-details-form/default-values": "./src/forms/your-details-form/YourDetailsForm.defaultValues.ts",
+    "./tutorial-group-card": "./src/components/tutorial-group-card/TutorialGroupCard.tsx",
+    "./tutorial-header": "./src/components/tutorial-header/TutorialHeader.tsx",
+    "./step-image-frame": "./src/components/step-image-frame/StepImageFrame.tsx",
+    "./tutorial-step": "./src/components/tutorial-step/TutorialStep.tsx",
+    "./faq-item": "./src/components/faq-item/FaqItem.tsx",
+    "./next-tutorial-link": "./src/components/next-tutorial-link/NextTutorialLink.tsx",
     "./your-details-form/schema": "./src/forms/your-details-form/YourDetailsForm.schema.ts"
   },
   "scripts": {

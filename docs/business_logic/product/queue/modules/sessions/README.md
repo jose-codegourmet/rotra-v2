@@ -1,6 +1,6 @@
 # Sessions
 
-**Last verified:** 2026-11-22 for session hosts, finished sessions keep their hosts (#1008) ([D-2026-11-22-01](../../../../../mvp/decisions/2026-11-22.md#d-2026-11-22-01), #1004; mockup, mock app and real mode; migration applied locally only); 2026-11-18 for the Scoring setting ([D-2026-11-18-04](../../../../../mvp/decisions/2026-11-18.md#d-2026-11-18-04); mockup and mock app, #988; real mode reads 16/31 until the migration); 2026-11-11 for join requests closing at Start, court time changes during a match and Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
+**Last verified:** 2026-12-03 for reserved slots in setup and their release at Start ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216; mockup and docs); 2026-11-22 for session hosts, finished sessions keep their hosts (#1008) ([D-2026-11-22-01](../../../../../mvp/decisions/2026-11-22.md#d-2026-11-22-01), #1004; mockup, mock app and real mode; migration applied locally only); 2026-11-18 for the Scoring setting ([D-2026-11-18-04](../../../../../mvp/decisions/2026-11-18.md#d-2026-11-18-04); mockup and mock app, #988; real mode reads 16/31 until the migration); 2026-11-11 for join requests closing at Start, court time changes during a match and Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
 
 **Status:** Confirmed v1 target rules. Updated October 26, 2026 to match the [ROTRA Queue prototype](../../../../../../apps/mockup/queue-app/rotra-queue.html).
 
@@ -25,7 +25,7 @@ Setup is **three pages** (decided October 26, 2026, to make setting up a queue f
 | Page · section | Fields and rules |
 |---|---|
 | 1 · Details | **Title** (required), date, start time, end time, **venue** (required, one field chosen from the club's saved venues). The end is on the session date or the next day, chosen with day buttons (never guessed), after the start and at most 24 hours later. The duration is shown |
-| 1 · Courts | Number of courts booked (at least 1) and a label for each, defaulting to "Court 1", "Court 2", …; the optional **Hosts** (see [Session hosts](#session-hosts)) |
+| 1 · Courts | Number of courts booked (at least 1) and a label for each, defaulting to "Court 1", "Court 2", …; **Reserved slots** ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216): a count of the budget held back for players the Queue Master expects, 0 by default, at most the slots the confirmed roster leaves free, clamped when the budget shrinks (see [Players › Slots and waitlist](../players/README.md#slots-and-waitlist)); the optional **Hosts** (see [Session hosts](#session-hosts)) |
 | 2 · Formats and mode | Singles and Doubles switches for automatic generation; one session-wide mode: Chill, Fair, or Hard; **Scoring** (mockup and mock app, November 18, 2026; real mode reads 16/31 until the migration): one of five scoring modes, default 16/31 |
 | 2 · Minimum games | Minimum completed games per player: calculated by default, or set by the operator. Expected players defaults to the slot budget (courts × players per court) and follows it until the operator types a number; clearing it follows the slot budget again. An untouched value is saved empty, so the session keeps following its slots |
 | 3 · Financials | Optional cost estimate; see [Financials](../financials/README.md) |
@@ -165,6 +165,8 @@ Start session is blocked when any of these is true:
 An empty roster or no present players does not block the start.
 
 Starting locks every roster level and starts no match. The console opens on the Session view.
+
+**Reserved slots are released at Start** ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216): every reserved slot still unassigned becomes an open slot in the same transaction, and the front of the waitlist fills the freed slots (first come, first served, D-2026-11-23-06); the Start toast adds “· N reserved slots released, M filled from the waitlist”. A live session has no reserved slots.
 
 **Join requests end at Start (owner decision, November 11, 2026, [D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11); [log](../../../../../mockup-changes/2026-11-11-queue-match-requests-live-only.md)).** Starting closes every pending join request (kept on the record as `closed`, not declined; the Start toast adds “· N join requests closed”), and from then on the public page offers no **Request to join**: it says “The session has started, so online join requests are closed. Ask the Queue Master at the venue to add you.” A late player is added by the Queue Master ([Players › Join requests](../players/README.md#join-requests-from-the-session-link)). Drop-out notices only exist before Start; match requests only after it.
 

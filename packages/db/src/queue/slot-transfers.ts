@@ -54,15 +54,14 @@ import { toIso } from '../service/serialize'
 import { estimateFor } from './financials'
 import { clubPlayerForProfile } from './session-roster'
 import {
-  capacityOf,
   derivedId,
   LIVE_ENTRY,
   levelCodeFor,
   levelIdFor,
-  liveRoster,
   lockSession,
   mapDatabaseError,
   orderedWaitlist,
+  ordinaryOpenOf,
   promoteWaiter,
   recomputeMinimum,
   requireSessionAccess,
@@ -815,7 +814,8 @@ export function rejectAndRefundSlotTransfer(
       where: { sessionPlayerId: sender.id, status: 'open' },
       data: { status: 'closed', closedAt: now },
     })
-    const open = (await capacityOf(tx, session)) - (await liveRoster(tx, session.id)).length
+    // The ordinary open slots only (D-2026-12-03-01): reserved slots stay held.
+    const open = await ordinaryOpenOf(tx, session)
     const next = firstEligibleWaiter(
       await orderedWaitlist(tx, session.id),
       open,

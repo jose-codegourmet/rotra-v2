@@ -100,6 +100,11 @@ model QueueSession {
   beginnerSlots        Int?              @map("beginner_slots")
   intermediateSlots    Int?              @map("intermediate_slots")
   advancedSlots        Int?              @map("advanced_slots")
+  /// Reserved slots (D-2026-12-03-01): how many of the session's slots the Queue Master still holds
+  /// back, unassigned, 0 or more (CHECK in SQL). Ordinary open = slots − live roster − this. Each
+  /// Use a reserved slot / Give a reserved slot decrements it; Release and Start free it and fill
+  /// from the front of the waitlist. Existing rows read 0.
+  reservedSlots        Int               @default(0) @map("reserved_slots")
   /// Players can request (D-2026-11-09-05): the formats a signed-in Player may ask for with Request
   /// a match, in any order; empty = the session takes no match requests. New sessions get the
   /// prototype default (2 v 2, plus 1 v 1 when singles is on) from the create command.

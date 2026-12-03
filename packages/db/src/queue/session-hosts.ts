@@ -7,12 +7,11 @@ import { ServiceError } from '../service/errors'
 import { hostName, shownHostRows } from './session-host-snapshots'
 import { placeClubMember } from './session-roster'
 import {
-  capacityOf,
   derivedId,
-  LIVE_ENTRY,
   lockSession,
   mapDatabaseError,
   orderedWaitlist,
+  ordinaryOpenOf,
   recomputeMinimum,
   requireSessionAccess,
   requireState,
@@ -162,10 +161,8 @@ export async function assignSessionHostsIn(
       continue
     }
     // No saved level: the same placement, with the level left for Roster and levels.
-    const rosterCount = await tx.sessionPlayer.count({
-      where: { sessionId: session.id, ...LIVE_ENTRY },
-    })
-    if (rosterCount < (await capacityOf(tx, session))) {
+    // An ordinary open slot only (D-2026-12-03-01): reserved slots stay held.
+    if ((await ordinaryOpenOf(tx, session)) > 0) {
       if (entry)
         await tx.sessionPlayer.update({
           where: { id: entry.id },

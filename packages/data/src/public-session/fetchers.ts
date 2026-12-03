@@ -26,9 +26,10 @@ import {
   PROFILE_PRIVATE_MESSAGE,
 } from '../player/visibility'
 import { resolveMockProfileBanner } from '../profile-banner/fetchers'
-import { slotCapacity } from '../queue-session/queueSession.rules'
+import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
 import {
   recordsGames,
+  reservedSlotsOf,
   sessionLevelRestriction,
   sessionScoring,
 } from '../queue-session/queueSession.types'
@@ -535,8 +536,9 @@ function project(
           signedIn,
         )
       }),
-    openSlots: Math.max(0, capacity - roster.length),
+    openSlots: ordinaryOpenSlots(capacity, roster.length, reservedSlotsOf(s)),
     slotBudget: capacity,
+    reservedSlots: reservedSlotsOf(s),
     acceptJoinRequests: s.acceptJoinRequests,
     alwaysRequireRequest: s.alwaysRequireRequest,
     amountDuePerPlayer: sessionCostIn(state, s.id)?.estimate.perHead ?? null,

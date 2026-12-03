@@ -6,6 +6,11 @@ import type { ReactNode } from 'react'
 
 export type SessionSetupCardProps = {
   courtLabels: string[]
+  /**
+   * The Slots row (D-2026-12-03-01, #1216): "24 · 8 a court" and "· 4 reserved" while any slot is
+   * reserved. Omitted: no Slots row (earlier screens).
+   */
+  slots?: { capacity: number; playersPerCourt: number; reservedSlots?: number }
   /** "Doubles", "Singles + Doubles" or "No standard format" */
   formatsLabel: string
   modeLabel: string
@@ -46,6 +51,7 @@ export type SessionSetupCardProps = {
 /** Preparation › Overview › Setup: courts, formats, mode, minimum with its calculation, roster. */
 export function SessionSetupCard({
   courtLabels,
+  slots,
   formatsLabel,
   modeLabel,
   modeDescription,
@@ -77,6 +83,20 @@ export function SessionSetupCard({
                 courtLabels.join(', ')
               ),
             },
+            ...(slots
+              ? [
+                  {
+                    label: 'Slots',
+                    value: (
+                      <>
+                        <span className="tabular-nums">{slots.capacity}</span> ·{' '}
+                        {slots.playersPerCourt} a court
+                        {slots.reservedSlots ? ` · ${slots.reservedSlots} reserved` : ''}
+                      </>
+                    ),
+                  },
+                ]
+              : []),
             {
               label: 'Formats',
               value: (

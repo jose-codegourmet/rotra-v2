@@ -147,7 +147,10 @@ skip that one file through a named list (`GoCopyPending` in `apps/api/internal/r
 removes the key from both. `levelRestrictionBlock` (roster; session level restrictions,
 [D-2026-11-19-12](mvp/decisions/2026-11-19.md#d-2026-11-19-12), #1076) is pending the same way: it lives in
 `@rotra/data` (`session-roster/levelRestriction.rules.ts`) with its cases in
-`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
+`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. `ordinaryOpenSlots` (roster; reserved
+session slots, [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) is pending the same way: it
+lives in `@rotra/data` (`queue-session/queueSession.rules.ts`) with its cases in
+`packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
 shared rule: they live only in `@rotra/data` (`match/planAhead.rules.ts`).
 
 ---

@@ -6,6 +6,7 @@ import { queueMutation, requireClubAccess } from '../mock/transaction'
 import { isCurrentRecord } from '../player/unclaimed'
 import { recomputeMinimum } from '../queue-session/mutations'
 import { slotCapacity } from '../queue-session/queueSession.rules'
+import { reservedSlotsOf } from '../queue-session/queueSession.types'
 import { isRealDataMode } from '../real/mode'
 import {
   realAddSessionHost,
@@ -120,8 +121,9 @@ export function assignSessionHosts(
       frozenAt: null,
     })
     if (registered) continue
+    // D-2026-12-03-01: a host takes an ordinary open slot only, never a reserved one.
     const rosterCount = state.roster.filter((r) => r.sessionId === sessionId).length
-    if (rosterCount < capacity) {
+    if (rosterCount < capacity - (live ? 0 : reservedSlotsOf(session))) {
       state.roster.push({
         id: crypto.randomUUID(),
         sessionId,

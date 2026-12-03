@@ -21,6 +21,7 @@ import {
   type Ref,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useState,
 } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -37,7 +38,7 @@ import {
   type SessionSetupInput,
   type SessionSetupValues,
   STEP_ERROR,
-  sessionSetupSchema,
+  sessionSetupSchemaFor,
 } from './SessionSetupForm.schema'
 import { SetupCourtsSection } from './setup-courts-section/SetupCourtsSection'
 import { SetupDetailsSection } from './setup-details-section/SetupDetailsSection'
@@ -141,8 +142,13 @@ export function SessionSetupForm({
   hosts,
   ref,
 }: SessionSetupFormProps) {
+  // D-2026-12-03-01: the Reserved slots ceiling is what the confirmed roster leaves free.
+  const schema = useMemo(
+    () => sessionSetupSchemaFor({ rosterCount: editContext?.rosterCount ?? 0 }),
+    [editContext?.rosterCount],
+  )
   const form = useForm<SessionSetupInput, unknown, SessionSetupValues>({
-    resolver: zodResolver(sessionSetupSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       ...sessionSetupDefaultValues(playersPerCourtDefault),
       ...initialValues,
@@ -216,7 +222,7 @@ export function SessionSetupForm({
   const clashBlocks = repeating ? occurrences.every((o) => o.clash) : Boolean(occurrences[0]?.clash)
 
   // Which pages the schema finds invalid right now, so the step bar can show "needs details".
-  const parsed = sessionSetupSchema.safeParse(values)
+  const parsed = schema.safeParse(values)
   const invalidPages = new Set<number>()
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {

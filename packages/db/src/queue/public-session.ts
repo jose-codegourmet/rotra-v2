@@ -57,6 +57,7 @@ import {
   lockSession,
   mapDatabaseError,
   orderedWaitlist,
+  ordinaryOpenOf,
   recomputeMinimum,
   requireState,
   touchSession,
@@ -300,8 +301,11 @@ export async function readPublicSession(slug: string) {
           ...publicLevel(levelCodeFor(w.skillLevelId)),
         }
       }),
-      openSlots: Math.max(0, capacity - roster.length),
+      // D-2026-12-03-01: the ordinary open slots; a reserved slot is a Reserved tile, never Open.
+      openSlots: Math.max(0, capacity - roster.length - session.reservedSlots),
       slotBudget: capacity,
+      /** Reserved slots still held by the Queue Master; a join behaves as full once ordinary slots go */
+      reservedSlots: Math.max(0, session.reservedSlots),
       acceptJoinRequests: session.acceptJoinRequests && TAKES_REQUESTS.includes(session.state),
       alwaysRequireRequest: session.alwaysRequireRequest,
       // Details › Payment (D-2026-11-25-05): the same amount due the Queue Master's Payments and
@@ -355,13 +359,13 @@ const PLACEMENTS: JoinRequestPlacement[] = ['slot', 'waitlist', 'from_waitlist']
 const SLOTS_FULL = 'All slots are taken. Join the waitlist instead.'
 
 /**
- * "Slots are full" for a player's request (D-2026-11-11-02): before start, with the live roster at
- * the slot budget. During play the Queue Master can admit additional players (#284–#287), so a slot
- * request stays possible.
+ * "Slots are full" for a player's request (D-2026-11-11-02): before start, with no ordinary open
+ * slot left (D-2026-12-03-01: the reserved slots the Queue Master holds never count as open). During
+ * play the Queue Master can admit additional players (#284–#287), so a slot request stays possible.
  */
 async function slotsFull(tx: Tx, session: QueueSession) {
   if (session.state === 'active') return false
-  return (await liveRoster(tx, session.id)).length >= (await capacityOf(tx, session))
+  return (await ordinaryOpenOf(tx, session)) < 1
 }
 
 /**

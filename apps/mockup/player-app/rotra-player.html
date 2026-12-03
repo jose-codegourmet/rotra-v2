@@ -1590,6 +1590,9 @@ button.pod-row:hover { background: var(--elev); }
 .wl-n { position: absolute; top: 4px; right: calc(50% - 44px); min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--fg); border: 2px solid var(--ring); }
 .pgrid.pub.wl .pcard.pub .avatar { opacity: .85; }
 .pcard.pub.empty .avatar { background: none; outline: 3px dashed var(--border-strong); outline-offset: 4px; }
+/* D-2026-12-03-01: a reserved slot is held back by the Queue Master; the page shows it as Reserved, not Open. */
+.pcard.pub.empty.reserved .avatar { color: var(--fg3); }
+.pcard.pub.empty.reserved .avatar svg { width: 36%; height: 36%; }
 .pcard.pub.empty b { color: var(--fg3); font-weight: 500; }
 .pcard.pub b { display: block; font-size: 17px; line-height: 1.25; }
 .pcard.pub .you-tag { display: inline-block; margin-top: -6px; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; line-height: 1.4; }
@@ -2342,7 +2345,8 @@ const SES_UP = {
   's-tonight': { courts: 3, n: 20, mode: 'fair', min: 5, guests: 2, notes: 'Bring your own shuttles if you like a faster bird. Water and towels at the counter.' },
   's-thu-open': { courts: 2, n: 13, mode: 'chill', min: 4 },
   's-fri-smash': { courts: 2, n: 16, wl: 3, mode: 'hard', min: 5 },
-  's-sat-doubles': { courts: 2, n: 9, mode: 'fair', min: 4, doublesOnly: true, ranked: false, scoring: '31' },
+  // D-2026-12-03-01: 4 reserved slots held by the Queue Master; 16 slots, 9 joined, so 3 are open and 4 read Reserved.
+  's-sat-doubles': { courts: 2, n: 9, mode: 'fair', min: 4, doublesOnly: true, ranked: false, scoring: '31', reserved: 4 },
 };
 const SES_MODES = {
   chill: { label: 'Chill', text: 'Aims for roughly 30% easy games per player.' },
@@ -2452,7 +2456,7 @@ function pubUpcoming(slug) {
   const s = sesBase({
     id: slug, title: d.title, clubId: d.club, status: live ? 'active' : 'prepared', start, end, courts: cfg.courts,
     formats: cfg.doublesOnly ? 'Doubles' : 'Singles + Doubles', mode: cfg.mode, scoring: cfg.scoring || '21', minimum: cfg.min,
-    ranked: cfg.ranked !== false, notes: cfg.notes || '', roster, waitlist, capacity: cap, hosts: roster[1] ? [roster[1].p] : [], published: null, standings: [],
+    ranked: cfg.ranked !== false, notes: cfg.notes || '', roster, waitlist, capacity: cap, reserved: live ? 0 : cfg.reserved || 0, hosts: roster[1] ? [roster[1].p] : [], published: null, standings: [],
   });
   if (live) {
     // Courts now and the read-only queue: who is on each court and the next matches, from the present players.
@@ -2472,7 +2476,9 @@ function pubUpcoming(slug) {
   return s;
 }
 const sesCap = (s) => s.capacity || s.courts.length * 8;
-const sesOpen = (s) => Math.max(0, sesCap(s) - s.roster.length);
+// D-2026-12-03-01: reserved slots are held back by the Queue Master and never open to a join; Start releases them (0 while live).
+const sesReserved = (s) => Math.max(0, +s.reserved || 0);
+const sesOpen = (s) => Math.max(0, sesCap(s) - s.roster.length - sesReserved(s));
 
 // ---------- Q-PUBLIC audience (ported) ----------
 // D-2026-11-09-02. Who is looking: a visitor (not signed in) or a signed-in ROTRA player (in the session or not).
@@ -2611,8 +2617,8 @@ function skillMix(rows, cap) {
 const pubReqOf = (s) => (S.ui.pubReq || {})[`${S.me || 'visitor'}:${s.id}`] || null;
 function joinCard(s) {
   if (s.status !== 'prepared' && s.status !== 'active') return '';
-  const v = pubViewer(), open = sesOpen(s);
-  const slots = s.status === 'active' ? '<span class="jc-open">Additional players can be admitted</span>' : open ? `<span class="jc-open"><b class="tnum">${open}</b> slot${open === 1 ? '' : 's'} left</span>` : '<span class="jc-open full">All slots taken</span>';
+  const v = pubViewer(), open = sesOpen(s), rsv = sesReserved(s), rsvTxt = rsv ? ` · ${rsv} reserved` : '';
+  const slots = s.status === 'active' ? '<span class="jc-open">Additional players can be admitted</span>' : open ? `<span class="jc-open"><b class="tnum">${open}</b> slot${open === 1 ? '' : 's'} left${rsvTxt}</span>` : `<span class="jc-open full">${rsv ? 'All open slots taken' : 'All slots taken'}${rsvTxt}</span>`;
   // D-2026-11-09-02: a signed-in ROTRA player joins with one tap; the request carries their account. One open request per account.
   if (v) {
     if (s.roster.some((r) => r.p.id === v.id)) return '';
@@ -2740,7 +2746,7 @@ function viewSessionPage() {
       ${s.notes ? `<div class="card stack tight"><span class="pf-l">Notes</span><p style="margin:0">${esc(s.notes)}</p></div>` : ''}
       <p class="small muted">Slots are confirmed by the Queue Master.</p></section>`;
   };
-  const participants = () => `<section class="stack">${pubHostsHtml(s)}${fullRoster && s.roster.length ? '<p class="small muted">Tap a player to see their profile and stats.</p>' : ''}${s.roster.length ? `<div class="${fullRoster ? '' : 'pub-cap'}"><div class="pgrid pub">${s.roster.map((r) => pubTile(r.p, `pcard pub lv-${sesBand(r.level)}`, r.level != null ? `title="${esc(lvLabel(r.level))}"` : '', `${pubAvatarOf(r.p)}<div style="min-width:0">${pubNameHtml(r.p)}</div>`)).join('')}${s.status === 'finalized' ? '' : Array.from({ length: sesOpen(s) }, () => '<div class="pcard pub empty" aria-hidden="true"><span class="avatar"></span><div><b>Open</b></div></div>').join('')}</div>${!fullRoster && s.roster.length > 9 ? `<div class="pub-more ${s.roster.length > 12 ? 'more-d' : ''}"><span class="pm-count">${s.roster.length} players are in</span>${s.acceptReq === false || !['prepared', 'active'].includes(s.status) ? '<span class="pm-text">Full roster is for confirmed participants.</span>' : `<span class="small muted">Full roster is for confirmed participants.</span><button class="btn primary pm-btn" data-act="pubOpenJoin" data-sid="${esc(s.id)}">${I.lock} Join to see the full roster</button>`}</div>` : ''}</div>` : '<div class="card empty">Players have not been added yet.</div>'}${s.waitlist.length ? `<h3>Waitlist · ${s.waitlist.length}</h3><div class="pgrid pub wl">${s.waitlist.map((w, i) => pubTile(w.p, `pcard pub lv-${sesBand(w.level)}`, w.level != null ? `title="${esc(lvLabel(w.level))}"` : '', `<span class="wl-av">${pubAvatarOf(w.p)}<i class="wl-n" aria-hidden="true">${i + 1}</i></span><div style="min-width:0"><span class="sr-only">Waitlist number ${i + 1}: </span>${pubNameHtml(w.p)}</div>`)).join('')}</div><p class="small muted">Waitlisted players get a slot if one opens, in this order. Ask the Queue Master.</p>` : ''}</section>`;
+  const participants = () => `<section class="stack">${pubHostsHtml(s)}${fullRoster && s.roster.length ? '<p class="small muted">Tap a player to see their profile and stats.</p>' : ''}${s.roster.length ? `<div class="${fullRoster ? '' : 'pub-cap'}"><div class="pgrid pub">${s.roster.map((r) => pubTile(r.p, `pcard pub lv-${sesBand(r.level)}`, r.level != null ? `title="${esc(lvLabel(r.level))}"` : '', `${pubAvatarOf(r.p)}<div style="min-width:0">${pubNameHtml(r.p)}</div>`)).join('')}${s.status === 'finalized' ? '' : Array.from({ length: sesOpen(s) }, () => '<div class="pcard pub empty" aria-hidden="true"><span class="avatar"></span><div><b>Open</b></div></div>').join('') + Array.from({ length: sesReserved(s) }, () => `<div class="pcard pub empty reserved" aria-hidden="true"><span class="avatar">${I.lock}</span><div><b>Reserved</b></div></div>`).join('')}</div>${!fullRoster && s.roster.length > 9 ? `<div class="pub-more ${s.roster.length > 12 ? 'more-d' : ''}"><span class="pm-count">${s.roster.length} players are in</span>${s.acceptReq === false || !['prepared', 'active'].includes(s.status) ? '<span class="pm-text">Full roster is for confirmed participants.</span>' : `<span class="small muted">Full roster is for confirmed participants.</span><button class="btn primary pm-btn" data-act="pubOpenJoin" data-sid="${esc(s.id)}">${I.lock} Join to see the full roster</button>`}</div>` : ''}</div>` : '<div class="card empty">Players have not been added yet.</div>'}${s.waitlist.length ? `<h3>Waitlist · ${s.waitlist.length}</h3><div class="pgrid pub wl">${s.waitlist.map((w, i) => pubTile(w.p, `pcard pub lv-${sesBand(w.level)}`, w.level != null ? `title="${esc(lvLabel(w.level))}"` : '', `<span class="wl-av">${pubAvatarOf(w.p)}<i class="wl-n" aria-hidden="true">${i + 1}</i></span><div style="min-width:0"><span class="sr-only">Waitlist number ${i + 1}: </span>${pubNameHtml(w.p)}</div>`)).join('')}</div><p class="small muted">Waitlisted players get a slot if one opens, in this order. Ask the Queue Master.</p>` : ''}</section>`;
   return `${pubTopBar()}<main class="wrap pub-page${side ? ' pub-two' : ' pub-one'}">
     ${back}
     <section class="pub-hero">

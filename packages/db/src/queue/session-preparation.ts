@@ -1,5 +1,7 @@
 import 'server-only'
 import {
+  clampReservedSlots,
+  ordinaryOpenSlots,
   publicSlugFor,
   sessionEndCourtConflict,
   sessionEndError,
@@ -22,6 +24,7 @@ import { closeSessionMatchRequests, liveOpenRequests } from './match-request-sto
 import { assignSessionHostsIn, type HostRegistration, hostIdsInput } from './session-hosts'
 import {
   derivedId,
+  fillFromWaitlist,
   LIVE_ENTRY,
   liveCourts,
   liveRoster,
@@ -29,7 +32,6 @@ import {
   mapDatabaseError,
   nextCourtPosition,
   orderedWaitlist,
-  promoteWaiter,
   recomputeMinimum,
   requireSessionAccess,
   requireState,
@@ -68,6 +70,11 @@ export type QueueSessionInput = {
    * session's slots (courts × players per court) or the save is refused.
    */
   levelRestriction?: unknown
+  /**
+   * Reserved slots (D-2026-12-03-01): how many slots the Queue Master holds back, a whole number of
+   * 0 or more, clamped to what the live roster leaves free. Left out on create, 0; on edit, unchanged.
+   */
+  reservedSlots?: number
   /**
    * `id` keeps an existing court on edit; courts left out are removed. `startsAt` is the planned
    * start (null or the session start = follows the session start). The list order is the court
@@ -133,7 +140,17 @@ const plannedStart = (startsAt: string | null | undefined, sessionStart: number)
   return at === sessionStart ? null : at
 }
 
-async function validate(tx: Tx, context: ClubContext, input: QueueSessionInput) {
+/**
+ * `rosterCount` and `storedReservedSlots` are the edited session's (0 for a new one): the reserved
+ * count is clamped to what the roster leaves free, and a missing `reservedSlots` keeps the stored one.
+ */
+async function validate(
+  tx: Tx,
+  context: ClubContext,
+  input: QueueSessionInput,
+  rosterCount = 0,
+  storedReservedSlots = 0,
+) {
   const venue = await tx.clubVenue.findUnique({
     where: { clubId_id: { clubId: context.clubId, id: input.venueId } },
   })
@@ -180,13 +197,27 @@ async function validate(tx: Tx, context: ClubContext, input: QueueSessionInput) 
     )
     if (error) throw new ServiceError('invalid', { courts: Object.values(error)[0] as string })
   }
-  // Restrictions (D-2026-11-19-12): refused unless slots per level add up to the session's slots.
+  // Reserved slots (D-2026-12-03-01): a whole number, 0 or more, at most what the live roster
+  // leaves free (clamped, like the stepper), so a saved value never overbooks.
+  if (
+    input.reservedSlots !== undefined &&
+    (!Number.isInteger(input.reservedSlots) || input.reservedSlots < 0)
+  )
+    throw new ServiceError('invalid', { reservedSlots: 'Enter a whole number of slots.' })
+  const reservedSlots = clampReservedSlots(
+    slotCapacity(input.courts.length, playersPerCourt),
+    rosterCount,
+    input.reservedSlots ?? storedReservedSlots,
+  )
+  // Restrictions (D-2026-11-19-12): refused unless slots per level add up to the session's slots
+  // minus the reserved slots (D-2026-12-03-01).
   const levelRestriction = levelRestrictionInput(
     input.levelRestriction,
     input.courts.length,
     playersPerCourt,
+    reservedSlots,
   )
-  return { venue, start, end, playersPerCourt, levelRestriction }
+  return { venue, start, end, playersPerCourt, levelRestriction, reservedSlots }
 }
 
 /** The club's sessions that can clash (not invalid, not cancelled), in the shared rule's shape. */
@@ -241,11 +272,8 @@ export async function createQueueSession(
           : 1
         return { firstSessionId: existing.id, created, skipped: null, hosts: null }
       }
-      const { venue, start, end, playersPerCourt, levelRestriction } = await validate(
-        tx,
-        context,
-        input,
-      )
+      const { venue, start, end, playersPerCourt, levelRestriction, reservedSlots } =
+        await validate(tx, context, input)
       const occurrences = sessionOccurrences(
         {
           scheduledStartAt: start,
@@ -296,6 +324,8 @@ export async function createQueueSession(
             recordGames: input.recordGames !== false,
             // Every date of a series gets the same restriction; left out is All levels.
             ...(levelRestriction ?? {}),
+            // Every date of a series holds the same reserved slots (D-2026-12-03-01).
+            reservedSlots,
             seriesId,
             publicSlug: `${publicSlugFor(id)}${id.slice(0, 4)}`,
             sourceCommandId: await derivedId(commandId, `session:${index}`),
@@ -364,11 +394,10 @@ export async function updateQueueSession(
       let session = await lockSession(tx, context, sessionId)
       requireState(session, ['prepared'], 'Only prepared sessions can be edited.')
       requireRevision(session.revision, expectedRevision)
-      const { venue, start, end, playersPerCourt, levelRestriction } = await validate(
-        tx,
-        context,
-        input,
-      )
+      // The reserved count clamps to what the roster leaves free before the budget rule runs below.
+      const rosterCount = await tx.sessionPlayer.count({ where: { sessionId, ...LIVE_ENTRY } })
+      const { venue, start, end, playersPerCourt, levelRestriction, reservedSlots } =
+        await validate(tx, context, input, rosterCount, session.reservedSlots)
       const [date] = sessionOccurrences(
         {
           id: sessionId,
@@ -405,6 +434,7 @@ export async function updateQueueSession(
             : {}),
           ...(typeof input.recordGames === 'boolean' ? { recordGames: input.recordGames } : {}),
           ...(levelRestriction ?? {}),
+          reservedSlots,
           revision: { increment: 1 },
         },
       })
@@ -472,21 +502,18 @@ export async function updateQueueSession(
           if (playerId) await notifyWaitlistPlace(tx, session, playerId, entry.id, index + 1)
         }
       }
-      let movedIn = 0
-      if (!movedOut.length)
-        for (const waiter of await orderedWaitlist(tx, sessionId)) {
-          if (roster.length + movedIn >= capacity) break
-          if (waiter.skillLevelId == null) continue
-          await promoteWaiter(
+      // A bigger budget fills the ordinary open slots only (D-2026-12-03-01): the reserved slots
+      // stay held for the Queue Master.
+      const movedIn = movedOut.length
+        ? 0
+        : await fillFromWaitlist(
             tx,
             context,
             session,
-            waiter,
-            await derivedId(commandId, `promote:${waiter.id}`),
+            ordinaryOpenSlots(capacity, roster.length, reservedSlots),
+            await derivedId(commandId, 'promote'),
             now,
           )
-          movedIn++
-        }
       // Q-SETUP › Hosts (#1004): after the new budget, so new hosts take what is open now.
       const hosts = hostIds
         ? await assignSessionHostsIn(
@@ -515,7 +542,10 @@ export async function updateQueueSession(
  * Start: prepared → active under the club's current license term. Refuses while another session is
  * running or any entry lacks a level, freezes the minimum, locks every entry's level and closes every
  * pending join request (`closed`, not declined; D-2026-11-11-11), returning how many closed as
- * `joinRequestsClosed`. A retry after a lost response returns the already-active session (0 closed).
+ * `joinRequestsClosed`. Every unassigned reserved slot is released first (D-2026-12-03-01) and the
+ * front of the waitlist fills the freed slots before the levels lock: `reservedReleased` and
+ * `waitlistFilled` say how many. A retry after a lost response returns the already-active session
+ * (0 closed, 0 released, 0 filled).
  */
 export async function startSession(
   context: ClubContext,
@@ -529,7 +559,13 @@ export async function startSession(
   try {
     return await prisma.$transaction(async (tx) => {
       let session = await lockSession(tx, context, sessionId)
-      if (session.state === 'active') return { ...sessionDto(session), joinRequestsClosed: 0 }
+      if (session.state === 'active')
+        return {
+          ...sessionDto(session),
+          joinRequestsClosed: 0,
+          reservedReleased: 0,
+          waitlistFilled: 0,
+        }
       requireState(session, ['prepared'], 'Only a prepared session can start.')
       requireRevision(session.revision, expectedRevision)
       const running = await tx.queueSession.findFirst({
@@ -544,7 +580,7 @@ export async function startSession(
         throw new ServiceError('conflict', {
           session: `${running.title} is already running. One session at a time.`,
         })
-      const roster = await liveRoster(tx, sessionId)
+      let roster = await liveRoster(tx, sessionId)
       const missing = roster.filter(
         (entry) => entry.skillLevelId == null || !entry.assessmentId,
       ).length
@@ -572,6 +608,29 @@ export async function startSession(
             )
           : null)
       if (endError) throw new ServiceError('invalid', { endAt: endError })
+      // D-2026-12-03-01: every unassigned reserved slot is released at Start and the front of the
+      // waitlist takes the freed slots (waiters without a level are skipped), before the levels lock.
+      const reservedReleased = Math.max(0, session.reservedSlots)
+      let waitlistFilled = 0
+      if (reservedReleased) {
+        session = await tx.queueSession.update({
+          where: { id: sessionId },
+          data: { reservedSlots: 0 },
+        })
+        waitlistFilled = await fillFromWaitlist(
+          tx,
+          context,
+          session,
+          ordinaryOpenSlots(
+            slotCapacity((await liveCourts(tx, sessionId)).length, session.playersPerCourt),
+            roster.length,
+            0,
+          ),
+          await derivedId(sessionId, `start:${expectedRevision}`),
+          now,
+        )
+        if (waitlistFilled) roster = await liveRoster(tx, sessionId)
+      }
       // The minimum freezes from the planned window, before a late start moves the end.
       session = await recomputeMinimum(tx, session)
       for (const entry of roster)
@@ -608,7 +667,12 @@ export async function startSession(
       })
       // #1011: pending slot transfers expire at Start; every slot stays with its holder.
       await closePendingSlotTransfers(tx, sessionId, 'expired', now)
-      return { ...sessionDto(session), joinRequestsClosed: closed.count }
+      return {
+        ...sessionDto(session),
+        joinRequestsClosed: closed.count,
+        reservedReleased,
+        waitlistFilled,
+      }
     })
   } catch (error) {
     mapDatabaseError(error)

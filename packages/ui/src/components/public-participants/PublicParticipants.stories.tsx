@@ -60,6 +60,34 @@ export const EmptyWithOpenSlots: Story = {
   args: { participants: [], waitlist: [], openSlots: 12 },
 }
 export const Empty: Story = { args: { participants: [], waitlist: [] } }
+// D-2026-12-03-01 (#1216): Reserved tiles (lock glyph) after the Open tiles. 14 of 24 with 4
+// reserved: 14 players, 6 Open, 4 Reserved (the visitor cap applies: 12 tiles in all); 12 of 16
+// with 4 reserved and every ordinary slot taken: 12 players and no Reserved tile reaches a visitor,
+// but a signed-in viewer sees all four.
+export const ReservedSlots: Story = {
+  args: {
+    participants: participants.slice(0, 14),
+    participantCount: 14,
+    waitlist: [],
+    openSlots: 6,
+    reservedSlots: 4,
+    uncapped: true,
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
+export const ReservedSlotsVisitorCapped: Story = {
+  args: { participants: participants.slice(0, 6), waitlist: [], openSlots: 4, reservedSlots: 4 },
+}
+export const ReservedOrdinaryFull: Story = {
+  args: {
+    participants: participants.slice(0, 12),
+    participantCount: 12,
+    waitlist: participants.slice(12, 14),
+    openSlots: 0,
+    reservedSlots: 4,
+    uncapped: true,
+  },
+}
 export const NinePlayers: Story = {
   args: { participants: participants.slice(0, 9), waitlist: [] },
 }

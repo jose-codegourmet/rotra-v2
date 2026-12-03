@@ -268,6 +268,8 @@ textarea.input { min-height: 80px; resize: vertical; }
 .sc-cap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--fg2); padding-inline: 2px; }
 .sc-cap b { color: var(--fg); }
 .step-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.step-pair.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 400px) { .step-pair.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Edit player during a session (D-EDIT-LIVE-PLAYER). Owner comment, November 19, 2026: organize it, with the level ring. */
 .el-head { display: flex; align-items: center; gap: 14px; min-width: 0; --ring: var(--border-strong); }
 .el-head.lv-beginner { --ring: var(--lv-beg); } .el-head.lv-intermediate { --ring: var(--lv-int); } .el-head.lv-advanced { --ring: var(--lv-adv); }
@@ -2109,6 +2111,9 @@ button.gm-pl:hover .avatar, button.gm-pl:focus-visible .avatar { box-shadow: 0 0
 .wl-n { position: absolute; top: 4px; right: calc(50% - 44px); min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--fg); border: 2px solid var(--ring); }
 .pgrid.pub.wl .pcard.pub .avatar { opacity: .85; }
 .pcard.pub.empty .avatar { background: none; outline: 3px dashed var(--border-strong); outline-offset: 4px; }
+/* D-2026-12-03-01: a reserved slot is held back by the Queue Master; the public page shows it as Reserved, not Open. */
+.pcard.pub.empty.reserved .avatar { color: var(--fg3); }
+.pcard.pub.empty.reserved .avatar svg { width: 36%; height: 36%; }
 /* Add bagging pair (owner comment, November 11, 2026): tap two avatars in a grid; the ring is the level band. */
 .bag-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px 6px; }
 .bag-p { font: inherit; color: inherit; cursor: pointer; border-radius: var(--r); padding: 6px 2px 8px; gap: 6px; }
@@ -2846,11 +2851,16 @@ const cur = () => S.sessions.find((s) => s.id === S.currentId);
 const perCourtOf = (s) => s.perCourt || S.club.perCourt || 8;
 const capacityOf = (s) => s.courts.length * perCourtOf(s);
 const waitOf = (s) => (s.waitlist || []).slice().sort((a, b) => a.at - b.at);
-const openSlots = (s) => Math.max(0, capacityOf(s) - s.roster.length);
+// Reserved slots (D-2026-12-03-01, #1216): the Queue Master holds some of the budget back for players they expect. `reserved`
+// counts the ones still unassigned; assigning or releasing one lowers it, Start sets it to 0. Ordinary open slots leave them out.
+const reservedOf = (s) => Math.max(0, +(s && s.reserved) || 0);
+const openSlots = (s) => Math.max(0, capacityOf(s) - s.roster.length - reservedOf(s));
 // First come, first served when a prepared session's slot budget changes: if it shrinks, the most recently
 // added players move to the back of the waitlist in the order they joined (D-2026-11-23-06); if it grows, the front of the waitlist fills the new slots.
 function rebalanceSlots(s) {
   const cap = capacityOf(s);
+  // Reserved slots shrink first when the budget does: never more than the slots the roster leaves free.
+  s.reserved = Math.min(reservedOf(s), Math.max(0, cap - s.roster.length));
   if (s.roster.length > cap) {
     const out = s.roster.slice(cap);
     const now = Date.now();
@@ -3148,7 +3158,7 @@ function syncLabel() {
 const AREA = {
   pickHost: 'Session', confirmHostTrust: 'Session', removeSessionHost: 'Session',
   confirmReq: 'Roster', declineReq: 'Roster', keepDropOut: 'Roster', removeDropOut: 'Roster', approveTransfer: 'Roster', rejectTransfer: 'Roster', confirmRejectRefund: 'Payments', confirmSessionRefund: 'Payments', addMatchReq: 'Queue', declineMatchReq: 'Queue',
-  togglePaid: 'Payments', toggleFree: 'Payments', markAllPaid: 'Payments', savePayAmount: 'Payments', togglePresent: 'Roster', allPresent: 'Roster', allAbsent: 'Roster', giveSlot: 'Roster', fillSlots: 'Roster', removeWait: 'Roster', confirmAdd: 'Roster', confirmNew: 'Roster', stepDown: 'Roster', pubStepDown: 'Roster', overfillYes: 'Roster', overfillWait: 'Roster', setLevel: 'Roster', saveEditPlayer: 'Roster', picChar: 'Roster', picRemove: 'Roster', picUsePrev: 'Roster', confirmDeletePlayer: 'Roster',
+  togglePaid: 'Payments', toggleFree: 'Payments', markAllPaid: 'Payments', savePayAmount: 'Payments', togglePresent: 'Roster', allPresent: 'Roster', allAbsent: 'Roster', giveSlot: 'Roster', fillSlots: 'Roster', removeWait: 'Roster', confirmReleaseReserved: 'Roster', confirmAdd: 'Roster', confirmNew: 'Roster', stepDown: 'Roster', pubStepDown: 'Roster', overfillYes: 'Roster', overfillWait: 'Roster', setLevel: 'Roster', saveEditPlayer: 'Roster', picChar: 'Roster', picRemove: 'Roster', picUsePrev: 'Roster', confirmDeletePlayer: 'Roster',
   confirmSetGames: 'Roster', saveEditLive: 'Roster', confirmStart: 'Session', confirmCancelSession: 'Session', confirmDeleteSession: 'Session', saveSetup: 'Session setup', confirmDone: 'Session done', confirmPublish: 'Published results',
   makeMatch: 'Queue', saveEditor: 'Queue', addSuggest: 'Queue', autoCommit: 'Queue', confirmRegen: 'Queue', move: 'Queue', moveTo: 'Queue', swapSides: 'Queue', removeWaiting: 'Queue',
   confirmDispatch: 'Matches and results', placeOnCourt: 'Matches and results', startOnCourt: 'Matches and results', pauseMatch: 'Matches and results', sendBack: 'Queue', confirmSwap: 'Queue', confirmReplace: 'Matches and results', confirmMove: 'Matches and results', setCourtFill: 'Courts and time', confirmResult: 'Matches and results', pickNextMatch: 'Matches and results', skipNextMatch: 'Matches and results', confirmSub: 'Matches and results', confirmInvalid: 'Matches and results',
@@ -3827,7 +3837,7 @@ function postValues(s) {
     x_tubes: lines.length ? lines.map((l) => `${l.x.tubes} × ${l.it.name}`).join('\n') : 'To be announced',
     player_count: String(s.roster.length),
     players: s.roster.length ? s.roster.map((r, i) => { const p = P(r.pid); return `${i + 1}. ${p.name}${p.nick ? ` (${p.nick})` : ''}`; }).join('\n') : 'No players yet',
-    waitlist: (s.waitlist || []).length ? waitOf(s).map((w, i) => `${i + 1}. ${P(w.pid).name}`).join('\n') : `None yet. ${openSlots(s)} slot${openSlots(s) === 1 ? '' : 's'} left.`,
+    waitlist: (s.waitlist || []).length ? waitOf(s).map((w, i) => `${i + 1}. ${P(w.pid).name}`).join('\n') : `None yet. ${openSlots(s)} slot${openSlots(s) === 1 ? '' : 's'} left${reservedOf(s) ? ` · ${reservedOf(s)} reserved` : ''}.`,
     mode: `${MODES[s.mode].label} (${MODES[s.mode].text.replace(/\.$/, '')})`,
     minimum: `${s.minimum} games per player`,
     fee_per_head: duePerHead(s) ? `${peso(duePerHead(s))} per head` : 'Free',
@@ -4229,7 +4239,8 @@ function cancelledExample() {
   s.minimum = sessionEstimate(s).low;
   return s;
 }
-// Upcoming: one full with a waitlist (tomorrow), one about 60% joined (in three days).
+// Upcoming: one full with a waitlist (tomorrow), one about 60% joined with 4 reserved slots (in three days), and one whose
+// ordinary slots are all taken while 4 reserved slots are still unassigned (in five days; D-2026-12-03-01).
 function upcomingExamples() {
   const at = (days, h) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
   const lv = (pid) => (P(pid) || {}).sugg ?? 3, now = Date.now();
@@ -4243,13 +4254,16 @@ function upcomingExamples() {
       // #1014: Ana (p2) paid ₱200 and asks to transfer her slot. Reject and refund hands her ₱200 back and gives the slot to p21, first on the waitlist.
       transfers: [{ id: 't-seed-refund', pid: 'p2', to: 'g4', at: now - 3 * 3600e3, status: 'pending' }],
       finance: { courtFee: 350, entryFee: null, custom: true, payFee: 200, shuttles: [{ itemId: 'inv1', tubes: 3 }] } }),
-    prep({ id: 'x-next-partial', title: 'Beginners and Friends', start: at(3, 19), end: at(3, 21), ...LAHUG, courts: courts(3), notes: 'Relaxed games for newer players. Bring a friend.', roster: join(['p3', 'p6', 'p8', 'p10', 'p12', 'p15', 'p17', 'p18', 'p20', 'p23', 'p24', 'p27', 'p29', 'p30']),
+    prep({ id: 'x-next-partial', title: 'Beginners and Friends', start: at(3, 19), end: at(3, 21), ...LAHUG, courts: courts(3), notes: 'Relaxed games for newer players. Bring a friend.', roster: join(['p3', 'p6', 'p8', 'p10', 'p12', 'p15', 'p17', 'p18', 'p20', 'p23', 'p24', 'p27', 'p29', 'p30']), reserved: 4,
       finance: { courtFee: 250, entryFee: null, custom: false, payFee: null, shuttles: [{ itemId: 'inv2', tubes: 3 }] } }),
+    prep({ id: 'x-next-reserved', title: 'Doubles with Visitors', start: at(5, 18), end: at(5, 21), ...BANILAD, courts: courts(2), notes: 'Four slots are held for the visiting club. Everyone else is on the waitlist once the open slots are gone.', roster: join(pidRange(1, 12)), reserved: 4,
+      waitlist: ['p21', 'p22'].map((pid, i) => ({ pid, level: lv(pid), at: now - (10 - i * 3) * 3600e3 })),
+      finance: { courtFee: 350, entryFee: null, custom: true, payFee: 200, shuttles: [{ itemId: 'inv1', tubes: 2 }] } }),
   ];
 }
 // Example sessions, versioned by S.histV: a bump replaces these ids in older saves and leaves everything else alone.
 function ensureHistory() {
-  if (S.histV === 7) return;
+  if (S.histV === 8) return;
   // Older saves get the example players they're missing (levels already on the nine-step list by now).
   seedPlayers().forEach((p) => { if (!S.players.some((x) => x.id === p.id)) S.players.push({ ...p, sugg: p.sugg == null ? p.sugg : oldToNewLevel(p.sugg) }); });
   const ids = pidRange;
@@ -4267,7 +4281,7 @@ function ensureHistory() {
   S.sessions = S.sessions.filter((x) => !built.some((b) => b.id === x.id)).concat(built);
   // One live example, unless something is already live (one session at a time).
   if (!S.sessions.some((x) => x.status === 'active')) S.sessions.push(buildLive('full'));
-  S.histV = 7;
+  S.histV = 8;
   save();
 }
 function historyMatch(s, m, hl, pill) {
@@ -4835,18 +4849,22 @@ const fmtShortDate = (t) => new Date(t).toLocaleDateString([], { month: 'short',
 // `day` (midnight of a calendar date) pre-fills the date when a session is created from the calendar.
 function restrictError(d) {
   const rs = d.restrict; if (!rs || rs.k !== 'slots') return '';
-  const cap = d.courts.length * (+d.perCourt || 8), sum = BAND_KEYS.reduce((n, [b]) => n + (+rs.slots[b] || 0), 0);
+  // D-2026-12-03-01: the bands share the budget minus the reserved slots; a reserved slot ignores the bands.
+  const rsv = draftReserved(d), cap = d.courts.length * (+d.perCourt || 8) - rsv, sum = BAND_KEYS.reduce((n, [b]) => n + (+rs.slots[b] || 0), 0);
   if (BAND_KEYS.some(([b]) => !Number.isInteger(+rs.slots[b] || 0) || (+rs.slots[b] || 0) < 0)) return 'Use whole numbers, 0 or more.';
-  return sum === cap ? '' : `The slots add up to ${sum}; this session has ${cap} (${d.courts.length} court${d.courts.length === 1 ? '' : 's'} × ${+d.perCourt || 8}).`;
+  return sum === cap ? '' : `The slots add up to ${sum}; this session has ${cap} (${d.courts.length} court${d.courts.length === 1 ? '' : 's'} × ${+d.perCourt || 8}${rsv ? ` − ${rsv} reserved` : ''}).`;
 }
+// Reserved slots in a draft, clamped to what the confirmed roster leaves free (a new session: the whole budget).
+const draftReservedMax = (d) => { const ex = d.id && S.sessions.find((x) => x.id === d.id); return Math.max(0, d.courts.length * (+d.perCourt || 8) - (ex ? ex.roster.length : 0)); };
+const draftReserved = (d) => Math.max(0, Math.min(draftReservedMax(d), +d.reserved || 0));
 const draftFrom = (s, day) => ({ ...draftFrom0(s, day), hosts: currentHostIds(s), restrict: s ? JSON.parse(JSON.stringify({ slots: {}, ...restrictOf(s) })) : { k: 'all', slots: {} } });
 function draftFrom0(s, day) {
   const pad = (n) => String(n).padStart(2, '0');
   const d = new Date(s ? s.start : day || todayAt(19, 0) + 864e5);
   const dstr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const t = (x) => { const z = new Date(x); return `${pad(z.getHours())}:${pad(z.getMinutes())}`; };
-  return s ? { id: s.id, title: s.title, date: dstr, start: t(s.start), end: t(s.end), venue: s.venue, address: s.address, venueId: ((S.venues || []).find((v) => v.name === s.venue) || {}).id || null, courts: s.courts.map((c) => c.label), endDay: dayDiff(s.start, s.end), courtStarts: s.courts.map((c) => c.startsAt ? t(c.startsAt) : ''), courtStartDays: s.courts.map((c) => c.startsAt ? dayDiff(s.start, c.startsAt) : 0), courtEnds: s.courts.map((c) => c.until ? t(c.until) : ''), courtEndDays: s.courts.map((c) => c.until ? dayDiff(s.start, c.until) : 0), dayAware: true, singles: s.singles, doubles: s.doubles, reqFormats: { ...reqAllowed(s) }, mode: s.mode, scoring: scoringOf(s), recorded: recordedOf(s), minimum: s.minimum, minAuto: s.minAuto !== false, expected: s.expected || '', expectedAuto: !s.expected, perCourt: perCourtOf(s), notes: s.notes, ...financeDraft(s) }
-    : { id: null, title: '', date: dstr, start: '19:00', end: '22:00', endDay: 0, venue: '', address: '', venueId: null, courts: ['Court 1', 'Court 2'], courtStarts: ['', ''], courtStartDays: [0, 0], courtEnds: ['', ''], courtEndDays: [0, 0], dayAware: true, singles: false, doubles: true, reqFormats: reqDefaults({ singles: false, doubles: true }), mode: 'fair', scoring: '31', recorded: true, minimum: 4, minAuto: true, expected: 2 * (S.club.perCourt || 8), expectedAuto: true, perCourt: S.club.perCourt || 8, notes: '', ...financeDraft(null) };
+  return s ? { id: s.id, title: s.title, date: dstr, start: t(s.start), end: t(s.end), venue: s.venue, address: s.address, venueId: ((S.venues || []).find((v) => v.name === s.venue) || {}).id || null, courts: s.courts.map((c) => c.label), endDay: dayDiff(s.start, s.end), courtStarts: s.courts.map((c) => c.startsAt ? t(c.startsAt) : ''), courtStartDays: s.courts.map((c) => c.startsAt ? dayDiff(s.start, c.startsAt) : 0), courtEnds: s.courts.map((c) => c.until ? t(c.until) : ''), courtEndDays: s.courts.map((c) => c.until ? dayDiff(s.start, c.until) : 0), dayAware: true, singles: s.singles, doubles: s.doubles, reqFormats: { ...reqAllowed(s) }, mode: s.mode, scoring: scoringOf(s), recorded: recordedOf(s), minimum: s.minimum, minAuto: s.minAuto !== false, expected: s.expected || '', expectedAuto: !s.expected, perCourt: perCourtOf(s), reserved: reservedOf(s), notes: s.notes, ...financeDraft(s) }
+    : { id: null, title: '', date: dstr, start: '19:00', end: '22:00', endDay: 0, venue: '', address: '', venueId: null, courts: ['Court 1', 'Court 2'], courtStarts: ['', ''], courtStartDays: [0, 0], courtEnds: ['', ''], courtEndDays: [0, 0], dayAware: true, singles: false, doubles: true, reqFormats: reqDefaults({ singles: false, doubles: true }), mode: 'fair', scoring: '31', recorded: true, minimum: 4, minAuto: true, expected: 2 * (S.club.perCourt || 8), expectedAuto: true, perCourt: S.club.perCourt || 8, reserved: 0, notes: '', ...financeDraft(null) };
 }
 // Three pages, each holding two sections, so a session can be set up quickly. Only page 1 has required fields;
 // "Create session" works from any page and fills the rest with defaults.
@@ -5001,17 +5019,19 @@ function viewSetup() {
         <div class="when-total" aria-live="polite"><span class="label">Total duration</span><b class="tnum">${endOk ? durLabel(durMins) : '—'}</b></div>
       </div>
       ${repeatPanel(d, e)}`,
-    `<div class="step-pair">
+    `<div class="step-pair three">
         <div class="stepcard"><span>Courts booked</span><div class="row"><button class="btn sm icon-btn" data-act="courtCount" data-d="-1" aria-label="Remove a court" ${d.courts.length <= 1 ? 'disabled' : ''}>−</button><b class="tnum" aria-live="polite">${d.courts.length}</b><button class="btn sm icon-btn" data-act="courtCount" data-d="1" aria-label="Add a court">+</button></div></div>
         <div class="stepcard"><span>Players per court</span><div class="row"><button class="btn sm icon-btn" data-act="perCourt" data-d="-1" aria-label="Fewer players per court" ${(+d.perCourt || 8) <= 2 ? 'disabled' : ''}>−</button><b class="tnum" aria-live="polite">${+d.perCourt || 8}</b><button class="btn sm icon-btn" data-act="perCourt" data-d="1" aria-label="More players per court" ${(+d.perCourt || 8) >= 20 ? 'disabled' : ''}>+</button></div></div>
+        <div class="stepcard"><span>Reserved slots</span><div class="row"><button class="btn sm icon-btn" data-act="reservedSlots" data-d="-1" aria-label="Fewer reserved slots" ${draftReserved(d) <= 0 ? 'disabled' : ''}>−</button><b class="tnum" aria-live="polite">${draftReserved(d)}</b><button class="btn sm icon-btn" data-act="reservedSlots" data-d="1" aria-label="More reserved slots" ${draftReserved(d) >= draftReservedMax(d) ? 'disabled' : ''}>+</button></div></div>
       </div>
+      <p class="small muted" style="margin:0">Reserved slots are held back for players you expect. They count toward your ${d.courts.length * (+d.perCourt || 8)} slots; the public page shows them as reserved until you assign or release them.</p>
       <div class="sc-tiles" aria-label="Courts">${d.courts.map((c, i) => { const cs = dayOf(d.courtStarts[i], d.courtStartDays[i]), ce = dayOf(d.courtEnds[i], d.courtEndDays[i]); return `<button type="button" class="sc-tile" data-i="${i}" data-act="openSetupCourt" data-i="${i}" aria-haspopup="dialog" aria-label="${esc(c)}: ${cs ? fmtTime(cs) : 'session start'} to ${ce ? fmtTime(ce) : 'session end'}. Edit this court"><span class="sc-art">${setupCourtSVG()}<span class="sc-name">${esc(c)}</span></span><span class="sc-cap"><b>${+d.perCourt || 8} players</b><span>${cs ? fmtTime(cs) : 'Session start'} – ${ce ? fmtTime(ce) : 'Session end'}</span></span></button>`; }).join('')}</div>
       ${notice('ok', `<b>${d.courts.length * (+d.perCourt || 8)} slots</b>: ${d.courts.length} court${d.courts.length > 1 ? 's' : ''} × ${+d.perCourt || 8} players. Anyone added after that goes on the waitlist.`)}
       ${(() => {
         const ex = d.id && S.sessions.find((x) => x.id === d.id), cap = d.courts.length * (+d.perCourt || 8);
         if (!ex || ex.status !== 'prepared') return '';
         if (ex.roster.length > cap) return notice('warn', `<b>${ex.roster.length} players already have a slot.</b> With ${cap} slots, the last ${ex.roster.length - cap} added move to the end of the waitlist when you save, in the order they joined.`);
-        const n = Math.min(cap - ex.roster.length, (ex.waitlist || []).length);
+        const n = Math.min(cap - ex.roster.length - draftReserved(d), (ex.waitlist || []).length);
         return n ? notice('', `When you save, the first ${n} on the waitlist get the new slot${n > 1 ? 's' : ''}.`) : '';
       })()}
       ${e.courts ? `<span class="err">${esc(e.courts)} Press a court to fix it.</span>` : ''}
@@ -5023,9 +5043,9 @@ function viewSetup() {
       <div class="field"><span>Players can request <span class="muted" style="font-weight:400">· ${REQ_FORMATS.filter((k) => (d.reqFormats || {})[k]).length} of ${REQ_FORMATS.length} on</span></span><div class="fmt-ticks" role="group" aria-label="Formats players can request">${REQ_FORMATS.map((k) => { const on = !!(d.reqFormats || {})[k]; return `<button type="button" role="checkbox" aria-checked="${on}" class="fmt-tick" data-act="toggleReqFormat" data-k="${k}"><span class="ft-box" aria-hidden="true">${on ? I.check : ''}</span><b class="tnum">${REQ_LABEL[k]}</b></button>`; }).join('')}</div>
       <span class="hint">Tick each kind of game a signed-in player can ask for with Request a match. Unticked ones show greyed out on their side.${REQ_FORMATS.every((k) => !(d.reqFormats || {})[k]) ? ' With none on, players can\'t send match requests.' : ''}</span></div>
       <div class="field"><span>Restrictions</span><div class="choices rs-choices" role="radiogroup" aria-label="Which levels can take a slot">${Object.entries(RESTRICT).map(([k, r]) => `<button type="button" class="choice" role="radio" aria-pressed="${d.restrict.k === k}" aria-checked="${d.restrict.k === k}" data-act="setRestrict" data-v="${k}"><b>${r.label}</b><span class="small muted">${r.text}</span></button>`).join('')}</div>
-        ${d.restrict.k === 'slots' ? (() => { const cap = d.courts.length * (+d.perCourt || 8), sum = BAND_KEYS.reduce((n, [b]) => n + (+d.restrict.slots[b] || 0), 0);
+        ${d.restrict.k === 'slots' ? (() => { const rsv = draftReserved(d), cap = d.courts.length * (+d.perCourt || 8) - rsv, sum = BAND_KEYS.reduce((n, [b]) => n + (+d.restrict.slots[b] || 0), 0);
           return `<div class="fgrid rs-slots">${BAND_KEYS.map(([b, l]) => `<label class="field"><span>${l}</span><input class="input${e.restrict ? ' bad' : ''}" id="f-rs-${b}" type="number" min="0" step="1" inputmode="numeric" data-bind="ui.draft.restrict.slots.${b}" data-num data-rerender value="${esc(d.restrict.slots[b] ?? '')}"></label>`).join('')}</div>
-          <span class="${sum === cap ? 'hint' : 'err'}"><b class="tnum">${sum}</b> of ${cap} slots${sum === cap ? ' · matches the session' : sum < cap ? ` · ${cap - sum} left to place` : ` · ${sum - cap} too many`}</span>`; })() : ''}
+          <span class="${sum === cap ? 'hint' : 'err'}"><b class="tnum">${sum}</b> of ${cap} slots${sum === cap ? ' · matches the session' : sum < cap ? ` · ${cap - sum} left to place` : ` · ${sum - cap} too many`}${rsv ? ` · plus ${rsv} reserved` : ''}</span>`; })() : ''}
         ${e.restrict ? `<span class="err">${esc(e.restrict)}</span>` : ''}
         <span class="hint">Which levels can take a slot. Players outside it can't request to join from the session page; you can still add them yourself after a warning. Players with no level yet can request, and the level you pick when confirming counts.</span></div>
       <div class="field"><span>Mode</span><div class="choices art-choices">${Object.entries(MODES).map(([k, m]) => artCard(k, m.label, m.text, d.mode === k, `data-act="setDraft" data-k="mode" data-v="${k}"`)).join('')}</div>
@@ -5309,8 +5329,9 @@ function transferLinkCard(s) {
 function joinCard(s) {
   if (s.status !== 'prepared' && s.status !== 'active') return '';
   const v = pubViewer();
-  const open = openSlots(s);
-  const slots = s.status === 'active' ? '<span class="jc-open">Additional players can be admitted</span>' : open ? `<span class="jc-open"><b class="tnum">${open}</b> slot${open === 1 ? '' : 's'} left</span>` : '<span class="jc-open full">All slots taken</span>';
+  const open = openSlots(s), rsv = reservedOf(s), rsvTxt = rsv ? ` · ${rsv} reserved` : '';
+  // D-2026-12-03-01: reserved slots are never open to a join; the page says so instead of reading as full.
+  const slots = s.status === 'active' ? '<span class="jc-open">Additional players can be admitted</span>' : open ? `<span class="jc-open"><b class="tnum">${open}</b> slot${open === 1 ? '' : 's'} left${rsvTxt}</span>` : `<span class="jc-open full">${rsv ? 'All open slots taken' : 'All slots taken'}${rsvTxt}</span>`;
   // D-2026-11-09-02: a signed-in ROTRA player joins with one tap; the request carries their account. One open request per account.
   if (v) {
     if (R(s, v.id)) return '';
@@ -5370,11 +5391,13 @@ function noShowPanel(s) {
     ${free ? '' : '<p class="small muted">The roster is full. Free a slot to bring someone back.</p>'}</section>`;
 }
 function waitlistPanel(s) {
-  const wl = waitOf(s), open = openSlots(s), cap = capacityOf(s);
-  return `<section class="card stack" id="waitlist"><div class="between"><div><h2>Waitlist${wl.length ? ` · ${wl.length}` : ''}</h2><p class="small muted">Slots: <b>${s.roster.length} of ${cap}</b> used (${s.courts.length} court${s.courts.length > 1 ? 's' : ''} × ${perCourtOf(s)} players)${open ? ` · ${open} open` : ' · full'}. ${s.status === 'active' ? 'Choose any player to admit.' : 'First come, first served.'}</p></div>
+  const wl = waitOf(s), open = openSlots(s), cap = capacityOf(s), rsv = reservedOf(s);
+  // D-2026-12-03-01: with every ordinary slot taken and reserved slots left, Give slot hands out a reserved one (no overfill question).
+  const giveRsv = s.status !== 'active' && !open && rsv > 0;
+  return `<section class="card stack" id="waitlist"><div class="between"><div><h2>Waitlist${wl.length ? ` · ${wl.length}` : ''}</h2><p class="small muted">Slots: <b>${s.roster.length} of ${cap}</b> used (${s.courts.length} court${s.courts.length > 1 ? 's' : ''} × ${perCourtOf(s)} players)${rsv ? ` · ${rsv} reserved` : ''}${open ? ` · ${open} open` : rsv ? ' · 0 open' : ' · full'}. ${s.status === 'active' ? 'Choose any player to admit.' : 'First come, first served.'}</p></div>
       ${wl.length && open ? `<button class="btn sm primary" data-act="fillSlots">Fill ${Math.min(open, wl.length)} open slot${Math.min(open, wl.length) > 1 ? 's' : ''}</button>` : ''}</div>
     ${wl.length ? `<div class="list">${wl.map((w, i) => { const p = P(w.pid); return `<div class="li wait-row"><span class="qt-pos">#${i + 1}</span>${faceBtn(p)}<div class="main">${nameB(p)}<p class="small muted">${esc(lvLabel(w.level))} · waiting since ${fmtWhen(w.at, { lower: true })}</p></div>
-      <button class="btn xs ${s.status === 'active' || open ? 'primary' : ''}" data-act="giveSlot" data-pid="${w.pid}" ${s.status === 'active' || open ? '' : 'title="Over your slot budget"'}>${s.status === 'active' ? 'Admit player' : open ? 'Give slot' : 'Give slot anyway'}</button><button class="btn xs ghost icon-btn" data-act="removeWait" data-pid="${w.pid}" aria-label="Remove ${esc(p.name)} from the waitlist">${I.x}</button></div>`; }).join('')}</div>`
+      <button class="btn xs ${s.status === 'active' || open || giveRsv ? 'primary' : ''}" data-act="giveSlot" data-pid="${w.pid}" ${s.status === 'active' || open || giveRsv ? '' : 'title="Over your slot budget"'}>${s.status === 'active' ? 'Admit player' : open ? 'Give slot' : giveRsv ? 'Give a reserved slot' : 'Give slot anyway'}</button><button class="btn xs ghost icon-btn" data-act="removeWait" data-pid="${w.pid}" aria-label="Remove ${esc(p.name)} from the waitlist">${I.x}</button></div>`; }).join('')}</div>`
       : `<p class="small muted">${s.status === 'active' || open ? 'Nobody is waiting.' : 'Nobody is waiting. Players added from now on join the waitlist.'}</p>`}
   </section>`;
 }
@@ -5488,7 +5511,7 @@ function prepSettings(s) {
   const when = `<section class="card ls-card" aria-labelledby="ps-when-h">${head('ps-when-h', 'Date and venue', 0)}
       <div class="ls-rows">${row('Title', esc(s.title))}${row('When', `${fmtDate(s.start)} · ${fmtRange(s.start, s.end)}`, fmtDur(s.start, s.end))}${row('Venue', esc(s.venue))}</div></section>`;
   const courts = `<section class="card ls-card" aria-labelledby="ps-courts-h">${head('ps-courts-h', 'Courts', 0)}
-      <div class="ls-stats"><div class="ls-stat"><b class="tnum">${s.courts.length}</b><span>Courts booked</span></div><div class="ls-stat"><b class="tnum">${capacityOf(s)}</b><span>Slots · ${per} a court</span></div></div>
+      <div class="ls-stats"><div class="ls-stat"><b class="tnum">${s.courts.length}</b><span>Courts booked</span></div><div class="ls-stat"><b class="tnum">${capacityOf(s)}</b><span>Slots · ${per} a court${reservedOf(s) ? ` · ${reservedOf(s)} reserved` : ''}</span></div></div>
       <div class="ls-rows">${s.courts.map((c) => row(esc(c.label), fmtWhenRange(courtStart(s, c), courtUntil(s, c)), c.until ? 'Set time' : 'Follows session end')).join('')}</div></section>`;
   const rules = `<section class="card ls-card" aria-labelledby="ps-rules-h">${head('ps-rules-h', 'Game rules', 1)}
       <div class="ls-stats"><div class="ls-stat"><b class="tnum">${s.minimum}</b><span>Minimum games each · ${s.minAuto !== false ? `calculated (${est.low}–${est.high})` : 'set by you'}</span></div><div class="ls-stat"><b>${recordedOf(s) ? 'On' : 'Off'}</b><span>Record games${recordedOf(s) ? '' : ' · not ranked'}</span></div></div>
@@ -5566,18 +5589,24 @@ function skillMix(rows, cap) {
 }
 // One box for the roster tab: slots used and skill mix in a single bar. The bar spans the slot budget; colored segments are the
 // confirmed players by skill group, the grey remainder is open slots. Hover or focus a segment for its count.
+// D-2026-12-03-01: the unassigned reserved slots, with Release one / Release all (D-RELEASE-RESERVED). Prepared only: Start releases them.
+function reservedRow(s) {
+  const rsv = reservedOf(s); if (!rsv || s.status !== 'prepared') return '';
+  return `<div class="li" style="padding:6px 0" aria-label="Reserved slots"><div class="main"><span>Reserved · <b class="tnum">${rsv}</b> · held by you</span></div><button class="btn xs" data-act="openReleaseReserved" data-n="1">Release one</button><button class="btn xs" data-act="openReleaseReserved" data-n="all">Release all</button></div>`;
+}
 function rosterSummary(s, tab) {
-  const n = s.roster.length, cap = capacityOf(s), open = cap - n, wl = (s.waitlist || []).length;
+  // D-2026-12-03-01: reserved slots are counted apart; "left before the waitlist" is the ordinary open slots.
+  const n = s.roster.length, cap = capacityOf(s), rsv = reservedOf(s), open = cap - n - rsv, free = cap - n, wl = (s.waitlist || []).length;
   const state = open <= 0 ? 'full' : open <= 2 ? 'near' : 'ok';
   const est = sessionEstimate(s);
   // #735 (proposed): the Queue Master can add past capacity; the count turns over (25/24) and expected games follow the roster.
-  const text = (s.status === 'active' ? `${open < 0 ? `${-open} over capacity` : open === 0 ? 'Budget full' : `${open} within budget`} · additional players can be admitted` : open > 0 ? `${open} left before the waitlist` : open === 0 ? 'Full · new players go on the waitlist' : `${-open} over capacity · new players go on the waitlist`) + (n ? ` · expected games about ${est.low}–${est.high} each` : '');
+  const text = (s.status === 'active' ? `${open < 0 ? `${-open} over capacity` : open === 0 ? 'Budget full' : `${open} within budget`} · additional players can be admitted` : open > 0 || rsv ? `${open} left before the waitlist` : open === 0 ? 'Full · new players go on the waitlist' : `${-open} over capacity · new players go on the waitlist`) + (n ? ` · expected games about ${est.low}–${est.high} each` : '');
   const cnt = (g) => s.roster.filter((r) => (r.level == null ? 'No level' : LEVELS[r.level].band) === g).length;
   const segs = [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['none', 'No level']].map(([k, l]) => [k, l, cnt(l)]).filter(([, , c]) => c > 0);
   const tip = (l, c) => (l === 'No level' ? `${c} with no level` : `${l}: ${c} player${c === 1 ? '' : 's'}`);
-  const bar = [...segs.map(([k, l, c]) => `<button class="sm-${k} ${tab === k ? 'on' : ''}" style="flex-grow:${c}" aria-pressed="${tab === k}" data-act="rvSet" data-k="tab" data-v="${tab === k ? 'all' : k}" data-tip="${tip(l, c)}" aria-label="${tip(l, c)}${tab === k ? '. Showing this level; press to show everyone' : '. Press to show only this level'}"></button>`), ...(open > 0 ? [`<i class="sm-open" style="flex-grow:${open}" tabindex="0" role="img" data-tip="${open} open slot${open === 1 ? '' : 's'}" aria-label="${open} open slot${open === 1 ? '' : 's'}"></i>`] : [])].join('');
-  return `<div class="skill-mix roster-sum ${state}${open < 0 ? ' over' : ''}"><div class="sm-top"><b class="tnum">${n}/${cap}</b><span>slots · ${text}${wl ? ` · ${wl} on the waitlist` : ''}</span></div>
-    <div class="sm-bar" role="group" aria-label="Slots and skill mix: ${n} of ${cap} slots used">${bar}</div></div>`;
+  const bar = [...segs.map(([k, l, c]) => `<button class="sm-${k} ${tab === k ? 'on' : ''}" style="flex-grow:${c}" aria-pressed="${tab === k}" data-act="rvSet" data-k="tab" data-v="${tab === k ? 'all' : k}" data-tip="${tip(l, c)}" aria-label="${tip(l, c)}${tab === k ? '. Showing this level; press to show everyone' : '. Press to show only this level'}"></button>`), ...(free > 0 ? [(() => { const tip = `${open} open slot${open === 1 ? '' : 's'}${rsv ? ` · ${rsv} reserved` : ''}`; return `<i class="sm-open" style="flex-grow:${free}" tabindex="0" role="img" data-tip="${tip}" aria-label="${tip}"></i>`; })()] : [])].join('');
+  return `<div class="skill-mix roster-sum ${state}${open < 0 ? ' over' : ''}"><div class="sm-top"><b class="tnum">${n}/${cap}</b><span>slots${rsv ? ` · ${rsv} reserved` : ''} · ${text}${wl ? ` · ${wl} on the waitlist` : ''}</span></div>
+    <div class="sm-bar" role="group" aria-label="Slots and skill mix: ${n} of ${cap} slots used">${bar}</div></div>${reservedRow(s)}`;
 }
 // #704: no Present switches before start, so no Mark all present / Mark all absent either; after start they were never shown here.
 function rosterPanel(s, live, missing) {
@@ -6898,7 +6927,7 @@ function viewPublic() {
       ${s.notes ? `<div class="card stack tight"><span class="pf-l">Notes</span><p style="margin:0">${esc(s.notes)}</p></div>` : ''}
       ${due != null && s.roster.length && s.status !== 'cancelled' ? `<div class="card between pay-share-card"><div class="stack tight"><h3 style="margin:0">Payment status</h3><p class="small muted" style="margin:0">Who has paid, who paid part and who still owes, as text you can copy or share.</p></div><button class="btn sm" data-act="openPayShare" data-pub="1" aria-haspopup="dialog">${I.share} Share payment status</button></div>` : ''}
       <p class="small muted">Slots are confirmed by the Queue Master. Last updated ${fmtWhen(S.lastSync, { lower: true })}${S.pending ? '. Recent changes from the venue haven’t synced yet.' : '.'}</p></section>`; })()
-    : tab === 'leaderboard' && pub && pub.slides.includes(0) ? pubLeaderboard(s, pub) : tab === 'leaderboard' ? '' : `<section class="stack">${pubHostsHtml(s)}${fullRoster && s.roster.length ? '<p class="small muted">Tap a player to see their profile and stats.</p>' : ''}${s.roster.length ? `<div class="${fullRoster ? '' : 'pub-cap'}"><div class="pgrid pub">${s.roster.map((r) => { const p = P(r.pid); return pubTile(p, `pcard pub lv-${rvBand(r)}`, r.level != null ? `title="${esc(lvLabel(r.level))}"` : '', `${pubAvatarOf(p)}<div style="min-width:0">${pubNameHtml(p)}</div>`); }).join('')}${s.status === 'finalized' ? '' : Array.from({ length: Math.max(0, capacityOf(s) - s.roster.length) }, () => '<div class="pcard pub empty" aria-hidden="true"><span class="avatar"></span><div><b>Open</b></div></div>').join('')}</div>${!fullRoster && s.roster.length > 9 ? `<div class="pub-more ${s.roster.length > 12 ? 'more-d' : ''}"><span class="pm-count">${s.roster.length} players are in</span>${s.acceptReq === false || !['prepared', 'active'].includes(s.status) ? '<span class="pm-text">Full roster is for confirmed participants.</span>' : `<span class="small muted">Full roster is for confirmed participants.</span><button class="btn primary pm-btn" data-act="openJoin">${I.lock} Join to see the full roster</button>`}</div>` : ''}</div>` : '<div class="card empty">Players have not been added yet.</div>'}${(s.waitlist || []).length ? `<h3>Waitlist · ${s.waitlist.length}</h3><div class="pgrid pub wl">${waitOf(s).map((w, i) => { const p = P(w.pid); return pubTile(p, `pcard pub lv-${rvBand(w)}`, w.level != null ? `title="${esc(lvLabel(w.level))}"` : '', `<span class="wl-av">${pubAvatarOf(p)}<i class="wl-n" aria-hidden="true">${i + 1}</i></span><div style="min-width:0"><span class="sr-only">Waitlist number ${i + 1}: </span>${pubNameHtml(p)}</div>`); }).join('')}</div><p class="small muted">Waitlisted players get a slot if one opens, in this order. Ask the Queue Master.</p>` : ''}</section>`}
+    : tab === 'leaderboard' && pub && pub.slides.includes(0) ? pubLeaderboard(s, pub) : tab === 'leaderboard' ? '' : `<section class="stack">${pubHostsHtml(s)}${fullRoster && s.roster.length ? '<p class="small muted">Tap a player to see their profile and stats.</p>' : ''}${s.roster.length ? `<div class="${fullRoster ? '' : 'pub-cap'}"><div class="pgrid pub">${s.roster.map((r) => { const p = P(r.pid); return pubTile(p, `pcard pub lv-${rvBand(r)}`, r.level != null ? `title="${esc(lvLabel(r.level))}"` : '', `${pubAvatarOf(p)}<div style="min-width:0">${pubNameHtml(p)}</div>`); }).join('')}${s.status === 'finalized' ? '' : Array.from({ length: openSlots(s) }, () => '<div class="pcard pub empty" aria-hidden="true"><span class="avatar"></span><div><b>Open</b></div></div>').join('') + Array.from({ length: reservedOf(s) }, () => `<div class="pcard pub empty reserved" aria-hidden="true"><span class="avatar">${I.lock}</span><div><b>Reserved</b></div></div>`).join('')}</div>${!fullRoster && s.roster.length > 9 ? `<div class="pub-more ${s.roster.length > 12 ? 'more-d' : ''}"><span class="pm-count">${s.roster.length} players are in</span>${s.acceptReq === false || !['prepared', 'active'].includes(s.status) ? '<span class="pm-text">Full roster is for confirmed participants.</span>' : `<span class="small muted">Full roster is for confirmed participants.</span><button class="btn primary pm-btn" data-act="openJoin">${I.lock} Join to see the full roster</button>`}</div>` : ''}</div>` : '<div class="card empty">Players have not been added yet.</div>'}${(s.waitlist || []).length ? `<h3>Waitlist · ${s.waitlist.length}</h3><div class="pgrid pub wl">${waitOf(s).map((w, i) => { const p = P(w.pid); return pubTile(p, `pcard pub lv-${rvBand(w)}`, w.level != null ? `title="${esc(lvLabel(w.level))}"` : '', `<span class="wl-av">${pubAvatarOf(p)}<i class="wl-n" aria-hidden="true">${i + 1}</i></span><div style="min-width:0"><span class="sr-only">Waitlist number ${i + 1}: </span>${pubNameHtml(p)}</div>`); }).join('')}</div><p class="small muted">Waitlisted players get a slot if one opens, in this order. Ask the Queue Master.</p>` : ''}</section>`}
     ${tab === 'details' && playerSignedIn && s.status === 'active' ? courtsNow(s) : ''}
     ${tab === 'details' && s.status === 'finalized' ? pubHistory(s, pub) : ''}${tab === 'details' && s.status !== 'finalized' ? `<section class="stack" aria-label="Queue"><h2>Queue</h2>${playerSignedIn ? `<p class="small muted">Read-only · Last synced queue</p>${(() => {
         const q = s.matches.filter((m) => m.status === 'waiting').sort((a, b) => a.pos - b.pos);
@@ -7589,6 +7618,12 @@ const SHEETS = {
       ${clash.map((t) => notice('warn', t)).join('')}`,
       `<button class="btn" data-act="closeSheet" data-autofocus>Cancel</button><button class="btn primary" data-act="bagSave" ${sh.a && sh.b ? '' : 'disabled'}>${clash.length ? 'Replace pair' : 'Add pair'}</button>`, true, 'bag-sheet');
   },
+  // D-2026-12-03-01 (D-RELEASE-RESERVED): release one or every unassigned reserved slot; the front of the waitlist fills them.
+  releaseReserved(sh) {
+    const s = cur(), rsv = reservedOf(s), n = sh.n === 'all' ? rsv : Math.min(1, rsv), wl = waitOf(s).filter((w) => w.level != null).length, m = Math.min(n, wl);
+    return sheetShell(`Release ${n} reserved slot${n === 1 ? '' : 's'}?`, `<p>They become open slots. ${m ? (m === 1 ? 'The first on the waitlist gets one.' : `The first ${m} on the waitlist get them.`) : 'Nobody is waiting.'}</p>`,
+      `<button class="btn" data-act="closeSheet" data-autofocus>Keep reserved</button><button class="btn primary" data-act="confirmReleaseReserved">Release</button>`);
+  },
   // #735 (proposed): the Queue Master adds past a full roster. Asked once; the count then shows 25/24.
   overfill(sh) {
     const s = cur(), n = s.roster.length, cap = capacityOf(s), mins = Math.round((s.end - s.start) / 60000);
@@ -7866,11 +7901,14 @@ const SHEETS = {
     const inRoster = new Set(club ? [] : s.roster.map((r) => r.pid).concat((s.waitlist || []).map((w) => w.pid)));
     const live = !club && s.status === 'active';
     const full = !club && !live && openSlots(s) === 0;
+    // D-2026-12-03-01: every ordinary slot taken, reserved slots left: the Queue Master uses one, or adds to the waitlist.
+    const rsv = full ? reservedOf(s) : 0;
     const q = (sh.q || '').toLowerCase();
     const tab = sh.tab || (club ? 'global' : 'saved');
-    const primary = club ? 'Save player' : full ? 'Add to waitlist' : 'Confirm player slot';
+    const primary = club ? 'Save player' : rsv ? 'Use a reserved slot' : full ? 'Add to waitlist' : 'Confirm player slot';
+    const addBtns = (act) => `${rsv ? `<button class="btn" data-act="${act}" data-wait="1">Add to waitlist</button>` : ''}<button class="btn primary" data-act="${act}">${primary}</button>`;
     const levelLabel = club ? 'Level for this club (optional)' : `Level for this club${live ? ' (locks immediately)' : ''}`;
-    let body = `${club ? notice('', "Adding to your saved players. They won't be added to a session.") : notice('', `Adding to <b>${esc(s.title)}</b>.${live ? ' Late players get a level now, and it locks for the rest of the session.' : ''}`)}${sh.last && !sh.pick ? `<div role="status">${notice('ok', `${esc(sh.last)}${sh.added > 1 ? ` <span class="small muted">· ${sh.added} added so far</span>` : ''}`)}</div>` : ''}${full ? notice('warn', `<b>All ${capacityOf(s)} slots are taken.</b> New players go on the waitlist as #${waitOf(s).length + 1}. You can give them a slot later.`) : ''}`;
+    let body = `${club ? notice('', "Adding to your saved players. They won't be added to a session.") : notice('', `Adding to <b>${esc(s.title)}</b>.${live ? ' Late players get a level now, and it locks for the rest of the session.' : ''}`)}${sh.last && !sh.pick ? `<div role="status">${notice('ok', `${esc(sh.last)}${sh.added > 1 ? ` <span class="small muted">· ${sh.added} added so far</span>` : ''}`)}</div>` : ''}${rsv ? notice('warn', `<b>All ${capacityOf(s) - rsv} ordinary slots are taken</b> · ${rsv} reserved. Use a reserved slot, or add to the waitlist as #${waitOf(s).length + 1}.`) : full ? notice('warn', `<b>All ${capacityOf(s)} slots are taken.</b> New players go on the waitlist as #${waitOf(s).length + 1}. You can give them a slot later.`) : ''}`;
     if (sh.pick) {
       const p = sh.pick.dir ? DIRECTORY.find((x) => x.id === sh.pick.id) : P(sh.pick.id);
       // Another club's unclaimed player: shown with the first club's name and picture; this club keeps its own name for them, prefilled.
@@ -7880,7 +7918,7 @@ const SHEETS = {
         ${p.phoneHidden ? '<p class="small muted">Phone hidden by player. Use their RTR ID or QR code instead.</p>' : ''}
         <div class="field"><span>Player Information suggestion</span><span class="small">${p.sugg != null ? esc(lvLabel(p.sugg)) : 'None yet'}</span></div>
         <label class="field"><span>${levelLabel}</span>${selectLevel('add-level', sh.level, 'data-bind="ui.sheet.level" data-num', !!sh.err && sh.level == null)}${sh.err ? `<span class="err">${esc(sh.err)}</span>` : ''}</label></div>`;
-      return sheetShell('Add player', body, `<button class="btn" data-act="sheetSet" data-k="pick" data-v="">Back</button><button class="btn primary" data-act="confirmAdd">${primary}</button>`);
+      return sheetShell('Add player', body, `<button class="btn" data-act="sheetSet" data-k="pick" data-v="">Back</button>${addBtns('confirmAdd')}`);
     }
     body += `<div class="seg" role="group" aria-label="How to add">${[['saved', 'Saved players'], ['global', 'Player Information'], ['new', 'New player']].filter(([k]) => !club || k !== 'saved').map(([k, l]) => `<button aria-pressed="${tab === k}" data-act="sheetSet" data-k="tab" data-v="${k}">${l}</button>`).join('')}</div>${club && sh.err && !sh.pick && tab === 'global' ? notice('bad', esc(sh.err)) : ''}`;
     if (tab === 'saved') {
@@ -7946,7 +7984,7 @@ const SHEETS = {
         <label class="field"><span>Phone (optional)</span><input class="input${sh.err && sh.errK === 'phone' ? ' bad' : ''}" id="add-phone" type="tel" inputmode="tel" data-bind="ui.sheet.phone" value="${esc(sh.phone || '')}" placeholder="0917 555 0142"><span class="hint">Kept private. Only your club sees it. Saved with an email or a social link; a guest has no phone.</span></label>
         <label class="field"><span>${levelLabel}</span>${selectLevel('add-level-new', sh.level, 'data-bind="ui.sheet.level" data-num', !!sh.err && sh.level == null)}</label>
         ${sh.err ? `<span class="err">${esc(sh.err)}</span>` : ''}`;
-      return sheetShell('Add player', body, `<button class="btn" data-act="closeSheet">${sh.added ? 'Done' : 'Cancel'}</button><button class="btn primary" data-act="confirmNew">${primary}</button>`);
+      return sheetShell('Add player', body, `<button class="btn" data-act="closeSheet">${sh.added ? 'Done' : 'Cancel'}</button>${addBtns('confirmNew')}`);
     }
     return sheetShell('Add player', body, `<button class="btn" data-act="closeSheet">${sh.added ? 'Done' : 'Cancel'}</button>`);
   },
@@ -8543,6 +8581,16 @@ let addSearchTimer = 0;
 // Adding a player keeps the Add player dialog open on the same tab, cleared and ready for the next one.
 // #735 (proposed): when the roster is full, ask once before the Queue Master adds one more (the same sheet serves Add player and Give slot).
 let overOk = false;
+// Fill N open slots, a released reserved slot and Start: the front of the waitlist takes the ordinary open slots. Waiters
+// without a level (a host with no saved level) are skipped.
+function fillFromWaitlist(s) {
+  const take = waitOf(s).filter((w) => w.level != null).slice(0, openSlots(s));
+  take.forEach((w) => { s.roster.push({ pid: w.pid, level: w.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() }); });
+  s.waitlist = (s.waitlist || []).filter((w) => !take.includes(w));
+  return take.length;
+}
+// D-2026-12-03-01: an add to the roster while every ordinary slot is taken and a reserved slot is left takes that reserved slot.
+const usesReservedSlot = (s) => s.status !== 'active' && !openSlots(s) && reservedOf(s) > 0;
 function needsOverfill(s, name, act, data, add) {
   if (overOk) { overOk = false; return false; }
   if (s.roster.length < capacityOf(s)) return false;
@@ -9240,7 +9288,7 @@ const ACT = {
   toggleDraft: (d) => { S.ui.draft[d.k] = d.k === 'recorded' ? S.ui.draft.recorded === false : !S.ui.draft[d.k]; render(); },
   draftPayMode: (d) => { S.ui.draft.custom = d.v === 'custom'; render(); if (d.v === 'custom') { const i = document.getElementById('f-pay'); if (i) i.focus(); } },
   setDraft: (d) => { S.ui.draft[d.k] = d.v; render(); },
-  setRestrict: (d) => { const r = S.ui.draft.restrict; r.k = d.v; if (d.v === 'slots' && !BAND_KEYS.some(([b]) => +r.slots[b])) { const cap = S.ui.draft.courts.length * (+S.ui.draft.perCourt || 8), third = Math.floor(cap / 3); r.slots = { beginner: cap - third * 2, intermediate: third, advanced: third }; } render(); },
+  setRestrict: (d) => { const r = S.ui.draft.restrict; r.k = d.v; if (d.v === 'slots' && !BAND_KEYS.some(([b]) => +r.slots[b])) { const cap = S.ui.draft.courts.length * (+S.ui.draft.perCourt || 8) - draftReserved(S.ui.draft), third = Math.floor(cap / 3); r.slots = { beginner: cap - third * 2, intermediate: third, advanced: third }; } render(); },
   draftShuttleAdd: () => { const d = S.ui.draft; const first = (S.inventory.find((i) => i.category === 'Shuttlecocks') || {}).id; if (first) { d.shuttles = [...(d.shuttles || []), { itemId: first, tubes: 1 }]; render(); } },
   draftShuttleRemove: (x) => { const d = S.ui.draft; d.shuttles = d.shuttles.filter((_, i) => i !== +x.i); render(); },
   openInventory: (d) => { S.ui.invReturn = d.from === 'setup' ? 'setup' : null; go('inventory'); },
@@ -9304,7 +9352,7 @@ const ACT = {
     const courts = d.courts.map((label, i) => ({ id: `c${i + 1}`, label: label.trim() || `Court ${i + 1}`, startsAt: when(d.courtStarts[i], d.courtStartDays[i]), until: when(d.courtEnds[i], d.courtEndDays[i]) }));
     const finance = { courtFee: d.courtFee === '' ? null : +d.courtFee, entryFee: d.entryFee === '' ? null : +d.entryFee, custom: !!d.custom, payFee: d.custom ? +d.payFee : null, shuttles: (d.shuttles || []).filter((x) => x.itemId && +x.tubes > 0).map((x) => ({ itemId: x.itemId, tubes: +x.tubes })) };
     const est = estimateGames(courts.length, Math.round((end - start) / 60000), (existing && existing.roster.length) || +d.expected || courts.length * (+d.perCourt || 8), perGameOf(d));
-    const fields = { title: d.title.trim(), start, end, venue: d.venue.trim(), address: d.address.trim(), courts, singles: d.singles, doubles: d.doubles, reqFormats: { ...reqDefaults(d), ...(d.reqFormats || {}) }, mode: d.mode, scoring: SCORING[d.scoring] ? d.scoring : '31', recorded: d.recorded !== false, minimum: d.minAuto ? est.low : +d.minimum, minAuto: d.minAuto, expected: d.expectedAuto ? null : +d.expected || null, perCourt: +d.perCourt || 8, restrict: d.restrict && d.restrict.k === 'slots' ? { k: 'slots', slots: Object.fromEntries(BAND_KEYS.map(([b]) => [b, +d.restrict.slots[b] || 0])) } : { k: (d.restrict && d.restrict.k) || 'all' }, notes: d.notes.trim(), finance };
+    const fields = { title: d.title.trim(), start, end, venue: d.venue.trim(), address: d.address.trim(), courts, singles: d.singles, doubles: d.doubles, reqFormats: { ...reqDefaults(d), ...(d.reqFormats || {}) }, mode: d.mode, scoring: SCORING[d.scoring] ? d.scoring : '31', recorded: d.recorded !== false, minimum: d.minAuto ? est.low : +d.minimum, minAuto: d.minAuto, expected: d.expectedAuto ? null : +d.expected || null, perCourt: +d.perCourt || 8, reserved: draftReserved(d), restrict: d.restrict && d.restrict.k === 'slots' ? { k: 'slots', slots: Object.fromEntries(BAND_KEYS.map(([b]) => [b, +d.restrict.slots[b] || 0])) } : { k: (d.restrict && d.restrict.k) || 'all' }, notes: d.notes.trim(), finance };
     let bal = { moved: 0, filled: 0 };
     let hb = { reg: 0, wait: 0 };
     if (d.id) { const s = S.sessions.find((x) => x.id === d.id); Object.assign(s, fields); if (s.status === 'prepared') bal = rebalanceSlots(s); hb = applyHosts(s, d.hosts || []); }
@@ -9464,21 +9512,32 @@ const ACT = {
     const s = cur(); const w = (s.waitlist || []).find((x) => x.pid === d.pid); if (!w) return;
     // Epic #1002 (#1005): a host with no saved level waits without one; a slot needs a level first.
     if (w.level == null) { toast('Choose a level before giving a slot.'); return; }
-    if (needsOverfill(s, nm(w.pid), 'giveSlot', d, false)) return;
-    const over = !openSlots(s);
+    // D-2026-12-03-01: before Start, with no ordinary slot open but reserved slots left, the player takes a reserved one.
+    const useRsv = s.status !== 'active' && !openSlots(s) && reservedOf(s) > 0;
+    if (!useRsv && needsOverfill(s, nm(w.pid), 'giveSlot', d, false)) return;
+    const over = !useRsv && !openSlots(s);
+    if (useRsv) s.reserved = reservedOf(s) - 1;
     s.waitlist = s.waitlist.filter((x) => x.pid !== d.pid);
     s.roster.push({ pid: w.pid, level: w.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() });
-    commit(`${nm(w.pid)} got a slot${s.status === 'active' ? ' · level locked' : ''}${over ? ` · now ${s.roster.length} players for ${capacityOf(s)} slots` : ''}`); render();
+    commit(`${nm(w.pid)} got a ${useRsv ? 'reserved ' : ''}slot${s.status === 'active' ? ' · level locked' : ''}${useRsv ? ` · ${reservedOf(s)} reserved left` : ''}${over ? ` · now ${s.roster.length} players for ${capacityOf(s)} slots` : ''}`); render();
   },
   fillSlots: () => {
-    // Waiters without a level (a host with no saved level) are skipped.
-    const s = cur(); const take = waitOf(s).filter((w) => w.level != null).slice(0, openSlots(s));
-    take.forEach((w) => { s.roster.push({ pid: w.pid, level: w.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() }); });
-    s.waitlist = (s.waitlist || []).filter((w) => !take.includes(w));
-    commit(`${take.length} player${take.length > 1 ? 's' : ''} moved from the waitlist`); render();
+    const s = cur(); const filled = fillFromWaitlist(s);
+    commit(`${filled} player${filled > 1 ? 's' : ''} moved from the waitlist`); render();
   },
   removeWait: (d) => { const s = cur(); s.waitlist = (s.waitlist || []).filter((x) => x.pid !== d.pid); commit(`${nm(d.pid)} removed from the waitlist`); render(); },
+  // D-2026-12-03-01: release one or every unassigned reserved slot (prepared only). Freed slots fill from the front of the
+  // waitlist like a budget increase (D-2026-11-23-06); only unassigned slots are released, so it never overbooks.
+  openReleaseReserved: (d) => { const s = cur(); if (!s || s.status !== 'prepared' || !reservedOf(s)) return; openSheet({ type: 'releaseReserved', n: d.n === 'all' ? 'all' : 1 }); },
+  confirmReleaseReserved: () => {
+    const s = cur(), sh = S.ui.sheet || {}, n = sh.n === 'all' ? reservedOf(s) : Math.min(1, reservedOf(s));
+    if (!n || s.status !== 'prepared') { S.ui.sheet = null; render(); return; }
+    s.reserved = reservedOf(s) - n;
+    const filled = fillFromWaitlist(s);
+    S.ui.sheet = null; commit(`${n} reserved slot${n === 1 ? '' : 's'} released${filled ? ` · ${filled} filled from the waitlist` : ''}`); render();
+  },
   perCourt: (x) => { const d = S.ui.draft; d.perCourt = Math.max(2, Math.min(20, (+d.perCourt || 8) + +x.d)); render(); },
+  reservedSlots: (x) => { const d = S.ui.draft; d.reserved = Math.max(0, Math.min(draftReservedMax(d), draftReserved(d) + +x.d)); render(); },
   clubPerCourt: (x) => { S.club.perCourt = Math.max(2, Math.min(20, (S.club.perCourt || 8) + +x.d)); save(); render(); },
   toggleBagging: () => { const s = cur(); s.bagging = s.bagging || { on: false, pairs: [] }; s.bagging.on = !s.bagging.on; save(); render(); toast(s.bagging.on ? 'Bagging mode on' : 'Bagging mode off'); },
   bagOpenAdd: () => openSheet({ type: 'bagAdd', a: '', b: '', pattern: 'all' }),
@@ -9522,11 +9581,14 @@ const ACT = {
     sh.pick = { id: d.id, dir: !!d.dir }; sh.level = p.sugg ?? null; sh.err = ''; sh.name = d.dir && p.identity === 'unclaimed' ? p.name : '';
     // Anyone with a level is added in one tap at that level, which can still be changed in the roster before
     // the session starts. A saved unclaimed player needs no identity check.
-    if (p.sugg != null) { curAct = 'confirmAdd'; ACT.confirmAdd(); return; }
+    // D-2026-12-03-01: when the add would take a reserved slot, the card shows first so Add to waitlist stays a choice.
+    const s = sh.club ? null : cur();
+    if (p.sugg != null && !(s && usesReservedSlot(s))) { curAct = 'confirmAdd'; ACT.confirmAdd(); return; }
     render();
   },
-  confirmAdd: () => {
+  confirmAdd: (d) => {
     const sh = S.ui.sheet;
+    if (d && d.wait) sh.toWait = true;
     if (sh.club) {
       // Saved players › Add player: a Player Information profile joins the saved players; the level is optional.
       const g = DIRECTORY.find((x) => x.id === sh.pick.id), name = g.identity === 'unclaimed' ? (sh.name || '').trim() : g.name;
@@ -9541,16 +9603,20 @@ const ACT = {
     const dir = sh.pick.dir ? DIRECTORY.find((x) => x.id === sh.pick.id) : null, dirName = dir ? (dir.identity === 'unclaimed' ? (sh.name || '').trim() : dir.name) : '';
     if (dir && !dirName) { sh.err = 'Enter a name.'; render(); return; }
     if (sh.level == null || sh.level === '') { sh.err = 'Choose a level for this club before adding.'; render(); return; }
-    { const blk = sh.toWait ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${dir ? dirName : nm(sh.pick.id)} anyway.`; render(); return; } sh.over = false; }
-    if (!sh.toWait && needsOverfill(s, dir ? dirName : nm(sh.pick.id), 'confirmAdd', undefined, true)) return;
+    // D-2026-12-03-01: every ordinary slot taken and reserved slots left: the add takes a reserved slot, which ignores the bands.
+    const useRsv = !sh.toWait && usesReservedSlot(s);
+    { const blk = sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${dir ? dirName : nm(sh.pick.id)} anyway.`; render(); return; } sh.over = false; }
+    if (!sh.toWait && !useRsv && needsOverfill(s, dir ? dirName : nm(sh.pick.id), 'confirmAdd', undefined, true)) return;
     let pid = sh.pick.id;
     if (dir) { pid = `p${Date.now()}`; S.players.push({ id: pid, name: dirName, nick: '', identity: dir.identity, rtr: dir.rtr, ...(dir.identity === 'unclaimed' ? { email: dir.email } : {}), sugg: dir.sugg, prior: 0, base: null, added: Date.now() }); }
     if (sh.toWait) { s.waitlist = [...(s.waitlist || []), { pid, level: +sh.level, at: Date.now() }]; afterAdd(sh, `${nm(pid)} added to the waitlist as #${s.waitlist.length} · ${lvLabel(+sh.level)}`); return; }
+    if (useRsv) s.reserved = reservedOf(s) - 1;
     s.roster.push({ pid, level: +sh.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() });
-    afterAdd(sh, `${nm(pid)} added · ${lvLabel(+sh.level)}${s.status === 'active' ? ' · level locked' : ''}`);
+    afterAdd(sh, `${nm(pid)} added · ${lvLabel(+sh.level)}${s.status === 'active' ? ' · level locked' : ''}${useRsv ? ` · reserved slot · ${reservedOf(s)} reserved left` : ''}`);
   },
-  confirmNew: () => {
+  confirmNew: (d) => {
     const sh = S.ui.sheet, name = (sh.name || '').trim(), email = (sh.email || '').trim(), social = (sh.social || '').trim();
+    if (d && d.wait) sh.toWait = true;
     sh.errK = '';
     if (!name) { sh.err = 'Enter a name.'; render(); return; }
     // #1019: a social link is an entry key too. It must be a profile on one of the four sites.
@@ -9577,13 +9643,15 @@ const ACT = {
     }
     const s = cur();
     if (sh.level == null || sh.level === '') { sh.err = 'Choose a level for this club.'; render(); return; }
-    { const blk = sh.toWait ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${name} anyway.`; render(); return; } sh.over = false; }
-    if (!sh.toWait && needsOverfill(s, name, 'confirmNew', undefined, true)) return;
+    const useRsv = !sh.toWait && usesReservedSlot(s);
+    { const blk = sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${name} anyway.`; render(); return; } sh.over = false; }
+    if (!sh.toWait && !useRsv && needsOverfill(s, name, 'confirmNew', undefined, true)) return;
     const pid = np.id, how = email || social ? ` · ${keys(np)}` : ' as a guest';
     S.players.push(np);
     if (sh.toWait) { s.waitlist = [...(s.waitlist || []), { pid, level: +sh.level, at: Date.now() }]; afterAdd(sh, `${name} added to the waitlist as #${s.waitlist.length}`); return; }
+    if (useRsv) s.reserved = reservedOf(s) - 1;
     s.roster.push({ pid, level: +sh.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() });
-    afterAdd(sh, `${name} added${how}`);
+    afterAdd(sh, `${name} added${how}${useRsv ? ` · reserved slot · ${reservedOf(s)} reserved left` : ''}`);
   },
   // Late or on another day: the new end is pre-filled with now plus the planned length, rounded up to the next 15 minutes.
   openStart: () => { const s = cur(); openSheet({ type: 'start', endAt: startNeedsEnd(s) ? ceil15(Date.now() + (s.end - s.start)) : null }); },
@@ -9611,6 +9679,9 @@ const ACT = {
     // Kept so Back to preparation can put the planned times back exactly (owner, November 25, 2026).
     s.beforeStart = { start: s.start, end: s.end, courts: s.courts.map((c) => ({ id: c.id, startsAt: c.startsAt })) };
     if (newEnd) s.end = sh.endAt;
+    // D-2026-12-03-01: unassigned reserved slots are released at Start; the front of the waitlist takes them.
+    const released = reservedOf(s); let filled = 0;
+    if (released) { s.reserved = 0; filled = fillFromWaitlist(s); }
     s.status = 'active'; s.startedAt = Date.now();
     // Started on an earlier day than planned (owner, November 25, 2026): the planned start moves to now. Courts that follow
     // the session start move with it (below); a court with its own later start keeps it.
@@ -9623,7 +9694,7 @@ const ACT = {
     closed.forEach((r) => { r.status = 'closed'; r.closedAt = s.startedAt; });
     // #1011: pending slot transfers expire at Start; every slot stays with its holder.
     closeTransfers(s, 'expired');
-    S.ui.sheet = null; S.ui.pane = 'live'; S.screen = 'console'; commit(`Session started · levels locked${newEnd ? ` · ends ${atWhen(s.end)}` : ''}${closed.length ? ` · ${closed.length} join request${closed.length === 1 ? '' : 's'} closed` : ''}`); render(); window.scrollTo(0, 0);
+    S.ui.sheet = null; S.ui.pane = 'live'; S.screen = 'console'; commit(`Session started · levels locked${newEnd ? ` · ends ${atWhen(s.end)}` : ''}${closed.length ? ` · ${closed.length} join request${closed.length === 1 ? '' : 's'} closed` : ''}${released ? ` · ${released} reserved slot${released === 1 ? '' : 's'} released${filled ? `, ${filled} filled from the waitlist` : ''}` : ''}`); render(); window.scrollTo(0, 0);
   },
   setCourtView: (d) => { S.ui.courtView = d.k; try { localStorage.setItem('rotra.courtView', d.k); } catch (e) { /* private mode */ } render(); },
   pane: (d) => { S.ui.pane = d.k; S.ui.cvOpen = false; render(); },

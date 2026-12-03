@@ -12,8 +12,8 @@ import { readMockState } from '../mock/store'
 import type { PlayingLevel } from '../player/player.types'
 import { peekMockRtrId, savedDisplayName, savedRecordByEmail } from '../player/unclaimed'
 import { queueSessionKeys } from '../queue-session/queryKeys'
-import { slotCapacity } from '../queue-session/queueSession.rules'
-import type { QueueSession } from '../queue-session/queueSession.types'
+import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
+import { type QueueSession, reservedSlotsOf } from '../queue-session/queueSession.types'
 import { isRealDataMode } from '../real/mode'
 import { accepted } from '../real/queue'
 import type { SaveOutcome } from '../sync/sync.types'
@@ -54,32 +54,56 @@ function sessionInfo(client: QueryClient, sessionId: string) {
   return {
     live: session?.state === 'active',
     capacity: session?.courts ? slotCapacity(session.courts.length, session.playersPerCourt) : null,
+    reservedSlots: reservedSlotsOf(session),
   }
 }
 
 /**
- * Slot or waitlist, as the mock and the server decide it: before start, a full roster waits, unless
- * the Queue Master chose Add anyway (`allowOverfill`, #735); Add to waitlist always waits.
+ * Slot or waitlist, as the mock and the server decide it: before start, a roster with every
+ * ordinary slot taken waits, unless the Queue Master chose Add anyway (`allowOverfill`, #735) or
+ * Use a reserved slot (`useReservedSlot`, D-2026-12-03-01, while a reserved slot is left); Add to
+ * waitlist always waits. `reservedUsed` says the add takes a reserved slot, for the toast.
  */
 function placement(
   client: QueryClient,
   sessionId: string,
-  forceWaitlist = false,
-  allowOverfill = false,
+  {
+    toWaitlist: forceWaitlist = false,
+    allowOverfill = false,
+    useReservedSlot = false,
+  }: RosterAddPlacement,
 ) {
   const view = readRosterView(client, sessionId) ?? EMPTY
-  const { live, capacity } = sessionInfo(client, sessionId)
-  const toWaitlist =
-    forceWaitlist || (!allowOverfill && !live && capacity != null && view.roster.length >= capacity)
-  return { view, live, toWaitlist, position: toWaitlist ? view.waitlist.length + 1 : 0 }
+  const { live, capacity, reservedSlots } = sessionInfo(client, sessionId)
+  const ordinaryFull =
+    capacity != null && ordinaryOpenSlots(capacity, view.roster.length, reservedSlots) === 0
+  const reservedUsed =
+    !forceWaitlist && !live && useReservedSlot && ordinaryFull && reservedSlots > 0
+  const toWaitlist = forceWaitlist || (!allowOverfill && !reservedUsed && !live && ordinaryFull)
+  return {
+    view,
+    live,
+    toWaitlist,
+    position: toWaitlist ? view.waitlist.length + 1 : 0,
+    reservedUsed,
+    /** "· reserved slot · R reserved left" when the add takes a reserved slot */
+    reservedText: reservedUsed ? ` · reserved slot · ${reservedSlots - 1} reserved left` : '',
+  }
 }
 
 /** Only the flags that are set, so an ordinary add sends exactly what it did before #735. */
-const placementFlags = ({ allowOverfill, toWaitlist, allowOutsideLevels }: RosterAddPlacement) => ({
+const placementFlags = ({
+  allowOverfill,
+  toWaitlist,
+  allowOutsideLevels,
+  useReservedSlot,
+}: RosterAddPlacement) => ({
   ...(allowOverfill ? { allowOverfill: true } : {}),
   ...(toWaitlist ? { toWaitlist: true } : {}),
   // D-2026-11-19-12: the second press after the level restriction warning.
   ...(allowOutsideLevels ? { allowOutsideLevels: true } : {}),
+  // D-2026-12-03-01: Use a reserved slot.
+  ...(useReservedSlot ? { useReservedSlot: true } : {}),
 })
 
 function savedPlayer(client: QueryClient, clubPlayerId: string) {
@@ -188,7 +212,7 @@ export function enqueueAddSavedPlayer(
   client: QueryClient,
   input: AddSavedPlayerInput,
 ): Enqueued<Placed> {
-  const place = placement(client, input.sessionId, input.toWaitlist, input.allowOverfill)
+  const place = placement(client, input.sessionId, input)
   // A duplicate is a conflict: the Add player sheet drops the pick and returns to the list.
   if (inSession(place.view, input.clubPlayerId))
     throw new MockError('conflict', ROSTER_DUPLICATE_ERROR)
@@ -220,7 +244,7 @@ export function enqueueAddSavedPlayer(
       placed(place, input.clubPlayerId),
       place.toWaitlist
         ? `${name} added to the waitlist as #${place.position} · ${levelLabel(input.level)}`
-        : `${name} added · ${levelLabel(input.level)}${place.live ? ' · level locked' : ''}`,
+        : `${name} added · ${levelLabel(input.level)}${place.live ? ' · level locked' : ''}${place.reservedText}`,
     ),
   }
 }
@@ -229,7 +253,7 @@ export function enqueueAddDirectoryPlayer(
   client: QueryClient,
   input: AddDirectoryPlayerInput,
 ): Enqueued<Placed> {
-  const place = placement(client, input.sessionId, input.toWaitlist, input.allowOverfill)
+  const place = placement(client, input.sessionId, input)
   const shared = getRosterBatch(client, input.sessionId)
   const saved = savedPlayerForProfile(client, input.playerId)
   if (
@@ -275,7 +299,7 @@ export function enqueueAddDirectoryPlayer(
     sessionId: input.sessionId,
     outcome: accepted(
       placed(place, clubPlayerId),
-      `${name} added${place.toWaitlist ? ` to the waitlist as #${place.position}` : ''} · ${levelLabel(input.level)}${!place.toWaitlist && place.live ? ' · level locked' : ''}`,
+      `${name} added${place.toWaitlist ? ` to the waitlist as #${place.position}` : ''} · ${levelLabel(input.level)}${!place.toWaitlist && place.live ? ' · level locked' : ''}${place.reservedText}`,
     ),
   }
 }
@@ -292,7 +316,7 @@ export function enqueueAddNewPlayer(
   // Checked as the tap happens, like the email (mock store only; the server checks it in real mode).
   if (phone && !isRealDataMode()) newPlayerPhone(readMockState(), { phone, email, socialLink })
   const emailWords = newPlayerEmailWords(email, socialLink)
-  const place = placement(client, input.sessionId, input.toWaitlist, input.allowOverfill)
+  const place = placement(client, input.sessionId, input)
   const clubPlayerId = crypto.randomUUID()
   getRosterBatch(client, input.sessionId).enqueue({
     operation: {
@@ -326,8 +350,8 @@ export function enqueueAddNewPlayer(
       place.toWaitlist
         ? `${name} added to the waitlist as #${place.position}`
         : emailWords
-          ? `${name} added · ${emailWords}`
-          : `${name} added as a guest`,
+          ? `${name} added · ${emailWords}${place.reservedText}`
+          : `${name} added as a guest${place.reservedText}`,
     ),
   }
 }
@@ -368,7 +392,9 @@ export function enqueueAcceptRequest(
 ): Enqueued<Placed> {
   const request = pendingRequest(client, input.requestId)
   const fromWaitlist = request.placement === 'from_waitlist'
-  const place = placement(client, request.sessionId, request.placement === 'waitlist')
+  const place = placement(client, request.sessionId, {
+    toWaitlist: request.placement === 'waitlist',
+  })
   // Join from waitlist gives the slot (or is refused by the server); it never re-waitlists.
   if (fromWaitlist) Object.assign(place, { toWaitlist: false, position: 0 })
   const clubPlayerId = request.clubPlayerId ?? crypto.randomUUID()

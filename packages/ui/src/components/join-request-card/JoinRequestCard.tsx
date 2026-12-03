@@ -70,14 +70,20 @@ export const PLACEMENT_FULL_HINT =
 export type JoinRequestCardProps = CommonProps &
   (
     | ({
-        /** Slots are open: "N slots left" and Request to join */
+        /** Ordinary slots are open: "N slots left" (· "R reserved", D-2026-12-03-01) and Request to join */
         variant: 'open'
         openSlots: number
         capacity: number
+        /** Reserved slots the Queue Master holds (D-2026-12-03-01); omitted or 0 reads as before */
+        reservedSlots?: number
       } & AvailabilityProps)
     | ({
-        /** Every slot is taken: confirmed guests join the waitlist; Request to join stays */
+        /**
+         * Every ordinary slot is taken: confirmed guests join the waitlist; Request to join stays.
+         * With reservedSlots (D-2026-12-03-01) the status reads "All open slots taken · R reserved".
+         */
         variant: 'full'
+        reservedSlots?: number
       } & AvailabilityProps)
     | ({
         /**
@@ -239,9 +245,16 @@ export function JoinRequestCard(props: JoinRequestCardProps) {
               <span className="text-[13px] text-fg2">
                 <b className="text-xl tabular-nums text-accent">{props.openSlots}</b>{' '}
                 {props.openSlots === 1 ? 'slot' : 'slots'} left
+                {props.reservedSlots ? ` · ${props.reservedSlots} reserved` : ''}
               </span>
             ) : props.variant === 'full' ? (
-              <span className="text-[13px] font-semibold text-warn">All slots taken</span>
+              // D-2026-12-03-01: reserved slots are never open to a join; the page says so instead
+              // of reading as full.
+              <span className="text-[13px] font-semibold text-warn">
+                {props.reservedSlots
+                  ? `All open slots taken · ${props.reservedSlots} reserved`
+                  : 'All slots taken'}
+              </span>
             ) : (
               <span className="text-[13px] text-fg2">Additional players can be admitted</span>
             )}

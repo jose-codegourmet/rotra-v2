@@ -1,6 +1,6 @@
 # Product terms — ROTRA v1
 
-**Last verified:** 2026-11-27 (Win chance, Favored, Upset); 2026-11-25 (Almost done, Match making factors, Handicap · tonight; Top quarterly, Club leaderboard, Podium; D-2026-11-25-04); 2026-11-22 (Trusted host, Host; Refund and Reject and refund, #1014; Waiver and Slot history, #1013; Transfer link, #1012); 2026-11-18 (leaderboard terms; scoring mode, deuce and best of 3) · **Owner:** product owner · **Single source of vocabulary.** If a word here
+**Last verified:** 2026-12-03 (Reserved slot, D-2026-12-03-01, #1216); 2026-11-27 (Win chance, Favored, Upset); 2026-11-25 (Almost done, Match making factors, Handicap · tonight; Top quarterly, Club leaderboard, Podium; D-2026-11-25-04); 2026-11-22 (Trusted host, Host; Refund and Reject and refund, #1014; Waiver and Slot history, #1013; Transfer link, #1012); 2026-11-18 (leaderboard terms; scoring mode, deuce and best of 3) · **Owner:** product owner · **Single source of vocabulary.** If a word here
 disagrees with a business, screen, or database doc, this file is wrong and must be fixed in the same PR.
 
 **Read this when** a task uses a domain word, or names a type, component, route, query key, enum value,
@@ -54,6 +54,7 @@ Rules: [Sessions](business_logic/product/queue/modules/sessions/README.md) ·
 | Session states | **Prepared** (set up, not started) → **Active** (running) → **Finalized** (validly finished) or **Invalid** (untrusted records). A prepared session can instead become **Cancelled** (called off before Start session; final). DB proposal adds a transient `finalizing` and names finalized `completed` |
 | Slot | An operator-confirmed place in a session |
 | Slot budget | Players per court (club default 8) × courts = number of slots |
+| Reserved slot | One of the slot budget the Queue Master holds back for a player they expect, set as a count in setup (**Reserved slots**, 0 by default). Counts toward the budget; never taken by a join request, a member join or **Fill N open slots**; the public page shows it as a **Reserved** tile and “N slots left · R reserved”. The Queue Master fills one through Add player (**Use a reserved slot**) or **Give a reserved slot**, ignoring the level bands, or releases it (**Release one** / **Release all**); Start releases every unassigned one, filled from the front of the waitlist. Code `QueueSession.reservedSlots` (the unassigned count), column `queue_sessions.reserved_slots` ([D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) |
 | Waitlist | Players awaiting admission; prepared placement is first-come, while during an active session the Queue Master may choose anyone |
 | Session link | The session's public page URL. Guests can send a join request from it (name, optional nickname and level; no phone since November 16, 2026, [D-2026-11-16-04](mvp/decisions/2026-11-16.md#d-2026-11-16-04)) |
 | Join request | A request for a slot from the session link, by a guest or a signed-in ROTRA player ([D-2026-11-09-02](mvp/decisions/2026-11-09.md#d-2026-11-09-02)). Holds nothing until the QM confirms or declines. Not a Match request |

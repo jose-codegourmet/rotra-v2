@@ -33,10 +33,13 @@ import {
   cancelBlocker,
   cancelReasonError,
   cancelReasonOf,
+  clampReservedSlots,
   estimateMinimum,
   joinRequestsClosedNote,
+  ordinaryOpenSlots,
   publicSlugFor,
   rebalanceSlots,
+  reservedReleasedNote,
   sessionEndCourtConflict,
   sessionMinutes,
   sessionOccurrences,
@@ -48,6 +51,7 @@ import {
   prototypeDefaultRequestFormats,
   type QueueSession,
   type QueueSessionInput,
+  reservedSlotsOf,
 } from './queueSession.types'
 export function recomputeMinimum(state: MockState, id: string) {
   const s = sessionIn(state, id)
@@ -82,7 +86,29 @@ export function promoteWaiter(state: MockState, entry: SessionWaitlistEntry, now
   })
   state.waitlist = state.waitlist.filter((w) => w.id !== entry.id)
 }
-function validate(state: MockState, input: QueueSessionInput) {
+/**
+ * The front of the waitlist takes up to `open` slots (first come, first served, D-2026-11-23-06).
+ * Entries without a level (a host with no saved level) are skipped, as the real service does.
+ * Fill N open slots, Release reserved slots and Start all fill this way.
+ */
+export function fillFromWaitlist(state: MockState, sessionId: string, open: number) {
+  const waiting = state.waitlist
+    .filter((w) => w.sessionId === sessionId && w.level)
+    .sort((a, b) => a.addedAt - b.addedAt)
+    .slice(0, Math.max(0, open))
+  for (const w of waiting) promoteWaiter(state, w)
+  return waiting.length
+}
+/**
+ * `rosterCount` and `storedReservedSlots` are the edited session's (0 for a new one): the reserved
+ * count is clamped to what the roster leaves free, and a missing `reservedSlots` keeps the stored one.
+ */
+function validate(
+  state: MockState,
+  input: QueueSessionInput,
+  rosterCount = 0,
+  storedReservedSlots = 0,
+) {
   validateSessionCost(
     input.costEstimate,
     state.inventory.filter((i) => i.clubId === DEMO_CLUB_ID),
@@ -119,17 +145,35 @@ function validate(state: MockState, input: QueueSessionInput) {
     8
   if (!Number.isInteger(budget) || budget < 2 || budget > 20)
     throw new MockError('permission', 'Players per court must be between 2 and 20.')
-  // Restrictions (D-2026-11-19-12): slots per level add up to the session's slots before saving.
+  // Reserved slots (D-2026-12-03-01): a whole number, 0 or more, at most what the confirmed roster
+  // leaves free (clamped, like the stepper), so a saved value never overbooks.
+  if (
+    input.reservedSlots !== undefined &&
+    (!Number.isInteger(input.reservedSlots) || input.reservedSlots < 0)
+  )
+    throw new MockError('permission', 'Use a whole number of reserved slots, 0 or more.')
+  const reservedSlots = clampReservedSlots(
+    slotCapacity(input.courts.length, budget),
+    rosterCount,
+    input.reservedSlots ?? storedReservedSlots,
+  )
+  // Restrictions (D-2026-11-19-12): slots per level add up to the session's slots, minus the
+  // reserved slots (D-2026-12-03-01), before saving.
   if (input.levelRestriction) {
-    const error = levelSlotsError(input.levelRestriction, input.courts.length, budget)
+    const error = levelSlotsError(
+      input.levelRestriction,
+      input.courts.length,
+      budget,
+      reservedSlots,
+    )
     if (error) throw new MockError('permission', error)
   }
-  return { venue, budget }
+  return { venue, budget, reservedSlots }
 }
 export function createQueueSession(input: QueueSessionInput) {
   if (isRealDataMode()) return realCreateQueueSession(input)
   return queueMutation({ area: 'Session', onlineOnly: true, clubAccess: true }, (state) => {
-    const { venue, budget } = validate(state, input),
+    const { venue, budget, reservedSlots } = validate(state, input),
       occurrences = sessionOccurrences(
         { ...input, id: undefined },
         state.sessions.filter((s) => s.clubId === DEMO_CLUB_ID),
@@ -179,6 +223,8 @@ export function createQueueSession(input: QueueSessionInput) {
         scoring: scoringOf(input.scoring),
         // Every date of a series gets the same restriction; left out is All levels.
         levelRestriction: levelRestrictionOf(input.levelRestriction),
+        // D-2026-12-03-01: every date of a series holds the same reserved slots.
+        reservedSlots,
       }
       state.sessions.push(s)
       const cost = normalizeSessionCost(input.costEstimate)
@@ -228,7 +274,13 @@ export function updateQueueSession({
       const s = sessionIn(state, sessionId)
       if (s.state !== 'prepared')
         throw new MockError('permission', 'Only prepared sessions can be edited.')
-      const { venue, budget } = validate(state, values),
+      const rosterNow = state.roster.filter((p) => p.sessionId === sessionId).length
+      const { venue, budget, reservedSlots } = validate(
+          state,
+          values,
+          rosterNow,
+          reservedSlotsOf(s),
+        ),
         date = required(
           sessionOccurrences({ ...values, id: sessionId, repeat: 'none' }, state.sessions)[0],
         )
@@ -278,11 +330,15 @@ export function updateQueueSession({
         })),
       )
       // A waiter without a level (a host with no saved level) is skipped, as the real service does.
+      // D-2026-12-03-01: the reserved count shrinks first when the budget does; the waitlist then
+      // fills the ordinary open slots only.
       const b = rebalanceSlots(
         state.roster.filter((p) => p.sessionId === sessionId),
         state.waitlist.filter((w) => w.sessionId === sessionId && w.level),
         slotCapacity(values.courts.length, budget),
+        reservedSlots,
       )
+      s.reservedSlots = b.reservedSlots
       // Moved-out players join the back of the waitlist in slot order (D-2026-11-23-06).
       const movedAt = Date.now()
       state.roster = state.roster.filter((p) => !b.movedOut.some((m) => m.id === p.id))
@@ -407,9 +463,25 @@ export function startSession(input: string | { sessionId: string; newEndAt?: num
       }
     // #1011: pending slot transfers expire at Start; the slot stays with the sender.
     closePendingSlotTransfers(state, sessionId, 'expired', now)
+    // D-2026-12-03-01: every unassigned reserved slot is released at Start; the front of the
+    // waitlist takes the freed slots (waiters without a level are skipped).
+    const released = reservedSlotsOf(s)
+    let filled = 0
+    if (released) {
+      s.reservedSlots = 0
+      filled = fillFromWaitlist(
+        state,
+        sessionId,
+        ordinaryOpenSlots(
+          slotCapacity(courts.filter((c) => !c.removedAt).length, s.playersPerCourt),
+          state.roster.filter((p) => p.sessionId === sessionId).length,
+          0,
+        ),
+      )
+    }
     return {
       data: s,
-      text: `Session started · levels locked${late ? ` · ends ${atWhenLabel(s.scheduledEndAt, now)}` : ''}${joinRequestsClosedNote(closed)}`,
+      text: `Session started · levels locked${late ? ` · ends ${atWhenLabel(s.scheduledEndAt, now)}` : ''}${joinRequestsClosedNote(closed)}${reservedReleasedNote(released, filled)}`,
     }
   })
 }

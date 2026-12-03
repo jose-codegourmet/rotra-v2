@@ -28,8 +28,9 @@ import {
   savedRecordBySocialKey,
 } from '../player/unclaimed'
 import { isListedInDirectory } from '../player/visibility.rules'
-import { promoteWaiter, recomputeMinimum } from '../queue-session/mutations'
-import { slotCapacity } from '../queue-session/queueSession.rules'
+import { fillFromWaitlist, promoteWaiter, recomputeMinimum } from '../queue-session/mutations'
+import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
+import { reservedSlotsOf } from '../queue-session/queueSession.types'
 import { isRealDataMode } from '../real/mode'
 import {
   realAddDirectoryPlayerToSession,
@@ -42,6 +43,7 @@ import {
 import {
   realConfirmJoinRequest,
   realDeclineJoinRequest,
+  realReleaseReservedSlots,
   realRemoveRosterPlayer,
   realSetAcceptJoinRequests,
   realSetAlwaysRequireRequest,
@@ -53,6 +55,7 @@ import {
   levelLabel,
   queueMasterName,
   ROSTER_DUPLICATE_ERROR,
+  releaseReservedToast,
   stepDownBlockedText,
 } from './sessionRoster.rules'
 import type {
@@ -74,6 +77,22 @@ export const capacity = (s: MockState, id: string) =>
     s.courts.filter((c) => c.sessionId === id && !c.removedAt).length,
     sessionIn(s, id).playersPerCourt,
   )
+const rosterCount = (s: MockState, id: string) => s.roster.filter((r) => r.sessionId === id).length
+/** The ordinary open slots (D-2026-12-03-01): budget − roster − unassigned reserved slots. */
+export const ordinaryOpen = (s: MockState, id: string) =>
+  ordinaryOpenSlots(capacity(s, id), rosterCount(s, id), reservedSlotsOf(sessionIn(s, id)))
+/**
+ * Whether an add before Start takes a reserved slot (the prototype's usesReservedSlot): every
+ * ordinary slot taken and a reserved slot left. The Queue Master chose Use a reserved slot or Give a
+ * reserved slot (`useReservedSlot`); the slot ignores the level bands.
+ */
+export const takesReservedSlot = (s: MockState, id: string) =>
+  sessionIn(s, id).state !== 'active' &&
+  ordinaryOpen(s, id) === 0 &&
+  reservedSlotsOf(sessionIn(s, id)) > 0
+/** "· R reserved left" after an add or a Give that took a reserved slot. */
+const reservedLeftText = (s: MockState, id: string) =>
+  ` · ${reservedSlotsOf(sessionIn(s, id))} reserved left`
 async function rosterMutation<T>(
   sessionId: string,
   change: (s: MockState) => { data: T; text: string },
@@ -103,6 +122,12 @@ export type RosterAddPlacement = {
    * refused with the reason. Add to waitlist is never checked.
    */
   allowOutsideLevels?: boolean
+  /**
+   * Reserved slots (D-2026-12-03-01): **Use a reserved slot** while every ordinary slot is taken and
+   * reserved slots are left. The player gets a slot, the reserved count drops by one and the level
+   * bands are not checked. Ignored when an ordinary slot is open or no reserved slot is left.
+   */
+  useReservedSlot?: boolean
 }
 /** A join request confirmed with the level the Queue Master chose; `allowOutsideLevels` as above. */
 export type ConfirmRequestInput = {
@@ -119,9 +144,15 @@ export function requireLevelAllowed(
   s: MockState,
   sessionId: string,
   level: PlayingLevel,
-  { toWaitlist, allowOutsideLevels }: Pick<RosterAddPlacement, 'toWaitlist' | 'allowOutsideLevels'>,
+  {
+    toWaitlist,
+    allowOutsideLevels,
+    useReservedSlot,
+  }: Pick<RosterAddPlacement, 'toWaitlist' | 'allowOutsideLevels' | 'useReservedSlot'>,
 ) {
   if (toWaitlist || allowOutsideLevels) return
+  // D-2026-12-03-01: a reserved slot ignores the bands.
+  if (useReservedSlot && takesReservedSlot(s, sessionId)) return
   const reason = levelRestrictionBlockFor(
     sessionIn(s, sessionId).levelRestriction,
     level,
@@ -142,6 +173,7 @@ export function place(
   addedAt = Date.now(),
   toWaitlist = false,
   allowOverfill = false,
+  useReservedSlot = false,
 ) {
   levelCheck(level)
   const session = sessionIn(s, sessionId)
@@ -154,22 +186,36 @@ export function place(
   )
     // A duplicate is a conflict: the Add player sheet drops the pick and returns to the list.
     throw new MockError('conflict', ROSTER_DUPLICATE_ERROR)
+  // D-2026-12-03-01: before Start the ordinary slots fill first; a reserved slot is taken only on
+  // Use a reserved slot / Give a reserved slot, and then the reserved count drops by one.
+  const reserved = !toWaitlist && useReservedSlot && takesReservedSlot(s, sessionId)
   const full =
       toWaitlist ||
       (!allowOverfill &&
+        !reserved &&
         session.state !== 'active' &&
-        s.roster.filter((r) => r.sessionId === sessionId).length >= capacity(s, sessionId)),
+        ordinaryOpen(s, sessionId) === 0),
     id = crypto.randomUUID()
   s.waitlist.push({ id, sessionId, clubPlayerId: p.id, level, addedAt })
   if (!full) promoteWaiter(s, required(s.waitlist.find((w) => w.id === id)), addedAt)
+  if (reserved) session.reservedSlots = reservedSlotsOf(session) - 1
   const position = full
     ? s.waitlist
         .filter((w) => w.sessionId === sessionId)
         .sort((a, b) => a.addedAt - b.addedAt)
         .findIndex((w) => w.id === id) + 1
     : 0
-  return { waitlistPosition: position, locked: session.state === 'active', clubPlayerId: p.id }
+  return {
+    waitlistPosition: position,
+    locked: session.state === 'active',
+    clubPlayerId: p.id,
+    /** The add took a reserved slot (D-2026-12-03-01); the toast says so */
+    usedReservedSlot: reserved,
+  }
 }
+/** "· reserved slot · R reserved left" when the add took one, else nothing. */
+const reservedAddText = (s: MockState, id: string, usedReservedSlot: boolean) =>
+  usedReservedSlot ? ` · reserved slot${reservedLeftText(s, id)}` : ''
 export type AddSavedPlayerInput = RosterAddPlacement & {
   sessionId: string
   clubPlayerId: string
@@ -192,13 +238,14 @@ export function addSavedPlayerChange(s: MockState, input: AddSavedPlayerInput) {
       Date.now(),
       input.toWaitlist,
       input.allowOverfill,
+      input.useReservedSlot,
     ),
     name = savedPlayerName(p)
   return {
     data,
     text: data.waitlistPosition
       ? `${name} added to the waitlist as #${data.waitlistPosition} · ${levelLabel(input.level)}`
-      : `${name} added · ${levelLabel(input.level)}${data.locked ? ' · level locked' : ''}`,
+      : `${name} added · ${levelLabel(input.level)}${data.locked ? ' · level locked' : ''}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addSavedPlayerToSession(input: AddSavedPlayerInput) {
@@ -341,10 +388,11 @@ export function addDirectoryPlayerChange(s: MockState, input: AddDirectoryPlayer
     Date.now(),
     input.toWaitlist,
     input.allowOverfill,
+    input.useReservedSlot,
   )
   return {
     data,
-    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${!data.waitlistPosition && data.locked ? ' · level locked' : ''}`,
+    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${!data.waitlistPosition && data.locked ? ' · level locked' : ''}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addDirectoryPlayerToSession(input: AddDirectoryPlayerInput) {
@@ -381,12 +429,13 @@ export function addNewPlayerChange(s: MockState, input: AddNewPlayerInput) {
       Date.now(),
       input.toWaitlist,
       input.allowOverfill,
+      input.useReservedSlot,
     )
   return {
     data,
     text: data.waitlistPosition
       ? `${p.fullName} added to the waitlist as #${data.waitlistPosition}`
-      : `${p.fullName} added${how}`,
+      : `${p.fullName} added${how}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addNewPlayerToSession(input: AddNewPlayerInput) {
@@ -685,37 +734,73 @@ function waiter(s: MockState, id: string, sessionId: string) {
   if (!w) fail('Waitlist entry not available.')
   return w
 }
-export async function giveSlot(input: { sessionId: string; waitlistId: string }) {
+/**
+ * Give slot, or **Give a reserved slot** (D-2026-12-03-01, `useReservedSlot`): before Start, with
+ * every ordinary slot taken and reserved slots left, the waiter takes a reserved slot (no overfill
+ * question) and the toast reads "NAME got a reserved slot · R reserved left".
+ */
+export async function giveSlot(input: {
+  sessionId: string
+  waitlistId: string
+  useReservedSlot?: boolean
+}) {
   await flushSessionBatches(input.sessionId)
   return dispatch('roster.giveSlot', input, () =>
     rosterMutation(input.sessionId, (s) => {
       const w = waiter(s, input.waitlistId, input.sessionId),
         p = required(s.clubPlayers.find((p) => p.id === w.clubPlayerId))
+      const reserved = Boolean(input.useReservedSlot) && takesReservedSlot(s, input.sessionId)
       promoteWaiter(s, w)
+      const session = sessionIn(s, input.sessionId)
+      if (reserved) session.reservedSlots = reservedSlotsOf(session) - 1
       const n = s.roster.filter((r) => r.sessionId === input.sessionId).length,
         budget = capacity(s, input.sessionId)
       return {
         data: null,
-        text: `${savedPlayerName(p)} got a slot${sessionIn(s, input.sessionId).state === 'active' ? ' · level locked' : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
+        text: `${savedPlayerName(p)} got a ${reserved ? 'reserved ' : ''}slot${session.state === 'active' ? ' · level locked' : ''}${reserved ? reservedLeftText(s, input.sessionId) : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
       }
     }),
   )
 }
+/** Fill N open slots: the ordinary open slots only; reserved slots stay held (D-2026-12-03-01). */
 export async function fillOpenSlots(sessionId: string) {
   await flushSessionBatches(sessionId)
   return dispatch('roster.fillOpenSlots', sessionId, () =>
     rosterMutation(sessionId, (s) => {
-      const open = Math.max(
-          0,
-          capacity(s, sessionId) - s.roster.filter((r) => r.sessionId === sessionId).length,
-        ),
-        // Entries without a level (a host with no saved level) are skipped, as the real service does.
-        waiting = s.waitlist
-          .filter((w) => w.sessionId === sessionId && w.level)
-          .sort((a, b) => a.addedAt - b.addedAt)
-          .slice(0, open)
-      for (const w of waiting) promoteWaiter(s, w)
-      return { data: null, text: `${waiting.length} players moved from the waitlist` }
+      const filled = fillFromWaitlist(s, sessionId, ordinaryOpen(s, sessionId))
+      return { data: null, text: `${filled} players moved from the waitlist` }
+    }),
+  )
+}
+export type ReleaseReservedSlotsInput = {
+  sessionId: string
+  /** Release one, or every unassigned reserved slot */
+  count: number | 'all'
+  operationId?: string
+}
+/**
+ * Release one / Release all (D-2026-12-03-01, D-RELEASE-RESERVED): prepared sessions only. The
+ * released reserved slots become ordinary open slots and the front of the waitlist fills them (waiters
+ * without a level are skipped). Only unassigned reserved slots are released, so the roster never
+ * goes over the budget.
+ */
+export async function releaseReservedSlots(input: ReleaseReservedSlotsInput) {
+  if (isRealDataMode()) return realReleaseReservedSlots(input)
+  await flushSessionBatches(input.sessionId)
+  return dispatch('roster.releaseReserved', input, () =>
+    rosterMutation(input.sessionId, (s) => {
+      const session = sessionIn(s, input.sessionId)
+      if (session.state !== 'prepared')
+        fail('Only a prepared session has reserved slots to release.')
+      const held = reservedSlotsOf(session)
+      if (!held) fail('No reserved slots are left to release.')
+      const wanted = input.count === 'all' ? held : Math.trunc(Number(input.count) || 0)
+      if (wanted < 1) fail('Choose how many reserved slots to release.')
+      const released = Math.min(held, wanted)
+      session.reservedSlots = held - released
+      // The freed slots (and any other ordinary open slot) fill from the front of the waitlist.
+      const filled = fillFromWaitlist(s, input.sessionId, ordinaryOpen(s, input.sessionId))
+      return { data: { released, filled }, text: releaseReservedToast(released, filled) }
     }),
   )
 }
@@ -751,8 +836,8 @@ export const JOIN_REQUESTS_STARTED_ERROR =
  * request stays possible.
  */
 export const slotsFull = (s: MockState, sessionId: string) =>
-  sessionIn(s, sessionId).state !== 'active' &&
-  s.roster.filter((r) => r.sessionId === sessionId).length >= capacity(s, sessionId)
+  // D-2026-12-03-01: reserved slots are never open to a request, a member join or Give slot.
+  sessionIn(s, sessionId).state !== 'active' && ordinaryOpen(s, sessionId) === 0
 function request(s: MockState, input: JoinRequestInput) {
   const session = sessionIn(s, input.sessionId)
   if (session.state === 'active') fail(JOIN_REQUESTS_STARTED_ERROR)

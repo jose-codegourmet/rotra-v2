@@ -129,3 +129,51 @@ from the library, or initials, and each change applies at once, independent of
 - GIVEN a registered saved player
 - WHEN the Queue Master opens their row
 - THEN no Edit details control shows that changes their picture.
+
+### Requirement: Reserved session slots
+
+A Queue Session SHALL carry a **Reserved slots** count: slots the Queue Master holds back
+for players they expect, 0 by default and at most the slots the confirmed roster leaves
+free. The count is a number only, with no named holds. Reserved slots count toward the
+slot budget, are never taken by a join request, a member join or Fill N open slots, and
+the public page shows them as **Reserved** tiles, never as Open. Only the Queue Master
+reserves, assigns and releases.
+
+#### Scenario: Public availability excludes reserved slots
+- GIVEN a Queue Session with a budget of 24 slots and 4 reserved
+- WHEN the public page computes the open slots
+- THEN availability is 20 and the status reads "N slots left · 4 reserved" while any are open
+- AND with none open it reads "All open slots taken · 4 reserved" and the join behaves as full (Be waitlisted).
+
+#### Scenario: Queue Master assigns a reserved slot
+- GIVEN a Queue Session with at least 1 reserved slot
+- WHEN the Queue Master chooses Use a reserved slot in Add player, or Give a reserved slot on a waitlist row
+- THEN the player joins the roster and the reserved count drops by 1
+- AND the player's level band is ignored for that slot.
+
+#### Scenario: Release one or all
+- GIVEN a Queue Session with unassigned reserved slots and players on the waitlist
+- WHEN the Queue Master confirms Release one or Release all in D-RELEASE-RESERVED
+- THEN the freed slots fill from the front of the waitlist, first come, first served
+- AND release frees unassigned reserved slots only, so the roster never goes over the budget.
+
+#### Scenario: Start releases what is left
+- GIVEN a Queue Session with unassigned reserved slots
+- WHEN the Queue Master starts the session
+- THEN every unassigned reserved slot is released and filled from the front of the waitlist.
+
+#### Scenario: A shrinking budget clamps reserved first
+- GIVEN a Queue Session with reserved slots
+- WHEN the Queue Master lowers the slot budget below the roster plus the reserved slots
+- THEN the reserved count shrinks first, clamped to what the roster leaves free
+- AND only then does the last-added-to-the-waitlist rule apply.
+
+#### Scenario: Slots per band add up to the rest
+- GIVEN the Slots per band restriction is on
+- WHEN the Queue Master sets the three band counts
+- THEN they must add up to the budget minus the reserved slots.
+
+#### Scenario: Only the Queue Master can release
+- GIVEN a caller who is not the Queue Master of the session
+- WHEN they call `POST /api/sessions/{id}/reserved-slots/release`
+- THEN the route refuses the request and no reserved slot is released.

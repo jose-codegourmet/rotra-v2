@@ -69,7 +69,18 @@ export type QueueSession = {
    * full check is `levelRestrictionBlock` in `session-roster/levelRestriction.rules`.
    */
   levelRestriction?: LevelRestriction
+  /**
+   * **Reserved slots** (D-2026-12-03-01, #1216): how many of the session's slots the Queue Master
+   * still holds back for players they expect, unassigned. Missing reads 0 (sessions saved before the
+   * setting). Read it through `reservedSlotsOf`. Ordinary open slots = capacity − roster − this;
+   * every assignment lowers it; Release and Start free it.
+   */
+  reservedSlots?: number
 }
+/** The unassigned reserved slots a session holds: the stored count, or 0 when missing. */
+export const reservedSlotsOf = (
+  session: Pick<QueueSession, 'reservedSlots'> | null | undefined,
+): number => Math.max(0, Math.trunc(Number(session?.reservedSlots) || 0))
 /** The session's level restriction: the stored pick, or All levels when missing or unknown. */
 export const sessionLevelRestriction = (
   session: Pick<QueueSession, 'levelRestriction'> | null | undefined,
@@ -186,6 +197,11 @@ export type QueueSessionInput = Pick<
 > & {
   costEstimate?: import('../session-cost/sessionCost.types').SessionCostInput | null
   playersPerCourt?: number
+  /**
+   * Reserved slots (D-2026-12-03-01): the count held back after this save, clamped to what the
+   * confirmed roster leaves free. Left out = unchanged on an edit, 0 on a new session.
+   */
+  reservedSlots?: number
   courts: { label: string; startsAt?: number; openUntil?: number | null }[]
   repeat?: 'none' | 'weekly' | 'biweekly' | 'monthly'
   occurrences?: number

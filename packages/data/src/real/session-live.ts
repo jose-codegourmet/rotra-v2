@@ -3,6 +3,7 @@ import {
   atWhenLabel,
   backToPreparationToast,
   joinRequestsClosedNote,
+  reservedReleasedNote,
 } from '../queue-session/queueSession.rules'
 import {
   courtMovedText,
@@ -11,7 +12,7 @@ import {
 } from '../queue-session/queueSession.types'
 import { hostRegistrationText } from '../session-host/sessionHost.rules'
 import type { SessionHostRegistration } from '../session-host/sessionHost.types'
-import { levelLabel } from '../session-roster/sessionRoster.rules'
+import { levelLabel, releaseReservedToast } from '../session-roster/sessionRoster.rules'
 import type { RosterBatchOperation, RosterBatchResult } from '../session-roster/sessionRoster.types'
 import { realRequest } from './client'
 import { accepted, realGetQueueSession, rosterReadOf, type WireRosterRead } from './queue'
@@ -40,23 +41,28 @@ const readSession = async (sessionId: string) =>
 export async function realStartSession(input: { sessionId: string; newEndAt?: number | null }) {
   const { sessionId, newEndAt = null } = input
   const { revision } = await readSession(sessionId)
-  // The start service closes every pending join request and says how many (D-2026-11-11-11).
-  const session = await realRequest<WireSession & { joinRequestsClosed?: number }>(
-    `${sessionPath(sessionId)}/start`,
-    {
-      method: 'POST',
-      body: { expectedRevision: revision, newEndAt: newEndAt == null ? null : iso(newEndAt) },
-      fields: { roster: 'roster', session: 'session' },
-    },
-  )
+  // The start service closes every pending join request and says how many (D-2026-11-11-11), and
+  // releases every unassigned reserved slot, filling from the waitlist (D-2026-12-03-01).
+  const session = await realRequest<
+    WireSession & {
+      joinRequestsClosed?: number
+      reservedReleased?: number
+      waitlistFilled?: number
+    }
+  >(`${sessionPath(sessionId)}/start`, {
+    method: 'POST',
+    body: { expectedRevision: revision, newEndAt: newEndAt == null ? null : iso(newEndAt) },
+    fields: { roster: 'roster', session: 'session' },
+  })
   // The service saves the new end only on a late or other-day start.
   const endAt = Date.parse(session.scheduledEndAt)
   const ends =
     newEndAt != null && endAt === newEndAt ? ` · ends ${atWhenLabel(endAt, Date.now())}` : ''
   const closed = joinRequestsClosedNote(session.joinRequestsClosed ?? 0)
+  const released = reservedReleasedNote(session.reservedReleased ?? 0, session.waitlistFilled ?? 0)
   return accepted(
     await realGetQueueSession(sessionId),
-    `Session started · levels locked${ends}${closed}`,
+    `Session started · levels locked${ends}${closed}${released}`,
   )
 }
 
@@ -404,16 +410,43 @@ export async function realSetAllPresence(input: { sessionId: string; present: bo
   return accepted(null, `Everyone marked ${input.present ? 'present' : 'absent'}`)
 }
 
+/** Give slot, or Give a reserved slot (`useReservedSlot`, D-2026-12-03-01). */
 export async function realGiveSlot(input: {
   sessionId: string
   waitlistId: string
+  useReservedSlot?: boolean
   operationId?: string
 }) {
   await realRequest(
     `${sessionPath(input.sessionId)}/waitlist/${encodeURIComponent(input.waitlistId)}/slot`,
-    { method: 'POST', body: { operationId: input.operationId ?? crypto.randomUUID() } },
+    {
+      method: 'POST',
+      body: {
+        operationId: input.operationId ?? crypto.randomUUID(),
+        ...(input.useReservedSlot ? { useReservedSlot: true } : {}),
+      },
+    },
   )
-  return accepted(null, 'Got a slot')
+  return accepted(null, input.useReservedSlot ? 'Got a reserved slot' : 'Got a slot')
+}
+
+/**
+ * Release reserved slots (D-2026-12-03-01, #1216): `POST /api/sessions/{id}/reserved-slots/release`
+ * with `{ count: number | 'all' }`. The route answers how many were released and filled.
+ */
+export async function realReleaseReservedSlots(input: {
+  sessionId: string
+  count: number | 'all'
+  operationId?: string
+}) {
+  const { released, filled } = await realRequest<{ released: number; filled: number }>(
+    `${sessionPath(input.sessionId)}/reserved-slots/release`,
+    {
+      method: 'POST',
+      body: { count: input.count, operationId: input.operationId ?? crypto.randomUUID() },
+    },
+  )
+  return accepted({ released, filled }, releaseReservedToast(released, filled))
 }
 
 export async function realFillOpenSlots(

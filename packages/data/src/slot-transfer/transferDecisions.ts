@@ -9,6 +9,7 @@ import { PLAYING_LEVELS } from '../player/player.types'
 import { playerSlot } from '../public-session/publicSession.rules'
 import { promoteWaiter, recomputeMinimum } from '../queue-session/mutations'
 import { slotCapacity } from '../queue-session/queueSession.rules'
+import { reservedSlotsOf } from '../queue-session/queueSession.types'
 import { isRealDataMode } from '../real/mode'
 import {
   realApproveSlotTransfer,
@@ -240,7 +241,11 @@ export function rejectAndRefundSlotTransfer(input: RejectAndRefundSlotTransferIn
       s.courts.filter((c) => c.sessionId === session.id && !c.removedAt).length,
       session.playersPerCourt,
     )
-    const open = capacity - s.roster.filter((r) => r.sessionId === session.id).length
+    // D-2026-12-03-01: reserved slots are never open to the waitlist.
+    const open =
+      capacity -
+      s.roster.filter((r) => r.sessionId === session.id).length -
+      reservedSlotsOf(session)
     const waiting = s.waitlist
       .filter((w) => w.sessionId === session.id)
       .sort((a, b) => a.addedAt - b.addedAt)

@@ -152,6 +152,7 @@ const COMMAND_AREAS: Record<CommandName, OutboxCommand['area']> = {
   'roster.handicap': 'Roster',
   'roster.giveSlot': 'Roster',
   'roster.fillOpenSlots': 'Roster',
+  'roster.releaseReserved': 'Roster',
   'roster.removeFromWaitlist': 'Roster',
   'queue.add': 'Queue',
   'queue.make': 'Queue',

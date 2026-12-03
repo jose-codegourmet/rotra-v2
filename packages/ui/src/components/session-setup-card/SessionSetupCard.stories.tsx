@@ -72,6 +72,16 @@ export const LiveSettings: Story = {
   },
 }
 
+/** D-2026-12-03-01 (#1216): the Slots row reads "24 · 8 a court · 4 reserved" while any slot is reserved. */
+export const ReservedSlots: Story = {
+  args: {
+    courtLabels: ['Court 1', 'Court 2', 'Court 3'],
+    slots: { capacity: 24, playersPerCourt: 8, reservedSlots: 4 },
+    rosterCount: 14,
+    presentCount: 0,
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
 export const RequestsSome: Story = { args: { requestFormatLabels: ['2 v 2', '1 v 1'] } }
 export const RequestsNone: Story = { args: { requestFormatLabels: [] } }
 export const RequestsSomeLight: Story = { ...RequestsSome, globals: { theme: 'light' } }

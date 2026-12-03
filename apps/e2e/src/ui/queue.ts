@@ -154,7 +154,11 @@ export async function startSession(page: Page, sessionId: string) {
   await expect(page.getByRole('main').getByText('Live session', exact)).toBeVisible()
 }
 
-export const consoleTab = (page: Page, name: 'Session' | 'Queue' | 'Players' | 'Leaderboard') =>
+/** The live console's tabs (Courts, Main Queue, Generate Queue, Players, Leaderboard, …). */
+export const consoleTab = (
+  page: Page,
+  name: 'Courts' | 'Main Queue' | 'Generate Queue' | 'Players' | 'Leaderboard',
+) =>
   page
     .getByRole('tablist', { name: 'Console views' })
     .getByRole('tab', { name: new RegExp(`^${name}`) })
@@ -182,22 +186,25 @@ export async function setPresent(page: Page, names: string[], present = true) {
     else await expect(toggle(name)).not.toBeChecked()
 }
 
-/** Session › Court filling › Auto Queue. */
+/** Courts › Auto Queue. */
 export async function turnOnAutoQueue(page: Page) {
-  await consoleTab(page, 'Session').click()
+  await consoleTab(page, 'Courts').click()
   const auto = page.getByRole('switch', { name: 'Auto Queue', ...exact })
   await auto.click()
   await expect(auto).toBeChecked()
 }
 
 /**
- * Queue › Generate matches › Available Players › How many matches? COUNT (2, 3, 4 or 6) ›
+ * Generate Queue › Available Players › How many matches? COUNT (2, 3, 4 or 6) ›
  * Generate › Add all › Add to Main Queue. Returns how many drafts were added (fewer when not
  * enough players are free).
  */
 export async function generateAndAddAll(page: Page, count: 2 | 3 | 4 | 6) {
-  await consoleTab(page, 'Queue').click()
-  await page.getByRole('radio', { name: 'Generate matches', ...exact }).click()
+  await consoleTab(page, 'Generate Queue').click()
+  await page
+    .getByRole('tablist', { name: 'Generation strategy' })
+    .getByRole('tab', { name: /^Available Players/ })
+    .click()
   await page
     .getByRole('group', { name: 'How many matches?' })
     .getByRole('button', { name: String(count), ...exact })
@@ -241,19 +248,26 @@ export async function generateAndAddAll(page: Page, count: 2 | 3 | 4 | 6) {
 export const court = (page: Page, label: string) =>
   page.getByRole('article', { name: label, ...exact })
 
-/** Session › COURT › Start match (the match Auto Queue put on court). */
+/**
+ * The court picture is the card's Open match button ("Open match: Team A … versus Team B …"); the
+ * card has no separate Open match button since the owner's November 26, 2026 change.
+ */
+export const openMatchOn = (card: ReturnType<typeof court>) =>
+  card.getByRole('button', { name: /^Open match: / })
+
+/** Courts › COURT › Start match (the match Auto Queue put on court). */
 export async function startMatchOn(page: Page, label: string) {
-  await consoleTab(page, 'Session').click()
+  await consoleTab(page, 'Courts').click()
   const card = court(page, label)
   await card.getByRole('button', { name: 'Start match', ...exact }).click()
   await expect(card.getByText('Playing', exact)).toBeVisible({ timeout: 30_000 })
 }
 
-/** Session › COURT › Open match › Match done › Pick the winner › Review result › Confirm. */
+/** Courts › COURT › Open match (the court picture) › Match done › Pick the winner › Review result › Confirm. */
 export async function matchDoneOn(page: Page, label: string, winner: 'A' | 'B' = 'A') {
-  await consoleTab(page, 'Session').click()
+  await consoleTab(page, 'Courts').click()
   const card = court(page, label)
-  await card.getByRole('button', { name: 'Open match', ...exact }).click()
+  await openMatchOn(card).click()
   await page.getByRole('button', { name: 'Match done', ...exact }).click()
   const result = page.getByRole('dialog', { name: /^Match \d+ result$/ })
   await result.getByRole('radio', { name: new RegExp(`^Team ${winner}`) }).click()
@@ -263,7 +277,7 @@ export async function matchDoneOn(page: Page, label: string, winner: 'A' | 'B' =
   await expect(confirm).toBeHidden({ timeout: 30_000 })
   // The court is free once its match is gone. Q-NEXT-MATCH may then offer "Next on COURT" over the console;
   // Skip for now (Close when no match is ready) places nothing and leaves the court to Auto Queue.
-  await expect(card.getByRole('button', { name: 'Open match', ...exact })).toBeHidden({
+  await expect(openMatchOn(card)).toBeHidden({
     timeout: 30_000,
   })
   const next = page.getByRole('dialog', { name: /^Next on / })
@@ -315,19 +329,19 @@ export async function sessionLink(page: Page, sessionId: string) {
 }
 
 /**
- * Session › COURT (Playing) › Open match › tap the player at `outIndex` in the lineup (Team A then
- * Team B, as the court card lists them) › Change NAME? › Substitute: the tapped player comes off,
- * the only free present player comes in (Suggested), Who gets this game? = Nobody, Review
+ * Courts › COURT (Playing) › Open match (the court picture) › tap the player at `outIndex` in the
+ * lineup (Team A then Team B, as the court card lists them) › Change NAME? › Substitute: the tapped
+ * player comes off,
+ * the only free present player comes in (Suggestion), Who gets this game? = Nobody, Review
  * substitution › Confirm substitution.
  */
 export async function substituteNobody(page: Page, label: string, outIndex: number) {
-  await consoleTab(page, 'Session').click()
-  await court(page, label)
-    .getByRole('button', { name: 'Open match', ...exact })
-    .click()
+  await consoleTab(page, 'Courts').click()
+  await openMatchOn(court(page, label)).click()
   const match = page.getByRole('dialog', { name: /^Match \d+ · / })
   await match
-    .getByRole('button', { name: /\. Substitute or replace$/ })
+    // "NAME, LEVEL, N of M games. Substitute or replace. Left or right arrow switches sides"
+    .getByRole('button', { name: /\. Substitute or replace(\.|$)/ })
     .nth(outIndex)
     .click()
   await page
@@ -336,7 +350,7 @@ export async function substituteNobody(page: Page, label: string, outIndex: numb
     .click()
   const sheet = page.getByRole('dialog', { name: /^Substitute in match \d+$/ })
   const free = sheet
-    .getByRole('region', { name: 'Suggested' })
+    .getByRole('region', { name: 'Suggestion' })
     .getByRole('button')
     .filter({ hasNotText: 'Other' })
   await expect(free).toHaveCount(1)
@@ -347,13 +361,21 @@ export async function substituteNobody(page: Page, label: string, outIndex: numb
   await expect(confirm.getByText('Nobody', exact)).toBeVisible()
   await confirm.getByRole('button', { name: 'Confirm substitution', ...exact }).click()
   await expect(confirm).toBeHidden({ timeout: 30_000 })
-  await page.keyboard.press('Escape')
+  // Close the match sheet with its ×: an Escape pressed while Confirm substitution is still closing
+  // can be taken by that sheet and leave this one open.
+  await match.getByRole('button', { name: 'Close', ...exact }).click()
+  await expect(match).toBeHidden()
 }
 
-/** Who is on COURT: full names from the lineup buttons ("NAME, Team A, N games played…"). */
+/**
+ * Who is on COURT: full names from the lineup buttons ("NAME, Team A, N games played…", or
+ * "NAME, Team A, N of M games…" when the card shows the minimum).
+ */
 export async function playersOn(page: Page, label: string) {
-  await consoleTab(page, 'Session').click()
-  const buttons = court(page, label).getByRole('button', { name: /, Team [AB], \d+ games? played/ })
+  await consoleTab(page, 'Courts').click()
+  const buttons = court(page, label).getByRole('button', {
+    name: /, Team [AB], \d+ (of \d+ games?|games? played)/,
+  })
   const labels = await buttons.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute('aria-label') ?? node.textContent ?? ''),
   )

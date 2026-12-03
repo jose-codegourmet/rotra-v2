@@ -62,7 +62,21 @@ test('UI-08 late player, injury and a meal break; Session done lists the shortfa
   // Drafts are planned games, so with too few free players some stay waiting for a later round.
   const round = async (pick: 2, count: number = pick) => {
     expect(await generateAndAddAll(qm, pick)).toBeGreaterThanOrEqual(count)
-    await consoleTab(qm, 'Session').click()
+    await consoleTab(qm, 'Courts').click()
+    // Add to Main Queue lands on the Main Queue tab; the court cards render after the switch back,
+    // so wait for Auto Queue's placements to show before reading which courts can start.
+    const startable = async () => {
+      let n = 0
+      for (const label of COURTS)
+        if (
+          await court(qm, label)
+            .getByRole('button', { name: 'Start match', exact: true })
+            .isVisible()
+        )
+          n += 1
+      return n
+    }
+    await expect.poll(startable, { timeout: 30_000 }).toBe(count)
     const started: string[] = []
     for (const label of COURTS) {
       const start = court(qm, label).getByRole('button', { name: 'Start match', exact: true })

@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 4 · IN PROGRESS: 1 · IN MOCK APP: 303 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
+NEW: 4 · IN PROGRESS: 2 · IN MOCK APP: 303 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -522,4 +522,5 @@ NEW: 4 · IN PROGRESS: 1 · IN MOCK APP: 303 · IN REAL MODE: 24 · CANCELLED: 4
 | [2026-11-30-admin-merge-records](2026-11-30-admin-merge-records.md) | Admin merges guests and unclaimed players into a registered player | admin-player-actions, admin-player-identity-card, confirm-sheet | NEW |
 | [2026-11-30-share-image-tilt](2026-11-30-share-image-tilt.md) | Share dialogs: the share images tilt toward the pointer | share-image-picker | IN MOCK APP — #1213 |
 | [2026-12-03-queue-reserved-slots](2026-12-03-queue-reserved-slots.md) | Queue reserved session slots: a Reserved slots count in setup, Reserved tiles on the public page, release before or at Start | count-stepper, session-setup-form (setup-courts-section), session-setup-card, slot-meter, skill-distribution-bar, roster-panel, waitlist-panel, add-player-sheet, confirm-sheet, join-request-card, public-participant-tile, public-participants, facebook-post-sheet | IN PROGRESS — #1216 |
+| [2026-12-03-queue-tutorials](2026-12-03-queue-tutorials.md) | Queue Tutorials section: a Tutorials nav entry, an index of five groups, one tutorial page with steps and pictures, and an FAQ | tutorial-group-card, tutorial-header, tutorial-step, step-image-frame, faq-item, next-tutorial-link (proposed for #1227) | IN PROGRESS — #1224 |
 <!-- status-index:end -->

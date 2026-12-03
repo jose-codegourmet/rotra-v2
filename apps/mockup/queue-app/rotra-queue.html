@@ -2305,6 +2305,39 @@ a.pcard.pub.pub-link:hover b { text-decoration: underline; text-underline-offset
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #ptr { transition: none; } #ptr.busy i { animation-duration: 3s; } }
 html { overscroll-behavior-y: contain; }
+/* Tutorials and FAQ (#1220, December 3, 2026): Q-TUTORIALS index, Q-TUTORIAL step cards with a reserved image frame, Q-FAQ. */
+.tut-wrap { max-width: calc(1100px + var(--page-l) + var(--page-r)); margin-inline: auto; width: 100%; }
+.tut-faq, .tut-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; color: var(--fg); cursor: pointer; }
+.tut-faq:hover, .tut-next:hover { border-color: var(--accent); }
+.tut-faq .main, .tut-next .main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tut-faq svg, .tut-next svg, .tut-row svg { flex: none; color: var(--fg2); }
+.tut-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) { .tut-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.tut-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.tut-list li + li { border-top: 1px solid var(--border); }
+.tut-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 4px; border: 0; border-radius: var(--r-sm); background: none; color: var(--fg); text-align: left; cursor: pointer; }
+.tut-row:hover:not(:disabled) { background: var(--elev); }
+.tut-row:disabled { cursor: default; color: var(--fg2); }
+.tut-row .tut-title { flex: 1; min-width: 0; font-weight: 600; }
+.tut-row .tut-steps { white-space: nowrap; }
+.tut-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.tut-step { display: flex; flex-direction: column; gap: 12px; }
+.tut-step-head { display: flex; align-items: center; gap: 12px; }
+.tut-num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; }
+.tut-lines { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.tut-lines > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
+.tut-lines dt { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--fg2); padding-top: 3px; }
+.tut-lines dd { margin: 0; }
+.tut-fig { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.tut-frame { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; border: 1.5px dashed var(--border-strong); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+.tut-ph { font-family: var(--mono); font-size: 12px; text-align: center; padding: 12px; overflow-wrap: anywhere; }
+.tut-frame picture, .tut-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.tut-frame.loaded { border-style: solid; border-color: var(--border); }
+.tut-frame.loaded picture, .tut-frame.loaded img { opacity: 1; }
+.tut-frame.loaded .tut-ph, .tut-ph-m { display: none; }
+@media (max-width: 899px) { .tut-frame { aspect-ratio: 3 / 4; } .tut-ph-d { display: none; } .tut-frame:not(.loaded) .tut-ph-m { display: block; } }
+.faq-item + .faq-item { border-top: 1px solid var(--border); padding-top: 12px; }
+.faq-see { align-self: flex-start; color: var(--accent); }
 </style>
 
 <div id="app"></div>
@@ -3254,6 +3287,8 @@ const I = {
   n_device: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
   // Owner, November 25, 2026 (D-2026-11-25-04): the Leaderboards nav item.
   n_trophy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
+  // Owner, December 3, 2026 (#1220): the Tutorials nav item.
+  n_book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20M8 7h8M8 11h5"/></svg>',
   // Preparation header actions (owner request, November 10, 2026).
   edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>',
   link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
@@ -3644,12 +3679,15 @@ function mobileDock() {
 function navRail() {
   const live = S.sessions.find((x) => x.status === 'active');
   const here = S.screen === 'home' ? 'dash' : S.screen === 'players' ? 'players' : S.screen === 'leaderboards' ? 'leaderboards' : S.screen === 'venues' ? 'venues' : S.screen === 'inventory' ? 'inventory'
-    : S.screen === 'club' ? (S.ui.clubTab === 'license' || S.ui.clubTab === 'payments' ? 'license' : S.ui.clubTab === 'device' ? 'device' : 'club') : S.screen === 'console' ? 'live' : '';
+    : S.screen === 'club' ? (S.ui.clubTab === 'license' || S.ui.clubTab === 'payments' ? 'license' : S.ui.clubTab === 'device' ? 'device' : 'club') : S.screen === 'console' ? 'live'
+    : ['tutorials', 'tutorial', 'faq'].includes(S.screen) ? 'tutorials' : '';
   const count = { players: saved().length, venues: (S.venues || []).length, inventory: S.inventory.length };
   const items = [
     live && ['live', 'Live session', I.n_live, 'go', 'console', live.id],
     ['dash', 'Dashboard', I.n_home, 'go', 'home'], ['players', 'Saved players', I.n_users, 'go', 'players'], ['leaderboards', 'Leaderboards', I.n_trophy, 'go', 'leaderboards'], ['venues', 'Venues', I.n_pin, 'go', 'venues'],
     ['inventory', 'Inventory', I.n_box, 'openInventory', ''], ['club', 'Club settings', I.n_gear, 'goClub', 'club'], ['license', 'License', I.n_card, 'goClub', 'club'], ['device', 'This device', I.n_device, 'goClub', 'club'],
+    // Owner, December 3, 2026 (#1220): Tutorials is the last item, after This device; the same list is the phone Menu drawer.
+    ['tutorials', 'Tutorials', I.n_book, 'go', 'tutorials'],
   ].filter(Boolean);
   return `<nav class="rail" id="app-nav" aria-label="Club navigation">
     ${items.map(([k, l, ic, act, to, id]) => `<button class="rail-link ${k === here ? 'on' : ''} ${k === 'live' ? 'is-live' : ''}" data-act="${act}" data-to="${to}" data-k="${k}" ${id ? `data-id="${id}"` : ''} ${k === here ? 'aria-current="page"' : ''} title="${l}" aria-label="${l}${count[k] != null ? `, ${count[k]}` : ''}">${ic}<span class="txt">${l}</span>${count[k] != null ? `<span class="count tnum">${count[k]}</span>` : ''}</button>`).join('')}
@@ -3665,6 +3703,120 @@ function clubShortcuts() {
   ];
   return `<section class="card stack"><h2>Club</h2><div class="quick">${items.map(([k, t, sub]) => `<button class="quick-tile" data-act="${k === 'players' ? 'go' : k === 'inventory' ? 'openInventory' : 'goClub'}" data-to="${k === 'players' ? 'players' : 'club'}" data-k="${k}"><b>${t}</b><span class="small muted">${esc(sub)}</span></button>`).join('')}</div>
     <button class="btn sm ghost" data-act="openSignOut">Sign out</button></section>`;
+}
+
+// ---------- Tutorials and FAQ (#1220; owner decisions December 3, 2026: Queue Master only, left nav, one FAQ page, stills, English) ----------
+// Static content. #1226 regenerates the block between the markers from docs/tutorials/queue/*.md: keep it a plain literal.
+/* tutorials:begin */
+const TUTORIAL_GROUPS = [
+  { id: 'players', title: 'Players and your club', description: 'Saved players, guests, unclaimed and registered players, profiles.' },
+  { id: 'sessions', title: 'Sessions', description: 'Setting up, filling and running a session.' },
+  { id: 'queues', title: 'Queues and matches', description: 'Main Queue, Generate matches, Bagging, exclusions and match requests.' },
+  { id: 'skill', title: 'Skill, balance and standings', description: 'Skill levels, handicaps, balance and leaderboards.' },
+  { id: 'money', title: 'Money and inventory', description: 'Payments and the club\'s inventory.' },
+];
+const TUTORIALS = [
+  { slug: 'add-saved-players', group: 'players', title: 'Adding players to your club', summary: 'Add the people you play with to Saved players, from a ROTRA profile or as a new player, so they are one tap away on session night.', status: 'published', next: 'player-kinds', faq: false, steps: [
+    { title: 'Open Saved players', tap: 'Saved players in the left nav. On a phone, tap Menu in the bottom dock first.', happens: 'The club\'s saved player list opens: everyone this club has played with, with their level and whether they are registered, unclaimed or a guest.', check: 'The line under the heading reads “N players this club has played with”.' },
+    { title: 'Tap Add player', tap: 'Add player, top right of the list.', happens: 'The Add player sheet opens with the note “Adding to your saved players. They won\'t be added to a session.” and two ways in: Player Information and New player.', check: 'Player Information is selected. Saved players is not offered here: everyone in that list is already saved.' },
+    { title: 'Find a player on ROTRA', tap: 'Under Search Player Information, type the player\'s full RTR ID or full email (an exact match), then tap the match.', happens: 'A registered player shows their name, RTR ID and shared rank. Another club\'s unclaimed player shows “Not registered yet” and the RTR ID, and you type your club\'s own name for them. This needs an internet connection.', check: 'It is the right person, confirmed with them. Someone already saved is refused: “NAME is already in your saved players.”' },
+    { title: 'Or type a new player', tap: 'New player, then Full or display name. Nickname, Email, Social link and Phone are optional.', happens: 'With neither an email nor a social link they are saved as a guest. With either, they become an unclaimed player with an RTR ID, or are linked to the ROTRA player who already has that email. A phone is kept only for an unclaimed player, private to the club.', check: 'The email is spelled right. The club can\'t change an email once it is saved; the fix is to delete the player and add them again.' },
+    { title: 'Pick a level and save', tap: 'Level for this club (optional), then Save player.', happens: 'The player joins Saved players. The level, if you picked one, becomes their saved level, so later they are added to a session in one tap.', check: 'The sheet confirms the add and stays open for the next player; the count under the heading goes up by one.' },
+  ] },
+  { slug: 'player-kinds', group: 'players', title: 'Guest, unclaimed and registered: the difference', summary: '', status: 'published', next: 'set-player-unclaimed', faq: true, steps: [] },
+  { slug: 'set-player-unclaimed', group: 'players', title: 'Setting a player as unclaimed', summary: '', status: 'published', next: 'invite-to-claim', faq: false, steps: [] },
+  { slug: 'invite-to-claim', group: 'players', title: 'Inviting players to claim their ROTRA profile', summary: '', status: 'published', next: 'edit-player-profile', faq: false, steps: [] },
+  { slug: 'edit-player-profile', group: 'players', title: 'Editing player profiles', summary: '', status: 'published', next: 'manage-players', faq: false, steps: [] },
+  { slug: 'manage-players', group: 'players', title: 'Managing players: status, merge, archive, gender', summary: '', status: 'published', next: 'set-up-session', faq: false, steps: [] },
+  { slug: 'set-up-session', group: 'sessions', title: 'Setting up a session', summary: '', status: 'published', next: 'manage-roster', faq: false, steps: [] },
+  { slug: 'manage-roster', group: 'sessions', title: 'Managing the roster', summary: '', status: 'published', next: 'reserve-slots', faq: false, steps: [] },
+  { slug: 'reserve-slots', group: 'sessions', title: 'Reserving slots', summary: '', status: 'published', next: 'run-session', faq: false, steps: [] },
+  { slug: 'run-session', group: 'sessions', title: 'Running a session', summary: '', status: 'published', next: 'manage-queues', faq: false, steps: [] },
+  { slug: 'manage-queues', group: 'queues', title: 'Managing queues', summary: '', status: 'published', next: 'main-queue-vs-generate', faq: false, steps: [] },
+  { slug: 'main-queue-vs-generate', group: 'queues', title: 'Main Queue vs Generate matches', summary: '', status: 'published', next: 'bagging-mode', faq: true, steps: [] },
+  { slug: 'bagging-mode', group: 'queues', title: 'Using Bagging mode', summary: '', status: 'published', next: 'exclude-and-free-player', faq: false, steps: [] },
+  { slug: 'exclude-and-free-player', group: 'queues', title: 'Excluding a player from dispatch and setting them free', summary: '', status: 'published', next: 'match-requests', faq: false, steps: [] },
+  { slug: 'match-requests', group: 'queues', title: 'Managing player-requested matches', summary: '', status: 'published', next: 'skill-levels', faq: false, steps: [] },
+  { slug: 'skill-levels', group: 'skill', title: 'Skill levels: what they are and how to set them', summary: '', status: 'published', next: 'set-handicaps', faq: false, steps: [] },
+  { slug: 'set-handicaps', group: 'skill', title: 'Setting handicaps', summary: '', status: 'published', next: 'leaderboards', faq: false, steps: [] },
+  { slug: 'leaderboards', group: 'skill', title: 'Generating leaderboards', summary: '', status: 'published', next: 'financials', faq: false, steps: [] },
+  { slug: 'financials', group: 'money', title: 'Managing financials', summary: '', status: 'published', next: 'inventory', faq: false, steps: [] },
+  { slug: 'inventory', group: 'money', title: 'Managing inventory', summary: '', status: 'published', next: null, faq: false, steps: [] },
+];
+const FAQ = [
+  { group: 'players', question: 'Guest, unclaimed and registered: what is the difference?', answer: 'A guest is a name only: no email, no social link, no phone and no RTR ID; their history stays with your club. An unclaimed player was saved by a club with an email or a social link, has an RTR ID and is not registered with ROTRA yet; your club keeps its own name, nickname, picture and level for them. A registered player has claimed their Player Information profile; they own their name, picture and details, and your club cannot edit them.', tutorial: 'player-kinds' },
+  { group: 'players', question: 'Why does ROTRA keep unclaimed players and set up accounts for them?', answer: 'One email is one person and one RTR ID, in every club. Saving a player with their email gives them that RTR ID as soon as the entry syncs, so their valid games count toward their history and rank from the first night, and another club that saves the same email meets the same person instead of a duplicate. When you send them your invite link and they register, the record becomes theirs with their games attached; nobody is ever matched or merged by name alone.', tutorial: 'invite-to-claim' },
+  { group: 'sessions', question: 'Offline mode is beta: what should I expect?', answer: 'Answer coming.', tutorial: 'run-session' },
+  { group: 'queues', question: 'Main Queue or Generate matches: which one do I use?', answer: 'Answer coming.', tutorial: 'main-queue-vs-generate' },
+  { group: 'skill', question: 'What is a win rate, and what does the match win chance mean?', answer: 'Answer coming.', tutorial: 'skill-levels' },
+  { group: 'skill', question: 'How are matches balanced?', answer: 'Answer coming.', tutorial: 'set-handicaps' },
+  { group: 'skill', question: 'What is the skill border, and the number in it?', answer: 'Answer coming.', tutorial: 'skill-levels' },
+];
+/* tutorials:end */
+const tutorialOf = (slug) => TUTORIALS.find((t) => t.slug === slug);
+const tutorialGroupOf = (t) => TUTORIAL_GROUPS.find((g) => g.id === t.group);
+const tutorialHasFaq = (slug) => FAQ.some((f) => f.tutorial === slug);
+const tutorialStepsLabel = (t) => (t.status === 'stub' ? 'Coming soon' : t.steps.length ? `${t.steps.length} step${t.steps.length === 1 ? '' : 's'}` : 'Steps coming');
+// Q-TUTORIALS: the index. One FAQ card, then the five group cards (two columns at 1280 px, stacked on phones).
+function viewTutorials() {
+  if (S.licenseExpired) return viewAccess();
+  return `<main class="wrap tut-wrap">
+    <div><h1>Tutorials</h1><p class="small muted">Step-by-step guides for the Queue Master. They stay readable offline.</p></div>
+    <button class="card tut-faq" data-act="go" data-to="faq"><span class="main"><b>FAQ</b><span class="small muted">${FAQ.length} question${FAQ.length === 1 ? '' : 's'}</span></span>${I.q_next}</button>
+    <div class="tut-groups">${TUTORIAL_GROUPS.map((g) => `<section class="card stack tight tut-group" aria-labelledby="tg-${g.id}"><h2 id="tg-${g.id}">${esc(g.title)}</h2><p class="small muted">${esc(g.description)}</p>
+      <ul class="tut-list">${TUTORIALS.filter((t) => t.group === g.id).map((t) => `<li><button class="tut-row" data-act="openTutorial" data-slug="${esc(t.slug)}" ${t.status === 'stub' ? 'disabled' : ''}><span class="tut-title">${esc(t.title)}</span>${tutorialHasFaq(t.slug) ? '<span class="chip">FAQ</span>' : ''}<span class="small muted tnum tut-steps">${tutorialStepsLabel(t)}</span></button></li>`).join('')}</ul></section>`).join('')}</div>
+  </main>`;
+}
+// Q-TUTORIAL: one tutorial. Each step reserves its image box (3:4 on phones, 16:10 on desktop) so a picture that arrives later
+// (#1226) never moves the page; until then the box is a dashed placeholder naming the file.
+function tutorialStep(t, step, i) {
+  const nn = String(i + 1).padStart(2, '0');
+  const src = (w) => `art/tutorials/${t.slug}/${nn}-${w}.webp`;
+  return `<li class="card tut-step">
+    <div class="tut-step-head"><span class="tut-num tnum" aria-hidden="true">${i + 1}</span><h2>${esc(step.title)}</h2></div>
+    <dl class="tut-lines">
+      <div><dt>Tap</dt><dd>${esc(step.tap)}</dd></div>
+      <div><dt>Happens</dt><dd>${esc(step.happens)}</dd></div>
+      <div><dt>Check</dt><dd>${esc(step.check)}</dd></div>
+    </dl>
+    <figure class="tut-fig">
+      <div class="tut-frame"><span class="tut-ph tut-ph-m small muted" aria-hidden="true">${esc(src('375'))}</span><span class="tut-ph tut-ph-d small muted" aria-hidden="true">${esc(src('1280'))}</span>
+        <picture><source media="(max-width: 899px)" srcset="${esc(src('375'))}"><img src="${esc(src('1280'))}" alt="${esc(step.title)}" loading="lazy"></picture></div>
+      <figcaption class="small muted">${esc(step.title)}</figcaption>
+    </figure>
+  </li>`;
+}
+function viewTutorial() {
+  if (S.licenseExpired) return viewAccess();
+  const t = tutorialOf(S.ui.tutorialSlug);
+  if (!t) return viewTutorials();
+  const g = tutorialGroupOf(t), next = t.next ? tutorialOf(t.next) : null, n = t.steps.length;
+  return `<main class="wrap narrow tut-page">
+    <div class="crumb"><button class="btn sm ghost" data-act="go" data-to="tutorials">${I.back} Tutorials</button></div>
+    <div class="stack tight"><h1>${esc(t.title)}</h1><p class="small muted">For the Queue Master · ${n} step${n === 1 ? '' : 's'} · ${esc(g ? g.title : '')}</p>${t.summary ? `<p>${esc(t.summary)}</p>` : ''}</div>
+    ${n ? `<ol class="tut-steps-list">${t.steps.map((st, i) => tutorialStep(t, st, i)).join('')}</ol>` : '<section class="card"><div class="empty">Steps coming.</div></section>'}
+    <div class="stack">
+      ${next ? `<button class="card tut-next" data-act="openTutorial" data-slug="${esc(next.slug)}"><span class="main"><span class="label">Next tutorial</span><b>${esc(next.title)}</b></span>${I.q_next}</button>` : ''}
+      <button class="btn ghost" data-act="go" data-to="tutorials">Back to Tutorials</button>
+    </div>
+  </main>`;
+}
+// Q-FAQ: one page, the five groups in index order, each entry linking to the tutorial that shows it.
+function viewFaq() {
+  if (S.licenseExpired) return viewAccess();
+  return `<main class="wrap narrow tut-page">
+    <div class="crumb"><button class="btn sm ghost" data-act="go" data-to="tutorials">${I.back} Tutorials</button></div>
+    <div><h1>FAQ</h1><p class="small muted">Short answers. Each one links to the tutorial that shows it.</p></div>
+    ${TUTORIAL_GROUPS.filter((g) => FAQ.some((f) => f.group === g.id)).map((g) => { const list = FAQ.filter((f) => f.group === g.id); return `<section class="card stack" aria-labelledby="fq-${g.id}"><h2 id="fq-${g.id}">${esc(g.title)}</h2>
+      ${list.map((f) => { const t = tutorialOf(f.tutorial); return `<article class="faq-item stack tight"><h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>${t ? `<button class="btn sm ghost faq-see" data-act="openTutorial" data-slug="${esc(t.slug)}">See: ${esc(t.title)} ${I.q_next}</button>` : ''}</article>`; }).join('')}</section>`; }).join('')}
+  </main>`;
+}
+// A step picture that loads replaces its placeholder; one that is missing (before #1226) leaves the dashed box as it is.
+function setupTutorialArt() {
+  document.querySelectorAll('.tut-frame img').forEach((img) => {
+    const ok = () => img.closest('.tut-frame').classList.add('loaded');
+    if (img.complete && img.naturalWidth > 0) ok(); else img.addEventListener('load', ok, { once: true });
+  });
 }
 
 // ---------- Financials and inventory (prototype; costs are estimates, ROTRA doesn't collect payments) ----------
@@ -8656,6 +8808,8 @@ function go(to, id) {
 }
 const ACT = {
   go: (d) => go(d.to, d.id),
+  // #1220: one tutorial's page.
+  openTutorial: (d) => { if (!tutorialOf(d.slug)) return; S.ui.tutorialSlug = d.slug; go('tutorial'); },
   // D-2026-11-25-04: the podium's shared-place dialog, and the Leaderboards page's board and period tabs.
   openPodiumPlace: (d) => openSheet({ type: 'podiumPlace', src: d.src, sid: d.sid, view: d.view, b: d.b, k: d.k, pos: +d.pos }),
   qlbBoard: (d) => { S.ui.qlbB = d.v === 'rotra' ? 'rotra' : 'club'; render(); },
@@ -10641,13 +10795,15 @@ window.addEventListener('resize', () => {
 
 // ---------- Prototype routes (same paths as apps/queue, under /queue) ----------
 let prototypeRouter;
-const queuePaths = { home: '', login: '/login', venues: '/venues', inventory: '/inventory', players: '/saved-players', leaderboards: '/leaderboards' };
+const queuePaths = { home: '', login: '/login', venues: '/venues', inventory: '/inventory', players: '/saved-players', leaderboards: '/leaderboards', tutorials: '/tutorials', faq: '/tutorials/faq' };
 const settingsSlugs = { identity: 'club-identity', invite: 'invite', defaults: 'session-defaults', hosts: 'trusted-hosts', post: 'facebook-post', license: 'license', payments: 'license', device: 'this-device', account: 'account' };
 const sessionSuffixes = { prepare: '/preparation', console: '', history: '/record', finalizing: '/finishing', results: '/results' };
 function prototypePath() {
   let path = queuePaths[S.screen];
   let tab;
   if (S.screen === 'club') path = `/club-settings/${settingsSlugs[S.ui.clubTab] || 'club-identity'}`;
+  // #1220: one tutorial's page, /tutorials/<slug>.
+  if (S.screen === 'tutorial') path = `/tutorials/${encodeURIComponent(S.ui.tutorialSlug || '')}`;
   if (S.screen === 'setup') path = S.ui.draft?.id ? `/sessions/${encodeURIComponent(S.ui.draft.id)}/edit` : '/sessions/new';
   if (S.screen in sessionSuffixes) path = `/sessions/${encodeURIComponent(S.currentId)}${sessionSuffixes[S.screen]}`;
   if (S.screen === 'prepare') tab = S.ui.prepTab && S.ui.prepTab !== 'overview' ? S.ui.prepTab : null;
@@ -10676,6 +10832,13 @@ function applyPrototypeRoute(url) {
     const entry = Object.entries(settingsSlugs).find(([, slug]) => slug === (setting[1] || 'club-identity'));
     if (!entry) return false;
     screen = 'club'; S.ui.clubTab = entry[0];
+  }
+  // #1220: /tutorials/<slug> opens one tutorial; an unknown slug is the not-found state. /tutorials/faq is matched above.
+  const tut = !screen && path.match(/^\/tutorials\/([^/]+)$/);
+  if (tut) {
+    const slug = decodeURIComponent(tut[1]);
+    if (!TUTORIALS.some((t) => t.slug === slug)) return false;
+    screen = 'tutorial'; S.ui.tutorialSlug = slug;
   }
   if (path === '/sessions/new') { screen = 'setup'; if (S.screen !== 'setup' || !S.ui.draft || S.ui.draft.id) S.ui.draft = draftFrom(null); S.ui.errors = {}; }
   else if (match || guest) {
@@ -10771,13 +10934,14 @@ function render() {
   const focusId = a && a.id && a !== document.body ? a.id : null;
   let selStart = null;
   try { selStart = a && typeof a.selectionStart === 'number' ? a.selectionStart : null; } catch (e) { selStart = null; }
-  const views = { login: viewLogin, home: viewHome, venues: viewVenues, club: viewClub, inventory: viewInventory, history: viewHistory, players: viewPlayers, leaderboards: viewLeaderboards, setup: viewSetup, prepare: viewPrepare, console: viewConsole, finalizing: viewFinalizing, results: viewResults, public: viewPublic };
+  const views = { login: viewLogin, home: viewHome, venues: viewVenues, club: viewClub, inventory: viewInventory, history: viewHistory, players: viewPlayers, leaderboards: viewLeaderboards, setup: viewSetup, prepare: viewPrepare, console: viewConsole, finalizing: viewFinalizing, results: viewResults, public: viewPublic, tutorials: viewTutorials, tutorial: viewTutorial, faq: viewFaq };
   const sh = S.ui.sheet;
   const page = (views[S.screen] || viewHome)();
   const html = topBar() + (hasShell() ? `<div class="shell ${navMin ? 'rail-min' : ''} ${S.ui.navOpen ? 'nav-open' : ''}">${navRail()}<div class="nav-scrim" data-act="toggleNav" aria-hidden="true"></div><div class="shell-main">${page}</div>${mobileDock()}</div>` : page) + (S.screen === 'setup' ? setupCourtDialog : '') + (sh ? SHEETS[sh.type](sh) : '');
   document.getElementById('app').innerHTML = html;
   setupSavedPlayerStats();
   setupHcArt();
+  setupTutorialArt();
   setupQueueSlide();
   setupCourtSlider();
   setupCourtSlide();

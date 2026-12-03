@@ -6,7 +6,9 @@
  *   node .claude/skills/rotra-ticket/screenshot.mjs \
  *     --url http://localhost:9100/sessions/abc --out screenshots/tickets/Q31 --name q31.2-roster \
  *     [--viewports 375,1280] [--themes dark,light] [--wait "text=Roster"] [--click "button:has-text('Requests')"]... \
- *     [--full] [--quality 60] [--delay 400]
+ *     [--full] [--quality 60] [--delay 400] [--cookie name=value]...
+ *
+ * --cookie sets a cookie on the page's origin before load (mock sign-in: rotra-mock-club=<urlencoded JSON>).
  *
  * Output: <out>/<name>-<viewport>-<theme>.jpg (matches the screenshots/tickets/<key>/ convention).
  * Theme is set through <html data-theme> (dark is the default) before load, so the app's ThemeProvider
@@ -24,11 +26,12 @@ const requireFromE2e = createRequire(path.join(repo, 'apps/e2e/package.json'))
 const { chromium } = requireFromE2e('@playwright/test')
 
 const args = process.argv.slice(2)
-const opt = { viewports: '375,1280', themes: 'dark,light', quality: '60', delay: '400', click: [], full: false }
+const opt = { viewports: '375,1280', themes: 'dark,light', quality: '60', delay: '400', click: [], cookie: [], full: false }
 for (let i = 0; i < args.length; i++) {
   const a = args[i]
   if (a === '--full') opt.full = true
   else if (a === '--click') opt.click.push(args[++i])
+  else if (a === '--cookie') opt.cookie.push(args[++i])
   else if (a.startsWith('--')) opt[a.slice(2)] = args[++i]
 }
 if (!opt.url || !opt.out || !opt.name) {
@@ -60,6 +63,11 @@ try {
           if (document.documentElement.getAttribute('data-theme') !== t) apply()
         }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
       }, theme)
+      if (opt.cookie.length)
+        await context.addCookies(opt.cookie.map((c) => {
+          const eq = c.indexOf('=')
+          return { name: c.slice(0, eq), value: c.slice(eq + 1), url: new URL(opt.url).origin }
+        }))
       const page = await context.newPage()
       await page.goto(opt.url, { waitUntil: 'networkidle' })
       if (opt.wait) await page.waitForSelector(opt.wait, { timeout: 15000 })

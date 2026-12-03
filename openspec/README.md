@@ -12,6 +12,7 @@ rules in `AGENTS.md` and `docs/ways-of-working.md`.
 - [Queue club settings and saved players implementation and verification](changes/queue-club-settings-saved-players/tasks.md)
 - [Admin player edit and profile characters implementation](changes/admin-player-edit-and-characters/tasks.md)
 - [Queue reserved session slots implementation and verification](changes/ticket-1216/tasks.md)
+- [Queue Tutorials and FAQ, Phase 1: mockup, content and pictures](changes/Q32/tasks.md)
 
 These Markdown records introduce no CLI dependency. Unchecked verification tasks
 mean the check has not passed; implemented behavior is separate from verification.

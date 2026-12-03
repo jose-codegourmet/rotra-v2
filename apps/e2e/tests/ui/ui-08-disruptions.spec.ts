@@ -1,6 +1,5 @@
 import { resetClock } from '../../src/clock.ts'
 import { expect, test } from '../../src/fixtures.ts'
-import { knownDefect } from '../../src/known-defect.ts'
 import { liveSession } from '../../src/ui/journeys.ts'
 import {
   abandonCreatedSessions,
@@ -29,12 +28,6 @@ test.afterEach(async () => {
 
 const COURTS = ['Court 1', 'Court 2']
 
-/** REG-DEF-01 in the browser: Session done with a planned match that never started returns 500. */
-const SESSION_DONE_500 = {
-  id: 'UI-08',
-  bug: 'Session done returns 500 with a match that never started (REG-DEF-01)',
-  match: /^Session done: POST …\/finalization -> 500$/,
-}
 const GAME = 12 * MINUTE
 
 /**
@@ -43,7 +36,7 @@ const GAME = 12 * MINUTE
  * then Present off) and one player eating (Present off, then on again). Session done's review
  * lists exactly the players below the minimum.
  */
-test('UI-08 late player, injury and a meal break; Session done lists the shortfalls [known bug: Session done 500]', async ({
+test('UI-08 late player, injury and a meal break; Session done lists the shortfalls', async ({
   browser,
 }) => {
   test.setTimeout(480_000)
@@ -62,7 +55,21 @@ test('UI-08 late player, injury and a meal break; Session done lists the shortfa
   // Drafts are planned games, so with too few free players some stay waiting for a later round.
   const round = async (pick: 2, count: number = pick) => {
     expect(await generateAndAddAll(qm, pick)).toBeGreaterThanOrEqual(count)
-    await consoleTab(qm, 'Session').click()
+    await consoleTab(qm, 'Courts').click()
+    // Add to Main Queue lands on the Main Queue tab; the court cards render after the switch back,
+    // so wait for Auto Queue's placements to show before reading which courts can start.
+    const startable = async () => {
+      let n = 0
+      for (const label of COURTS)
+        if (
+          await court(qm, label)
+            .getByRole('button', { name: 'Start match', exact: true })
+            .isVisible()
+        )
+          n += 1
+      return n
+    }
+    await expect.poll(startable, { timeout: 30_000 }).toBe(count)
     const started: string[] = []
     for (const label of COURTS) {
       const start = court(qm, label).getByRole('button', { name: 'Start match', exact: true })
@@ -132,18 +139,14 @@ test('UI-08 late player, injury and a meal break; Session done lists the shortfa
 
   await jumpTo(Math.max(now, endMs) + MINUTE, [qm])
   await qm.reload()
-  // Round 3 planned a second match that never started; Session done must drop it.
-  await knownDefect(SESSION_DONE_500, async () => {
-    const finalization = qm.waitForResponse(
-      (response) =>
-        response.request().method() === 'POST' &&
-        new URL(response.url()).pathname.endsWith('/finalization'),
-    )
-    const listed = await sessionDone(qm)
-    expect(listed.map((line) => line.replace(/\s+/g, ' ')).sort()).toEqual(expected.sort())
-    const response = await finalization
-    if (response.status() >= 500)
-      throw new Error(`Session done: POST …/finalization -> ${response.status()}`)
-  })
+  // Round 3 planned a second match that never started; Session done drops it (REG-DEF-01, fixed).
+  const finalization = qm.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.endsWith('/finalization'),
+  )
+  const listed = await sessionDone(qm)
+  expect(listed.map((line) => line.replace(/\s+/g, ' ')).sort()).toEqual(expected.sort())
+  expect((await finalization).status(), 'Session done: POST …/finalization').toBeLessThan(300)
   await expect.poll(async () => (await sessionTimes(live.sessionId)).state).toBe('completed')
 })

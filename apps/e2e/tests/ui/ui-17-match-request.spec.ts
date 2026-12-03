@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Page, Response } from '@playwright/test'
 import { resetClock } from '../../src/clock.ts'
 import { expect, test } from '../../src/fixtures.ts'
 import { appUrl } from '../../src/stack.ts'
@@ -7,8 +7,45 @@ import { abandonCreatedSessions, consoleTab } from '../../src/ui/queue.ts'
 import { rolePage, signInPlayer } from '../../src/ui/sign-in.ts'
 
 test.use({ actionTimeout: 15_000 })
+
+/**
+ * Evidence only (an unexplained one-off "My night" never showed, 2026-12-03): the Player page's
+ * /api responses, attached when the journey fails. Path without the query, status, and for an error
+ * only the envelope's code and message; never headers, cookies or any other body.
+ */
+const playerApi: string[] = []
+function recordPlayerApi(page: Page) {
+  const start = Date.now()
+  page.on('response', async (response: Response) => {
+    const url = new URL(response.url())
+    if (!url.pathname.startsWith('/api/')) return
+    let error = ''
+    if (response.status() >= 400) {
+      const body = await response.json().catch(() => null)
+      const { code, message } = body?.error ?? {}
+      error = ` ${String(code ?? '')} ${String(message ?? '')}`.trimEnd()
+    }
+    const line = `+${Date.now() - start}ms ${response.request().method()} ${url.host}${url.pathname} -> ${response.status()}${error}`
+    playerApi.push(line)
+  })
+  page.on('requestfailed', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname.startsWith('/api/'))
+      playerApi.push(
+        `+${Date.now() - start}ms ${request.method()} ${url.host}${url.pathname} failed ${request.failure()?.errorText ?? ''}`,
+      )
+  })
+}
+
 // Clean up on the journey's own virtual time first (court actions follow the server clock).
 test.afterEach(async () => {
+  const testInfo = test.info()
+  if (testInfo.status !== testInfo.expectedStatus && playerApi.length)
+    await testInfo.attach('player-api-responses', {
+      body: playerApi.join('\n'),
+      contentType: 'text/plain',
+    })
+  playerApi.length = 0
   await abandonCreatedSessions()
   await resetClock()
 })
@@ -47,6 +84,7 @@ test('UI-17 Request a match: added to the queue, then a second one declined', as
 }) => {
   test.setTimeout(300_000)
   const player = await rolePage(browser)
+  recordPlayerApi(player)
   await signInPlayer(player, 1)
   // Everyone present, the requester included (the Queue Master marks presence; see UI-17 I'm here).
   const { qm, link, roster } = await liveSession(browser, {
@@ -79,7 +117,7 @@ test('UI-17 Request a match: added to the queue, then a second one declined', as
   // The Requests sheet is modal (it hides the console tabs) and stays open after Add to queue.
   await requests.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(requests).toBeHidden()
-  await expect(consoleTab(qm, 'Queue')).toHaveAccessibleName(/^Queue 1 waiting/)
+  await expect(consoleTab(qm, 'Main Queue')).toHaveAccessibleName(/^Main Queue 1 waiting/)
 
   await player.reload()
   await expect(myNight(player).getByText(/^In queue #1 · /)).toBeVisible({ timeout: 30_000 })

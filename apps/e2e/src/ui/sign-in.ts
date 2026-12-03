@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page } from '@playwright/test'
-import { readAccounts } from '../accounts.ts'
+import { clubAccount, readAccounts } from '../accounts.ts'
 import { type AppName, appUrl } from '../stack.ts'
 
 /**
@@ -38,10 +38,10 @@ export async function signInAdmin(page: Page) {
   await fill(page, 'admin', 'Email', admin.email, admin.password)
 }
 
-/** Queue: the seeded club account (the Queue Master) signs in with the club username. */
-export async function signInQueueMaster(page: Page) {
-  const { club } = readAccounts()
-  await fill(page, 'queue', 'Username', club.username, club.password)
+/** Queue: a seeded club account (the Queue Master; 0 is the first club) signs in with the club username. */
+export async function signInQueueMaster(page: Page, club = 0) {
+  const { username, password } = clubAccount(club)
+  await fill(page, 'queue', 'Username', username, password)
 }
 
 /** Player Information: seeded player `n` signs in with their email. */

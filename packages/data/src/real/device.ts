@@ -1,3 +1,4 @@
+import type { MockSession } from '../auth/auth.types'
 import { getConnectivity } from '../connectivity/connectivity'
 import {
   AUTH_SESSION_PATH,
@@ -16,12 +17,14 @@ import {
   isDownloading,
   markDownloading,
   noteDownloadError,
+  rememberGetBody,
   removeDownload,
   resolveAccountId,
   saveDownload,
   setCurrentAccountId,
 } from '../device/deviceIndex'
 import { MockError } from '../mock/errors'
+import { reloadOutbox, resetOutbox } from '../outbox/state'
 import { msOf, RealRequestError, realRequest } from './client'
 
 /**
@@ -112,6 +115,28 @@ export async function removeDeviceDownload(sessionId: string) {
   await removeDownload(accountId, sessionId)
 }
 
+/**
+ * After a real sign-in succeeded: this tab knows the account without waiting for a GET
+ * /api/auth/session, the kept session body follows the same rule that GET applies, and the outbox is
+ * read for this account. A failure to read the outbox never fails the sign-in.
+ */
+export async function noteSignedIn(session: MockSession | null) {
+  setCurrentAccountId(session?.account?.id ?? null)
+  rememberGetBody(AUTH_SESSION_PATH, session)
+  try {
+    resetOutbox()
+    await reloadOutbox()
+  } catch (error) {
+    console.warn('[rotra] outbox not loaded at sign-in', error)
+  }
+}
+
+/** After a real sign-out that keeps no device copy (Player): the tab forgets the account. */
+export function noteSignedOut() {
+  setCurrentAccountId(null)
+  resetOutbox()
+}
+
 /** After a real sign-out succeeded: the account's copy leaves the device. */
 export async function clearDeviceCopyOnSignOut() {
   const accountId = await resolveAccountId()
@@ -120,6 +145,6 @@ export async function clearDeviceCopyOnSignOut() {
   } catch (error) {
     console.warn('[rotra] device copy not cleared on sign-out', error)
   } finally {
-    setCurrentAccountId(null)
+    noteSignedOut()
   }
 }

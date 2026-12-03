@@ -40,6 +40,7 @@ import {
 } from '../match/match.rules'
 import type { Match, MatchLineup } from '../match/match.types'
 import { matchCategory, matchLabel } from '../match/matchCategory.rules'
+import { restedForTurn } from '../match/matchMaking.rules'
 import {
   formFromHistory,
   formRating,
@@ -143,6 +144,9 @@ export const RULE_RUNNERS: Record<string, Runner> = {
     (i, now) => waitMinutes(i.player, i.matches, i.startedAt, now),
   ),
   'match/queuedCount': rule<{ id: string; matches: Match[] }>((i) => queuedCount(i.id, i.matches)),
+  'match/restedForTurn': rule<Parameters<typeof restedForTurn>[0]>((i, now) =>
+    restedForTurn(i, now as number),
+  ),
   'match/computeStandings': rule<{ roster: SessionPlayer[]; matches: Match[] }>((i) =>
     computeStandings(i.roster, i.matches),
   ),
@@ -241,6 +245,7 @@ export const CLOCK_RULES: ReadonlySet<string> = new Set([
   'match/canMoveCourt',
   'match/canMovePlaying',
   'match/swapTarget',
+  'match/restedForTurn',
   'courtfill/autoFillPlacements',
   'courtfill/nextEligibleForCourt',
   'courtfill/nextMatchCandidates',

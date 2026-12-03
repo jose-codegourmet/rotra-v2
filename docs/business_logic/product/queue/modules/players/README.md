@@ -171,6 +171,24 @@ Owner request, November 7, 2026 (#474).
   are not covered by this rule.
 
 
+### One session at a time across clubs
+
+*Owner decision, November 29, 2026 ([D-2026-11-29-01](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-01)). Not built.*
+
+A player can be in only one session at a time, across all clubs. When a player wants to join sessions that overlap, the first one is accepted and the rest are declined. "First" is the first one the player requested, not the first one a Queue Master accepted. The refusal belongs at joining, not only at the match.
+
+- **Overlap** means planned start and end times that overlap, as in the club's own time clash rule.
+- **The earliest request holds the player's place**, even before it is accepted. A later request to an overlapping session is declined when the player sends it, and the other club never sees it. If the first request is declined or cancelled, the player can request another session.
+- **Only unfinished sessions hold a player.** After Session done or a cancelled session, the player is free.
+- **Planned times only at joining.** A session that runs past its planned end does not block the next one; the match-step guard covers the overrun.
+- **A waitlist place holds the player** the same way a join request does.
+- **Add player** warns the Queue Master that the player is in another club's overlapping session, with **Add anyway**.
+- **Covered:** registered players, and unclaimed players who share one RTR ID across clubs. Guests are not covered.
+- **Words at joining:** "You already asked to join [club]'s session at this time. Cancel that request to join this one." **At the match step:** "[Player] is playing at another club right now."
+- **Players already on two overlapping rosters** when the rule ships are left as they are.
+
+*Code today:* nothing at joining looks at another club's session. The only guard is at the match: while one club has the player On court or Playing, another club's Add to Main Queue with that player is refused, and works again after Match done.
+
 ## Roster changes
 
 - **During preparation**, players added are not yet present. The operator can remove a roster player, and the calculated minimum updates.

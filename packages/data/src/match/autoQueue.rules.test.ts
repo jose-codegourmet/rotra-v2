@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createConsoleFixtures } from '../fixtures/consoleSessions'
+import type { QueueSession } from '../queue-session/queueSession.types'
 import { generateAutoQueueMatches } from './autoQueue.rules'
+import savedStates from './autoQueue.savedStates.json'
+import type { AutoQueueMode } from './autoQueue.types'
 import { allPlayers } from './match.rules'
+import type { MatchLineup } from './match.types'
 
 const now = 1800000000000
 function scenario() {
@@ -216,5 +220,126 @@ describe('Catch Up', () => {
         'Enter a whole number of games, 1 or more.',
       )
     }
+  })
+})
+
+// Saved states rebuilt from regression session logs (the unit-2 replay): the state just before one
+// Generate matches call. D-2026-12-03-01: an exhausted player below fair share (minimum × time
+// Present ÷ session length, not floored) ranks as rested; at or above it, after rested players.
+// Go has no turn order, so these first-draft checks run against the TypeScript generator only; the
+// rested-for-turn test itself is a shared rule (`match/restedForTurn` cases, both languages).
+describe('Whose turn on saved regression states (D-2026-12-03-01)', () => {
+  type Saved = (typeof savedStates)[keyof typeof savedStates]
+  const run = (s: Saved) => {
+    const session = {
+      id: 's',
+      allowSingles: false,
+      allowDoubles: true,
+      sessionMode: 'casual',
+      minimumGames: s.minimumGames,
+      startedAt: 0,
+      scheduledStartAt: 0,
+      scheduledEndAt: s.sessionMinutes * 60_000,
+      scoring: null,
+    } as unknown as QueueSession
+    const ctx = {
+      roster: s.roster,
+      matches: s.matches,
+      courts: [],
+      now: s.now,
+    } as unknown as Parameters<typeof generateAutoQueueMatches>[0]['ctx']
+    const out = generateAutoQueueMatches({
+      session,
+      ctx,
+      mode: s.mode as AutoQueueMode,
+      limit: 2,
+      now: s.now,
+      rng: () => 0.5,
+    })
+    expect(out.error).toBeNull()
+    return out.matches.map((d) => allPlayers(d).sort().join(','))
+  }
+  it('B t=111 (Small): P12, exhausted only by the uncredited sub-in, is below 3.7 and goes in the first draft', () => {
+    expect(run(savedStates['B t=111'])).toEqual(['P06,P10,P11,P12', 'P03,P04,P07,P09'])
+  })
+  it('A t=87 (REG-09 random mix #2): P07 and P08 are exhausted at 4 games ≥ 3.87; the logged draft stands', () => {
+    expect(run(savedStates['A t=87'])[0]).toBe('P01,P04,P05,P16')
+  })
+  it('A t=34 (REG-09 random mix #2): exhausted players at 2 games ≥ 1.51; the logged draft stands', () => {
+    expect(run(savedStates['A t=34'])[0]).toBe('P05,P06,P17,P18')
+  })
+})
+
+// Plan Ahead's pool has players still on a court. Their game in progress counts toward games in a
+// row, so it counts as a game in the fair-share test too (D-2026-12-03-01): casual, 120 min, minimum
+// 4, minute 60. Zoe, Amy, Ben and Dan played 30–45 and are Playing since 46 (2 in a row, 1 counted
+// + 1 in progress = 2, at their share of 4 × 60 ÷ 120 = 2): exhausted. R1–R4 played twice early and
+// rested since: they go first, though their load (2) is above the players on court (1).
+describe('Whose turn in Plan Ahead: a game in progress counts toward fair share', () => {
+  it('ranks an exhausted player in their second game in a row after rested players', () => {
+    const M = 60_000
+    const done = (no: number, ids: string[], from: number, to: number) => ({
+      id: `m${no}`,
+      sessionId: 's',
+      matchNo: no,
+      state: 'completed',
+      format: 'doubles',
+      queuePosition: no,
+      origin: 'auto',
+      manualProtected: false,
+      teamA: ids.slice(0, 2),
+      teamB: ids.slice(2),
+      courtIds: ['c1'],
+      placedAt: from * M,
+      startedAt: from * M,
+      endedAt: to * M,
+      substitutions: [],
+      decision: {
+        kind: 'completed',
+        winningTeam: 'A',
+        teamAScore: null,
+        teamBScore: null,
+        confirmedAt: to * M,
+      },
+    })
+    const court = ['Zoe', 'Amy', 'Ben', 'Dan'],
+      rested = ['R1', 'R2', 'R3', 'R4']
+    const matches = [
+      done(1, rested, 0, 14),
+      done(2, rested, 15, 29),
+      done(3, court, 30, 45),
+      { ...done(4, court, 46, 0), state: 'active', endedAt: null, decision: null },
+    ]
+    const roster = [...court, ...rested].map((id, i) => ({
+      id,
+      sessionId: 's',
+      present: true,
+      presentChangedAt: null,
+      level: 'intermediate_mid',
+      confirmedAt: i,
+    }))
+    const session = {
+      id: 's',
+      allowSingles: false,
+      allowDoubles: true,
+      sessionMode: 'casual',
+      minimumGames: 4,
+      startedAt: 0,
+      scheduledStartAt: 0,
+      scheduledEndAt: 120 * M,
+      scoring: '21',
+    } as unknown as QueueSession
+    const out = generateAutoQueueMatches({
+      session,
+      ctx: { roster, matches, courts: [], now: 60 * M } as unknown as Parameters<
+        typeof generateAutoQueueMatches
+      >[0]['ctx'],
+      mode: 'ahead',
+      limit: 1,
+      now: 60 * M,
+      rng: () => 0.5,
+    })
+    expect(out.error).toBeNull()
+    expect(allPlayers(out.matches[0] as MatchLineup).sort()).toEqual(rested)
   })
 })

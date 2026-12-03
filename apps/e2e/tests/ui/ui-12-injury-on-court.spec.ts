@@ -6,6 +6,7 @@ import {
   consoleTab,
   court,
   generateAndAddAll,
+  openMatchOn,
   playersOn,
   setPresent,
   turnOnAutoQueue,
@@ -35,9 +36,10 @@ test('UI-12 injury On court: Start match waits for a replacement', async ({ brow
   await advance(3 * MINUTE, [qm])
   await generateAndAddAll(qm, 2)
 
-  await consoleTab(qm, 'Session').click()
+  await consoleTab(qm, 'Courts').click()
   const card = court(qm, 'Court 1')
-  await expect(card.getByText('Getting ready', { exact: true }).first()).toBeVisible()
+  // The On court (Getting ready) card's status chip reads Waiting (mockup change 2026-11-26-queue-court-match-line).
+  await expect(card.getByText('Waiting', { exact: true }).first()).toBeVisible()
   const start = card.getByRole('button', { name: 'Start match', exact: true })
   await expect(start).toBeEnabled()
 
@@ -51,7 +53,7 @@ test('UI-12 injury On court: Start match waits for a replacement', async ({ brow
 
   // The injury: Present off. Start match is disabled and the reason is on the card.
   await setPresent(qm, [hurt.fullName], false)
-  await consoleTab(qm, 'Session').click()
+  await consoleTab(qm, 'Courts').click()
   await expect(start).toBeDisabled()
   const reason = await start.getAttribute('title')
   expect(reason ?? '').toContain(hurt.fullName.split(' ')[0] as string)
@@ -59,7 +61,7 @@ test('UI-12 injury On court: Start match waits for a replacement', async ({ brow
 
   // Open match › Replace player › the hurt player (first in the lineup) out, the only free player
   // in.
-  await card.getByRole('button', { name: 'Open match', exact: true }).click()
+  await openMatchOn(card).click()
   const sheet = qm.getByRole('dialog', { name: /^Match \d+ · Court 1 · Getting ready$/ })
   await expect(sheet.getByRole('button', { name: 'Start match', exact: true })).toBeDisabled()
   await sheet.getByRole('button', { name: 'Replace player', exact: true }).click()
@@ -69,7 +71,7 @@ test('UI-12 injury On court: Start match waits for a replacement', async ({ brow
     .getByRole('button', { name: new RegExp(`^${hurt.fullName}, `) })
     .click()
   const replacements = replace
-    .getByRole('region', { name: 'Suggested' })
+    .getByRole('region', { name: 'Suggestion' })
     .getByRole('button')
     .filter({ hasNotText: 'Other' })
   await expect(replacements).toHaveCount(1)

@@ -1120,16 +1120,18 @@ func (q *Queries) ReleaseStaleProjectionJobs(ctx context.Context, arg ReleaseSta
 }
 
 const releaseUnstartedCourtUsage = `-- name: ReleaseUnstartedCourtUsage :exec
-UPDATE match_court_usage SET released_at = $1 WHERE match_id = ANY($2::uuid[]) AND released_at IS NULL
+UPDATE match_court_usage SET released_at = $1, release_operation_id = $2 WHERE match_id = ANY($3::uuid[]) AND released_at IS NULL
 `
 
 type ReleaseUnstartedCourtUsageParams struct {
-	Now      pgtype.Timestamptz
-	MatchIds []pgtype.UUID
+	Now                pgtype.Timestamptz
+	ReleaseOperationID pgtype.UUID
+	MatchIds           []pgtype.UUID
 }
 
+// Closed by the Session done command, or by a server id for Back to preparation: a release always names its operation (match_court_usage_release_check).
 func (q *Queries) ReleaseUnstartedCourtUsage(ctx context.Context, arg ReleaseUnstartedCourtUsageParams) error {
-	_, err := q.db.Exec(ctx, releaseUnstartedCourtUsage, arg.Now, arg.MatchIds)
+	_, err := q.db.Exec(ctx, releaseUnstartedCourtUsage, arg.Now, arg.ReleaseOperationID, arg.MatchIds)
 	return err
 }
 

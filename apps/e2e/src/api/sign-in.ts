@@ -1,4 +1,4 @@
-import { readAccounts } from '../accounts.ts'
+import { clubAccount, readAccounts } from '../accounts.ts'
 import type { AppName } from '../stack.ts'
 import { type AppClient, anonymous } from './client.ts'
 
@@ -15,10 +15,13 @@ export function asAdmin(): Promise<AppClient> {
   return signIn('admin', admin.email, admin.password)
 }
 
-/** The seeded club account (Queue Master) on Queue (9100); signs in with the club username. */
-export function asQueueMaster(): Promise<AppClient> {
-  const { club } = readAccounts()
-  return signIn('queue', club.username, club.password)
+/**
+ * A seeded club account (Queue Master) on Queue (9100); signs in with the club username. `club` 0 is
+ * the first club, 1 and up are the extra clubs.
+ */
+export function asQueueMaster(club = 0): Promise<AppClient> {
+  const { username, password } = clubAccount(club)
+  return signIn('queue', username, password)
 }
 
 /** Seeded player `n` (1-based, e2e-player-NN@rotra.test) on Player Information (9101). */

@@ -15,7 +15,9 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   Supabase variable. A route that exists only in TypeScript answers 404 from Go and shows up as a finding.
 - Accounts: the seed writes the first admin's sign-in row (`auth_identities`, argon2id from Node's
   `crypto.argon2Sync`, Go's default parameters) and its `admin_accounts` row as SQL. The club and the
-  players are created through the product's own routes, which write their sign-in rows in Go.
+  players are created through the product's own routes, which write their sign-in rows in Go. The seed
+  makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
+  rest of a roster).
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
   `go build -tags e2e` (done by `prepare`), only with `ROTRA_E2E_CLOCK=1`, only when `DATABASE_URL` is the
@@ -30,16 +32,27 @@ gets their fair share of games when real-life disruptions happen. Decisions:
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
-- Skipped: the four `ui` tests (UI-01, UI-08, UI-12, UI-17) create a Session in the browser, and the
-  trusted-hosts routes the session form loads are not in Go yet ([BL-22](../conductor/tracks.md#backlog)).
-  The `sim` scenarios use the API and are not affected. Known defects are marked with `knownDefect` and
-  pass only while their exact failure happens (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+- The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
+  browser's session form, and all four pass outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
+  (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+- The Go API gets `ROTRA_PLAYER_ORIGINS` set to the Player app's origin: the public session page lives on
+  the Player app (D-2026-11-28-01), and without it the page's POSTs (Request a match, I'm here, join)
+  answer 403.
 - Not part of `make check`. Run it on demand. Offline mode is not covered.
 
 ## Pass rules
 
-- Every player reaches floor(minimum × minutes Present ÷ session minutes) counted games.
-- Players Present for the whole session differ by at most 2 games.
+- Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
+  games ([D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01)). Uncounted minutes are the
+  minutes the player spent in matches that counted for nobody for them: an invalid match, or a match
+  they were in under a substitution that gave them no credit (from its start or their substitution in,
+  to its end or their substitution out). The failure line shows them as `uncountedMinutes=Nm`, and the
+  player table has an `uncountedMin` column.
+- Players Present for the whole session differ by at most 2 **matches played**
+  ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)): every decided match they took part
+  in, including those that gave them no game (invalid, or a substitution not credited to them). The
+  failure line says "counting matches played (uncounted included)", and the player table has a
+  `played` column. The floor above stays on counted games.
 - The below-minimum list in the Session done review matches the expected list.
 
 ## Commands
@@ -110,6 +123,43 @@ long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
 | Big | 40 | 6 | 4 h | doubles + singles |
 | Not full | 18 | 4 | 3 h | doubles |
 
+## Several clubs at once
+
+A club runs one session at a time, so "several sessions live" means several clubs. `simulateTogether`
+(`src/sim/together.ts`) gives each config its own seeded club and runs them inside one test, still on
+one Playwright worker:
+
+- Every server has one clock, so the sessions share it. All start at the same planned minute, every
+  live session takes its Queue Master step at the same time, and the clock then moves to the earliest
+  minute any of them needs.
+- A session that reaches its end gets Session done there, while the others keep playing (the Small
+  session ends one hour before the other two).
+- Each session is held to the pass rules above.
+- The clubs must stay apart. After Start session and after each Session done, every Queue Master tries
+  to read the session, roster and queue of every other club and to set its court fill mode, and each
+  call must answer 403 or 404. No other club's session may be in the session list.
+- Session done in one club leaves the other sessions Active, and the finished session keeps no rows in
+  `active_player_holds`.
+
+No watch mode for these scenarios: `E2E_WATCH` is ignored. A trial with one Queue Master browser per
+club (three at once) sent about 470,000 `GET /api/sync` calls, the Go API answered 500 and then the
+proxy 503, and the run never got past the roster. Not investigated yet: it may be the app's sync
+retry, or the browsers' installed clock.
+
+**One player, two clubs (REG-38).** The rule is [D-2026-11-29-01](mvp/decisions/2026-11-29.md#d-2026-11-29-01):
+a player is in one session at a time, the first is accepted and overlapping ones are declined, at
+joining. It is not built, so REG-38 holds the app to what it does today:
+
+- Both clubs may save the same registered player, put them on the roster of sessions that overlap,
+  and start those sessions. Nothing is refused there.
+- While the first club has the player On court or Playing, the second club's Add to Main Queue with
+  that player answers 409 and adds nothing. The first club's match is untouched.
+- After the first club's Match done, the second club can put the player On court.
+
+When the rule is built, the second roster add will be refused and REG-38's setup must change with it.
+The 409 says "This changed since you loaded it. Refresh and try again.", which does not tell the
+Queue Master that the player is in a match at another club; the words are an open point of the decision.
+
 ## Strategies
 
 Fewest Games is the default. Random mixes rotate Available Players, Longest Wait and Plan Ahead.
@@ -147,20 +197,30 @@ Simulation (`tests/sim`):
 - **REG-28** closing a busy court is refused (On court and Playing).
 - **REG-29** closing the last court is refused.
 - **REG-30** remove a court, then add one.
-- **REG-DEF-01** Session done with a match left On court (never started).
+- **REG-DEF-01** Session done with a match left On court (never started): it succeeds and no match stays On court.
 - **REG-31** self check-in: I'm here, I'm leaving, and the club switch off refusal.
 - **REG-32** Courts now in the signed-in Player's session access read.
 - **REG-33** a name-only guest's invite link registers onto the same club player.
 - **REG-34** I can't make it: Keep and Remove from roster.
 - **REG-35** the Session invite code is the same on every call.
+- **REG-36** three clubs live at once (Standard, Small, Not full), no disruptions.
+- **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in each session (Small: in minutes 20–90).
+- **REG-38** one player on two clubs' live rosters: the second club's match is refused until the first is done.
 
 Browser (`tests/ui`):
 
-- **UI-01** a club night from Admin to Session done to the Player history.
-- **UI-08** late player, injury and a meal break; Session done lists the shortfalls.
-- **UI-12** injury On court: Start match waits for a replacement.
-- **UI-17** Request a match: added to the queue, then a second one declined.
-- **UI-17 "I'm here"** (`test.fixme`).
+- **UI-01** a club night from Admin to Session done to the Player history. Passes.
+- **UI-08** late player, injury and a meal break; Session done lists the shortfalls. Passes.
+- **UI-12** injury On court: Start match waits for a replacement. Passes.
+- **UI-17** Request a match: added to the queue, then a second one declined. Passes.
+  When it fails it attaches `player-api-responses`: the Player page's `/api` calls (path, status, and
+  an error's code and message only), kept because one run on 2026-12-03 never showed My night and its
+  cause is not known yet.
+- **UI-17 "I'm here"** (`test.fixme`, not written).
+
+The journeys follow the live console as it is now: the tabs are Courts, Main Queue, Generate Queue,
+Players, Leaderboard, Match History and Settings; Generate matches is on Generate Queue; the court
+picture is the card's Open match button; an On court match's card chip reads Waiting.
 
 ## Known app defects (marked [known bug: …])
 
@@ -170,10 +230,11 @@ It passes (as an expected failure) only when that exact bug happens. Any other e
 one in the steps before the bug, is an ordinary red failure. When the bug no longer happens, the
 test runs on and shows a `defect-fixed` annotation: remove the wrapper and the title suffix then.
 
-- **REG-DEF-01:** Session done returns 500 when a match is On court and never started.
-  `finalization.ts` `dropUnstarted` sets `released_at` without `release_operation_id`, which breaks
-  `match_court_usage_release_check`. UI-08 hits the same bug in the browser: round 3 plans a
-  second match that never starts, and Session done's POST finalization returns 500.
+- **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
+  started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
+  `match_court_usage_release_check`. The release now names the Session done command (Go and
+  TypeScript). Back to preparation had the same fault and names a server id. REG-DEF-01 and UI-08
+  run as ordinary tests. The simulations still switch to Manual Queue at the planned end.
 - **REG-09 #3:** Longest Wait breaks ties by roster order, not games played. Seed 2189437517, Small,
   spread 3.
 - **Not a defect:** sheets that stayed on screen after closing (UI-08, UI-17) were the tests: with
@@ -184,9 +245,23 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   loaded it" (unique `active_player_holds_player_id_key`). This was the earlier UI-08 / UI-12 409:
   the UI cleanup left On court matches behind. It now sends them back before marking the session
   invalid, as the sims' `finishSession` does.
-- **UI-17 Send request** (no POST sent) did not reproduce on the built apps; UI-17 runs as an
+- **Not a defect: UI-17 Send request** stayed open with "Something went wrong" because the POST
+  answered 403 `forbidden`: the e2e stack did not set `ROTRA_PLAYER_ORIGINS` on the Go API
+  ([environment-setup.md](backend/environment-setup.md)). The stack sets it now; UI-17 runs as an
   ordinary test.
 - **UI-17 "I'm here"** (`test.fixme`): the route exists since Q24.2 (REG-31 covers it over HTTP); the browser journey is not written yet.
+
+- **Resolved (Small, low-end disruptions; REG-09 random mix #2):** a Small session (seed 1972098231)
+  left P12 at 3 games against a floor of 4, and REG-09 random mix #2 left P07 at 4 against 5. Both had
+  lost games to an invalid match and an uncredited substitution, and the Exhaustion rule had held them
+  back for players with more games. Settled by [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01):
+  below fair share beats Exhaustion, and the floor drops for uncounted minutes. REG-37's Small session
+  runs the full mix again.
+- **Settled, REG-09 random mix #2 (seed 2139104660, ordinary test):** after D-2026-12-03-01 it passed
+  the floor but failed the fairness rule on counted games, spread 4 (P01=7, P05=P06=11). P01 had lost 3
+  games: two substitutions the sim made with P01 coming in, credited to nobody (#5, #19), and the
+  invalid #23; matches played ranged 9–11. The owner decided that the fairness check counts matches
+  played ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)).
 
 ### Match-request defects
 

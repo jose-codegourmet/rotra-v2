@@ -43,6 +43,7 @@ import {
   putOnCourt,
   queuedCount,
   replacedLineup,
+  restedForTurn,
   sessionEndCourtConflict,
   sessionEndError,
   slotCapacity,
@@ -64,6 +65,7 @@ import type {
   SessionCourt,
   SessionPlayer,
   SessionSettings,
+  TurnInput,
   WinChancePlayer,
 } from '../src/types'
 
@@ -144,6 +146,7 @@ export const WRAPPER_RUNNERS: Record<string, Runner> = {
     (i, now) => waitMinutes(i.player, i.matches, i.startedAt, now),
   ),
   'match/queuedCount': rule<{ id: string; matches: Match[] }>((i) => queuedCount(i.id, i.matches)),
+  'match/restedForTurn': rule<TurnInput>((i, now) => restedForTurn(i, now)),
   'match/matchCategory': rule<Parameters<typeof matchCategory>[0]>((i) => matchCategory(i)),
   'match/matchLabel': rule<{
     lineup: Parameters<typeof matchLabel>[0]

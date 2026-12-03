@@ -87,10 +87,11 @@ async function barriers(tx: Tx, sessionId: string, now: Date) {
 /**
  * Drops every match that never started. Waiting ones leave the queue; On court ones (placed, never
  * started, so not results) first give up their court and player holds, then go back to waiting and
- * are removed the same way. Court usage is closed with no release operation. Runs inside the
- * Session done transaction, so the courts are free the moment it commits.
+ * are removed the same way. Their court usage closes with `operationId` as its release operation
+ * (the Session done command, or a server id for Back to preparation). Runs inside the caller's
+ * transaction, so the courts are free the moment it commits.
  */
-export async function dropUnstarted(tx: Tx, sessionId: string, now: Date) {
+export async function dropUnstarted(tx: Tx, sessionId: string, now: Date, operationId: string) {
   const placed = await tx.match.findMany({
     where: { sessionId, state: 'on_court', removedAt: null },
     select: { id: true },
@@ -99,7 +100,8 @@ export async function dropUnstarted(tx: Tx, sessionId: string, now: Date) {
   if (ids.length) {
     await tx.matchCourtUsage.updateMany({
       where: { matchId: { in: ids }, releasedAt: null },
-      data: { releasedAt: now },
+      // A release always names its operation (match_court_usage_release_check).
+      data: { releasedAt: now, releaseOperationId: operationId },
     })
     await tx.activeCourtHold.deleteMany({ where: { matchId: { in: ids } } })
     await tx.activePlayerHold.deleteMany({ where: { matchId: { in: ids } } })
@@ -493,7 +495,7 @@ export async function finalizeSession(
             now,
           ),
         })
-        await dropUnstarted(tx, sessionId, now)
+        await dropUnstarted(tx, sessionId, now, input.commandId)
         // Handicap · tonight is session only (D-2026-11-25-03): Session done clears it.
         await tx.sessionPlayer.updateMany({
           where: { sessionId, NOT: { handicapSpots: { isEmpty: true } } },

@@ -29,25 +29,36 @@ const notify = () => {
   for (const listener of listeners) listener()
 }
 
-/** Re-reads the account's outbox; unreadable storage keeps the last view rather than inventing one. */
+/**
+ * Re-reads the account's outbox; unreadable storage keeps the last view rather than inventing one.
+ * Subscribers are told only when the view may have changed: a notify invalidates the sync queries,
+ * which read again through `ensureOutboxLoaded`, so notifying on no change loops forever.
+ */
 export async function refreshOutbox(): Promise<StoredCommand[]> {
   const accountId = await resolveAccountId()
   if (!accountId) {
+    const changed = commands.length > 0 || loadedFor !== null
     commands = []
     loadedFor = null
-    notify()
+    if (changed) notify()
     return commands
   }
   try {
     commands = await readOutbox(accountId)
     loadedFor = accountId
   } catch (error) {
+    // The last view is kept, so nothing changed and nobody is told.
     console.warn('[rotra] outbox not read', error)
+    return commands
   }
   notify()
   return commands
 }
 
+/**
+ * Loads the outbox once per account. With no account known the cached promise is dropped, so a later
+ * read picks the account up (a GET /api/auth/session); that read stays silent, so it cannot loop.
+ */
 export function ensureOutboxLoaded() {
   if (!loading)
     loading = refreshOutbox()
@@ -56,6 +67,24 @@ export function ensureOutboxLoaded() {
         if (loadedFor === null) loading = null
       })
   return loading
+}
+
+/** The account whose outbox this view holds, or null when none is loaded. */
+export const outboxLoadedFor = () => loadedFor
+
+/** Sign-in or sign-out: the view forgets the previous account. Tells subscribers only on a change. */
+export function resetOutbox() {
+  const changed = commands.length > 0 || loadedFor !== null
+  commands = []
+  loadedFor = null
+  loading = null
+  if (changed) notify()
+}
+
+/** Forces a fresh read for the account now known (after sign-in). */
+export function reloadOutbox() {
+  loading = null
+  return ensureOutboxLoaded()
 }
 
 export const outboxCommands = () => commands

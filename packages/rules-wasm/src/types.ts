@@ -112,6 +112,25 @@ export type Placement = { matchId: string; courtIds: string[] }
 export type Standing = Record<string, unknown>
 export type EndCourts = Pick<SessionCourt, 'label' | 'startsAt' | 'openUntil' | 'removedAt'>[]
 export type SessionSettings = GoSession
+/** The input of `restedForTurn` (Go `match.TurnInput`; D-2026-12-03-01). `planned`: this batch's drafts, in order. */
+export type TurnInput = {
+  player: {
+    id: string
+    present: boolean
+    presentChangedAt: number | null
+    gamesAdjustment?: number | null
+    handicapSpots?: string[]
+  }
+  matches: Match[]
+  session: {
+    sessionMode: string
+    minimumGames: number
+    startedAt: number | null
+    scheduledStartAt: number
+    scheduledEndAt: number
+  }
+  planned?: MatchLineup[]
+}
 export type FillOptions = {
   exceptMatchId?: string
   onlyCourtIds?: string[]

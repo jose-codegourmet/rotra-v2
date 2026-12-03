@@ -277,7 +277,7 @@ func (t *txn) finalize(command pgtype.UUID) ([]signedin.Shortfall, error) {
 	if err := t.insertSummaries(facts, now); err != nil {
 		return nil, err
 	}
-	if err := t.dropUnstarted(now); err != nil {
+	if err := t.dropUnstarted(now, command); err != nil {
 		return nil, err
 	}
 	// Handicap · tonight is session only (D-2026-11-25-03): Session done clears it.
@@ -357,16 +357,16 @@ func (t *txn) barriers(now pgtype.Timestamptz) (sqlcgen.LatestEffectiveRankingPo
 }
 
 // dropUnstarted is dropUnstarted: every match that never started is dropped. Waiting ones leave the queue; On court ones (placed, never started,
-// so not results) first give up their court and player holds, then go back to waiting and are removed the same way. Court usage is closed with no
-// release operation, which the database refuses for a usage row (a CHECK): a Session done with a placed match fails and changes nothing, as the
-// TypeScript does today.
-func (t *txn) dropUnstarted(now pgtype.Timestamptz) error {
+// so not results) first give up their court and player holds, then go back to waiting and are removed the same way. Their court usage closes
+// with `operation` as its release operation (the database requires one with every release): the Session done command, or a server id for Back
+// to preparation, which has no command of its own.
+func (t *txn) dropUnstarted(now pgtype.Timestamptz, operation pgtype.UUID) error {
 	placed, err := t.q.ListUnstartedOnCourtMatchIDs(t.ctx, t.sess.ID)
 	if err != nil {
 		return err
 	}
 	if len(placed) > 0 {
-		if err := t.q.ReleaseUnstartedCourtUsage(t.ctx, sqlcgen.ReleaseUnstartedCourtUsageParams{Now: now, MatchIds: placed}); err != nil {
+		if err := t.q.ReleaseUnstartedCourtUsage(t.ctx, sqlcgen.ReleaseUnstartedCourtUsageParams{Now: now, ReleaseOperationID: operation, MatchIds: placed}); err != nil {
 			return err
 		}
 		if err := t.q.DeleteHeldCourtsOf(t.ctx, placed); err != nil {

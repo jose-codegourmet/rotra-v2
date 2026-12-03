@@ -9,6 +9,9 @@ import { TutorialGroupCard } from '@rotra/ui/tutorial-group-card'
 import { useRouter } from 'next/navigation'
 import { QueryError } from '@/app/(operator)/_components/query-error/QueryError'
 
+/** Row counts of the five group-card skeletons: same two-column grid and row height as the loaded index. */
+const GROUP_SKELETON_ROWS = [5, 4, 6, 3, 4]
+
 /**
  * Q-TUTORIALS (rotra-queue.html viewTutorials): heading, the FAQ card, then the five topic groups
  * in content order, two columns from 900 px and stacked on phones. Static content, the same in
@@ -37,16 +40,32 @@ export function TutorialsIndex() {
             className="flex flex-col gap-5"
           >
             <Skeleton className="h-16 rounded-lg" />
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[900px]:grid-cols-2">
-              <Skeleton className="h-64 rounded-lg" />
-              <Skeleton className="h-64 rounded-lg" />
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start">
+              {GROUP_SKELETON_ROWS.map((rows, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder blocks
+                <Card key={i} className="flex flex-col gap-2">
+                  <Skeleton className="h-5 w-3/5" />
+                  <Skeleton className="h-3.5 w-4/5" />
+                  <div className="mt-1.5 flex flex-col">
+                    {Array.from({ length: rows }, (_, r) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
+                      <div
+                        key={r}
+                        className="flex min-h-12 items-center border-t border-border first:border-t-0"
+                      >
+                        <Skeleton className="h-4 w-2/3" />
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              ))}
             </div>
           </div>
         ) : (
           <>
             <Card
               asChild
-              className="flex min-h-16 w-full cursor-pointer items-center gap-3 text-left text-fg hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-16 w-full cursor-pointer items-center gap-3 text-left text-fg transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent motion-reduce:transition-none"
             >
               <button type="button" onClick={() => router.push('/tutorials/faq')}>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -17,6 +17,7 @@
 | Download session to this device | Allowed. Real mode (#399): not connected until #246 and Q11 | Unavailable | Refresh from server while preserving local pending work |
 | Search club saved players | Server/current data | Downloaded subset | Reconcile local additions/links |
 | Search uncached global profile | Allowed | Unavailable; pending local entry permitted | Resolve without duplicate creation |
+| Tutorials and FAQ | Allowed | Readable through in-app navigation (static content); a step picture not yet cached shows its text fallback; a full reload needs the network (no service worker, [architecture §9](../../architecture.md)) | — |
 | Add player/assign late-entry level | Allowed | Allowed locally in downloaded session | Sync/reconcile; no mid-session reassessment |
 | Toggle presence | Allowed | Allowed locally | Flag conflicts/affected waiting lineups |
 | Manual/Suggest/Generate matches (formerly called Auto Queue) | Allowed | Supported using available downloaded inputs. Real mode (#396) is online only: nothing is sent and the error says you're offline; Generate matches drafts are kept on the device (lost on reload) and Add to Main Queue is online only | Revalidate before accepting conflicting work |

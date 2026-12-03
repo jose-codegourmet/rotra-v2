@@ -13,14 +13,14 @@ type Story = StoryObj<typeof meta>
 
 /** A published picture: it fills the frame and the border turns solid. */
 export const Loaded: Story = {}
-/** A picture that does not exist: the dashed placeholder names the file. */
-export const Placeholder: Story = { args: { slug: 'missing-tutorial', step: 1 } }
+/** A picture that does not exist: the frame keeps its box and shows the alt text with "Picture not available". */
+export const Failed: Story = { args: { slug: 'missing-tutorial', step: 1 } }
 export const LoadedLight: Story = { globals: { theme: 'light' } }
-export const PlaceholderLight: Story = { ...Placeholder, globals: { theme: 'light' } }
+export const FailedLight: Story = { ...Failed, globals: { theme: 'light' } }
 export const Phone: Story = { globals: { viewport: { value: 'phone' } } }
 export const Desktop: Story = { globals: { viewport: { value: 'desktop' } } }
-export const PlaceholderPhone: Story = { ...Placeholder, globals: { viewport: { value: 'phone' } } }
-export const PlaceholderDesktop: Story = {
-  ...Placeholder,
+export const FailedPhone: Story = { ...Failed, globals: { viewport: { value: 'phone' } } }
+export const FailedDesktop: Story = {
+  ...Failed,
   globals: { viewport: { value: 'desktop' } },
 }

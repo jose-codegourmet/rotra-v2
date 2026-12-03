@@ -32,10 +32,7 @@ export function TutorialPage({ slug }: { slug: string }) {
     <main className="px-page pt-5 pb-[120px]">
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
         {query.isError || content.isError ? (
-          <QueryError
-            query={query.isError ? query : content}
-            title="Couldn't load the tutorial."
-          />
+          <QueryError query={query.isError ? query : content} title="Couldn't load the tutorial." />
         ) : !tutorial || !content.data ? (
           <div
             role="status"
@@ -44,8 +41,27 @@ export function TutorialPage({ slug }: { slug: string }) {
             className="flex flex-col gap-5"
           >
             <Skeleton className="h-8 w-24 rounded-md" />
-            <Skeleton className="h-20 rounded-lg" />
-            <Skeleton className="h-96 rounded-lg" />
+            <div className="flex flex-col gap-1.5">
+              <Skeleton className="h-8 w-3/4" />
+              <Skeleton className="h-3.5 w-1/2" />
+              <Skeleton className="h-4 w-full" />
+            </div>
+            <div className="flex flex-col gap-4">
+              {[1, 2, 3].map((n) => (
+                <Card key={n} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-8 flex-none rounded-full" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-4/5" />
+                  </div>
+                  <Skeleton className="aspect-[3/4] w-full rounded-lg min-[900px]:aspect-[16/10]" />
+                </Card>
+              ))}
+            </div>
           </div>
         ) : (
           <>

@@ -651,7 +651,8 @@ export async function backToPreparation(
       const matchesRemoved = await tx.match.count({
         where: { sessionId, state: { in: ['waiting', 'on_court'] }, removedAt: null },
       })
-      await dropUnstarted(tx, sessionId, now)
+      // Back to preparation has no command id: a server id names the release.
+      await dropUnstarted(tx, sessionId, now, crypto.randomUUID())
       await closeSessionMatchRequests(tx, sessionId, now)
       // The session is prepared first: the level-lock trigger allows an unlock only then.
       session = await tx.queueSession.update({

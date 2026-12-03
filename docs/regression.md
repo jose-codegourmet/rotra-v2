@@ -33,8 +33,7 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
-  browser's session form. UI-08 passes as an expected failure of REG-DEF-01 (below); the others pass
-  outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
+  browser's session form, and all four pass outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
   (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
 - The Go API gets `ROTRA_PLAYER_ORIGINS` set to the Player app's origin: the public session page lives on
   the Player app (D-2026-11-28-01), and without it the page's POSTs (Request a match, I'm here, join)
@@ -198,7 +197,7 @@ Simulation (`tests/sim`):
 - **REG-28** closing a busy court is refused (On court and Playing).
 - **REG-29** closing the last court is refused.
 - **REG-30** remove a court, then add one.
-- **REG-DEF-01** Session done with a match left On court (never started).
+- **REG-DEF-01** Session done with a match left On court (never started): it succeeds and no match stays On court.
 - **REG-31** self check-in: I'm here, I'm leaving, and the club switch off refusal.
 - **REG-32** Courts now in the signed-in Player's session access read.
 - **REG-33** a name-only guest's invite link registers onto the same club player.
@@ -211,8 +210,7 @@ Simulation (`tests/sim`):
 Browser (`tests/ui`):
 
 - **UI-01** a club night from Admin to Session done to the Player history. Passes.
-- **UI-08** late player, injury and a meal break; Session done lists the shortfalls. Passes as an
-  expected failure: Session done's POST finalization still returns 500 (REG-DEF-01).
+- **UI-08** late player, injury and a meal break; Session done lists the shortfalls. Passes.
 - **UI-12** injury On court: Start match waits for a replacement. Passes.
 - **UI-17** Request a match: added to the queue, then a second one declined. Passes.
   When it fails it attaches `player-api-responses`: the Player page's `/api` calls (path, status, and
@@ -232,10 +230,11 @@ It passes (as an expected failure) only when that exact bug happens. Any other e
 one in the steps before the bug, is an ordinary red failure. When the bug no longer happens, the
 test runs on and shows a `defect-fixed` annotation: remove the wrapper and the title suffix then.
 
-- **REG-DEF-01:** Session done returns 500 when a match is On court and never started.
-  `finalization.ts` `dropUnstarted` sets `released_at` without `release_operation_id`, which breaks
-  `match_court_usage_release_check`. UI-08 hits the same bug in the browser: round 3 plans a
-  second match that never starts, and Session done's POST finalization returns 500.
+- **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
+  started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
+  `match_court_usage_release_check`. The release now names the Session done command (Go and
+  TypeScript). Back to preparation had the same fault and names a server id. REG-DEF-01 and UI-08
+  run as ordinary tests. The simulations still switch to Manual Queue at the planned end.
 - **REG-09 #3:** Longest Wait breaks ties by roster order, not games played. Seed 2189437517, Small,
   spread 3.
 - **Not a defect:** sheets that stayed on screen after closing (UI-08, UI-17) were the tests: with

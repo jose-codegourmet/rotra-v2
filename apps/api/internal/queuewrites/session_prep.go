@@ -1003,7 +1003,7 @@ func (s *server) backToPreparation(r *http.Request, club pgtype.UUID) (writes.Re
 			return nil, err
 		}
 		now := t.stamp()
-		if err := t.dropUnstarted(now); err != nil {
+		if err := t.dropUnstarted(now, randomID()); err != nil {
 			return nil, err
 		}
 		if err := t.closeSessionMatchRequests(now); err != nil {

@@ -412,7 +412,7 @@ BP = lambda sid: f'/api/sessions/{sid}/back-to-preparation'
 case('bp_signed_out', req('POST', BP(S[3]), {'expectedRevision': '12'}, who=None))
 case('bp_body_not_json', req('POST', BP(S[3]), rawBody='nope'))
 case('bp_live_session', req('POST', BP(S[3]), {'expectedRevision': '12'}))
-case('bp_with_an_on_court_match_fails_at_the_write', req('POST', BP(S[3]), {'expectedRevision': '12'}), scenario='s3_on_court_match', **CRASH)
+case('bp_with_an_on_court_match_removes_it', req('POST', BP(S[3]), {'expectedRevision': '12'}), scenario='s3_on_court_match')
 case('bp_refused_while_a_game_is_playing', req('POST', BP(S[3]), {'expectedRevision': '12'}), scenario='court3_held_by_a_match')
 case('bp_refused_after_a_game_was_played', req('POST', BP(S[3]), {'expectedRevision': '12'}), scenario='court3_hosted_a_match')
 case('bp_stale_revision', req('POST', BP(S[3]), {'expectedRevision': '11'}))

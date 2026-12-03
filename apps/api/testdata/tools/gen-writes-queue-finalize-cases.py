@@ -104,9 +104,9 @@ NIGHT_TAIL = [
     f"INSERT INTO session_match_requests (id, club_id, session_id, session_player_id, format, status, requested_at, created_at, updated_at, revision) VALUES ('a3700000-0000-4000-8000-000000000051', '{CLUB1}', '{S3}', '{GUS}', 'singles', 'open', {NOW}, {NOW}, {NOW}, 1)",
 ]
 SCEN['night'] = roster + played + match(5, 5, 'singles', 'waiting', [HAL], [JO], queue_position=1) + NIGHT_TAIL
-# A placed match holds its court with a usage row, and the database refuses to close a usage with no release operation (a CHECK), which is what the
-# TypeScript does here: Session done fails with a 500 and nothing changes. A placed match with no usage row (a state the commands never leave)
-# gets through, so the holds and the reset are pinned there.
+# A placed match holds its court with a usage row. Session done closes that usage with its own command as the release operation (the database
+# refuses a release with none, a CHECK), frees the holds, and removes the match with the waiting ones. A placed match with no usage row (a state
+# the commands never leave) is reset and removed the same way.
 SCEN['night_on_court'] = SCEN['night'] + match(6, 6, 'singles', 'on_court', [GAIL], [BEN], minute=6) + on_court_holds(6, COURT3, [GAIL, BEN])
 SCEN['night_on_court_without_usage'] = SCEN['night'] + match(6, 6, 'singles', 'on_court', [GAIL], [BEN], minute=6) + on_court_holds(6, COURT3, [GAIL, BEN])[1:]
 # A substitution: the incoming player's segment carries the credit choice, the outgoing one is cut short.
@@ -285,7 +285,7 @@ SCEN['tubes_blocked'] = SCEN['b_active'] + INV + plan((1, 3))
 SCEN['tubes_invalid_session'] = SCEN['s3_invalid'] + INV + plan((1, 3))
 SCEN['tubes_prepared_session'] = SCEN['s3_prepared'] + INV + plan((1, 3))
 SCEN['tubes_finalized_already'] = SCEN['finalized_already'] + INV + plan((1, 3))
-SCEN['tubes_on_court_fails'] = SCEN['night_on_court'] + INV + plan((1, 3))
+SCEN['tubes_on_court'] = SCEN['night_on_court'] + INV + plan((1, 3))
 
 cases = []
 
@@ -338,7 +338,7 @@ case('post_a_lapsed_clubs_live_session', fin(S8, who=LAPSED), 'played')
 case('post_a_session_with_no_matches', fin(), 'no_matches')
 case('post_a_played_session', fin(), 'played')
 case('post_a_full_night_closes_everything_that_never_started', fin(), 'night')
-case('post_a_placed_match_fails_the_commit_with_a_500', fin(), 'night_on_court', allow500=True)
+case('post_a_placed_match_is_released_and_removed', fin(), 'night_on_court')
 case('post_a_placed_match_with_no_court_usage_is_reset_and_removed', fin(), 'night_on_court_without_usage')
 case('post_a_night_with_a_substitution_credited_to_the_incoming_player', fin(), 'subs_incoming')
 case('post_a_night_with_a_substitution_credited_to_the_outgoing_player', fin(), 'subs_outgoing')
@@ -414,7 +414,7 @@ case('post_a_blocked_session_deducts_nothing', fin(), 'tubes_blocked')
 case('post_an_invalid_session_deducts_nothing', fin(), 'tubes_invalid_session')
 case('post_a_prepared_session_deducts_nothing', fin(), 'tubes_prepared_session')
 case('post_a_finalized_session_deducts_nothing_again', fin(), 'tubes_finalized_already')
-case('post_a_failed_commit_deducts_nothing', fin(), 'tubes_on_court_fails', allow500=True)
+case('post_with_a_placed_match_still_deducts', fin(), 'tubes_on_court')
 case('post_again_with_the_same_command_deducts_once', [fin(), fin()], 'tubes_one_line')
 case('post_again_with_another_command_deducts_once', [fin(), fin(cmd=CMD2)], 'tubes_several_lines')
 

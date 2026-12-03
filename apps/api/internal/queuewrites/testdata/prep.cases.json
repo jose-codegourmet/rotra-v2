@@ -17,6 +17,12 @@
   "kai_not_waiting": [
    "DELETE FROM session_waitlist WHERE id = 'a3300000-0000-4000-8000-000000000002'"
   ],
+  "una_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/una' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
+  ],
+  "eve_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"
+  ],
   "s3_full": [
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
@@ -7000,7 +7006,7 @@
    ]
   },
   {
-   "name": "bp_with_an_on_court_match_fails_at_the_write",
+   "name": "bp_with_an_on_court_match_removes_it",
    "scenario": "s3_on_court_match",
    "steps": [
     {
@@ -7009,8 +7015,7 @@
      "who": "c7000000-0000-4000-8000-000000000001",
      "body": {
       "expectedRevision": "12"
-     },
-     "allow500": true
+     }
     }
    ]
   },

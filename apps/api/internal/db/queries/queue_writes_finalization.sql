@@ -60,7 +60,8 @@ VALUES (@id, @club_id, @session_id, @session_player_id, @club_player_id, @player
 SELECT id FROM matches WHERE session_id = @session_id AND state = 'on_court' AND removed_at IS NULL ORDER BY id;
 
 -- name: ReleaseUnstartedCourtUsage :exec
-UPDATE match_court_usage SET released_at = @now WHERE match_id = ANY(@match_ids::uuid[]) AND released_at IS NULL;
+-- Closed by the Session done command, or by a server id for Back to preparation: a release always names its operation (match_court_usage_release_check).
+UPDATE match_court_usage SET released_at = @now, release_operation_id = @release_operation_id WHERE match_id = ANY(@match_ids::uuid[]) AND released_at IS NULL;
 
 -- name: DeleteHeldCourtsOf :exec
 DELETE FROM active_court_holds WHERE match_id = ANY(@match_ids::uuid[]);

@@ -47,6 +47,8 @@ type Ruleset struct {
 	WaitMinutes       func(p model.Player, matches []model.Match, startedAt *int64, now int64) int64
 	QueuedCount       func(id string, matches []model.Match) int
 	ComputeStandings  func(roster []model.Player, matches []model.Match) []match.Standing
+	// match: turn order (Generate matches); D-2026-12-03-01
+	RestedForTurn func(in match.TurnInput, now int64) bool
 	// match: names and win chance
 	MatchCategory      func(teamA, teamB []string) string
 	MatchLabel         func(format model.Format, teamA, teamB []string, genderOf func(id string) string) string
@@ -105,6 +107,7 @@ func V1() Ruleset {
 		WaitMinutes:            match.WaitMinutes,
 		QueuedCount:            match.QueuedCount,
 		ComputeStandings:       match.ComputeStandings,
+		RestedForTurn:          match.RestedForTurn,
 		MatchCategory:          match.Category,
 		MatchLabel:             match.Label,
 		WinChanceBreakdown:     winchance.SessionBreakdown,

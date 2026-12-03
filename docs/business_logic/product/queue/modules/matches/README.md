@@ -139,6 +139,7 @@ Real mode stores it the same way (November 14, 2026, #840): the outgoing player'
 - The uncredited partial player gets nothing: no game, win, loss, or minimum-game credit from that match in the live leaderboard, session standings, or awards.
 - The choice is made at substitution confirmation and **locks** when the match is done or invalid. An invalid match still gives nobody anything.
 - The match's other full participants count normally. Only full-match participants can receive long-term performance credit from that match.
+- Credit decides what the match counts for, not whether the player played: for the Exhaustion rule of Generate matches, a match the player was substituted into counts toward their games in a row with or without credit ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01); [Queueing › Match making factors](../queueing/README.md#match-making-factors)).
 
 The match record shows the choice, for example "Kiko replaced Jom · Kiko got the game (QM choice)".
 

@@ -47,11 +47,10 @@ test('REG-37 three clubs live at once, each with disruptions (low end)', async (
       id: 'REG-37b',
       scenario: 'three clubs disrupted, Small',
       shape: SHAPES.small,
-      // Only disruptions that take no game away. With the full mix this session leaves P12 a game
-      // under the floor (3 against 4, seed 1972098231) after one invalid match and one uncredited
-      // substitution. It fails the same way run alone, so it is not a several-clubs fault; see
-      // "Known app defects" in docs/regression.md.
-      plugins: [late({ fraction: [0.1, 0.1], minutes: [1, 10] }), eating({ durations: [10] })],
+      // The full mix again (D-2026-12-03-01): the Small session's P12 finding (3 against 4, seed
+      // 1972098231) came from the Exhaustion rule outranking fair share, and from a floor that
+      // ignored minutes in matches that counted for nobody.
+      plugins: disrupted([20, 90]),
     }),
     config({
       id: 'REG-37c',

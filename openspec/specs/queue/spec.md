@@ -177,3 +177,38 @@ reserves, assigns and releases.
 - GIVEN a caller who is not the Queue Master of the session
 - WHEN they call `POST /api/sessions/{id}/reserved-slots/release`
 - THEN the route refuses the request and no reserved slot is released.
+
+### Requirement: Tutorials and FAQ section (mockup and content)
+
+The Queue prototype SHALL have a Tutorials section for the Queue Master, with its content written in Markdown and its pictures published. Only the prototype and the content exist. No route exists in the real Queue app yet (Phase 2, tickets #1227 to #1230).
+
+#### Scenario: Tutorials entry and routes in the prototype
+- GIVEN the Queue prototype `apps/mockup/queue-app/rotra-queue.html`
+- WHEN the Queue Master opens the left nav or the phone Menu drawer
+- THEN Tutorials is the last item, after This device, and is highlighted on the index, on a tutorial and on the FAQ
+- AND the routes are `/queue/tutorials`, `/queue/tutorials/<slug>` and `/queue/tutorials/faq`, and an unknown slug shows the not-found state.
+
+#### Scenario: Index lists five groups and 20 tutorials
+- GIVEN the Tutorials index (Q-TUTORIALS)
+- WHEN it renders
+- THEN it shows an FAQ card ("7 questions") and five group cards: Players and your club, Sessions, Queues and matches, Skill, balance and standings, Money and inventory
+- AND each of the 20 tutorials is a row with its title, "N steps" and an FAQ chip when the topic has an FAQ entry.
+
+#### Scenario: A tutorial page shows step cards with two pictures
+- GIVEN a tutorial page (Q-TUTORIAL), for example `/queue/tutorials/add-saved-players`
+- WHEN it renders
+- THEN each step is a numbered card with Tap, Happens and Check lines and one picture
+- AND the picture is 3:4 under 900 px (`<nn>-375.webp`) and 16:10 from 900 px (`<nn>-1280.webp`), from `apps/queue/public/tutorials/<slug>/`, with a dashed placeholder naming the file if the picture is missing
+- AND the page ends with a Next tutorial card and Back to Tutorials.
+
+#### Scenario: FAQ entries link to tutorials
+- GIVEN the FAQ page (Q-FAQ) with 7 entries in four groups
+- WHEN the Queue Master reads an entry
+- THEN the question, the answer and a "See: TUTORIAL" link to the tutorial that shows it are given
+- AND a group without an entry (Money and inventory) is not shown.
+
+#### Scenario: Markdown is the source of the content
+- GIVEN the tutorial files under `docs/tutorials/queue/` (20 tutorials, 111 steps, 7 FAQ entries)
+- WHEN `node apps/e2e/src/scripts/tutorials-sync.ts` runs
+- THEN the prototype's tutorials block is regenerated from the Markdown
+- AND `apps/e2e/src/scripts/tutorials-capture.ts` regenerates the raw step captures (375 and 1280, dark) from the mock-mode Queue app, which are then passed through Higgsfield and saved as WebP.

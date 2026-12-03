@@ -9,7 +9,7 @@ export type StepImageFrameProps = {
   /** The step number, from 1 */
   step: number
   alt: string
-  /** Called when the picture fails to load; the dashed placeholder stays (failed state: #1230) */
+  /** Called when the picture fails to load, after the frame switches to its failed state */
   onError?: () => void
   className?: string
 }
@@ -18,9 +18,12 @@ export type StepImageFrameProps = {
  * The picture box of one tutorial step. It always reserves its aspect ratio (3:4 under 900 px, 16:10
  * from 900 px), so a picture that loads later never moves the page. Until the picture loads, or when
  * it is missing, the frame is a dashed placeholder naming the file; once loaded the border is solid.
+ * When the picture fails to load (missing file, or not cached while offline) the frame keeps its box
+ * and dashed border, hides the picture and shows the alt text with "Picture not available".
  */
 export function StepImageFrame({ slug, step, alt, onError, className }: StepImageFrameProps) {
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
   const nn = String(step).padStart(2, '0')
   const base = `/tutorials/${slug}/${nn}`
   const src375 = `${base}-375.webp`
@@ -34,7 +37,12 @@ export function StepImageFrame({ slug, step, alt, onError, className }: StepImag
         className,
       )}
     >
-      {loaded ? null : (
+      {failed ? (
+        <div className="flex flex-col items-center gap-1 p-3 text-center">
+          <span className="text-sm text-fg2">{alt}</span>
+          <span className="text-xs text-fg2">Picture not available</span>
+        </div>
+      ) : loaded ? null : (
         <>
           <span
             aria-hidden
@@ -64,10 +72,12 @@ export function StepImageFrame({ slug, step, alt, onError, className }: StepImag
           onLoad={() => setLoaded(true)}
           onError={() => {
             setLoaded(false)
+            setFailed(true)
             onError?.()
           }}
           className={cn(
-            'absolute inset-0 size-full object-cover',
+            'absolute inset-0 size-full object-cover transition-opacity duration-200 motion-reduce:transition-none',
+            failed && 'hidden',
             loaded ? 'opacity-100' : 'opacity-0',
           )}
         />

@@ -24,7 +24,7 @@ Left nav item **Tutorials** (book icon), last, after This device; on phones the 
 - **FAQ card** at the top, a button: "FAQ", "7 questions" (the count follows the entries) and a chevron. Opens `Q-FAQ`.
 - **Five group cards**, one per group in content order: the group title (h2), its description (muted), then one row per tutorial. Each row is a button that opens that tutorial: the title on the left; a small **FAQ** chip when the topic has an FAQ entry; on the right, muted, the step count "N steps" ("1 step"). A tutorial with no steps yet reads **Steps coming**; a `stub` tutorial reads **Coming soon** and the row is disabled.
 - **Layout:** at 1280 px the group cards sit in a two-column grid (the page is at most about 1100 px wide); at 375 px they stack. Rows are at least 48 px tall.
-- **Offline:** everything here is static content in the app, so the index, every tutorial and the FAQ read the same offline. The step pictures ship with the app; nothing is fetched.
+- **Offline:** everything here is static content in the app, so the index, every tutorial and the FAQ read the same offline. The step pictures ship with the app; nothing is fetched. Navigating between the index, a tutorial and the FAQ works offline after one online visit (no network needed for the content); a step picture that is not in the browser cache shows its text fallback (the step title and "Picture not available"). There is no service worker ([architecture §9](../../../../architecture.md)), so a full page reload offline is not possible: the page shell itself still needs the network to load.
 - **License expired:** the global gate (`Q-ACCESS`), as on every operator screen.
 
 ## Q-TUTORIAL — One tutorial

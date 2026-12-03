@@ -36,8 +36,21 @@ export function TutorialsFaq() {
           <QueryError query={query} title="Couldn't load the FAQ." />
         ) : !content ? (
           <div role="status" aria-busy aria-label="Loading the FAQ" className="flex flex-col gap-5">
-            <Skeleton className="h-48 rounded-lg" />
-            <Skeleton className="h-48 rounded-lg" />
+            {[1, 2].map((n) => (
+              <Card key={n} className="flex flex-col gap-3">
+                <Skeleton className="h-5 w-2/5" />
+                {[1, 2, 3].map((m) => (
+                  <div
+                    key={m}
+                    className="flex flex-col gap-1.5 border-t border-border pt-3 first:border-t-0 first:pt-0"
+                  >
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-8 w-40" />
+                  </div>
+                ))}
+              </Card>
+            ))}
           </div>
         ) : (
           content.groups

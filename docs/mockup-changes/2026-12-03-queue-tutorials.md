@@ -1,6 +1,6 @@
 # Queue Tutorials section: a Tutorials nav entry, an index of five groups, one tutorial page with steps and pictures, and an FAQ
 
-Status: IN PROGRESS — #1224, #1225, #1226
+Status: IN MOCK APP — #1224, #1225, #1226, #1227, #1228, #1229, #1230
 Date: 2026-12-03
 App: queue
 Mockup: apps/mockup/queue-app/rotra-queue.html › left nav and phone Menu drawer (Tutorials), Q-TUTORIALS index, Q-TUTORIAL page, Q-FAQ page

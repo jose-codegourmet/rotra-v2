@@ -1,6 +1,6 @@
 # Tutorials and FAQ
 
-**Last verified:** 2026-12-03 against the mockup (#1220, #1224; [log](../../../../mockup-changes/2026-12-03-queue-tutorials.md); mockup only, not in the mock app yet).
+**Last verified:** 2026-12-03 against the mockup (#1220, #1224; [log](../../../../mockup-changes/2026-12-03-queue-tutorials.md); in the Queue app, mock and real mode, since #1229).
 
 **Surfaces:** `Q-TUTORIALS` (index), `Q-TUTORIAL` (one tutorial), `Q-FAQ`.
 

@@ -6,9 +6,11 @@
  *   node .claude/skills/rotra-ticket/screenshot.mjs \
  *     --url http://localhost:9100/sessions/abc --out screenshots/tickets/Q31 --name q31.2-roster \
  *     [--viewports 375,1280] [--themes dark,light] [--wait "text=Roster"] [--click "button:has-text('Requests')"]... \
- *     [--full] [--quality 60] [--delay 400] [--cookie name=value]...
+ *     [--full] [--quality 60] [--delay 400] [--cookie name=value]... [--theme-key rotra-queue-theme]
  *
  * --cookie sets a cookie on the page's origin before load (mock sign-in: rotra-mock-club=<urlencoded JSON>).
+ * --theme-key writes the theme into that localStorage key before load, which is how the real apps
+ * remember light/dark (queue: rotra-queue-theme); without it an app page shoots dark in both themes.
  *
  * Output: <out>/<name>-<viewport>-<theme>.jpg (matches the screenshots/tickets/<key>/ convention).
  * Theme is set through <html data-theme> (dark is the default) before load, so the app's ThemeProvider
@@ -56,13 +58,23 @@ try {
         colorScheme: theme === 'light' ? 'light' : 'dark',
         reducedMotion: 'reduce',
       })
-      await context.addInitScript((t) => {
-        const apply = () => document.documentElement.setAttribute('data-theme', t)
-        apply()
-        new MutationObserver(() => {
-          if (document.documentElement.getAttribute('data-theme') !== t) apply()
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-      }, theme)
+      await context.addInitScript(
+        ({ t, key }) => {
+          // The apps remember the choice in localStorage (--theme-key, e.g. rotra-queue-theme) and
+          // their theme script applies it before first paint; the attribute covers the prototypes.
+          if (key) {
+            try {
+              localStorage.setItem(key, t)
+            } catch {}
+          }
+          const apply = () => document.documentElement.setAttribute('data-theme', t)
+          apply()
+          new MutationObserver(() => {
+            if (document.documentElement.getAttribute('data-theme') !== t) apply()
+          }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+        },
+        { t: theme, key: opt['theme-key'] ?? '' },
+      )
       if (opt.cookie.length)
         await context.addCookies(opt.cookie.map((c) => {
           const eq = c.indexOf('=')

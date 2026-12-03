@@ -14,7 +14,7 @@ Your club owns the details of its guests and unclaimed players, and they prefill
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name=/Unclaimed/] >> nth=0`
+Capture: highlight=`role=button[name=/Unclaimed. Open profile/] >> nth=0`
 
 - **Tap:** Tap a guest's or an unclaimed player's card.
 - **Happens:** The profile dialog opens with their picture, name, identity chip and level badge.
@@ -24,7 +24,7 @@ Capture: highlight=`role=button[name=/Unclaimed/] >> nth=0`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name="Edit details"]`
+Capture: setup=`role=button[name=/Unclaimed. Open profile/] >> nth=0`; highlight=`role=button[name="Edit details"]`
 
 - **Tap:** Tap **Edit details**.
 - **Happens:** The sheet opens with **Profile picture**, Full or display name, Nickname, **Level for this club**, Email and **Gender (optional)**; an unclaimed player also has Phone, Playing style, Experience and Links.
@@ -54,7 +54,7 @@ Capture: highlight=`role=button[name="Save details"]`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; setup=`role=option[name="Registered"]`; setup=`role=button[name=/Registered/] >> nth=0`; highlight=`role=button[name="Club nickname"]`
+Capture: setup=`role=button[name="Cancel"]`; setup=`role=button[name="Close"]`; setup=`role=button[name=/Registered. Open profile/] >> nth=0`; highlight=`role=button[name="Club nickname"]`
 
 - **Tap:** On a registered player's profile, tap **Club nickname**, type it in **Club nickname (optional)** and tap **Save nickname**.
 - **Happens:** The toast reads "Club nickname saved · NAME" (saving it empty: "Club nickname removed · NAME"); the console, roster and Saved players now name the player by it.

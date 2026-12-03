@@ -34,7 +34,7 @@ Capture: highlight=`text=held by you`
 
 Screen: Q-ADD-PLAYER
 Route: /sessions/s-next-reserved/preparation?tab=roster
-Capture: setup=`role=button[name="Add player"]`; setup=`role=button[name=/Saved player/] >> nth=0`; highlight=`role=button[name="Use a reserved slot"]`
+Capture: setup=`role=button[name="Add player"]`; setup=`role=dialog >> role=button[name=/^Andrew/]`; highlight=`role=button[name="Use a reserved slot"]`
 
 - **Tap:** Tap **Add player**, pick the player you held the slot for, then tap **Use a reserved slot** instead of **Add to waitlist**.
 - **Happens:** The sheet warns "All 12 ordinary slots are taken · 4 reserved. Use a reserved slot, or add to the waitlist as #N."; the player joins the roster, the reserved count drops by one and the level bands are skipped (toast "NAME added · LEVEL · reserved slot · 3 reserved left").

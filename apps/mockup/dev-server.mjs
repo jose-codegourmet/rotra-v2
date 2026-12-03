@@ -44,14 +44,18 @@ createServer(async (request, response) => {
       send(200, type, await readFile(new URL(file, root)))
       return
     }
-    // Queue art: the handicap figure (still and Rive file) and the tutorial step pictures (#1220,
-    // /queue-app/art/tutorials/<slug>/<nn>-<width>.webp).
-    const art = path.match(/^\/queue-app\/art\/(?:tutorials\/[\w-]+\/)?[\w-]+\.(png|riv|webp)$/)
+    // Queue art: the handicap figure (still and Rive file) next to the prototype, and the tutorial
+    // step pictures (#1226) read from the one copy that ships with the Queue app:
+    // /queue-app/art/tutorials/<slug>/<nn>-<width>.webp -> apps/queue/public/tutorials/<slug>/.
+    const art = path.match(/^\/queue-app\/art\/(tutorials\/[\w-]+\/)?[\w-]+\.(png|riv|webp)$/)
     if (art) {
+      const file = art[1]
+        ? new URL(`../queue/public/${path.slice('/queue-app/art/'.length)}`, root)
+        : new URL(path.slice(1), root)
       send(
         200,
-        { png: 'image/png', webp: 'image/webp' }[art[1]] ?? 'application/octet-stream',
-        await readFile(new URL(path.slice(1), root)),
+        { png: 'image/png', webp: 'image/webp' }[art[2]] ?? 'application/octet-stream',
+        await readFile(file),
       )
       return
     }

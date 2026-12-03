@@ -6,6 +6,7 @@ Audience: Queue Master
 Summary: Mark where a player has a handicap tonight so Generate matches rests them sooner, and clear it again.
 Next: leaderboards
 Status: published
+Before: run-session#4
 Sources: docs/business_logic/product/queue/modules/players/README.md#handicap-tonight, docs/business_logic/product/queue/modules/queueing/README.md#match-making-factors, docs/business_logic/product/queue/modules/queueing/README.md#win-chance, docs/screens/product/dialogs.md#d-edit-live-player--edit-player-during-a-session
 
 **Handicap · tonight** is session only and Queue Master only: it clears at Session done and never shows on the public page, in the Player app, in results or in exports. A player with any handicap counts as exhausted after 1 game in a row instead of 2 (Hard mode: 2 instead of 3) in Generate matches, and their form rating for Win chance drops by 0.5. Nothing else changes. These steps use the live session started in "Running a session"; before the start the same sheet opens from the pencil on a **Roster and levels** card.
@@ -14,7 +15,7 @@ Sources: docs/business_logic/product/queue/modules/players/README.md#handicap-to
 
 Screen: Q-POOL
 Route: /sessions/s-tonight
-Capture: setup=`wait:text=Live session`; highlight=`role=tab[name="Players"]`
+Capture: setup=`wait:text=Live session`; highlight=`role=tab[name=/^Players/]`; highlight@375=`role=button[name=/^Console view/]`
 
 - **Tap:** Tap the **Players** tab on the live console.
 - **Happens:** ROTRA shows a card per roster player with the pencil **Edit player** on its top-right corner.
@@ -24,7 +25,7 @@ Capture: setup=`wait:text=Live session`; highlight=`role=tab[name="Players"]`
 
 Screen: Q-POOL
 Route: /sessions/s-tonight?tab=roster
-Capture: setup=`role=tab[name="Players"]`; highlight=`role=button[name=/^Edit /] >> nth=0`
+Capture: highlight=`role=button[name=/^Edit /] >> nth=0`
 
 - **Tap:** Tap the pencil on the player's card.
 - **Happens:** The **Edit NAME** sheet opens with **Club nickname**, **Tonight** (Games played, Availability) and **Handicap · tonight**; tapping the pencil never selects the card.
@@ -54,7 +55,8 @@ Capture: setup=`role=dialog >> role=button[name="Left knee"]`; highlight=`role=d
 
 Screen: Q-POOL
 Route: /sessions/s-tonight?tab=roster
-Capture: setup=`role=button[name=/^Edit /] >> nth=0`; highlight=`role=dialog >> role=button[name="Clear left knee"]`
+Capture: setup=`role=dialog >> role=button[name="Save changes"]`; setup=`role=button[name=/^Edit /] >> nth=0`; highlight=`role=dialog >> role=button[name="Left knee"]`
+Note: In the app a marked spot clears when you tap it again on the figure; there is no × chip.
 
 - **Tap:** Open **Edit player** again, tap the × on each handicap chip (or the spot itself), then **Save changes**.
 - **Happens:** With no spot marked the player has **No handicap** and is rested after the usual 2 games in a row (Hard mode: 3).

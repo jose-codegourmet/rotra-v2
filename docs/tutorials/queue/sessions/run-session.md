@@ -24,7 +24,8 @@ Capture: highlight=`role=button[name="Download for offline use"]`
 
 Screen: Q-PREPARE
 Route: /sessions/s-tonight/preparation
-Capture: highlight=`role=button[name="Start session"]`
+Capture: setup=`role=button[name="Download for offline use"]`; setup=`wait:role=button[name="Update download"]`; setup@1280=`role=tab[name=/Roster and levels/]`; setup@375=`role=button[name=/^Preparation section/]`; setup@375=`role=menuitemradio[name=/Roster and levels/]`; setup=`role=button[name="Level for Dexter at this club: not set"]`; setup=`role=listbox >> role=group[name="Intermediate"] >> role=option[name="Mid"]`; highlight=`role=button[name="Start session"]`
+Note: In the mock data one roster player (Dexter) has no level yet, so the capture sets it on **Roster and levels** first; until then the bar reads "1 player needs a level before you can start." and the button is disabled.
 
 - **Tap:** In the bar at the bottom, tap **Start session**.
 - **Happens:** The dialog **Start session?** lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster ("N confirmed · M present") and says "Every player's level locks now. Players you add later get a level when you add them, and it locks too."
@@ -44,7 +45,8 @@ Capture: setup=`role=button[name="Start session"]`; highlight=`role=dialog >> ro
 
 Screen: Q-COURTS
 Route: /sessions/s-tonight
-Capture: highlight=`role=button[name="Put on court"] >> nth=0`
+Capture: nav=after; setup=`role=dialog >> role=button[name="Start session"]`; setup=`wait:text=Live session`; highlight=`role=button[name=/^Court 1 is free/]`
+Note: In the app a free court card reads **Free · Tap to fill**; tapping it offers **Pick from the queue** (then **Put on court** on a waiting match) or **Generate a match**. A card in the Main Queue has **Start**, which opens the same **Put match N on court** dialog.
 
 - **Tap:** On a free court card showing "Next eligible: #P · FORMAT", tap **Put on court** (or **Pick another** when more than one match is waiting). With the **Auto Queue** switch on, free courts get the next ready match by themselves.
 - **Happens:** The match lands on that court as **Waiting** (On court), not Playing; its players are now busy and can't be put on another court.
@@ -54,7 +56,8 @@ Capture: highlight=`role=button[name="Put on court"] >> nth=0`
 
 Screen: Q-ON-COURT
 Route: /sessions/s-tonight
-Capture: highlight=`role=button[name="Start match"] >> nth=0`
+Capture: setup@1280=`role=tab[name=/Generate Queue/]`; setup@375=`role=button[name=/^Console view/]`; setup@375=`role=menuitemradio[name=/Generate Queue/]`; setup=`role=group[name="How many matches?"] >> role=button[name="4"]`; setup=`role=button[name=/^Generate /]`; setup=`role=button[name=/^Draft /] >> nth=0`; setup=`role=button[name=/^Draft /] >> nth=1`; setup=`role=button[name=/Add \d+ to Main Queue/]`; setup=`role=dialog >> role=button[name="Add to Main Queue"]`; setup@1280=`role=tab[name=/^Courts/]`; setup@375=`role=button[name=/^Console view/]`; setup@375=`role=menuitemradio[name=/^Courts/]`; setup=`role=button[name=/^Court 1 is free/]`; setup=`role=dialog >> role=button[name=/^Pick from the queue/]`; setup=`role=dialog >> role=button[name=/^Put on Court/] >> nth=0`; highlight=`role=button[name="Start match"] >> nth=0`
+Note: The capture first generates two drafts and adds them to the Main Queue so a match is ready for the court.
 
 - **Tap:** Tap **Start match** on the Waiting court.
 - **Happens:** ROTRA rechecks presence and busy players, then starts the timer with the toast "Match N started on Court X"; if something changed it refuses with "Something changed. Review the match again."
@@ -64,7 +67,7 @@ Capture: highlight=`role=button[name="Start match"] >> nth=0`
 
 Screen: Q-MATCH-DONE
 Route: /sessions/s-tonight
-Capture: highlight=`role=button[name="Match done"] >> nth=0`
+Capture: setup=`role=button[name="Start match"] >> nth=0`; highlight=`role=button[name="Match done"] >> nth=0`
 
 - **Tap:** Tap **Match done** on the Playing court, pick the winner (or type the scores) in **Match N result**, and confirm.
 - **Happens:** The game is recorded, the court frees for the next match, and the standings update; Match done ends this one game only.
@@ -74,7 +77,8 @@ Capture: highlight=`role=button[name="Match done"] >> nth=0`
 
 Screen: Q-SESSION-DONE
 Route: /sessions/s-tonight
-Capture: highlight=`role=button[name="Session done"]`
+Capture: setup=`role=button[name="Match done"] >> nth=0`; setup=`role=radio[name=/^Team A/]`; setup=`role=button[name="Review result"]`; setup=`role=button[name=/^Confirm Team A wins/]`; setup=`role=button[name="Skip for now"]`; highlight=`role=button[name="Session done"]`
+Note: After **Match done** the app asks **Match N result** (pick the winner, **Review result**, **Confirm Team A wins**) and then offers the next match for that court (**Next on Court N**, with **Skip for now**).
 
 - **Tap:** When the night is over, tap **Session done** in the footer bar.
 - **Happens:** The review lists Session, Games recorded, Participants and Sync; any **Playing** match blocks it ("N games are still in play … Finish or invalidate them first."), On court matches never started and waiting matches are dropped, and players below the minimum are listed.
@@ -84,7 +88,7 @@ Capture: highlight=`role=button[name="Session done"]`
 
 Screen: Q-SESSION-DONE
 Route: /sessions/s-tonight
-Capture: setup=`role=button[name="Session done"]`; setup=`role=button[name="Continue"]`; highlight=`role=button[name="Confirm Session done"]`
+Capture: setup=`role=button[name="Session done"]`; setup=`role=button[name="Review shortfalls"]`; setup=`role=button[name="Continue to finish session"]`; highlight=`role=button[name="Confirm Session done"]`
 
 - **Tap:** Tap **Continue** (or **Review shortfalls**, then **Continue to finish session**), read **Finish this session?**, then tap **Confirm Session done**.
 - **Happens:** ROTRA checks the records, finishes the session, updates player records and prepares the result slides, then opens the results with "Session finished · player records updated". Nothing is published until you choose to.

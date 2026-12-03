@@ -24,7 +24,7 @@ Capture: highlight=`role=button[name="Create session"]`
 
 Screen: Q-SETUP
 Route: /sessions/new
-Capture: setup=`fill:label=Session title=Thursday Open Play`; highlight=`role=button[name=/Choose or add a venue/]`
+Capture: setup=`fill:label=Session title=Thursday Open Play`; highlight=`role=button[name=/Choose venue/]`
 
 - **Tap:** Type the **Session title**, tap the **Venue** field to pick one of your saved venues in **Choose a venue** (or **+ Add a new venue**), then set the **Date**, **Starts** and **Ends**.
 - **Happens:** Picking a venue fills its name, address and any saved court fee or entrance fee; the **Total duration** box shows the length, and the end can run into the next day with **Ends the next day** in the Ends dialog.
@@ -34,7 +34,7 @@ Capture: setup=`fill:label=Session title=Thursday Open Play`; highlight=`role=bu
 
 Screen: Q-SETUP
 Route: /sessions/new
-Capture: highlight=`role=button[name="More courts booked"]`
+Capture: setup=`role=button[name=/Choose venue/]`; setup=`role=dialog >> role=button[name=/^RK Sports Center/]`; highlight=`role=button[name="Add a court"]`
 
 - **Tap:** Set **Courts booked** (at least 1), **Players per court** (the club default, usually 8) and, if you are holding slots back, **Reserved slots**; press a court picture to edit its label and planned times in **Edit Court N**, and add **Hosts** if you have any.
 - **Happens:** The slot budget follows the courts: "24 slots: 3 courts × 8 players. Anyone added after that goes on the waitlist."
@@ -44,7 +44,7 @@ Capture: highlight=`role=button[name="More courts booked"]`
 
 Screen: Q-SETUP
 Route: /sessions/new
-Capture: setup=`role=button[name="Next"]`; highlight=`role=radio[name=/Fair/]`
+Capture: setup=`role=button[name="Next"]`; highlight=`role=radio[name=/^Fair/]`
 
 - **Tap:** Tap **Next**, then set the **Singles** and **Doubles** switches, tick the formats under **Players can request**, pick a **Restrictions** card, a **Mode** card (**Chill**, **Fair** or **Hard**), the **Scoring** (**31 points**, **21 points** or **21 × 3**, plus the **Deuce** switch) and leave **Record games** on unless tonight should not count toward the leaderboards.
 - **Happens:** Generate matches uses only the formats that are on; a standard format that is off can't be added by hand either, while fun formats stay available. With both switches off the page warns "With both formats off, Generate matches has nothing to generate. Only manual fun games would be possible."

@@ -14,7 +14,7 @@ You add and confirm every slot. Players never take or release a slot themselves:
 
 Screen: Q-ROSTER
 Route: /sessions/s-tonight/preparation?tab=roster
-Capture: highlight=`role=combobox[name=/Level/] >> nth=0`
+Capture: highlight=`role=button[name=/^Level for /] >> nth=0`
 
 - **Tap:** Open the **Roster and levels** tab and set each player's level in the row's level select.
 - **Happens:** A level saves at once with the toast "NAME: LEVEL"; under it the roster says "▲ May be too high", "▼ May be too low" or "✓ Matches suggestion" against the Player Information suggestion, and your choice stands.
@@ -24,7 +24,8 @@ Capture: highlight=`role=combobox[name=/Level/] >> nth=0`
 
 Screen: Q-PREPARE
 Route: /sessions/s-tonight/preparation
-Capture: highlight=`role=button[name=/^Requests/]`
+Capture: highlight=`role=heading[name=/^Requests/]`
+Note: In the app the Requests card on the Overview is always open; there is nothing to tap.
 
 - **Tap:** On the **Overview** tab, tap **Requests · N**.
 - **Happens:** The **Requests** sheet opens with **Can't make it · N** on top, then **Slot transfers · N**, then **Join requests · N**, oldest first. "Nothing changes until you act on one."
@@ -34,7 +35,7 @@ Capture: highlight=`role=button[name=/^Requests/]`
 
 Screen: Q-PREPARE
 Route: /sessions/s-tonight/preparation
-Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="Confirm guest"] >> nth=0`
+Capture: highlight=`role=button[name=/^Confirm guest/]`
 
 - **Tap:** On a request, check it is a real person you expect, set the level for this club (preset to the middle of the level they said, or a ROTRA player's shared rank), then tap **Confirm guest** (or **Confirm** for a ROTRA player, **Confirm to waitlist** when they asked to be waitlisted or every slot is taken, **Give slot** for a waitlisted player who asks for a slot) or **Decline**.
 - **Happens:** Confirming saves them as a club player and gives them a slot, or a waitlist place in request order; the toast names their level. A ROTRA player new to your club is saved as "Joined via session link".
@@ -44,7 +45,7 @@ Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="Con
 
 Screen: Q-PREPARE
 Route: /sessions/s-tonight/preparation
-Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="Remove from roster"]`
+Capture: highlight=`role=button[name="Remove from roster"]`
 
 - **Tap:** Under **Can't make it · N** ("Says they can't make it · TIME"), tap **Remove from roster** or **Keep**.
 - **Happens:** Remove from roster frees the slot with the toast "NAME removed from the roster"; Keep closes the notice with "NAME stays on the roster".
@@ -54,7 +55,7 @@ Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="Rem
 
 Screen: Q-PREPARE
 Route: /sessions/s-tonight/preparation
-Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="Approve"] >> nth=0`
+Capture: highlight=`role=button[name=/^Approve transfer/]`
 
 - **Tap:** Under **Slot transfers · N**, read who the slot goes to, set the recipient's level, then tap **Approve**, **Reject** or, when cash was collected for the slot, **Reject and refund**.
 - **Happens:** Approve takes the sender off the roster and gives the recipient the slot in the sender's place; the slot count stays the same, the recipient is Paid in Full and whatever the slot still owed is recorded as a waiver (toast "SENDER's slot now belongs to RECIPIENT · ₱400 waived"). Reject changes nothing: the sender keeps the slot and every payment.
@@ -63,8 +64,9 @@ Capture: setup=`role=button[name=/^Requests/]`; highlight=`role=button[name="App
 ## 6. Run the waitlist
 
 Screen: Q-PREPARE
-Route: /sessions/s-tonight/preparation?tab=waitlist
-Capture: highlight=`role=button[name="Give slot"] >> nth=0`
+Route: /sessions/s-next-reserved/preparation?tab=waitlist
+Capture: highlight=`role=button[name=/^Give /] >> nth=0`
+Note: The picture uses **Doubles with Visitors** (`s-next-reserved`): in the mock data it is the session with players waiting, and because its open slots are gone the button reads **Give a reserved slot**.
 
 - **Tap:** On the **Waitlist** tab, tap **Give slot** on one player, **Fill N open slots** to admit from the front of the line, or **×** to remove someone; on the roster, **Move to waitlist** sends a player to the end of the waitlist (before Start only).
 - **Happens:** The waitlist is first come, first served: "Slots: 14 of 24 used (3 courts × 8 players) · 10 open." When the roster is full, **Give slot anyway** asks first with **Add NAME anyway?** and the count then reads over capacity (25/24).

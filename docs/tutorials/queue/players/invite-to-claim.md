@@ -24,7 +24,7 @@ Capture: setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Unc
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=option[name="Unclaimed"]`; highlight=`role=button[name="Invite"] >> nth=0`
+Capture: setup=`role=option[name="Unclaimed"]`; highlight=`role=button[name=/^Invite /] >> nth=0`
 
 - **Tap:** Tap **Invite** on the card (or in the profile dialog's footer).
 - **Happens:** The dialog **Invite NAME to claim their profile** opens for an unclaimed player ("Your club saved them with their email. This link lets them turn that record into a ROTRA account"), or **Invite NAME to ROTRA** for a guest, and shows the invite link.
@@ -34,7 +34,7 @@ Capture: setup=`role=option[name="Unclaimed"]`; highlight=`role=button[name="Inv
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name="Copy link"]`
+Capture: setup=`role=button[name=/^Invite /] >> nth=0`; highlight=`role=button[name="Copy link"]`
 
 - **Tap:** Tap **Copy link**.
 - **Happens:** The link is on your clipboard and the toast reads "Invite link copied".
@@ -44,7 +44,8 @@ Capture: highlight=`role=button[name="Copy link"]`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; setup=`role=button[name=/Guest/] >> nth=0`; highlight=`role=button[name="Copy invite link"]`
+Capture: setup=`role=button[name="Done"]`; setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; setup=`role=button[name=/Guest. Open profile/] >> nth=0`; highlight=`role=dialog >> role=button[name="Invite"]`
+Note: In the app the profile sheet's footer button reads **Invite**; the link and **Copy link** come in the next dialog.
 
 - **Tap:** On a guest's profile dialog, under **Invite to ROTRA**, tap **Copy invite link** (or **Share** where the browser offers it).
 - **Happens:** The guest's own registration link is made on the first press and reused while the dialog stays open; the toast reads "Invite link copied".

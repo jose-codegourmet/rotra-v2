@@ -14,7 +14,7 @@ Saved players is the list of everyone your club has played with. Adding someone 
 
 Screen: Q-HOME
 Route: /
-Capture: highlight=`text=Saved players`
+Capture: setup@375=`role=button[name="Menu"]`; highlight=`role=link[name=/^Saved players/]`
 
 - **Tap:** Tap **Saved players** in the sidebar.
 - **Happens:** The Saved players list opens with the line "N players this club has played with".
@@ -24,7 +24,7 @@ Capture: highlight=`text=Saved players`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name="Add player"]`
+Capture: setup@375=`role=link[name=/^Saved players/]`; highlight=`role=button[name="Add player"]`
 
 - **Tap:** Tap **Add player** in the page header.
 - **Happens:** The **Add player** sheet opens with "Adding to your saved players. They won't be added to a session."
@@ -34,7 +34,7 @@ Capture: highlight=`role=button[name="Add player"]`
 
 Screen: Q-ADD-PLAYER
 Route: /saved-players
-Capture: setup=`role=button[name="Add player"]`; highlight=`[placeholder="RTR ID, email, social link or name"]`
+Capture: setup=`role=button[name="Add player"]`; highlight=`role=searchbox[name="Search Player Information"]`
 
 - **Tap:** On the **Player Information** tab, type the player's full RTR ID or full email in **Search Player Information**.
 - **Happens:** ROTRA lists the one player with that RTR ID or email, with their name, RTR ID and rank; a registered player is never found by name.
@@ -44,7 +44,8 @@ Capture: setup=`role=button[name="Add player"]`; highlight=`[placeholder="RTR ID
 
 Screen: Q-ADD-PLAYER
 Route: /saved-players
-Capture: setup=`role=button[name="Add player"]`; setup=`fill:[placeholder="RTR ID, email, social link or name"]=RTR-`; highlight=`role=button[name="Save player"]`
+Capture: setup=`fill:role=searchbox[name="Search Player Information"]=RTR-PH-MNL-052126-0100`; highlight=`role=dialog >> role=button[name=/^Gretchen/]`
+Note: In the app, tapping a registered player's row saves them right away at their Player Information level; the Player Information tab has no Level for this club or Save player button (New player has both).
 
 - **Tap:** Tap the player's row, keep or set **Level for this club (optional)**, then tap **Save player**.
 - **Happens:** The player is saved to your club with that level, the toast reads "NAME saved · LEVEL", and the sheet stays open and cleared for the next one.
@@ -54,7 +55,7 @@ Capture: setup=`role=button[name="Add player"]`; setup=`fill:[placeholder="RTR I
 
 Screen: Q-ADD-PLAYER
 Route: /saved-players
-Capture: setup=`role=button[name="Add player"]`; setup=`role=tab[name="New player"]`; highlight=`role=button[name="Save player"]`
+Capture: setup=`role=dialog >> role=button[name=/^Gretchen/]`; setup=`role=radio[name="New player"]`; setup=`fill:role=textbox[name="Full or display name"]=Pat Reyes`; highlight=`role=button[name="Save player"]`
 
 - **Tap:** Open the **New player** tab, type their **Full or display name** (required), add a nickname, email, social link, phone, gender and **Level for this club (optional)** if you have them, then tap **Save player**.
 - **Happens:** With an email or a social link they are saved as an **unclaimed** player and get an RTR ID (toast "NAME saved · unclaimed · RTR-…"); with neither they are saved as a **guest** (toast "NAME saved as a guest").
@@ -64,7 +65,7 @@ Capture: setup=`role=button[name="Add player"]`; setup=`role=tab[name="New playe
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Done"]`; highlight=`text=Guest`
+Capture: setup=`role=button[name="Save player"]`; highlight=`role=button[name="Done"]`
 
 - **Tap:** Tap **Done** to close the sheet.
 - **Happens:** The new players appear in the A–Z list under their letter.

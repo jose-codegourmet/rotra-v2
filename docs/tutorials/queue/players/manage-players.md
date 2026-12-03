@@ -24,7 +24,7 @@ Capture: highlight=`role=combobox[name="Right now"]`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; setup=`role=button[name=/Guest/] >> nth=0`; setup=`role=button[name="Edit details"]`; highlight=`label=Email (optional)`
+Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; setup=`role=button[name=/Guest. Open profile/] >> nth=0`; setup=`role=button[name="Edit details"]`; highlight=`label=Email (optional)`
 
 - **Tap:** Open the duplicate guest's profile, tap **Edit details**, type the email that already belongs to the other saved player and tap **Save details**.
 - **Happens:** Because that email is already one of your saved players, the sheet **Same person as NAME?** opens: "That email is already NAME in your saved players." and "GUEST's slots, games and payments here move to that record, and GUEST is removed from your saved players."
@@ -34,7 +34,7 @@ Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`fill:label=Email (optional)=name@example.com`; setup=`role=button[name="Save details"]`; highlight=`role=button[name=/^Move to /]`
+Capture: setup=`fill:label=Email (optional)=faye.dimaculangan@example.com`; setup=`role=button[name="Save details"]`; highlight=`role=button[name=/^Move to /]`
 
 - **Tap:** Tap **Move to NAME** (or **Back** to keep both records).
 - **Happens:** The guest's slots in live and upcoming sessions, their waitlist spots, games and payments move into that player's record; the guest leaves Saved players and the other player's profile opens with the toast "Moved to NAME".
@@ -44,7 +44,7 @@ Capture: setup=`fill:label=Email (optional)=name@example.com`; setup=`role=butto
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=button[name=/Unclaimed/] >> nth=0`; setup=`role=button[name="Edit details"]`; highlight=`role=group[name="Gender"]`
+Capture: setup=`role=button[name="Back"]`; highlight=`role=radiogroup[name="Gender"]`
 
 - **Tap:** In **Edit details**, pick **Male**, **Female** or **Not given** under **Gender (optional)**, then tap **Save details**.
 - **Happens:** The profile's **Gender** row shows your pick; the hint explains "Sets the match category: Men's, Women's, Mixed or Genderless. Matches with a player whose gender isn't given count as Genderless."
@@ -54,7 +54,7 @@ Capture: setup=`role=button[name="Close"]`; setup=`role=button[name=/Unclaimed/]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=button[name=/Guest/] >> nth=0`; highlight=`role=button[name="Delete player"]`
+Capture: setup=`role=button[name="Cancel"]`; highlight=`role=button[name="Delete player"]`
 
 - **Tap:** In the profile dialog's footer, tap **Delete player**.
 - **Happens:** Outside the Active Session the player is deleted at once with the toast "NAME deleted"; in the Active Session the dialog **Delete NAME?** asks first (**Keep player** / **Delete player**), and a player on court or playing gets "Can't delete NAME yet" until that match is finished or substituted.

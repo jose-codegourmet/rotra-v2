@@ -1,6 +1,6 @@
 ---
 name: rotra-ticket
-description: Deliver a ROTRA batch (one epic or one ticket) of React work end to end — worktree per batch, one commit per child ticket, no per-commit checks, one `make check` at the end, Playwright screenshots inline in chat, openspec records, then PR and auto-merge. Workers are tiered by effort (Fable 5.1 / Opus 5.5 medium for high and careful work; Sonnet 5.5 medium for medium and low). Invoke with /rotra-ticket <epic or ticket number, or a GitHub issue link>.
+description: Deliver a ROTRA batch (one epic or one ticket) of React work end to end on top of the savvy-flow plugin — worktree per batch, one commit per child ticket, no per-commit checks, one `make check` at the end, Playwright screenshots inline in chat, openspec records, then PR and auto-merge. Workers are savvy-flow agents tiered by effort (Fable 5.1 / Opus 5.5 medium for high and careful work; Sonnet 5.5 medium for medium and low). Requires the savvy-flow plugin from johnnyvizz/claude-kit. Invoke with /rotra-ticket <epic or ticket number, or a GitHub issue link>.
 disable-model-invocation: true
 argument-hint: <epic #, ticket #, or issue URL>
 ---
@@ -10,7 +10,38 @@ argument-hint: <epic #, ticket #, or issue URL>
 You are the **orchestrator** of one ROTRA batch. You plan, brief, review and gate. Workers implement.
 `AGENTS.md` and the docs it routes to stay the source of truth; this skill only fixes the *process*.
 
+**This skill runs on `/savvy-flow`.** Planning, delegation and adversarial review follow the savvy-flow
+playbook (its §1, §3, §4, §5); the sections below say what ROTRA adds or overrides: the batch shape,
+the worktree, the tier-to-model mapping, the single gate, screenshots and openspec. Where this file
+and savvy-flow disagree, this file wins.
+
 Batch from the user: $ARGUMENTS
+
+## Preflight: the savvy-flow plugin must be installed
+
+Before anything else, check that **savvy-flow from
+[johnnyvizz/claude-kit](https://github.com/JohnnyVizz/claude-kit/tree/main/plugins/savvy-flow)** is
+installed and enabled as a plugin (not only the vendored copy under `.claude/skills/savvy-flow`):
+
+1. `grep -q '"savvy-flow@claude-kit"' ~/.claude/plugins/installed_plugins.json` and the plugin is not
+   set to `false` under `enabledPlugins` in `~/.claude/settings.json`.
+2. The Agent tool lists `savvy-flow:savvy-careful`, `savvy-flow:savvy-medium` and the other
+   `savvy-flow:savvy-*` agents.
+
+If either check fails, **stop and do not start the batch.** Tell the user to run, in Claude Code:
+
+```
+/plugin marketplace add johnnyvizz/claude-kit
+/plugin install savvy-flow@claude-kit
+```
+
+then restart the session and invoke `/rotra-ticket` again. Never install the plugin yourself and never
+fall back to the vendored skill folder or to general-purpose agents.
+
+Once installed, load the playbook: read `skills/savvy-flow/SKILL.md` from the plugin's install path
+in `installed_plugins.json` (`~/.claude/plugins/cache/claude-kit/savvy-flow/<version>/`). You cannot
+invoke `/savvy-flow` as a tool (it is user-invoked only); you apply its playbook with this file's
+overrides.
 
 **Scope: React work only.** Apps `queue`, `player`, `admin`, `landingpage`, and packages `ui`, `data`,
 `session-page`, `schema`, `db` (Prisma services behind a React feature). A ticket that is only Go API,
@@ -59,21 +90,31 @@ cd .claude/worktrees/<batch-slug> && source ~/.nvm/nvm.sh && nvm use && pnpm ins
   (mock mode is the default; add `ROTRA_DATA_MODE=real NEXT_PUBLIC_ROTRA_DATA_MODE=real` to check real
   mode against the local Supabase). Stop it before §6.
 
-## 2. Effort tiers — pick one per ticket, say it in the plan
+## 2. Effort tiers — savvy-flow agents with ROTRA models
 
-| Effort | When | `model` | `effort` |
-|---|---|---|---|
-| **High / careful** | new screen or container, cross-package change (ui + data + db), Prisma service or Route Handler, anything with edge-case logic, offline, forms with schema, a mockup to design from scratch | `fable` if this session runs on Fable, else `opus` | `medium` |
-| **Medium / low** | a component that copies a mockup, mock data and fixtures, states, copy and token fixes, Storybook stories, `.meta.ts`, docs, openspec, the `make check` run | `sonnet` | `medium` |
+Tier each ticket with savvy-flow §3, then **collapse to two ROTRA efforts** and override the agent's
+built-in model and effort on every Agent call:
+
+| ROTRA effort | savvy-flow tiers | `subagent_type` | `model` | `effort` |
+|---|---|---|---|---|
+| **High / careful** | Fable, Heavy, Careful | `savvy-flow:savvy-careful` (`savvy-flow:savvy-fable` only for a savvy-flow Fable-tier task) | `fable` if this session runs on Fable, else `opus` | `medium` |
+| **Medium / low** | Medium, Light | `savvy-flow:savvy-medium` (`savvy-flow:savvy-light` for checks and mechanical edits) | `sonnet` | `medium` |
+
+What goes where:
+- **High / careful**: new screen or container, cross-package change (ui + data + db), Prisma service
+  or Route Handler, edge-case logic, offline, forms with schema, a mockup designed from scratch.
+- **Medium / low**: a component that copies a mockup, mock data and fixtures, states, copy and token
+  fixes, Storybook stories, `.meta.ts`, docs, openspec, the `make check` run.
 
 Rules:
-- Pass `model` and `effort` **explicitly on every Agent call**. Never leave the default.
+- Pass `model` and `effort` **explicitly on every Agent call**; the agents' own frontmatter (Opus /
+  high and up) is never used as is.
 - Unsure between the two → high. A ticket that is "find out, then build" is two tasks: a high task
   that produces a precise brief, then a medium task that implements it.
-- The orchestrator never implements. One-line fixes during review are the only exception.
-- Use `subagent_type: "general-purpose"` with the model above (the `savvy-*` agents hard-code Opus;
-  do not use them here).
+- The orchestrator never implements (savvy-flow §5 "Escalate" applies: design fixes and one-line
+  corrections only).
 - Tell the user the tier mapping once, in the plan, not per task again.
+- If `mcp__savvy-progress__progress` is available, keep the progress bar current as savvy-flow says.
 
 ## 3. One child ticket = one commit, no checks in between
 
@@ -90,8 +131,8 @@ different files; same-file tickets run as a chain):
      The batch is checked once at the end. Fix only what the editor and reading the code show you.
    - Do not touch files outside the ticket. Do not commit; report the files changed and a one-line
      summary. (The orchestrator commits so one commit = one ticket survives parallel workers.)
-3. **Review** (orchestrator): read the diff, not the report. Mockup match, scope, product words,
-   token use, reuse, Next 16 rules. Return with a defect list (max two rounds), then:
+3. **Review** (orchestrator, savvy-flow §5): read the diff, not the report. Mockup match, scope,
+   product words, token use, reuse, Next 16 rules. Return with a defect list (max two rounds), then:
    ```bash
    git add -A <the ticket's files> && git commit -m "<type>(<scope>): <what> (#<n>)" -m "Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"
    ```
@@ -102,7 +143,8 @@ different files; same-file tickets run as a chain):
 
 After the last ticket commit, and only then:
 
-1. Delegate to a **Sonnet medium** worker with [docs/agents/checker.md](../../../docs/agents/checker.md):
+1. Delegate to `savvy-flow:savvy-light` (`model: sonnet`, `effort: medium`) with
+   [docs/agents/checker.md](../../../docs/agents/checker.md):
    `make check` in the worktree, `make check-fix` allowed once, stop after two failed attempts.
 2. **Read the verdict line yourself**: `check: OK` or `check: FAILED at <step>` in the log. Never a
    piped exit code (`make check > .claude/worktrees/<slug>.log 2>&1; grep "check:" …`).
@@ -132,7 +174,8 @@ Browser pane screenshots cost tokens; the helper does not open one.
 
 ## 6. Openspec, PR, merge, close
 
-1. **Openspec, every batch.** Delegate (Sonnet medium) or write:
+1. **Openspec, every batch.** Delegate to `savvy-flow:savvy-medium` (`model: sonnet`,
+   `effort: medium`) or write:
    - `openspec/changes/<batch-slug>/tasks.md`: `## Implemented` (one `- [x] #<n>: …` per ticket, plus
      mockup logs and decisions touched), `## Verification` (`make check` date, which screens were
      compared at which widths and themes, what was not compared), `## Not done` (real-mode gaps,
@@ -161,6 +204,6 @@ Browser pane screenshots cost tokens; the helper does not open one.
 
 ## 7. Report
 
-One message: what landed per ticket (one line each), which tiers ran (one line), the gate verdict with
+One message, in savvy-flow §6 style: what landed per ticket (one line each), which tiers ran (one line), the gate verdict with
 its date, what was compared and what was not, what was left out and why, the PR link and the openspec
 paths. No per-task narration.

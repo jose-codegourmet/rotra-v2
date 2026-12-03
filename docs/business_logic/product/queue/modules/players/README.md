@@ -179,6 +179,8 @@ A player can be in only one session at a time, across all clubs. When a player w
 
 - **Overlap** means planned start and end times that overlap, as in the club's own time clash rule.
 - **The earliest request holds the player's place**, even before it is accepted. A later request to an overlapping session is declined when the player sends it, and the other club never sees it. If the first request is declined or cancelled, the player can request another session.
+- **Only unfinished sessions hold a player.** After Session done or a cancelled session, the player is free.
+- **Planned times only at joining.** A session that runs past its planned end does not block the next one; the match-step guard covers the overrun.
 - **A waitlist place holds the player** the same way a join request does.
 - **Add player** warns the Queue Master that the player is in another club's overlapping session, with **Add anyway**.
 - **Covered:** registered players, and unclaimed players who share one RTR ID across clubs. Guests are not covered.

@@ -110,6 +110,8 @@ export function goApiEnv(): Record<string, string> {
     ROTRA_VISITOR_RECEIPT_SECRET: VISITOR_RECEIPT_SECRET,
     ROTRA_ALLOWED_ORIGINS: [appUrl('queue'), appUrl('player'), appUrl('admin')].join(','),
     ROTRA_QUEUE_ORIGINS: appUrl('queue'),
+    // The public session page lives on the Player app (D-2026-11-28-01); unset, its POSTs answer 403.
+    ROTRA_PLAYER_ORIGINS: appUrl('player'),
     ROTRA_E2E_CLOCK: '1',
     ROTRA_E2E_CLOCK_ADDR: `127.0.0.1:${GO_API.clockPort}`,
   }

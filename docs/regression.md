@@ -32,10 +32,13 @@ gets their fair share of games when real-life disruptions happen. Decisions:
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
-- Skipped: the four `ui` tests (UI-01, UI-08, UI-12, UI-17) create a Session in the browser, and the
-  trusted-hosts routes the session form loads are not in Go yet ([BL-22](../conductor/tracks.md#backlog)).
-  The `sim` scenarios use the API and are not affected. Known defects are marked with `knownDefect` and
-  pass only while their exact failure happens (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+- The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
+  browser's session form. UI-08 passes as an expected failure of REG-DEF-01 (below); the others pass
+  outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
+  (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+- The Go API gets `ROTRA_PLAYER_ORIGINS` set to the Player app's origin: the public session page lives on
+  the Player app (D-2026-11-28-01), and without it the page's POSTs (Request a match, I'm here, join)
+  answer 403.
 - Not part of `make check`. Run it on demand. Offline mode is not covered.
 
 ## Pass rules
@@ -207,11 +210,19 @@ Simulation (`tests/sim`):
 
 Browser (`tests/ui`):
 
-- **UI-01** a club night from Admin to Session done to the Player history.
-- **UI-08** late player, injury and a meal break; Session done lists the shortfalls.
-- **UI-12** injury On court: Start match waits for a replacement.
-- **UI-17** Request a match: added to the queue, then a second one declined.
-- **UI-17 "I'm here"** (`test.fixme`).
+- **UI-01** a club night from Admin to Session done to the Player history. Passes.
+- **UI-08** late player, injury and a meal break; Session done lists the shortfalls. Passes as an
+  expected failure: Session done's POST finalization still returns 500 (REG-DEF-01).
+- **UI-12** injury On court: Start match waits for a replacement. Passes.
+- **UI-17** Request a match: added to the queue, then a second one declined. Passes.
+  When it fails it attaches `player-api-responses`: the Player page's `/api` calls (path, status, and
+  an error's code and message only), kept because one run on 2026-12-03 never showed My night and its
+  cause is not known yet.
+- **UI-17 "I'm here"** (`test.fixme`, not written).
+
+The journeys follow the live console as it is now: the tabs are Courts, Main Queue, Generate Queue,
+Players, Leaderboard, Match History and Settings; Generate matches is on Generate Queue; the court
+picture is the card's Open match button; an On court match's card chip reads Waiting.
 
 ## Known app defects (marked [known bug: …])
 
@@ -235,7 +246,9 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   loaded it" (unique `active_player_holds_player_id_key`). This was the earlier UI-08 / UI-12 409:
   the UI cleanup left On court matches behind. It now sends them back before marking the session
   invalid, as the sims' `finishSession` does.
-- **UI-17 Send request** (no POST sent) did not reproduce on the built apps; UI-17 runs as an
+- **Not a defect: UI-17 Send request** stayed open with "Something went wrong" because the POST
+  answered 403 `forbidden`: the e2e stack did not set `ROTRA_PLAYER_ORIGINS` on the Go API
+  ([environment-setup.md](backend/environment-setup.md)). The stack sets it now; UI-17 runs as an
   ordinary test.
 - **UI-17 "I'm here"** (`test.fixme`): the route exists since Q24.2 (REG-31 covers it over HTTP); the browser journey is not written yet.
 

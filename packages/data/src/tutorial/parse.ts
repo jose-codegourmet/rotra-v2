@@ -1,5 +1,6 @@
-// Parser for docs/tutorials/queue/<group>/<slug>.md (format: docs/tutorials/README.md), shared by
-// the capture and sync scripts (#1226).
+// Parser for docs/tutorials/queue/<group>/<slug>.md (format: docs/tutorials/README.md), shared by the
+// e2e capture and sync scripts (#1226) and the content generator (generate.ts, #1228). Plain Node runs
+// it with type stripping, so no TypeScript-only runtime syntax and `.ts` extensions on relative imports.
 
 export type TutorialStep = {
   number: number

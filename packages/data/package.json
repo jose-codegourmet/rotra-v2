@@ -571,12 +571,24 @@
     "./player-notifications/query-keys": "./src/player-notifications/queryKeys.ts",
     "./player-notifications/usePlayerNotifications": "./src/player-notifications/usePlayerNotifications.ts",
     "./player-notifications/usePlayerNotificationMutations": "./src/player-notifications/usePlayerNotificationMutations.ts",
-    "./real/google": "./src/real/google.ts"
+    "./real/google": "./src/real/google.ts",
+    "./tutorial/types": "./src/tutorial/tutorial.types.ts",
+    "./tutorial/parse": "./src/tutorial/parse.ts",
+    "./tutorial/files": "./src/tutorial/files.ts",
+    "./tutorial/generated": "./src/tutorial/generated.ts",
+    "./tutorial/query-keys": "./src/tutorial/queryKeys.ts",
+    "./tutorial/fetchers": "./src/tutorial/fetchers.ts",
+    "./tutorial/images": "./src/tutorial/images.ts",
+    "./tutorial/useTutorials": "./src/tutorial/useTutorials.ts",
+    "./tutorial/useTutorial": "./src/tutorial/useTutorial.ts",
+    "./tutorial/useFaq": "./src/tutorial/useFaq.ts"
   },
   "scripts": {
     "lint": "biome check .",
     "type-check": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "tutorials:generate": "node src/tutorial/generate.ts",
+    "tutorials:check": "node src/tutorial/generate.ts --check && vitest run src/tutorial/tutorial.test.ts --reporter=dot"
   },
   "dependencies": {
     "@rotra/schema": "workspace:*",
@@ -589,6 +601,7 @@
   "devDependencies": {
     "@rotra/config": "workspace:*",
     "@rotra/rule-cases": "workspace:*",
+    "@types/node": "^24",
     "@types/react": "~19.2.14",
     "react": "~19.2.9",
     "typescript": "^5.9.3",

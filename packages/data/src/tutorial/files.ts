@@ -1,4 +1,4 @@
-// Where the tutorials live and how to read them all (#1226).
+// Where the tutorials live and how to read them all (#1226). Node-only (fs): never imported by an app.
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

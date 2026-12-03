@@ -9,7 +9,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { REPO_ROOT } from '../tutorials/files.ts'
+import { REPO_ROOT } from '@rotra/data/tutorial/files'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('@playwright/test') as typeof import('@playwright/test')

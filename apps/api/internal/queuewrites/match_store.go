@@ -50,6 +50,17 @@ type commandDone struct {
 // matchCommand is matchCommand: change runs on the locked, active session (the states and the message of requireState), and every
 // change bumps the queue revision. A command that needs an expected revision checks it in change.
 func (s *server) matchCommand(r *txnRequest, change func(t *txn) (any, error)) (commandDone, error) {
+	return s.runMatchCommand(r, true, change)
+}
+
+// matchCommandSelfBumping is matchCommand for a command whose change bumps the queue revision itself only when it changed something
+// (POST court-fill: fillCourts bumps once when it placed a match). It adds no bump of its own, so a fill that places nothing leaves
+// the revision as it was and never makes another device's pending command out of date. It still answers the current revision.
+func (s *server) matchCommandSelfBumping(r *txnRequest, change func(t *txn) (any, error)) (commandDone, error) {
+	return s.runMatchCommand(r, false, change)
+}
+
+func (s *server) runMatchCommand(r *txnRequest, bump bool, change func(t *txn) (any, error)) (commandDone, error) {
 	out, err := s.inSession(r.ctx, r.club, r.sessionID, func(t *txn) (any, error) {
 		if err := requireState(t.sess, "Start the session first.", sqlcgen.QueueSessionStateActive); err != nil {
 			return nil, err
@@ -58,8 +69,10 @@ func (s *server) matchCommand(r *txnRequest, change func(t *txn) (any, error)) (
 		if err != nil {
 			return nil, err
 		}
-		if err := t.q.BumpQueueRevision(t.ctx, sqlcgen.BumpQueueRevisionParams{Now: t.stamp(), ID: t.sess.ID}); err != nil {
-			return nil, err
+		if bump {
+			if err := t.q.BumpQueueRevision(t.ctx, sqlcgen.BumpQueueRevisionParams{Now: t.stamp(), ID: t.sess.ID}); err != nil {
+				return nil, err
+			}
 		}
 		bumped, err := t.reload(t.sess.ID)
 		if err != nil {

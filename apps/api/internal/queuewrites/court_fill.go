@@ -110,7 +110,9 @@ func (s *server) setCourtFillMode(r *http.Request, club pgtype.UUID) (writes.Res
 }
 
 // fillOpenedCourts is POST court-fill: Auto Queue for courts that reached their planned opening time. Only the named courts, only in
-// Auto Queue; ids that are not text are dropped, and a body with no list names no court.
+// Auto Queue; ids that are not text are dropped, and a body with no list names no court. The queue revision moves only when a match
+// was placed (once, in fillCourts): the console sends this on every load, and a fill that places nothing must not make another
+// device's pending command out of date.
 func (s *server) fillOpenedCourts(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -124,7 +126,7 @@ func (s *server) fillOpenedCourts(r *http.Request, club pgtype.UUID) (writes.Res
 			}
 		}
 	}
-	done, err := s.matchCommand(&txnRequest{ctx: r.Context(), club: club, sessionID: r.PathValue("sessionId")}, func(t *txn) (any, error) {
+	done, err := s.matchCommandSelfBumping(&txnRequest{ctx: r.Context(), club: club, sessionID: r.PathValue("sessionId")}, func(t *txn) (any, error) {
 		placed, err := t.fillCourts(t.sess, uuid.NewString(), fillOptions{onlyCourtIDs: ids})
 		return courtFillAnswer{Mode: string(t.sess.CourtFillMode), Placed: placed}, err
 	})

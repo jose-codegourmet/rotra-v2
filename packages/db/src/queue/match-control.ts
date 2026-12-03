@@ -236,6 +236,7 @@ export async function autoFillCourts(
     await putOnCourt(tx, session, row, roster, [courtId], operationId, now)
     placed.push(matchDto((await loadMatch(tx, session.id, matchId)) as MatchRow))
   }
+  if (!placed.length) return placed
   await tx.queueSession.update({
     where: { id: session.id },
     data: { queueRevision: { increment: 1 } },
@@ -1046,14 +1047,15 @@ export async function setCourtFillMode(
 /**
  * Q-COURTS · Auto Queue when courts reach their planned opening time (the console notices on its
  * refresh). Fills only the named courts, only in Auto Queue; with nothing to place it changes no
- * match. Online only, like the switch.
+ * match and leaves the queue revision as it was (a placement bumps it once, in `autoFillCourts`).
+ * Online only, like the switch.
  */
 export async function fillOpenedCourts(
   context: ClubContext,
   sessionId: string,
   input: { courtIds: string[] },
 ) {
-  return matchCommand(context, sessionId, {}, async (tx, session) => ({
+  return matchCommand(context, sessionId, { selfBumping: true }, async (tx, session) => ({
     mode: session.courtFillMode,
     placed: await autoFillCourts(tx, session, {
       operationId: crypto.randomUUID(),

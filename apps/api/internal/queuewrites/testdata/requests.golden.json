@@ -13876,33 +13876,13 @@
             "mode": "manual",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "manual"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "manual"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -13982,7 +13962,7 @@
               }
             ]
           },
-          "queueRevision": "3"
+          "queueRevision": "2"
         }
       }
     ],
@@ -13994,7 +13974,7 @@
           "revision": "12",
           "updated_at": "2026-11-19T04:00:00+00:00",
           "minimum_games": 2,
-          "queue_revision": "3",
+          "queue_revision": "2",
           "court_fill_mode": "auto"
         }
       ],
@@ -14186,7 +14166,7 @@
               }
             ]
           },
-          "queueRevision": "3"
+          "queueRevision": "2"
         }
       }
     ],
@@ -14198,7 +14178,7 @@
           "revision": "12",
           "updated_at": "2026-11-19T04:00:00+00:00",
           "minimum_games": 2,
-          "queue_revision": "3",
+          "queue_revision": "2",
           "court_fill_mode": "auto"
         }
       ],
@@ -14404,33 +14384,13 @@
             "mode": "auto",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "auto"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "auto"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -14510,7 +14470,7 @@
               }
             ]
           },
-          "queueRevision": "3"
+          "queueRevision": "2"
         }
       }
     ],
@@ -14522,7 +14482,7 @@
           "revision": "12",
           "updated_at": "2026-11-19T04:00:00+00:00",
           "minimum_games": 2,
-          "queue_revision": "3",
+          "queue_revision": "2",
           "court_fill_mode": "auto"
         }
       ],
@@ -14661,33 +14621,13 @@
             "mode": "auto",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "auto"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "auto"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -14740,33 +14680,13 @@
             "mode": "auto",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "auto"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "auto"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -14819,33 +14739,13 @@
             "mode": "auto",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "auto"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "auto"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -14898,33 +14798,13 @@
             "mode": "auto",
             "placed": []
           },
-          "queueRevision": "2"
+          "queueRevision": "1"
         }
       }
     ],
     "db": {
-      "queue_sessions": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T04:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "2",
-          "court_fill_mode": "auto"
-        }
-      ],
-      "queue_sessions (removed)": [
-        {
-          "id": "a3000000-0000-4000-8000-000000000003",
-          "state": "active",
-          "revision": "12",
-          "updated_at": "2026-11-19T01:00:00+00:00",
-          "minimum_games": 2,
-          "queue_revision": "1",
-          "court_fill_mode": "auto"
-        }
-      ],
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -15212,6 +15092,21 @@
             "body": {
               "result": {
                 "mode": "auto",
+                "placed": []
+              },
+              "queueRevision": "2"
+            }
+          },
+          {
+            "status": 200,
+            "headers": {
+              "cache-control": "private, no-store",
+              "content-type": "application/json",
+              "vary": "Cookie"
+            },
+            "body": {
+              "result": {
+                "mode": "auto",
                 "placed": [
                   {
                     "id": "a4000000-0000-4000-8000-000000000001",
@@ -15267,22 +15162,7 @@
                   }
                 ]
               },
-              "queueRevision": "3"
-            }
-          },
-          {
-            "status": 200,
-            "headers": {
-              "cache-control": "private, no-store",
-              "content-type": "application/json",
-              "vary": "Cookie"
-            },
-            "body": {
-              "result": {
-                "mode": "auto",
-                "placed": []
-              },
-              "queueRevision": "4"
+              "queueRevision": "2"
             }
           }
         ]
@@ -15296,7 +15176,7 @@
           "revision": "12",
           "updated_at": "2026-11-19T04:00:00+00:00",
           "minimum_games": 2,
-          "queue_revision": "4",
+          "queue_revision": "2",
           "court_fill_mode": "auto"
         }
       ],

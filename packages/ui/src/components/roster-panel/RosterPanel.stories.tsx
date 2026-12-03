@@ -235,3 +235,31 @@ export const OverCapacity: Story = {
   },
 }
 export const OverCapacityLight: Story = { ...OverCapacity, globals: { theme: 'light' } }
+
+// D-2026-12-03-01 (#1216): 4 reserved slots. 14 of 24 confirmed: "4 reserved · 6 left before the
+// waitlist" and the row "Reserved · 4 · held by you" with Release one / Release all (D-RELEASE-RESERVED).
+export const ReservedSlots: Story = {
+  args: {
+    players: rosterPlayers.slice(0, 14),
+    capacity: 24,
+    reservedSlots: 4,
+    waitlistCount: 2,
+    waitlistFillable: 2,
+    showPresence: false,
+    onReleaseReserved: fn(),
+    expectedGames: { low: 5, high: 7 },
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
+/** Every ordinary slot taken, 4 reserved left: "0 left before the waitlist", never Full. */
+export const ReservedSlotsOrdinaryFull: Story = {
+  args: { ...ReservedSlots.args, players: rosterPlayers.slice(0, 16), capacity: 20 },
+}
+export const ReservedSlotsOrdinaryFullLight: Story = {
+  ...ReservedSlotsOrdinaryFull,
+  globals: { theme: 'light' },
+}
+/** Once live the reserved slots were released at Start: no row, no reserved count. */
+export const ReservedSlotsLocked: Story = {
+  args: { ...ReservedSlots.args, levelsLocked: true, showPresence: true },
+}

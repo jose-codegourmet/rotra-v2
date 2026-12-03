@@ -7,11 +7,17 @@ import { useClubPlayerYearStats } from '@rotra/data/club-player/useClubPlayerYea
 import { useCreatePlayerInvite } from '@rotra/data/club-player/useCreatePlayerInvite'
 import { statsYear } from '@rotra/data/player/rules'
 import { isStatsHidden, selfCheckInMark, visibleStats } from '@rotra/data/public-session/rules'
-import { expectedGames, slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
+import {
+  expectedGames,
+  ordinaryOpenSlots,
+  slotCapacity,
+} from '@rotra/data/queue-session/queueSession.rules'
+import { reservedSlotsOf } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
 import { useSessionPayments } from '@rotra/data/session-payment/useSessionPayments'
 import { useFillOpenSlots } from '@rotra/data/session-roster/useFillOpenSlots'
 import { useGiveSlot } from '@rotra/data/session-roster/useGiveSlot'
+import { useReleaseReservedSlots } from '@rotra/data/session-roster/useReleaseReservedSlots'
 import { useRemoveFromWaitlist } from '@rotra/data/session-roster/useRemoveFromWaitlist'
 import { useRemoveRosterPlayer } from '@rotra/data/session-roster/useRemoveRosterPlayer'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
@@ -111,6 +117,7 @@ export function PreparationRoster({ sessionId, tab }: PreparationRosterProps) {
   const removing = useRef(new Set<string>())
   const giveSlot = useGiveSlot()
   const fillOpenSlots = useFillOpenSlots()
+  const releaseReserved = useReleaseReservedSlots()
   const removeFromWaitlist = useRemoveFromWaitlist()
   const stepDown = useStepDownToWaitlist()
   const steppingDown = useRef(new Set<string>())
@@ -141,6 +148,9 @@ export function PreparationRoster({ sessionId, tab }: PreparationRosterProps) {
   const rosterList = roster.data?.roster ?? []
   const waitlist = roster.data?.waitlist ?? []
   const capacity = s ? slotCapacity(s.courts.length, s.playersPerCourt) : 0
+  // D-2026-12-03-01: reserved slots are counted apart; a prepared session may release them.
+  const reservedSlots = s?.state === 'prepared' ? reservedSlotsOf(s) : 0
+  const ordinaryOpen = ordinaryOpenSlots(capacity, rosterList.length, reservedSlots)
 
   const paidByClubPlayer = new Map(
     (payments.data?.players ?? []).map((p) => [p.clubPlayerId, p.paid != null] as const),
@@ -181,7 +191,11 @@ export function PreparationRoster({ sessionId, tab }: PreparationRosterProps) {
     }
   })
   const overfillEntry = entries.find((w) => w.id === overfillWaiter)
-  const giveSlotTo = (waitlistId: string) => giveSlot.mutate({ sessionId, waitlistId }, options)
+  const giveSlotTo = (waitlistId: string, useReservedSlot = false) =>
+    giveSlot.mutate(
+      { sessionId, waitlistId, ...(useReservedSlot ? { useReservedSlot } : {}) },
+      options,
+    )
   const photo = usePhotoViewer()
   const profile = profileId ? byClubPlayer(profileId) : undefined
   const profileStats = useClubPlayerYearStats(profileId)
@@ -228,6 +242,12 @@ export function PreparationRoster({ sessionId, tab }: PreparationRosterProps) {
           players={players}
           capacity={capacity}
           waitlistCount={waitlist.length}
+          reservedSlots={reservedSlots}
+          waitlistFillable={waitlist.filter((w) => w.level).length}
+          releasePending={releaseReserved.isPending}
+          onReleaseReserved={(count) =>
+            releaseReserved.mutate({ sessionId, count, operationId: crypto.randomUUID() }, options)
+          }
           levelTab={views.tab}
           onLevelTabChange={(tab) => updateViews({ tab })}
           groupBy={views.groupBy}
@@ -279,9 +299,13 @@ export function PreparationRoster({ sessionId, tab }: PreparationRosterProps) {
           rosterCount={rosterList.length}
           courtCount={s?.courts.length ?? 0}
           playersPerCourt={s?.playersPerCourt ?? 0}
+          reservedSlots={reservedSlots}
           onFillOpenSlots={() => fillOpenSlots.mutate(sessionId, options)}
-          onGiveSlot={(waitlistId) => {
-            if (rosterList.length >= capacity) setOverfillWaiter(waitlistId)
+          onGiveSlot={(waitlistId, choice) => {
+            // Give a reserved slot (D-2026-12-03-01): no overfill question, the slot is held.
+            if (choice?.useReservedSlot) giveSlotTo(waitlistId, true)
+            else if (ordinaryOpen === 0 && rosterList.length >= capacity)
+              setOverfillWaiter(waitlistId)
             else giveSlotTo(waitlistId)
           }}
           onRemove={(waitlistId) => removeFromWaitlist.mutate({ sessionId, waitlistId }, options)}

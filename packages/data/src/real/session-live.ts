@@ -11,7 +11,7 @@ import {
 } from '../queue-session/queueSession.types'
 import { hostRegistrationText } from '../session-host/sessionHost.rules'
 import type { SessionHostRegistration } from '../session-host/sessionHost.types'
-import { levelLabel } from '../session-roster/sessionRoster.rules'
+import { levelLabel, releaseReservedToast } from '../session-roster/sessionRoster.rules'
 import type { RosterBatchOperation, RosterBatchResult } from '../session-roster/sessionRoster.types'
 import { realRequest } from './client'
 import { accepted, realGetQueueSession, rosterReadOf, type WireRosterRead } from './queue'
@@ -414,6 +414,25 @@ export async function realGiveSlot(input: {
     { method: 'POST', body: { operationId: input.operationId ?? crypto.randomUUID() } },
   )
   return accepted(null, 'Got a slot')
+}
+
+/**
+ * Release reserved slots (D-2026-12-03-01, #1216): `POST /api/sessions/{id}/reserved-slots/release`
+ * with `{ count: number | 'all' }`. The route answers how many were released and filled.
+ */
+export async function realReleaseReservedSlots(input: {
+  sessionId: string
+  count: number | 'all'
+  operationId?: string
+}) {
+  const { released, filled } = await realRequest<{ released: number; filled: number }>(
+    `${sessionPath(input.sessionId)}/reserved-slots/release`,
+    {
+      method: 'POST',
+      body: { count: input.count, operationId: input.operationId ?? crypto.randomUUID() },
+    },
+  )
+  return accepted({ released, filled }, releaseReservedToast(released, filled))
 }
 
 export async function realFillOpenSlots(

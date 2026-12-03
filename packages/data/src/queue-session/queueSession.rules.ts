@@ -17,6 +17,22 @@ export function slotCapacity(courts: number, playersPerCourt: number) {
 export function openSlots(capacity: number, rosterCount: number) {
   return Math.max(0, capacity - rosterCount)
 }
+/**
+ * Ordinary open slots (D-2026-12-03-01, #1216): the slots a join request, a member join, Fill N open
+ * slots, a host or a transfer may take: capacity − roster − the unassigned reserved slots, never
+ * below 0. Reserved slots are the Queue Master's alone (Use a reserved slot, Give a reserved slot).
+ */
+export function ordinaryOpenSlots(capacity: number, rosterCount: number, reservedSlots: number) {
+  return Math.max(0, capacity - rosterCount - reservedSlots)
+}
+/**
+ * The reserved count a session may hold: never more than the slots the confirmed roster leaves
+ * free (a shrinking budget clamps the reserved count first, D-2026-12-03-01), never below 0.
+ */
+export function clampReservedSlots(capacity: number, rosterCount: number, reservedSlots: number) {
+  const wanted = Math.max(0, Math.trunc(reservedSlots) || 0)
+  return Math.max(0, Math.min(wanted, capacity - rosterCount))
+}
 export function playersPerGame(singles: boolean, doubles: boolean) {
   return singles && doubles ? 10 / 3 : doubles ? 4 : 2
 }
@@ -177,6 +193,16 @@ export function atWhenLabel(at: number, now: number) {
   return clubDayDiff(now, at) === 0 ? `at ${clubTimeLabel(at)}` : whenLabel(at, now)
 }
 
+/**
+ * The Start toast's suffix when Start released unassigned reserved slots (D-2026-12-03-01):
+ * "· N reserved slots released, M filled from the waitlist" (no second part when nobody was filled).
+ */
+export function reservedReleasedNote(released: number, filled: number) {
+  return released > 0
+    ? ` · ${released} reserved slot${released === 1 ? '' : 's'} released${filled ? `, ${filled} filled from the waitlist` : ''}`
+    : ''
+}
+
 /** The Start toast's suffix when Start closed pending join requests (D-2026-11-11-11). */
 export function joinRequestsClosedNote(closed: number) {
   return closed > 0 ? ` · ${closed} join request${closed === 1 ? '' : 's'} closed` : ''
@@ -317,16 +343,28 @@ export function startBlocker(
         now: ctx.now,
       })
 }
-/** Returns the FCFS partition; callers materialize promoted roster snapshots. */
+/**
+ * Returns the FCFS partition; callers materialize promoted roster snapshots. With reserved slots
+ * (D-2026-12-03-01) the reserved count is clamped first to what the kept roster leaves free, then
+ * the waitlist fills the ordinary open slots only; the clamped count comes back as `reservedSlots`.
+ */
 export function rebalanceSlots(
   roster: SessionPlayer[],
   waitlist: SessionWaitlistEntry[],
   capacity: number,
+  reservedSlots = 0,
 ) {
   const ordered = [...roster].sort((a, b) => a.confirmedAt - b.confirmedAt),
     kept = ordered.slice(0, capacity),
     movedOut = ordered.slice(capacity)
+  const reserved = clampReservedSlots(capacity, kept.length, reservedSlots)
   const waiting = [...waitlist].sort((a, b) => a.addedAt - b.addedAt),
-    movedIn = waiting.slice(0, Math.max(0, capacity - kept.length))
-  return { kept, movedOut, movedIn, waiting: waiting.slice(movedIn.length) }
+    movedIn = waiting.slice(0, ordinaryOpenSlots(capacity, kept.length, reserved))
+  return {
+    kept,
+    movedOut,
+    movedIn,
+    waiting: waiting.slice(movedIn.length),
+    reservedSlots: reserved,
+  }
 }

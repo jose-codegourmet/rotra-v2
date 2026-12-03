@@ -10,6 +10,7 @@ export const sessionSetupFormMeta = {
     'Only page 1 is required; Next validates the current page, saving validates every page and opens the first with an error.',
     'Record games (page 2, Formats and mode) is on by default and for a session saved before the option existed; pass recordGamesLocked once the session has started to show a read-only On / Off chip. The review lists it.',
     'Scoring (page 2) stores one of the five scoring keys, default 16/31 (a session saved before the field reads as 16/31); pass scoringLocked once the session has started. cardArt takes the image URLs for the Mode and Scoring cards.',
+    'Reserved slots (D-2026-12-03-01, #1216): page 1 › Courts has a third stepper, saved as reservedSlots (0 by default, at most slots − editContext.rosterCount; the schema is built per roster count with sessionSetupSchemaFor). With Slots per level the bands add up to the budget minus the reserved slots.',
     'Page 1 opens Edit Court N itself (a Sheet inside the form); the container wires nothing for it.',
     'hosts (#1004) adds the optional Hosts field under page 1 › Courts (SetupHostsSection with HostPickerSheet) and a Hosts review row; the form saves hostClubPlayerIds. The container passes the saved players (trusted flag, registration), useAddTrustedHost as onTrust and hostPlacement from @rotra/data.',
   ],

@@ -76,7 +76,13 @@ export type AddPlayerCandidate = {
 export type AddPlayerSource = 'saved' | 'directory'
 export type AddPlayerTab = AddPlayerSource | 'new'
 
-export type AddPlayerConfirmInput = {
+/**
+ * Where a reserved-state add goes (D-2026-12-03-01): **Use a reserved slot** (`useReservedSlot`) or
+ * **Add to waitlist** (`toWaitlist`). Both omitted on an ordinary add.
+ */
+export type AddPlayerPlacement = { useReservedSlot?: boolean; toWaitlist?: boolean }
+
+export type AddPlayerConfirmInput = AddPlayerPlacement & {
   candidate: AddPlayerCandidate
   source: AddPlayerSource
   level: PlayingLevel
@@ -99,8 +105,15 @@ type AddPlayerSessionContext = {
   live?: boolean
   /** Slots in the session (courts × players per court) */
   capacity: number
-  /** Open slots; 0 means prepared additions go on the waitlist */
+  /** Ordinary open slots (budget − roster − reserved); 0 means prepared additions go on the waitlist */
   openSlots: number
+  /**
+   * Reserved slots (D-2026-12-03-01, #1216) the Queue Master still holds. With every ordinary slot
+   * taken and any left, the sheet warns "All N ordinary slots are taken · R reserved…" and offers
+   * **Use a reserved slot** (primary) beside **Add to waitlist**; a one-tap saved player shows the
+   * confirmation card first so the waitlist stays a choice. Omitted or 0: unchanged.
+   */
+  reservedSlots?: number
   /** Players already on the waitlist, so the warning can say "#N" */
   waitlistCount: number
   /** Every saved player of the club (the sheet leaves out the ones already in the session) */
@@ -108,8 +121,12 @@ type AddPlayerSessionContext = {
   /** Club player ids already on the roster or waitlist */
   inSessionIds: string[]
   onConfirm: (input: AddPlayerConfirmInput) => void
-  /** `picture` is the Profile picture chosen on New player, or null */
-  onSubmitNewPlayer: (values: NewPlayerFormValues, picture: ClubPictureChoice | null) => void
+  /** `picture` is the Profile picture chosen on New player, or null; `placement` in the reserved state */
+  onSubmitNewPlayer: (
+    values: NewPlayerFormValues,
+    picture: ClubPictureChoice | null,
+    placement?: AddPlayerPlacement,
+  ) => void
 }
 
 /**
@@ -403,11 +420,21 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
     else if (input.level) props.onConfirm({ ...input, level: input.level })
   }
 
+  // D-2026-12-03-01: every ordinary slot taken and reserved slots left (prepared only): the Queue
+  // Master uses a reserved slot or adds to the waitlist. `full` keeps the old waitlist-only warning.
+  const ordinaryFull = session !== null && !live && session.openSlots <= 0
+  const reservedLeft = session && !live ? Math.max(0, session.reservedSlots ?? 0) : 0
+  const reservedState = ordinaryFull && reservedLeft > 0
+  const full = ordinaryFull && !reservedState
+  // New player in the reserved state: which footer button submitted the form.
+  const newChoice = useRef<AddPlayerPlacement | undefined>(undefined)
+
   // Any pick with a level is added in one tap at that level (it can still change on the roster
   // before Start); without one, the level step opens. Another club's unclaimed player always opens
-  // the card: this club's own name for them is needed first.
+  // the card: this club's own name for them is needed first. When the add would take a reserved
+  // slot the card shows first, so Add to waitlist stays a choice (D-2026-12-03-01).
   const pickCandidate = (candidate: AddPlayerCandidate, source: AddPlayerSource) => {
-    if (candidate.suggestion && !candidate.ownNameRequired) {
+    if (candidate.suggestion && !candidate.ownNameRequired && !reservedState) {
       confirm({ candidate, source, level: candidate.suggestion })
       return
     }
@@ -419,7 +446,7 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
     setNameError('')
   }
 
-  const confirmPick = () => {
+  const confirmPick = (placement?: AddPlayerPlacement) => {
     if (!pick || isPending) return
     const nameMissing = pick.candidate.ownNameRequired && !ownName.trim()
     // Saving with no session may leave the level empty; adding to a session needs one.
@@ -434,10 +461,10 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
       source: pick.source,
       level,
       ...(pick.candidate.ownNameRequired ? { name: ownName.trim() } : {}),
+      ...placement,
     })
   }
 
-  const full = session !== null && !live && session.openSlots <= 0
   const q = query.trim().toLowerCase()
   const inSession = new Set(session?.inSessionIds)
   const alreadyCount = savedPlayers.filter((p) => inSession.has(p.id)).length
@@ -457,7 +484,9 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
     savedMatches.filter((p) => byAccount(savedFilter)(p) && bySkill(filter)(p)).length
   const savedList = savedMatches.filter((p) => byAccount(savedFilter)(p) && bySkill(skillFilter)(p))
   const filtered = savedFilter !== 'all' || skillFilter !== 'all'
-  const primaryLabel = addPlayerSubmitLabel(full, false, props.context)
+  const primaryLabel = reservedState
+    ? 'Use a reserved slot'
+    : addPlayerSubmitLabel(full, false, props.context)
 
   const closeLabel = addedCount > 0 ? 'Done' : 'Cancel'
   const closeButton = (
@@ -473,7 +502,16 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
         <Button disabled={isPending} onClick={() => setPick(null)}>
           Back
         </Button>
-        <Button variant="primary" loading={isPending} onClick={confirmPick}>
+        {reservedState ? (
+          <Button disabled={isPending} onClick={() => confirmPick({ toWaitlist: true })}>
+            Add to waitlist
+          </Button>
+        ) : null}
+        <Button
+          variant="primary"
+          loading={isPending}
+          onClick={() => confirmPick(reservedState ? { useReservedSlot: true } : undefined)}
+        >
           {primaryLabel}
         </Button>
       </>
@@ -482,7 +520,27 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
     footer = (
       <>
         {closeButton}
-        <Button type="submit" form={formId} variant="primary" loading={isPending}>
+        {reservedState ? (
+          <Button
+            type="submit"
+            form={formId}
+            disabled={isPending}
+            onClick={() => {
+              newChoice.current = { toWaitlist: true }
+            }}
+          >
+            Add to waitlist
+          </Button>
+        ) : null}
+        <Button
+          type="submit"
+          form={formId}
+          variant="primary"
+          loading={isPending}
+          onClick={() => {
+            newChoice.current = reservedState ? { useReservedSlot: true } : undefined
+          }}
+        >
           {primaryLabel}
         </Button>
       </>
@@ -516,7 +574,12 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
           ) : null}
         </Notice>
       ) : null}
-      {full && session ? (
+      {reservedState && session ? (
+        <Notice tone="warn">
+          <b>All {session.capacity - reservedLeft} ordinary slots are taken</b> · {reservedLeft}{' '}
+          reserved. Use a reserved slot, or add to the waitlist as #{session.waitlistCount + 1}.
+        </Notice>
+      ) : full && session ? (
         <Notice tone="warn" title={`All ${session.capacity} slots are taken.`}>
           New players go on the waitlist as #{session.waitlistCount + 1}. You can give them a slot
           later.
@@ -771,7 +834,11 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
                 emailSavedAs={newPlayerEmailSavedAs}
                 socialLinkError={newPlayerSocialLinkError}
                 phoneError={newPlayerPhoneError}
-                onSubmit={props.onSubmitNewPlayer}
+                onSubmit={(values, picture) => {
+                  const placement = newChoice.current
+                  newChoice.current = undefined
+                  props.onSubmitNewPlayer(values, picture, placement)
+                }}
               />
             )
           ) : null}

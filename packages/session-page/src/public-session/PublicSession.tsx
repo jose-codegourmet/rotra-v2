@@ -216,15 +216,19 @@ function joinCardProps(
         clubName: page.club.name,
       }
     : { onRequestToJoin, disabled: offline }
+  // D-2026-12-03-01: reserved slots are never open to a join; the card says so ("· R reserved",
+  // "All open slots taken · R reserved") instead of reading as plain full.
+  const reservedSlots = page.reservedSlots ?? 0
   return page.openSlots > 0
     ? {
         variant: 'open',
         openSlots: page.openSlots,
         capacity: page.slotBudget,
+        reservedSlots,
         skillMix: page.skillMix,
         ...availability,
       }
-    : { variant: 'full', skillMix: page.skillMix, ...availability }
+    : { variant: 'full', reservedSlots, skillMix: page.skillMix, ...availability }
 }
 
 /** A Courts now face id that points at a participant: `participant:<index>` (see faceParticipant). */
@@ -925,6 +929,7 @@ export function PublicSession({
                   uncapped={uncapped}
                   waitlist={waitlist}
                   openSlots={p.openSlots}
+                  reservedSlots={p.reservedSlots ?? 0}
                   finished={p.status === 'completed' || p.status === 'invalid'}
                   acceptJoinRequests={p.acceptJoinRequests && p.status === 'prepared'}
                   onRequestToJoin={signedIn ? signedIn.onJoin : () => setJoinOpen(true)}

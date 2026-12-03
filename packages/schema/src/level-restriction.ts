@@ -68,22 +68,24 @@ export function levelRestrictionOf(value: unknown): LevelRestriction {
 
 /**
  * Slots per level must be whole numbers, 0 or more, that add up to the session's slots (courts ×
- * players per court) before saving. Null when the restriction can be saved; the other picks always
- * can.
+ * players per court) minus its reserved slots (D-2026-12-03-01: a reserved slot ignores the bands)
+ * before saving. Null when the restriction can be saved; the other picks always can.
  */
 export function levelSlotsError(
   restriction: { kind: LevelRestrictionKind; slots?: Partial<Record<LevelBand, unknown>> },
   courts: number,
   playersPerCourt: number,
+  reservedSlots = 0,
 ): string | null {
   if (restriction.kind !== 'per-level') return null
   const counts = LEVEL_BANDS.map((band) => slotCount(restriction.slots, band))
   if (counts.some((n) => !Number.isInteger(n) || n < 0)) return LEVEL_SLOTS_NUMBER_ERROR
   const sum = counts.reduce((total, n) => total + n, 0)
-  const capacity = courts * playersPerCourt
+  const reserved = Math.max(0, Math.trunc(reservedSlots) || 0)
+  const capacity = Math.max(0, courts * playersPerCourt - reserved)
   return sum === capacity
     ? null
-    : `The slots add up to ${sum}; this session has ${capacity} (${courts} court${courts === 1 ? '' : 's'} × ${playersPerCourt}).`
+    : `The slots add up to ${sum}; this session has ${capacity} (${courts} court${courts === 1 ? '' : 's'} × ${playersPerCourt}${reserved ? ` − ${reserved} reserved` : ''}).`
 }
 
 /** The four picks with their names and one-line rules (the Restrictions choice cards, the Details tile). */

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { PublicParticipantTile } from './PublicParticipantTile'
+import { PublicParticipantTile, PublicPlaceholderTile } from './PublicParticipantTile'
 
 const meta = {
   title: 'Queue/PublicSession/PublicParticipantTile',
@@ -64,6 +64,14 @@ export const LongNames: Story = {
     masked: false,
     onOpen: fn(),
   },
+}
+/** An unfilled slot: dashed grey ring, muted "Open". */
+export const OpenSlot: Story = { render: () => <PublicPlaceholderTile kind="open" /> }
+/** D-2026-12-03-01 (#1216): a slot the Queue Master holds back, the ring with a lock glyph and "Reserved". */
+export const ReservedSlot: Story = { render: () => <PublicPlaceholderTile kind="reserved" /> }
+export const ReservedSlotLight: Story = {
+  render: () => <PublicPlaceholderTile kind="reserved" />,
+  globals: { theme: 'light' },
 }
 export const Light: Story = {
   args: { name: 'Mikee Abellana', masked: false, isViewer: true, onOpen: fn() },

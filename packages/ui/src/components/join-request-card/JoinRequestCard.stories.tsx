@@ -48,6 +48,17 @@ export const OneSlotLeft: Story = { args: { variant: 'open', openSlots: 1, capac
 export const Full: Story = { args: { variant: 'full', onRequestToJoin: fn() } }
 
 export const Active: Story = { args: { variant: 'active', onRequestToJoin: fn() } }
+
+// D-2026-12-03-01 (#1216): "6 slots left · 4 reserved"; with no ordinary slot open "All open slots
+// taken · 4 reserved" while the join behaves as full (Be waitlisted).
+export const OpenWithReserved: Story = {
+  args: { variant: 'open', openSlots: 6, capacity: 24, reservedSlots: 4, onRequestToJoin: fn() },
+}
+export const OpenWithReservedLight: Story = { ...OpenWithReserved, globals: { theme: 'light' } }
+export const FullWithReserved: Story = {
+  args: { variant: 'full', reservedSlots: 4, onRequestToJoin: fn() },
+}
+export const FullWithReservedLight: Story = { ...FullWithReserved, globals: { theme: 'light' } }
 /** After Start: online join requests are closed (visitors and signed-in players see the same card). */
 export const Started: Story = { args: { variant: 'started' } }
 export const StartedLight: Story = { args: { variant: 'started' }, globals: { theme: 'light' } }

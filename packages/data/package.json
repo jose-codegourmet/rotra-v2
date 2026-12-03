@@ -178,6 +178,7 @@
     "./session-roster/useSetPresence": "./src/session-roster/useSetPresence.ts",
     "./session-roster/useSetAllPresence": "./src/session-roster/useSetAllPresence.ts",
     "./session-roster/useGiveSlot": "./src/session-roster/useGiveSlot.ts",
+    "./session-roster/useReleaseReservedSlots": "./src/session-roster/useReleaseReservedSlots.ts",
     "./session-roster/useStepDownToWaitlist": "./src/session-roster/useStepDownToWaitlist.ts",
     "./session-roster/useNoShow": "./src/session-roster/useNoShow.ts",
     "./session-roster/useFillOpenSlots": "./src/session-roster/useFillOpenSlots.ts",

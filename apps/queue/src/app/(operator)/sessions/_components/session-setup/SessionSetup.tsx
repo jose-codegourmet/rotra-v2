@@ -19,6 +19,7 @@ import {
   type QueueSessionInput,
   type RequestFormats,
   recordsGames,
+  reservedSlotsOf,
   sessionLevelRestriction,
   sessionScoring,
 } from '@rotra/data/queue-session/types'
@@ -244,6 +245,8 @@ export function SessionSetup(props: SessionSetupProps) {
       minimumIsCalculated: values.minimumIsCalculated,
       expectedPlayers: values.expectedPlayers,
       playersPerCourt: values.playersPerCourt,
+      // D-2026-12-03-01: the Reserved slots count, clamped again by the store to the free slots.
+      reservedSlots: values.reservedSlots,
       courts: values.courtLabels.map((label, i) => ({
         label,
         startsAt: courts[i]?.startsAt ?? start,
@@ -357,6 +360,7 @@ export function SessionSetup(props: SessionSetupProps) {
         ),
         courtEnds: s.courts.map((c) => (c.openUntil === null ? '' : hhmm(c.openUntil))),
         playersPerCourt: s.playersPerCourt,
+        reservedSlots: reservedSlotsOf(s),
         allowSingles: s.allowSingles,
         allowDoubles: s.allowDoubles,
         requestFormats: allowedRequestFormats(s),

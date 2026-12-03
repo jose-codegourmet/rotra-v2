@@ -3,7 +3,7 @@ import { Button } from '@rotra/ui/button'
 import { cn } from '@rotra/ui/cn'
 import { Icon } from '@rotra/ui/icon'
 import { PublicHosts } from '@rotra/ui/public-hosts'
-import { PublicParticipantTile } from '@rotra/ui/public-participant-tile'
+import { PublicParticipantTile, PublicPlaceholderTile } from '@rotra/ui/public-participant-tile'
 import type { SkillDistributionCounts } from '@rotra/ui/skill-distribution-bar'
 
 export type PublicParticipant = Omit<PublicSessionParticipant, 'skillGroup' | 'levelLabel'> & {
@@ -39,8 +39,13 @@ export type PublicParticipantsProps = {
   participants: PublicParticipant[]
   /** In admission order; never capped. */
   waitlist?: PublicWaitlistEntry[]
-  /** Unfilled slots from the public read, shown as placeholders until finished. */
+  /** Unfilled ordinary slots from the public read, shown as Open placeholders until finished. */
   openSlots?: number
+  /**
+   * Reserved slots (D-2026-12-03-01, #1216): one Reserved tile (lock glyph) per slot the Queue Master
+   * holds back, after the Open tiles and under the same visitor cap; none once finished.
+   */
+  reservedSlots?: number
   /** Finished sessions show no placeholders or Request to join button. */
   finished?: boolean
   /** Any signed-in viewer: lifts the three-row cap and the 12-tile cap. Visitors stay capped. */
@@ -72,6 +77,7 @@ export function PublicParticipants({
   participants,
   waitlist = [],
   openSlots = 0,
+  reservedSlots = 0,
   finished = false,
   uncapped,
   fullRoster = false,
@@ -89,11 +95,13 @@ export function PublicParticipants({
   // Never mount roster entries past the wider cap. CSS removes entries 10–12 on phones from
   // both layout and the accessibility tree, with no viewport hook or hydration shift.
   const visibleParticipants = isUncapped ? participants : participants.slice(0, 12)
-  const placeholderCount = finished
+  // Open tiles first, then Reserved tiles (D-2026-12-03-01); visitors see at most 12 tiles in all.
+  const room = isUncapped ? Number.POSITIVE_INFINITY : Math.max(0, 12 - visibleParticipants.length)
+  const openCount = finished ? 0 : Math.min(Math.max(0, Math.trunc(openSlots)), room)
+  const reservedCount = finished
     ? 0
-    : isUncapped
-      ? Math.max(0, Math.trunc(openSlots))
-      : Math.min(Math.max(0, Math.trunc(openSlots)), Math.max(0, 12 - visibleParticipants.length))
+    : Math.min(Math.max(0, Math.trunc(reservedSlots)), room - openCount)
+  const placeholderCount = openCount + reservedCount
   const showJoinPrompt = !isUncapped && participantCount > 9
 
   return (
@@ -119,12 +127,14 @@ export function PublicParticipants({
                 />
               </li>
             ))}
-            {Array.from({ length: placeholderCount }, (_, i) => (
+            {Array.from({ length: openCount }, (_, i) => (
               <li key={`open-${i}`} aria-hidden="true" className="min-w-0">
-                <div className="flex flex-col items-center gap-3.5 text-center">
-                  <span className="mt-2 h-auto w-4/5 max-w-[77px] aspect-square rounded-full outline-[3px] outline-offset-4 outline-dashed outline-border-strong" />
-                  <b className="text-[17px] leading-[1.25] font-medium text-fg3">Open</b>
-                </div>
+                <PublicPlaceholderTile kind="open" />
+              </li>
+            ))}
+            {Array.from({ length: reservedCount }, (_, i) => (
+              <li key={`reserved-${i}`} aria-hidden="true" className="min-w-0">
+                <PublicPlaceholderTile kind="reserved" />
               </li>
             ))}
           </ul>

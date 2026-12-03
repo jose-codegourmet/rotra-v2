@@ -204,6 +204,8 @@ type AddPlacementFlags = {
   toWaitlist?: boolean
   /** The second press after the level restriction warning (D-2026-11-19-12); omitted otherwise */
   allowOutsideLevels?: boolean
+  /** Use a reserved slot (D-2026-12-03-01): every ordinary slot taken, a reserved slot left; omitted otherwise */
+  useReservedSlot?: boolean
 }
 /**
  * One change of the roster burst batch (#718): the Queue Master's adds, removes and join-request

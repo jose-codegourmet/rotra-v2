@@ -9,16 +9,21 @@ import { SetupRestrictionsField } from './SetupRestrictionsField'
 function Demo({
   levelRestriction,
   refuse = false,
+  reservedSlots = 0,
 }: {
   levelRestriction: LevelRestriction
   refuse?: boolean
+  /** D-2026-12-03-01: the bands share the budget minus the reserved slots */
+  reservedSlots?: number
 }) {
-  const form = useForm({ defaultValues: { ...sessionSetupDefaultValues(), levelRestriction } })
+  const form = useForm({
+    defaultValues: { ...sessionSetupDefaultValues(), levelRestriction, reservedSlots },
+  })
   // A refused save: the schema's own check, shown the way Create session shows it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once
   useEffect(() => {
     if (!refuse) return
-    const message = levelSlotsError(levelRestriction, 2, 8)
+    const message = levelSlotsError(levelRestriction, 2, 8, reservedSlots)
     if (message) form.setError('levelRestriction', { message })
   }, [])
   return (
@@ -62,6 +67,18 @@ export const SlotsPerLevelOver: Story = { render: () => <Demo levelRestriction={
 /** Save refused: the slots don't add up to the session's slots. */
 export const SaveRefused: Story = { render: () => <Demo levelRestriction={under} refuse /> }
 
+/** 4 reserved of 16: the bands add up to 12 · "plus 4 reserved". */
+export const SlotsPerLevelReserved: Story = {
+  render: () => <Demo levelRestriction={perLevel(6, 3, 3)} reservedSlots={4} />,
+}
+export const SlotsPerLevelReservedLight: Story = {
+  render: () => <Demo levelRestriction={perLevel(6, 3, 3)} reservedSlots={4} />,
+  globals: { theme: 'light' },
+}
+/** Save refused with reserved slots: "… this session has 12 (2 courts × 8 − 4 reserved)." */
+export const SaveRefusedReserved: Story = {
+  render: () => <Demo levelRestriction={equal} reservedSlots={4} refuse />,
+}
 export const AllLevelsLight: Story = {
   render: () => <Demo levelRestriction={{ kind: 'all' }} />,
   globals: { theme: 'light' },

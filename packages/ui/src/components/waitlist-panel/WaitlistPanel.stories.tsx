@@ -71,6 +71,19 @@ export const OverBudget: Story = {
   args: { rosterCount: COURTS * tonight.playersPerCourt + 2 },
 }
 export const OneCourt: Story = { args: { courtCount: 1, rosterCount: 6 } }
+// D-2026-12-03-01 (#1216): 3 courts × 8, 20 confirmed, 4 reserved: "· 4 reserved · 0 open", no
+// Fill button, every row offers the primary Give a reserved slot (no overfill question).
+export const ReservedOrdinaryFull: Story = {
+  args: { courtCount: 3, rosterCount: 20, reservedSlots: 4, entries: entries.slice(0, 2) },
+}
+export const ReservedOrdinaryFullLight: Story = {
+  ...ReservedOrdinaryFull,
+  globals: { theme: 'light' },
+}
+/** 14 confirmed, 4 reserved: "· 4 reserved · 6 open", Fill N open slots counts ordinary open slots only. */
+export const ReservedWithOpenSlots: Story = {
+  args: { courtCount: 3, rosterCount: 14, reservedSlots: 4 },
+}
 export const Phone: Story = {
   args: { rosterCount: COURTS * tonight.playersPerCourt },
   globals: { viewport: { value: 'phone' } },

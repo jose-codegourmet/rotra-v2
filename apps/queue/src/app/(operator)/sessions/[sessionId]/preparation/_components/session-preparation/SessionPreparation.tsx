@@ -10,7 +10,7 @@ import {
   sessionMinutes,
   startBlocker,
 } from '@rotra/data/queue-session/queueSession.rules'
-import { recordsGames, sessionScoring } from '@rotra/data/queue-session/types'
+import { recordsGames, reservedSlotsOf, sessionScoring } from '@rotra/data/queue-session/types'
 import { useCancelSession } from '@rotra/data/queue-session/useCancelSession'
 import { useDeleteSession } from '@rotra/data/queue-session/useDeleteSession'
 import { useDownloadSession } from '@rotra/data/queue-session/useDownloadSession'
@@ -413,6 +413,12 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
                       `${time(at)}${courtNextDay(at, s.scheduledStartAt) ? ' · next day' : ''}`
                     return `${c.label} · ${windowTime(c.startsAt ?? s.startedAt ?? s.scheduledStartAt)}–${windowTime(c.openUntil ?? s.scheduledEndAt)} · ${c.openUntil === null ? 'follows session end' : 'set time'}`
                   })}
+                  // D-2026-12-03-01: "Slots · 8 a court · 4 reserved" while any slot is reserved.
+                  slots={{
+                    capacity: courts.length * s.playersPerCourt,
+                    playersPerCourt: s.playersPerCourt,
+                    reservedSlots: live ? 0 : reservedSlotsOf(s),
+                  }}
                   formatsLabel={formats}
                   modeLabel={MODES[s.sessionMode].label}
                   modeDescription={MODES[s.sessionMode].text}

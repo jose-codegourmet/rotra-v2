@@ -6,6 +6,7 @@ import type {
   DropOutNotice,
   SessionInviteCode,
   SessionPlayer,
+  SessionWaitlistEntry,
 } from '../session-roster/sessionRoster.types'
 import type { SlotTransfer } from '../slot-transfer/slotTransfer.types'
 import { carriedHolding, transferSnapshot } from '../slot-transfer/transferAccounting.rules'
@@ -67,7 +68,8 @@ export function createQueueFixtures(now = Date.now()) {
     levelRestriction: { kind: 'all' },
   }
   const history = createSessionHistoryFixtures(now)
-  const sessions: QueueSession[] = [tonight, ...history.sessions]
+  const upcoming = createUpcomingFixtures(now)
+  const sessions: QueueSession[] = [tonight, ...upcoming.sessions, ...history.sessions]
   const courts: SessionCourt[] = [
     ...[1, 2, 3, 4].map((n) => ({
       id: `${tonight.id}-court-${n}`,
@@ -78,6 +80,7 @@ export function createQueueFixtures(now = Date.now()) {
       openUntil: null,
       removedAt: null,
     })),
+    ...upcoming.courts,
     ...history.courts,
   ]
   // Kenji, Kenjie and Atty Steph are not on any completed history roster (h1/h2), so the
@@ -287,8 +290,157 @@ export function createQueueFixtures(now = Date.now()) {
     clubPlayers: createRequestSeedClubPlayers(now),
     players: [RHEA_PLAYER, PAOLO_PLAYER],
   }
-  /** `roster` is tonight's only; the past sessions' rosters, matches and finalizations live under `history`. */
-  return { sessions, courts, roster, history, requests }
+  /**
+   * `roster` is tonight's only; the past sessions' rosters, matches and finalizations live under
+   * `history`, and the two upcoming reserved-slot sessions' roster and waitlist under `upcoming`.
+   */
+  return { sessions, courts, roster, history, requests, upcoming }
+}
+
+/**
+ * The prototype's two upcoming prepared sessions with reserved slots (D-2026-12-03-01, #1216):
+ * `s-next-partial` (Beginners and Friends, in three days: 14 of 24 joined, 4 reserved, 6 open) and
+ * `s-next-reserved` (Doubles with Visitors, in five days: 12 of 16 joined, 4 reserved, every
+ * ordinary slot taken, 2 waiting). Tonight and the history keep their numbers.
+ */
+export function createUpcomingFixtures(now = Date.now()) {
+  const at = (days: number, hour: number, minute = 0) => {
+    const date = new Date(now)
+    date.setDate(date.getDate() + days)
+    date.setHours(hour, minute, 0, 0)
+    return date.getTime()
+  }
+  const venueOf = (name: string) => {
+    const venue = venues.find((v) => v.name === name)
+    if (!venue) throw new Error(`Missing ${name} venue fixture.`)
+    return venue
+  }
+  const prepared = (
+    spec: {
+      id: string
+      title: string
+      notes: string
+      venue: string
+      start: number
+      end: number
+      courts: number
+      players: number
+      reservedSlots: number
+      waiting: number
+      expectedPlayers: number | null
+    },
+    base: Pick<QueueSession, 'clubId' | 'sessionMode' | 'allowSingles' | 'allowDoubles'>,
+  ) => {
+    const venue = venueOf(spec.venue)
+    const session: QueueSession = {
+      id: spec.id,
+      clubId: base.clubId,
+      title: spec.title,
+      notes: spec.notes,
+      scheduledStartAt: spec.start,
+      scheduledEndAt: spec.end,
+      venueId: venue.id,
+      venueName: venue.name,
+      venueAddress: venue.address,
+      state: 'prepared',
+      invalidReason: null,
+      sessionMode: base.sessionMode,
+      allowSingles: base.allowSingles,
+      allowDoubles: base.allowDoubles,
+      minimumGames: 4,
+      minimumIsCalculated: true,
+      playersPerCourt: 8,
+      expectedPlayers: spec.expectedPlayers,
+      startedAt: null,
+      finalizedAt: null,
+      playerRecordsUpdatedAt: null,
+      seriesId: null,
+      publicSlug: publicSlugFor(spec.id),
+      acceptJoinRequests: true,
+      alwaysRequireRequest: false,
+      scoring: '31',
+      levelRestriction: { kind: 'all' },
+      reservedSlots: spec.reservedSlots,
+    }
+    const courts: SessionCourt[] = Array.from({ length: spec.courts }, (_, i) => ({
+      id: `${spec.id}-court-${i + 1}`,
+      sessionId: spec.id,
+      label: `Court ${i + 1}`,
+      position: i + 1,
+      startsAt: spec.start,
+      openUntil: null,
+      removedAt: null,
+    }))
+    const people = clubPlayers.slice(0, spec.players + spec.waiting)
+    if (people.length < spec.players + spec.waiting)
+      throw new Error(`Not enough saved players for ${spec.title}.`)
+    const roster: SessionPlayer[] = people.slice(0, spec.players).map((p, i) => ({
+      id: `${spec.id}-player-${i + 1}`,
+      sessionId: spec.id,
+      clubPlayerId: p.id,
+      nameSnapshot: p.fullName,
+      nicknameSnapshot: p.nickname,
+      gender: p.gender ?? null,
+      present: false,
+      presentChangedAt: null,
+      level: p.playingLevel ?? 'intermediate_mid',
+      levelLockedAt: null,
+      confirmedAt: now - 2 * 86400000 + i * 60000,
+    }))
+    const waitlist: SessionWaitlistEntry[] = people.slice(spec.players).map((p, i) => ({
+      id: `${spec.id}-wait-${i + 1}`,
+      sessionId: spec.id,
+      clubPlayerId: p.id,
+      level: p.playingLevel ?? 'intermediate_mid',
+      addedAt: now - 86400000 + i * 11 * 60000,
+    }))
+    return { session, courts, roster, waitlist }
+  }
+  const base = {
+    clubId: DEMO_CLUB_ID,
+    sessionMode: 'fair',
+    allowSingles: false,
+    allowDoubles: true,
+  } as const
+  const partial = prepared(
+    {
+      id: 's-next-partial',
+      title: 'Beginners and Friends',
+      notes: 'Relaxed games for newer players. Bring a friend.',
+      venue: 'RK Sports Center',
+      start: at(3, 19),
+      end: at(3, 21),
+      courts: 3,
+      players: 14,
+      reservedSlots: 4,
+      waiting: 0,
+      expectedPlayers: null,
+    },
+    base,
+  )
+  const reserved = prepared(
+    {
+      id: 's-next-reserved',
+      title: 'Doubles with Visitors',
+      notes:
+        'Four slots are held for the visiting club. Everyone else is on the waitlist once the open slots are gone.',
+      venue: 'Mactan Poona Zone',
+      start: at(5, 18),
+      end: at(5, 21),
+      courts: 2,
+      players: 12,
+      reservedSlots: 4,
+      waiting: 2,
+      expectedPlayers: null,
+    },
+    base,
+  )
+  return {
+    sessions: [partial.session, reserved.session],
+    courts: [...partial.courts, ...reserved.courts],
+    roster: [...partial.roster, ...reserved.roster],
+    waitlist: [...partial.waitlist, ...reserved.waitlist],
+  }
 }
 export const queueSessionFixtures = createQueueFixtures()
 export const liveSessionFixture = {

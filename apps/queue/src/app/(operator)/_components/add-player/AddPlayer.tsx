@@ -7,8 +7,8 @@ import { useSetClubPlayerPicture } from '@rotra/data/club-player/useSetClubPlaye
 import { useConnectivity } from '@rotra/data/connectivity/useConnectivity'
 import { MockError } from '@rotra/data/mock/errors'
 import type { PlayingLevel } from '@rotra/data/player/types'
-import { slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
-import { sessionLevelRestriction } from '@rotra/data/queue-session/types'
+import { ordinaryOpenSlots, slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
+import { reservedSlotsOf, sessionLevelRestriction } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
 import { flushSessionRoster } from '@rotra/data/session-roster/flushSessionRoster'
 import { levelRestrictionBlockFor } from '@rotra/data/session-roster/levelRestriction.rules'
@@ -23,6 +23,7 @@ import {
   type AddPlayerCandidate,
   type AddPlayerClubConfirmInput,
   type AddPlayerConfirmInput,
+  type AddPlayerPlacement,
   AddPlayerSheet,
 } from '@rotra/ui/add-player-sheet'
 import type { ClubPictureChoice } from '@rotra/ui/club-picture-field'
@@ -263,6 +264,9 @@ function SessionAddPlayer({
   const rosterList = roster.data?.roster ?? []
   const waitlist = roster.data?.waitlist ?? []
   const capacity = s ? slotCapacity(s.courts.length, s.playersPerCourt) : 0
+  // D-2026-12-03-01: the ordinary open slots and the reserved slots the Queue Master may hand out.
+  const reservedSlots = s?.state === 'prepared' ? reservedSlotsOf(s) : 0
+  const openSlots = ordinaryOpenSlots(capacity, rosterList.length, reservedSlots)
   const inSessionIds = [...rosterList, ...waitlist].map((p) => p.clubPlayerId)
 
   const savedPlayers: AddPlayerCandidate[] = (clubPlayers.data?.players ?? []).map((p) => ({
@@ -292,13 +296,15 @@ function SessionAddPlayer({
   const guarded =
     (name: string, level: PlayingLevel, run: (placement: RosterAddPlacement) => void) =>
     (placement: RosterAddPlacement) => {
-      const reason = placement.toWaitlist
-        ? null
-        : levelRestrictionBlockFor(
-            sessionLevelRestriction(s),
-            level,
-            rosterList.map((r) => r.level),
-          )
+      // A reserved slot ignores the bands (D-2026-12-03-01); the waitlist is never checked.
+      const reason =
+        placement.toWaitlist || placement.useReservedSlot
+          ? null
+          : levelRestrictionBlockFor(
+              sessionLevelRestriction(s),
+              level,
+              rosterList.map((r) => r.level),
+            )
       if (reason) {
         const key = `${name}|${level}`
         if (warned.current !== key) {
@@ -313,71 +319,98 @@ function SessionAddPlayer({
       warned.current = null
       run(placement)
     }
-  /** Runs the add now, or asks once first when the roster is already at the slot budget. */
+  /**
+   * Runs the add now, or asks once first when the roster is already at the slot budget. In the
+   * reserved state (D-2026-12-03-01) the sheet already asked: Use a reserved slot or Add to
+   * waitlist.
+   */
   const placeOrAsk = (
     name: string,
     level: PlayingLevel,
     run: (placement: RosterAddPlacement) => void,
+    chosen?: AddPlayerPlacement,
   ) => {
     const checked = guarded(name, level, run)
-    if (rosterList.length >= capacity) setOverfill({ name, run: checked })
+    if (chosen?.useReservedSlot || chosen?.toWaitlist) checked(chosen)
+    else if (rosterList.length >= capacity) setOverfill({ name, run: checked })
     else checked({})
   }
 
-  const confirm = ({ candidate, source, level, name }: AddPlayerConfirmInput) => {
+  const confirm = ({
+    candidate,
+    source,
+    level,
+    name,
+    useReservedSlot,
+    toWaitlist,
+  }: AddPlayerConfirmInput) => {
     if (!s || !roster.data || !clubPlayers.data) return
-    placeOrAsk(candidate.name, level, (placement) => {
-      if (!add.begin()) return
-      if (source === 'saved')
-        addSaved.mutate(
-          {
-            sessionId,
-            clubPlayerId: candidate.id,
-            level,
-            ...placement,
-          },
-          add.options,
-        )
-      else
-        addDirectory.mutate(
-          {
-            sessionId,
-            playerId: candidate.id,
-            level,
-            name,
-            ...placement,
-          },
-          add.options,
-        )
-    })
+    placeOrAsk(
+      candidate.name,
+      level,
+      (placement) => {
+        if (!add.begin()) return
+        if (source === 'saved')
+          addSaved.mutate(
+            {
+              sessionId,
+              clubPlayerId: candidate.id,
+              level,
+              ...placement,
+            },
+            add.options,
+          )
+        else
+          addDirectory.mutate(
+            {
+              sessionId,
+              playerId: candidate.id,
+              level,
+              name,
+              ...placement,
+            },
+            add.options,
+          )
+      },
+      { useReservedSlot, toWaitlist },
+    )
   }
 
   const savePicture = useSaveNewPlayerPicture(() => flushSessionRoster(sessionId))
-  const submitNewPlayer = (values: NewPlayerFormValues, picture: ClubPictureChoice | null) => {
+  const submitNewPlayer = (
+    values: NewPlayerFormValues,
+    picture: ClubPictureChoice | null,
+    chosen?: AddPlayerPlacement,
+  ) => {
     if (!s || !roster.data) return
-    placeOrAsk(values.name.trim(), values.level, (placement) => {
-      if (!add.begin()) return
-      addNew.mutate(
-        {
-          sessionId,
-          name: values.name,
-          nickname: values.nickname ?? undefined,
-          gender: values.gender,
-          email: values.email ?? undefined,
-          socialLink: values.socialLink ?? undefined,
-          phone: values.phone ?? undefined,
-          level: values.level,
-          ...placement,
-        },
-        {
-          ...add.options,
-          onSuccess: (result) => {
-            add.options.onSuccess(result)
-            void savePicture(result.data.clubPlayerId, values.name, picture)
+    placeOrAsk(
+      values.name.trim(),
+      values.level,
+      (placement) => {
+        if (!add.begin()) return
+        addNew.mutate(
+          {
+            sessionId,
+            name: values.name,
+            nickname: values.nickname ?? undefined,
+            gender: values.gender,
+            email: values.email ?? undefined,
+            socialLink: values.socialLink ?? undefined,
+            phone: values.phone ?? undefined,
+            level: values.level,
+            ...placement,
           },
-        },
-      )
-    })
+          {
+            ...add.options,
+            onSuccess: (result) => {
+              add.options.onSuccess(result)
+              void savePicture(result.data.clubPlayerId, values.name, picture)
+            },
+          },
+        )
+      },
+      chosen,
+    )
   }
   const answer = (placement: RosterAddPlacement) => {
     const pending = overfill
@@ -394,7 +427,8 @@ function SessionAddPlayer({
         sessionTitle={s?.title ?? '…'}
         live={s?.state === 'active'}
         capacity={capacity}
-        openSlots={Math.max(0, capacity - rosterList.length)}
+        openSlots={openSlots}
+        reservedSlots={reservedSlots}
         waitlistCount={waitlist.length}
         savedPlayers={savedPlayers}
         onSavedSearch={() => void clubPlayers.refetch()}

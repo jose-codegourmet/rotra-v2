@@ -39,7 +39,7 @@ flowchart TD
 
 ## Product navigation
 
-- **Queue:** top bar with sync status and a light/dark mode switch on every operator screen. A collapsible left nav on every operator screen (burger in the top bar on wide screens, icon rail when collapsed; on phones a bottom dock with Menu, a highlighted Create/Continue session, and Settings): Live session (while live), Dashboard, Saved players, Leaderboards (`/leaderboards`, `?tab=rotra` for the ROTRA board; [D-2026-11-25-04](../../mvp/decisions/2026-11-25.md#d-2026-11-25-04)), Venues, Inventory, Club settings, License, This device. Sign out is in Club settings. Home dashboard: club header with Create session, now card, calendar. Club settings has its own left-hand menu (on phones a button that opens it as a left drawer, closing the main menu first) and is unavailable offline. Each session's public page is also its session link; guests reach it from wherever the club shares it, never from the operator app's navigation. The live console has Session / Queue / Players / Leaderboard views and a footer with Session done. License gates remain global. Public session pages are a separate audience.
+- **Queue:** top bar with sync status and a light/dark mode switch on every operator screen. A collapsible left nav on every operator screen (burger in the top bar on wide screens, icon rail when collapsed; on phones a bottom dock with Menu, a highlighted Create/Continue session, and Settings): Live session (while live), Dashboard, Saved players, Leaderboards (`/leaderboards`, `?tab=rotra` for the ROTRA board; [D-2026-11-25-04](../../mvp/decisions/2026-11-25.md#d-2026-11-25-04)), Venues, Inventory, Club settings, License, This device, Tutorials (`/tutorials`, `/tutorials/[slug]`, `/tutorials/faq`; Queue Master guides and FAQ, static and readable offline, #1220). Sign out is in Club settings. Home dashboard: club header with Create session, now card, calendar. Club settings has its own left-hand menu (on phones a button that opens it as a left drawer, closing the main menu first) and is unavailable offline. Each session's public page is also its session link; guests reach it from wherever the club shares it, never from the operator app's navigation. The live console has Session / Queue / Players / Leaderboard views and a footer with Session done. License gates remain global. Public session pages are a separate audience.
 - **Player Information:** overall leaderboard and public profile reading; sign-in adds Home (`/home`: current session, upcoming sessions, clubs and stats), own profile, ID/QR, privacy, contact requests, and Settings (`/settings`). Open Settings from the main navigation when available or from My profile’s Your account card. No World discovery entry.
 - **Admin:** clubs/licenses, players/contact requests, ranking configuration, feature flags. No speculative analytics dashboard is required.
 
@@ -61,6 +61,7 @@ flowchart TD
 | [Leaderboards](modules/queue/leaderboards.md) | `Q-LEADERBOARDS`, `Q-PODIUM-PLACE` |
 | [Whole-session finalization](modules/queue/session-finalization.md) | `Q-SESSION-DONE`, `Q-FINALIZE-PROGRESS`, `Q-INVALID-SESSION` |
 | [Session setup, preparation, download, and start](modules/queue/session-setup.md) | `Q-SETUP`, `Q-PREPARE`, `Q-DOWNLOAD`, `Q-START` |
+| [Tutorials and FAQ](modules/queue/tutorials.md) | `Q-TUTORIALS`, `Q-TUTORIAL`, `Q-FAQ` |
 
 ### Player Information
 
@@ -94,7 +95,7 @@ flowchart TD
 - A cancelled session (owner decision, November 6, 2026) opens only as its read-only session record (`Q-HISTORY`, cancelled form). Opening its preparation (or its edit) leads to that record; its public link stays and says Cancelled.
 - Do not add route paths to this document until route architecture is chosen; old routes are not assumed to match the reset.
 
-Inventory total: **86 surfaces across 19 module specifications**, plus the shared confirmation-dialog contract. (Updated October 26, 2026: +8 Queue surfaces from the [ROTRA Queue prototype](../../../apps/mockup/queue-app/rotra-queue.html). Updated October 27, 2026: +3 Admin surfaces from the [ROTRA Admin prototype](../../../apps/mockup/admin-app/rotra-admin.html).)
+Inventory total: **89 surfaces across 20 module specifications**, plus the shared confirmation-dialog contract. (Updated October 26, 2026: +8 Queue surfaces from the [ROTRA Queue prototype](../../../apps/mockup/queue-app/rotra-queue.html). Updated October 27, 2026: +3 Admin surfaces from the [ROTRA Admin prototype](../../../apps/mockup/admin-app/rotra-admin.html). Updated December 3, 2026: +3 Queue surfaces, Tutorials and FAQ, #1220.)
 
 ## Foundation route boundary (approved October 27, 2026)
 

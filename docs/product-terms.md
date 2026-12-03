@@ -37,6 +37,9 @@ The prototypes call the Player Information app "ROTRA Players"; that is a protot
 | Platform owner | The person running ROTRA; the only Admin user | `AdminAccount` |
 | Public viewer | Anyone with a link; no sign-in | — |
 | Registered player | Player who claimed a profile (phone + email; signs in with Google, older accounts with a password) | `PlayerAccount` |
+| Tutorial | One step-by-step guide for the Queue Master in the Queue app: title, summary, numbered steps (Tap, Happens, Check) with a still picture each. `Q-TUTORIAL`, route `/tutorials/[slug]` (#1220) | `tutorial` |
+| Tutorials | The Queue app's guides section: the last left-nav item, an index of five topic groups plus the FAQ. Static content, readable offline. `Q-TUTORIALS`, route `/tutorials` | `tutorials` |
+| FAQ | One page of short questions and answers for the Queue Master, grouped like the Tutorials, each linking to the tutorial that shows it. `Q-FAQ`, route `/tutorials/faq` | `faq` |
 
 There is **no role switcher, manager invite, or per-person attribution** in v1. Actions are attributed to the
 club account and device, not a human.

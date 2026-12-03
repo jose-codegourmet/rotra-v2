@@ -4,7 +4,7 @@
 
 - [x] #1216: Mockup and docs (commit `docs(mockup): reserved session slots held by the Queue Master`): Reserved slots stepper in Queue setup and Edit preparation, the Reserved row and Release one / Release all in Roster and levels, D-RELEASE-RESERVED, Give a reserved slot on the waitlist, Use a reserved slot / Add to waitlist in Add player, and the Reserved tile and "· R reserved" status on the public page, in the Queue and Player prototypes. Log `docs/mockup-changes/2026-12-03-queue-reserved-slots.md`, decision D-2026-12-03-01, and the business logic, screen, database design and product-terms updates.
 - [x] #1216: Mock mode (commit `feat(ui,data,queue,player): reserved session slots in mock mode`): `@rotra/ui` (SlotMeter, SessionSetupCard, SessionSetupForm, SetupCourtsSection, SetupRestrictionsField, RosterPanel, WaitlistPanel, AddPlayerSheet, JoinRequestCard, PublicParticipants, PublicParticipantTile), `@rotra/data` (`reservedSlots` on the Queue Session and the public session, roster and waitlist mutations, `useReleaseReservedSlots`, outbox commands, fixtures), `@rotra/session-page`, and the Queue and Player wiring. The new TypeScript-first shared rule `roster/ordinaryOpenSlots`, its case file `packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`, and the Go-copy-pending entries (`GoCopyPending`, `GO_COPY_PENDING`).
-- [x] #1216: Real mode (commit `feat(db,queue): reserved session slots in real mode`): Prisma column `queue_sessions.reserved_slots`, migration `20261203000100_session_reserved_slots` (written, not applied to any database), the `packages/db` services, the new route `POST /api/sessions/{id}/reserved-slots/release`, and `useReservedSlot` on the roster add, roster batch and give-slot routes.
+- [x] #1216: Real mode (commit `feat(db,queue): reserved session slots in real mode`): Prisma column `queue_sessions.reserved_slots`, migration `20261203000100_session_reserved_slots` (applied to the shared database 2026-12-03 and deployed to production with #1234), the `packages/db` services, the new route `POST /api/sessions/{id}/reserved-slots/release`, and `useReservedSlot` on the roster add, roster batch and give-slot routes.
 - [x] #1216: Screenshot helper takes a mock sign-in cookie (commit `chore(skills): screenshot helper takes a mock sign-in cookie`), used to shoot the signed-in Player tiles.
 
 ## Verification
@@ -17,7 +17,7 @@
 ## Not done
 
 - The Go copy of `roster/ordinaryOpenSlots` is pending (`GoCopyPending` in `apps/api/internal/rulecases`, `GO_COPY_PENDING` in `packages/rules-wasm/test/rulesWasm.test.ts`). The `.wasm` build does not carry it yet.
-- The migration `20261203000100_session_reserved_slots` is not applied to any database.
+- The migration `20261203000100_session_reserved_slots` was applied to the shared database on 2026-12-03 and the release deployed to production (Deploy production run 47042730944).
 - No e2e spec for reserved slots.
 - Sibling issue #1217 (skill-level quotas) is untouched. Its interaction with reserved slots is settled only as "the bands split what the reserved slots leave".
 - A pre-existing hydration warning in the Player app's signed-in account bar (a Radix menu id), unrelated to this ticket, was observed while shooting.

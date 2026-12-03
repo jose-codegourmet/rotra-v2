@@ -14,7 +14,7 @@ A guest becomes an unclaimed player the moment you save an email for them. Check
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; highlight=`role=button[name=/Guest/] >> nth=0`
+Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; highlight=`role=button[name=/Guest. Open profile/] >> nth=0`
 
 - **Tap:** Filter **Account** to **Guest**, then tap the guest's card.
 - **Happens:** The profile dialog opens with "Guest, no ROTRA profile".
@@ -24,7 +24,7 @@ Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name="Edit details"]`
+Capture: setup=`role=button[name=/Guest. Open profile/] >> nth=0`; highlight=`role=button[name="Edit details"]`
 
 - **Tap:** Tap **Edit details**.
 - **Happens:** The **Edit details** sheet opens with Profile picture, Full or display name, Nickname, Level for this club, Gender and **Email (optional)**.
@@ -44,7 +44,8 @@ Capture: setup=`role=button[name="Edit details"]`; highlight=`label=Email (optio
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`fill:label=Email (optional)=name@example.com`; highlight=`role=button[name="Save details"]`
+Capture: setup=`fill:label=Email (optional)=faye.dimaculangan@example.com`; highlight=`role=button[name="Save details"]`
+Note: The capture types the email of a player the club already saved, so the next step shows the "Same person as NAME?" question.
 
 - **Tap:** Tap **Save details**.
 - **Happens:** The toast says what happened: "Details saved · NAME · unclaimed · RTR-…" (a new RTR ID), "· already on ROTRA · RTR-…" (another club saved that email too), "· linked to their ROTRA account" (a registered player has it) or, offline, "· profile lookup after sync".
@@ -54,7 +55,7 @@ Capture: setup=`fill:label=Email (optional)=name@example.com`; highlight=`role=b
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: highlight=`role=button[name=/^Move to /]`
+Capture: setup=`role=button[name="Save details"]`; highlight=`role=button[name=/^Move to /]`
 
 - **Tap:** If the email already belongs to another of your saved players, the sheet **Same person as NAME?** opens instead; tap **Move to NAME** only when it is the same person, otherwise **Back**.
 - **Happens:** Move to NAME moves the guest's slots, games and payments here into that player's record, removes the guest from Saved players and opens that player's profile with the toast "Moved to NAME".

@@ -6,6 +6,7 @@ Audience: Queue Master
 Summary: Tell the Main Queue apart from Generate matches, make drafts, and add only the ones you want to the Main Queue.
 Next: bagging-mode
 Status: published
+Before: run-session#4
 Sources: docs/business_logic/product/queue/modules/queueing/README.md#ways-to-add-waiting-matches, docs/business_logic/product/queue/modules/queueing/README.md#generate-matches-workspace, docs/business_logic/product/queue/modules/queueing/README.md#match-making-factors, docs/screens/product/modules/queue/match-queue.md#q-auto--generate-matches-workspace
 
 The **Main Queue** is the accepted waiting list that courts are filled from. **Generate matches** (the Generate Queue tab) makes alternative drafts in five tabs; a draft is neither queued nor played until you add it to the Main Queue. These steps use the live session started in "Running a session".
@@ -14,7 +15,7 @@ The **Main Queue** is the accepted waiting list that courts are filled from. **G
 
 Screen: Q-QUEUE
 Route: /sessions/s-tonight
-Capture: setup=`wait:text=Live session`; highlight=`role=tab[name="Main Queue"]`
+Capture: setup=`wait:text=Live session`; highlight=`role=tab[name=/Main Queue/]`; highlight@375=`role=button[name=/^Console view/]`
 
 - **Tap:** Tap the **Main Queue** tab.
 - **Happens:** ROTRA shows the one waiting list for every court, in queue order; any card marked ready can be put on court from here.
@@ -24,7 +25,7 @@ Capture: setup=`wait:text=Live session`; highlight=`role=tab[name="Main Queue"]`
 
 Screen: Q-AUTO
 Route: /sessions/s-tonight?tab=queue
-Capture: setup=`role=tab[name="Main Queue"]`; highlight=`role=tab[name="Generate Queue"]`
+Capture: highlight=`role=tab[name=/Generate Queue/]`; highlight@375=`role=button[name=/^Console view/]`
 
 - **Tap:** Tap the **Generate Queue** tab.
 - **Happens:** The workspace opens with the strategy tabs **Available Players**, **Plan Ahead**, **Longest Wait**, **Fewest Games** and **Catch Up**, and nothing in the Main Queue changes.
@@ -34,7 +35,7 @@ Capture: setup=`role=tab[name="Main Queue"]`; highlight=`role=tab[name="Generate
 
 Screen: Q-AUTO
 Route: /sessions/s-tonight?tab=generate
-Capture: setup=`role=tab[name="Generate Queue"]`; setup=`role=radio[name="4"]`; highlight=`role=button[name="Generate 4 matches"]`
+Capture: setup=`role=group[name="How many matches?"] >> role=button[name="4"]`; highlight=`role=button[name="Generate 4 matches"]`
 
 - **Tap:** Under **How many matches?** pick 2, 3, 4 or 6, then tap **Generate N matches**.
 - **Happens:** ROTRA drafts matches from present players who are not in play and not already in any waiting match, using the match making factors in order: Whose turn, Fresh faces, Even game.
@@ -54,7 +55,7 @@ Capture: setup=`role=button[name="Generate 4 matches"]`; highlight=`role=button[
 
 Screen: Q-AUTO
 Route: /sessions/s-tonight?tab=generate
-Capture: setup=`role=button[name=/^Draft /] >> nth=0`; setup=`role=button[name=/Add \d+ to Main Queue/]`; highlight=`role=dialog >> role=button[name="Add to Main Queue"]`
+Capture: setup=`role=button[name=/^Draft /] >> nth=0`; setup=`role=button[name=/^Draft /] >> nth=1`; setup=`role=button[name=/Add \d+ to Main Queue/]`; highlight=`role=dialog >> role=button[name="Add to Main Queue"]`
 
 - **Tap:** Tap **Add N to Main Queue** (or **Add all N** for this tab), review the order in **Add selected to Main Queue?**, then tap **Add to Main Queue**.
 - **Happens:** ROTRA checks each draft again, adds them as unprotected waiting matches at the end of the Main Queue in pick order, and returns to the Main Queue tab; a draft can never be added twice.

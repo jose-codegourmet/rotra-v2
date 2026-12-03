@@ -14,7 +14,7 @@ The club keeps one inventory list shared by all its sessions. Only **Shuttlecock
 
 Screen: Q-INVENTORY
 Route: /
-Capture: setup=`wait:role=link[name=/Inventory/]`; highlight=`role=link[name=/Inventory/]`
+Capture: setup@375=`role=button[name="Menu"]`; highlight=`role=link[name=/^Inventory/]`
 
 - **Tap:** Tap **Inventory** in the left nav (it shows the item count).
 - **Happens:** ROTRA lists the items in three sections, **Shuttlecocks**, **Equipment** and **Other**, each card with its cost per unit and stock.
@@ -24,7 +24,7 @@ Capture: setup=`wait:role=link[name=/Inventory/]`; highlight=`role=link[name=/In
 
 Screen: Q-INVENTORY-ITEM
 Route: /inventory
-Capture: setup=`wait:role=button[name="Add item"]`; highlight=`role=button[name="Add item"]`
+Capture: setup@375=`role=link[name=/^Inventory/]`; highlight=`role=button[name="Add item"]`
 
 - **Tap:** Tap **Add item**.
 - **Happens:** The **Add item** sheet opens with **Name**, **Category** (Shuttlecocks, Equipment or Other; new items start on Shuttlecocks), **Unit**, **In stock** and **Cost per unit (₱)**.
@@ -34,7 +34,7 @@ Capture: setup=`wait:role=button[name="Add item"]`; highlight=`role=button[name=
 
 Screen: Q-INVENTORY-ITEM
 Route: /inventory
-Capture: setup=`role=button[name="Add item"]`; setup=`fill:role=textbox[name="Name"]=XP3`; setup=`fill:role=spinbutton[name="In stock"]=6`; setup=`fill:role=spinbutton[name="Cost per unit (₱)"]=980`; highlight=`role=dialog >> role=button[name="Add item"]`
+Capture: setup=`role=button[name="Add item"]`; setup=`fill:role=textbox[name="Name"]=XP3`; setup=`fill:role=textbox[name="Unit"]=tube`; setup=`fill:role=spinbutton[name="In stock"]=6`; setup=`fill:role=spinbutton[name="Cost per unit (₱)"]=980`; highlight=`role=dialog >> role=button[name="Add item"]`
 
 - **Tap:** Type the name, the unit (for example "tube"), the stock and the cost per unit, then tap **Add item**.
 - **Happens:** The item joins its section; a cost of 0 shows as "No cost".
@@ -44,7 +44,7 @@ Capture: setup=`role=button[name="Add item"]`; setup=`fill:role=textbox[name="Na
 
 Screen: Q-INVENTORY
 Route: /inventory
-Capture: setup=`wait:role=button[name=/^One more /]`; highlight=`role=button[name=/^One more /] >> nth=0`
+Capture: setup=`role=dialog >> role=button[name="Add item"]`; highlight=`role=button[name=/^One more /] >> nth=0`
 
 - **Tap:** Tap **+** or **−** on an item's card.
 - **Happens:** The shown stock changes at once and saves after a short pause as a whole count; stock never goes below zero, so **−** is disabled at 0.
@@ -54,7 +54,7 @@ Capture: setup=`wait:role=button[name=/^One more /]`; highlight=`role=button[nam
 
 Screen: Q-INVENTORY-ITEM
 Route: /inventory
-Capture: setup=`wait:role=button[name="Edit"]`; highlight=`role=button[name="Edit"] >> nth=0`
+Capture: highlight=`role=button[name="Edit"] >> nth=0`
 
 - **Tap:** Tap **Edit** on a card to change its name, category, unit, stock or cost (then **Save item**), or × to remove it.
 - **Happens:** A changed shuttlecock price fills the estimate the next time a session's setup or preparation opens; a saved estimate keeps the price it was saved with. Removing is immediate.
@@ -64,7 +64,7 @@ Capture: setup=`wait:role=button[name="Edit"]`; highlight=`role=button[name="Edi
 
 Screen: Q-INVENTORY
 Route: /inventory
-Capture: setup=`wait:role=button[name=/^One less /]`; highlight=`role=button[name=/^One less /] >> nth=0`
+Capture: highlight=`role=button[name=/^One less /] >> nth=0`
 
 - **Tap:** After Session done, tap **−** or **+** when the night used a different number of tubes than planned.
 - **Happens:** Session done already took each shuttle plan line's planned tubes off that item's stock, once, stopping at zero; the planned count is the only number ROTRA has, so you adjust the rest by hand.

@@ -24,7 +24,7 @@ Capture: highlight=`role=combobox[name="Account"]`
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; highlight=`role=button[name=/Guest/] >> nth=0`
+Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]`; highlight=`role=button[name=/Guest. Open profile/] >> nth=0`
 
 - **Tap:** Tap a guest's card.
 - **Happens:** The profile dialog opens with the line "Guest, no ROTRA profile", and under **In your club** the Email row reads "None on file".
@@ -34,7 +34,7 @@ Capture: setup=`role=combobox[name="Account"]`; setup=`role=option[name="Guest"]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Unclaimed"]`
+Capture: setup=`role=button[name=/Guest. Open profile/] >> nth=0`; setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Unclaimed"]`
 
 - **Tap:** Pick **Unclaimed** in the **Account** filter and tap a card.
 - **Happens:** The cards show an amber dot and the **Unclaimed** chip; the profile reads "Saved by your club with their email. Not registered with ROTRA yet" (or "with a social link").
@@ -44,7 +44,7 @@ Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Registered"]`
+Capture: setup=`role=option[name="Unclaimed"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Registered"]`
 
 - **Tap:** Pick **Registered** in the **Account** filter and tap a card.
 - **Happens:** The cards show a green dot and the **Registered** chip; the profile reads "Registered ROTRA player" with their registered city.
@@ -54,7 +54,7 @@ Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]
 
 Screen: Q-SAVED-PLAYERS
 Route: /saved-players
-Capture: setup=`role=button[name="Close"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Details required"]`
+Capture: setup=`role=option[name="Registered"]`; setup=`role=combobox[name="Account"]`; highlight=`role=option[name="Details required"]`
 
 - **Tap:** Pick **Details required** in the **Account** filter.
 - **Happens:** The list shows older unclaimed records saved with a phone and no email; their profile carries the notice "Details required. An unclaimed player needs an email. Add their email in Edit details, or delete the player."

@@ -14,7 +14,7 @@ Every player, guests included, has one of nine **playing levels**: Beginner, Int
 
 Screen: Q-ROSTER
 Route: /sessions/s-next-partial/preparation
-Capture: setup=`wait:text=Preparation`; highlight=`role=tab[name=/Roster and levels/]`
+Capture: highlight=`role=tab[name=/Roster and levels/]`; highlight@375=`role=button[name=/^Preparation section/]`
 
 - **Tap:** Tap the **Roster and levels** tab on the preparation page.
 - **Happens:** ROTRA lists every confirmed player with a level select and, under it, how the level compares with the Player Information suggestion.
@@ -24,7 +24,7 @@ Capture: setup=`wait:text=Preparation`; highlight=`role=tab[name=/Roster and lev
 
 Screen: Q-ASSESS
 Route: /sessions/s-next-partial/preparation?tab=roster
-Capture: setup=`role=tab[name=/Roster and levels/]`; highlight=`role=button[name=/^Level for /] >> nth=0`
+Capture: highlight=`role=button[name=/^Level for /] >> nth=0`
 
 - **Tap:** Tap the level select on a player's row (it is named "Level for NAME at this club").
 - **Happens:** The nine options open, grouped Beginner, Intermediate and Advanced, each with Low, Mid and High; with no level yet it reads "Choose a level…".
@@ -34,7 +34,7 @@ Capture: setup=`role=tab[name=/Roster and levels/]`; highlight=`role=button[name
 
 Screen: Q-ASSESS
 Route: /sessions/s-next-partial/preparation?tab=roster
-Capture: setup=`role=button[name=/^Level for /] >> nth=0`; highlight=`role=option[name="Intermediate Mid"]`
+Capture: setup=`role=button[name=/^Level for /] >> nth=0`; highlight=`role=listbox >> role=group[name="Intermediate"] >> role=option[name="Mid"]`
 
 - **Tap:** Tap a level, for example **Intermediate Mid**.
 - **Happens:** The level is saved for this club; you may choose any level, even one far below the shared rank, and your choice stands, while the saved assessment influences the shared rank as soon as it syncs.
@@ -44,7 +44,7 @@ Capture: setup=`role=button[name=/^Level for /] >> nth=0`; highlight=`role=optio
 
 Screen: Q-ADD-PLAYER
 Route: /sessions/s-next-partial/preparation?tab=roster
-Capture: setup=`wait:role=button[name="Add player"]`; highlight=`role=button[name="Add player"]`
+Capture: setup=`role=listbox >> role=group[name="Intermediate"] >> role=option[name="Mid"]`; highlight=`role=button[name="Add player"]`
 
 - **Tap:** Tap **Add player**, pick a saved player, a Player Information profile or a new player, and choose a level when the sheet asks for one.
 - **Happens:** A player who already has a level is added in one tap; a level step appears only when they have none yet, and the slot cannot be confirmed without it.
@@ -54,7 +54,7 @@ Capture: setup=`wait:role=button[name="Add player"]`; highlight=`role=button[nam
 
 Screen: Q-START
 Route: /sessions/s-next-partial/preparation?tab=roster
-Capture: setup=`wait:role=button[name="Start session"]`; highlight=`role=button[name="Start session"]`
+Capture: highlight=`role=button[name="Start session"]`
 
 - **Tap:** Tap **Start session** when the night begins.
 - **Happens:** Every player's level locks for the session; a late arrival gets a level on entry and it locks too, and there are no mid-session level changes.

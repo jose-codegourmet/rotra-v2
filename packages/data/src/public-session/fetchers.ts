@@ -226,8 +226,8 @@ function publishedResults(
  * registered players' full name + nickname and their RTR ID for the profile link. An unclaimed
  * player (saved with an email, so they have an RTR ID) is public and shows like a registered player
  * who chose Public, with the club's own name, nickname and picture for them (D-2026-11-16-04).
- * Guests, and older records with no email, stay masked and never carry an RTR ID. `isViewer` only
- * on the signed-in side.
+ * Guests, and older records with no email, show their roster name too (D-2026-12-09-02) but never
+ * carry an RTR ID; only an always-private player stays masked. `isViewer` only on the signed-in side.
  */
 function publicPerson(
   state: MockState,
@@ -246,7 +246,9 @@ function publicPerson(
     !!p?.playerId &&
     state.playerProfiles.find((x) => x.playerId === p.playerId)?.profileVisibility ===
       'always_private'
-  const showFull = !!viewer && (unclaimed || (registered && (!alwaysPrivate || isViewer)))
+  // D-2026-12-09-02: a signed-in Player sees every name, guests and older unclaimed records
+  // included; only an always-private player stays masked (for everyone but themselves).
+  const showFull = !!viewer && (!alwaysPrivate || isViewer)
   // Guests and unclaimed profiles draw the default banner Admin picks (2026-11-13-queue-profile-stats-banner).
   const banner = resolveMockProfileBanner(
     registered && p?.playerId
@@ -255,18 +257,23 @@ function publicPerson(
   )
   // A photo only: the page draws picture URLs, and a chosen character is not one.
   const clubPicture = unclaimed && p ? clubPictureState(p, null) : null
-  const profile: ParticipantProfileKind = showFull
-    ? unclaimed
-      ? 'unclaimed'
-      : 'registered'
-    : registered && alwaysPrivate
+  // Which card the tile opens: the name rule above, the card rule unchanged (a guest's full name
+  // still opens the Not on ROTRA yet card).
+  const profile: ParticipantProfileKind = registered
+    ? alwaysPrivate && !isViewer
       ? 'private'
+      : 'registered'
+    : unclaimed
+      ? 'unclaimed'
       : 'guest'
   return {
     name: showFull ? names.fullName : maskPublicName(names.fullName),
     masked: !showFull,
     nickname: showFull ? names.nickname : null,
-    rtrId: showFull ? (state.players.find((x) => x.id === p?.playerId)?.rtrId ?? null) : null,
+    rtrId:
+      showFull && (registered || unclaimed)
+        ? (state.players.find((x) => x.id === p?.playerId)?.rtrId ?? null)
+        : null,
     // A registered player's own picture; an unclaimed player's is the one this club set, if any.
     pictureUrl:
       registered && p?.playerId
@@ -1000,10 +1007,19 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
   const fullRoster = roster.some((entry) => linked.has(entry.clubPlayerId))
   const page = project(state, slug, sync, { fullRoster })
   const byId = new Map(roster.map((entry) => [entry.id, entry]))
+  // D-2026-12-09-02: the signed-in Player's own queued match names its people, as the roster does.
   const team = (ids: string[]) =>
     ids.map((id) => {
       const entry = byId.get(id)
-      return { name: maskPublicName(entry?.nameSnapshot ?? ''), level: entry?.level ?? null }
+      const name = entry
+        ? publicPerson(
+            state,
+            entry.clubPlayerId,
+            { fullName: entry.nameSnapshot, nickname: entry.nicknameSnapshot ?? null },
+            { playerId },
+          ).name
+        : maskPublicName('')
+      return { name, level: entry?.level ?? null }
     })
   const slot = playerSlot(state, session, playerId)
   const waitlist = state.waitlist

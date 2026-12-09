@@ -126,17 +126,23 @@ export const Light: Story = { globals: { theme: 'light' } }
 export const ConfirmedParticipant: Story = { args: { uncapped: true } }
 
 /**
- * Signed-in view: registered tiles show full name and nickname; guest and unclaimed stay masked.
- * Every tile is a button that opens its profile card (#731), with the hint above the grid.
+ * Signed-in view: every tile shows its full name (D-2026-12-09-02); registered tiles add a
+ * nickname, and only an always-private player stays masked. Every tile is a button that opens its
+ * profile card (#731), with the hint above the grid.
  */
 const signedIn = participants.map((p, i) => {
   const registered = i % 3 !== 2
+  const alwaysPrivate = i % 7 === 6
   return {
     ...p,
-    name: registered ? (clubPlayers[i]?.fullName ?? p.name) : p.name,
-    nickname: registered ? 'Nick' : undefined,
-    masked: !registered,
-    profile: registered ? ('registered' as const) : ('guest' as const),
+    name: alwaysPrivate ? p.name : (clubPlayers[i]?.fullName ?? p.name),
+    nickname: registered && !alwaysPrivate ? 'Nick' : undefined,
+    masked: alwaysPrivate,
+    profile: alwaysPrivate
+      ? ('private' as const)
+      : registered
+        ? ('registered' as const)
+        : ('guest' as const),
   }
 })
 export const VisitorCapped: Story = { args: { participants: participants.slice(0, 18) } }

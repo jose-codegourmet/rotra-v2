@@ -661,9 +661,9 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
     const people = new Map(known.map((entry) => [entry.id, entry]))
     /**
      * D-2026-11-09-02 for a signed-in Player, #731: a registered (claimed) player's full name,
-     * nickname and RTR ID, and which card the tile opens; guests and unclaimed profiles stay
-     * masked. An always-private player (D-2026-11-12-01) is masked for everyone but themselves,
-     * keeps their picture and opens the private card.
+     * nickname and RTR ID, and which card the tile opens. Guests and unclaimed profiles show their
+     * roster name too (D-2026-12-09-02). An always-private player (D-2026-11-12-01) is masked for
+     * everyone but themselves, keeps their picture and opens the private card.
      */
     const person = (entry: { clubPlayerId: string; nameSnapshot: string }) => {
       const club = people.get(entry.clubPlayerId)
@@ -674,7 +674,9 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       // this club's own name and nickname for them. Older records with no email stay masked.
       const shared = club?.sharedEntry
       const unclaimed = !registered && !!shared && !shared.claimedPlayerId && !shared.retiredAt
-      const showFull = unclaimed || (registered && (!alwaysPrivate || isViewer))
+      // D-2026-12-09-02: a signed-in Player sees every name, guests and older records included;
+      // only an always-private player stays masked (for everyone but themselves).
+      const showFull = !alwaysPrivate || isViewer
       // The banner is public, like the picture: a registered (or always-private) player's own pick;
       // guests and unclaimed profiles draw the default Admin sets (D-2026-11-13-03), as in mock mode.
       const chosen = registered ? (club?.player?.banner ?? undefined) : undefined
@@ -684,24 +686,26 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
         bannerImageUrl: banner.bannerImageUrl,
         name: showFull ? entry.nameSnapshot : maskPublicName(entry.nameSnapshot),
         masked: !showFull,
-        nickname: unclaimed
-          ? (club?.nickname ?? null)
-          : showFull
+        // A guest's nickname is the one this club saved, like an unclaimed record's.
+        nickname: !showFull
+          ? null
+          : registered
             ? (club?.player?.nickname ?? null)
-            : null,
+            : (club?.nickname ?? null),
         rtrId: unclaimed
           ? (shared?.rtrId ?? null)
-          : showFull
+          : registered && showFull
             ? (club?.player?.idAllocation?.rtrId ?? null)
             : null,
         isViewer,
-        profile: unclaimed
-          ? ('unclaimed' as const)
-          : showFull
+        // The card rule is unchanged: a guest's full name still opens the Not on ROTRA yet card.
+        profile: registered
+          ? showFull
             ? ('registered' as const)
-            : alwaysPrivate
-              ? ('private' as const)
-              : ('guest' as const),
+            : ('private' as const)
+          : unclaimed
+            ? ('unclaimed' as const)
+            : ('guest' as const),
       }
     }
     const byId = new Map(roster.map((entry) => [entry.id, entry]))

@@ -103,8 +103,9 @@ function ownEntry(tx: Tx, sessionId: string, playerId: string) {
 
 /**
  * The signed-in name rule (D-2026-11-09-02, #731), as the Player access read applies it: a
- * registered (claimed) player's full name and nickname, guests and unclaimed profiles masked, an
- * always-private player masked for everyone but themselves. Pictures stay public.
+ * registered (claimed) player's full name and nickname, guests and unclaimed profiles by their
+ * roster name (D-2026-12-09-02), an always-private player masked for everyone but themselves.
+ * Pictures stay public.
  */
 export async function peopleFor(
   tx: Tx,
@@ -128,13 +129,14 @@ export async function peopleFor(
       const registered = !!club?.playerId && club.player?.profileState === 'claimed'
       const isViewer = !!club?.playerId && club.playerId === viewerPlayerId
       const alwaysPrivate = registered && club?.player?.profileVisibility === 'always_private'
-      const showFull = registered && (!alwaysPrivate || isViewer)
+      // D-2026-12-09-02: every name for a signed-in Player; only always-private stays masked.
+      const showFull = !alwaysPrivate || isViewer
       return [
         entry.id,
         {
           name: showFull ? entry.nameSnapshot : maskPublicName(entry.nameSnapshot),
           masked: !showFull,
-          nickname: showFull ? (club?.player?.nickname ?? null) : null,
+          nickname: showFull && registered ? (club?.player?.nickname ?? null) : null,
           pictureUrl: club?.player?.avatarRef ?? null,
           isViewer,
         },

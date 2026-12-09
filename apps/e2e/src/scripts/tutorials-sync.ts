@@ -119,10 +119,11 @@ export function renderBlock(groups: Group[], tutorials: Tutorial[], faq: FaqEntr
     lines.push(
       `  { slug: ${js(t.slug)}, group: ${js(t.group)}, title: ${js(stripBold(t.title))}, summary: ${js(stripBold(t.summary))}, status: ${js(t.status)}, next: ${js(t.next)}, faq: ${faqSlugs.has(t.slug)}, steps: [`,
     )
-    for (const s of t.steps)
+    for (const s of t.steps) {
       lines.push(
         `    { title: ${js(stripBold(s.title))}, tap: ${js(stripBold(s.tap))}, happens: ${js(stripBold(s.happens))}, check: ${js(stripBold(s.check))} },`,
       )
+    }
     lines.push('  ] },')
   }
   lines.push('];')

@@ -13,13 +13,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { REPO_ROOT, readTutorials } from './files.ts'
+import { PICTURES_DIR, REPO_ROOT, readTutorials } from './files.ts'
 import { type Tutorial as ParsedTutorial, stripBold } from './parse.ts'
 import type { FaqEntry, Tutorial, TutorialContent, TutorialGroup } from './tutorial.types.ts'
 
 const README = path.join(REPO_ROOT, 'docs/tutorials/README.md')
 const FAQ_FILE = path.join(REPO_ROOT, 'docs/tutorials/queue/faq.md')
-const PICTURES_DIR = path.join(REPO_ROOT, 'apps/queue/public/tutorials')
 const OUTPUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'generated.ts')
 const WIDTHS = [375, 1280]
 const STATUSES = ['published', 'stub']

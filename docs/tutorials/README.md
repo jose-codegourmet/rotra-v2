@@ -78,7 +78,7 @@ Field rules:
 
 ## Images
 
-One image per step is implied, at two widths: `tutorials/<slug>/<nn>-375.webp` and `tutorials/<slug>/<nn>-1280.webp`, where `<nn>` is the two-digit step number (`01`, `02`, …). The capture script takes them from the `Route` and `Capture` fields; a step with no picture yet still has its fields. The published WebP files live in `apps/queue/public/tutorials/<slug>/` (one copy, shipped with the Queue app; the mockup dev server and build read the same folder). Raw captures land in `apps/e2e/.tutorials/raw/` and are not committed.
+One image per step is implied, at two widths: `tutorials/<slug>/<nn>-375.webp` and `tutorials/<slug>/<nn>-1280.webp`, where `<nn>` is the two-digit step number (`01`, `02`, …). The capture script takes them from the `Route` and `Capture` fields; a step with no picture yet still has its fields. The published WebP files live in `apps/queue/public/tutorials/<slug>/` (one copy, shipped with the Queue app; the mockup dev server and build read the same folder), cropped to the region around the tapped control (stage 4): desktop 1120×700 (16:10), phone 720×540 (4:3). Next to them, `apps/queue/public/tutorials/focus.json` holds the tapped control's box in each published picture (`{ "<slug>/<nn>": { "375": [x, y, w, h] | null, "1280": [x, y, w, h] | null } }`, fractions of the picture); only the crop script reads it, as the fallback for a picture whose outline it cannot detect, so a box can be set there by hand. Raw captures land in `apps/e2e/.tutorials/raw/` and are not committed.
 
 ## FAQ format
 
@@ -129,10 +129,18 @@ nvm use && pnpm --filter @rotra/e2e tutorials:webp [--only <slug>]   # node apps
 
 Reads `apps/e2e/.tutorials/gen/<slug>/<nn>-<width>.png` and writes `apps/queue/public/tutorials/<slug>/<nn>-<width>.webp`: desktop 1280×800, phone 750×1000, WebP quality 82 stepping down by 8 until the file is under 200 KB (a Playwright screenshot of the PNG laid out at the target size; no new dependency). The December 3 files are 14–45 KB each, 6.8 MB in all.
 
-Then `nvm use && pnpm --filter @rotra/e2e tutorials:sync` so the mockup block matches the Markdown, and check one file through the mockup dev server: `node apps/mockup/dev-server.mjs` → `http://127.0.0.1:9003/queue-app/art/tutorials/add-saved-players/02-1280.webp` answers `200 image/webp`.
+### 4. Crop to the control (free, local)
+
+```bash
+nvm use && pnpm --filter @rotra/e2e tutorials:focus [--only <slug>] [--sheet <dir>] [--check] [--force]   # node apps/e2e/src/scripts/tutorials-focus.ts
+```
+
+Owner, December 9, 2026: a step picture is the part of the screen around the tapped control, not the whole page with a magnified inset. The script reads the published WebP files, finds the device frame (every pixel that is not the poster's near-black or green) and the mint highlight around the tapped control (the mint connected component inside the frame with the strongest glow, else a clean hollow rectangle; else the box already in `focus.json`), and crops each picture inside the frame so the control takes about a fifth of the crop width on desktop and most of it on phones, never narrower than 36% (desktop) or 72% (phone) of the frame width, at 1120×700 (16:10) and 720×540 (4:3). It rewrites the WebP (quality 86, stepping down until under 200 KB) and writes the control's box, in the cropped picture, to `focus.json`. A picture that is already exactly the output size is finished and left alone (a fresh capture never is), so the script is safe to rerun after a partial regeneration; `--force` crops finished pictures again from their current pixels (a one-way loss of detail, used once on December 9). `--sheet <dir>` writes contact sheets with the detected boxes drawn (blue frame, magenta highlight) to glance at; `--check` only lists pictures that still need the crop. The run ends with the pictures where no highlight was detected: with a box in `focus.json` they were cropped around it (December 9, 2026: 19 of 222, set by hand off a gridded contact sheet of the originals); without one they get the top of the frame, so add the box in `focus.json` (fractions of the picture as it is on disk) and rerun.
+
+Then `nvm use && pnpm --filter @rotra/e2e tutorials:sync` and `pnpm --filter @rotra/data tutorials:generate` so the mockup block and the generated content match the Markdown, and check one file through the mockup dev server: `node apps/mockup/dev-server.mjs` → `http://127.0.0.1:9003/queue-app/art/tutorials/add-saved-players/02-1280.webp` answers `200 image/webp`.
 
 ### When a screen changes
 
 1. Fix the `Capture:` lines of the steps that show it (new control names, routes or fixture ids) and recapture with `--only <slug>` until no step fails.
-2. Regenerate only those steps' images (2 credits each), glance, convert to WebP, and replace the files in `apps/queue/public/tutorials/<slug>/`.
+2. Regenerate only those steps' images (2 credits each), glance, convert to WebP, replace the files in `apps/queue/public/tutorials/<slug>/` (their fresh size marks them as not cropped yet), then run the crop pass with `--only <slug>`; if a step's outline is not detected, set its box in `focus.json` and rerun.
 3. If a Tap / Happens / Check sentence became untrue, change it and run the sync script; the mockup log for the change lists the pictures replaced.

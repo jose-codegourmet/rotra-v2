@@ -7,7 +7,7 @@ import { parseTutorialFile, type Tutorial } from './parse.ts'
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const REPO_ROOT = path.resolve(here, '../../../..')
 export const TUTORIALS_DIR = path.join(REPO_ROOT, 'docs/tutorials/queue')
-
+export const PICTURES_DIR = path.join(REPO_ROOT, 'apps/queue/public/tutorials')
 /** Every `docs/tutorials/queue/<group>/<slug>.md`, in directory order (faq.md is not a tutorial). */
 export function readTutorials(dir = TUTORIALS_DIR): Tutorial[] {
   const out: Tutorial[] = []

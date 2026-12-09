@@ -46,20 +46,18 @@ export function TutorialPage({ slug }: { slug: string }) {
               <Skeleton className="h-3.5 w-1/2" />
               <Skeleton className="h-4 w-full" />
             </div>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col">
               {[1, 2, 3].map((n) => (
-                <Card key={n} className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-8 flex-none rounded-full" />
+                <div key={n} className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-3.5 pb-7">
+                  <Skeleton className="size-8 flex-none rounded-full" />
+                  <div className="flex flex-col gap-2.5 pt-[5px]">
                     <Skeleton className="h-4 w-1/2" />
-                  </div>
-                  <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-3.5 w-4/5" />
+                    <Skeleton className="h-3.5 w-3/5" />
+                    <Skeleton className="aspect-[4/3] w-full rounded-lg min-[900px]:aspect-[16/10]" />
                   </div>
-                  <Skeleton className="aspect-[3/4] w-full rounded-lg min-[900px]:aspect-[16/10]" />
-                </Card>
+                </div>
               ))}
             </div>
           </div>
@@ -73,7 +71,7 @@ export function TutorialPage({ slug }: { slug: string }) {
               onBack={back}
             />
             {tutorial.steps.length ? (
-              <ol className="m-0 flex list-none flex-col gap-4 p-0">
+              <ol className="m-0 list-none p-0">
                 {tutorial.steps.map((step) => (
                   <TutorialStep
                     key={step.number}

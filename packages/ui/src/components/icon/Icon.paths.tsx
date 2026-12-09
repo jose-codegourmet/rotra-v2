@@ -320,6 +320,11 @@ export const ICONS = {
   up: { size: 16, strokeWidth: 2.4, body: <path d="m6 15 6-6 6 6" /> },
   down: { size: 16, strokeWidth: 2.4, body: <path d="m6 9 6 6 6-6" /> },
   x: { size: 18, strokeWidth: 2.4, body: <path d="M6 6l12 12M18 6 6 18" /> },
+  expand: {
+    size: 16,
+    strokeWidth: 2.2,
+    body: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
+  },
   more: {
     size: 18,
     strokeWidth: 0,

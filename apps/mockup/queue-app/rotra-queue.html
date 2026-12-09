@@ -2320,22 +2320,43 @@ html { overscroll-behavior-y: contain; }
 .tut-row:disabled { cursor: default; color: var(--fg2); }
 .tut-row .tut-title { flex: 1; min-width: 0; font-weight: 600; }
 .tut-row .tut-steps { white-space: nowrap; }
-.tut-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.tut-step { display: flex; flex-direction: column; gap: 12px; }
-.tut-step-head { display: flex; align-items: center; gap: 12px; }
-.tut-num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; }
-.tut-lines { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.tut-lines > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
-.tut-lines dt { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--fg2); padding-top: 3px; }
-.tut-lines dd { margin: 0; }
-.tut-fig { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.tut-frame { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; border: 1.5px dashed var(--border-strong); border-radius: var(--r); background: var(--bg); overflow: hidden; }
-.tut-ph { font-family: var(--mono); font-size: 12px; text-align: center; padding: 12px; overflow-wrap: anywhere; }
-.tut-frame picture, .tut-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.tut-frame.loaded { border-style: solid; border-color: var(--border); }
-.tut-frame.loaded picture, .tut-frame.loaded img { opacity: 1; }
-.tut-frame.loaded .tut-ph, .tut-ph-m { display: none; }
-@media (max-width: 899px) { .tut-frame { aspect-ratio: 3 / 4; } .tut-ph-d { display: none; } .tut-frame:not(.loaded) .tut-ph-m { display: block; } }
+/* Owner, December 4, 2026: steps read as a guide, not as cards or buttons: a numbered rail, the Tap sentence as the lead,
+   Happens and Check as quiet notes, the picture cropped to the device frame with a zoom inset on the tapped control and a
+   skeleton until it arrives; tapping the picture opens it large. */
+.tut-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tut-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; padding-bottom: 28px; }
+.tut-step:last-child { padding-bottom: 0; }
+.tut-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tut-num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--accent); color: var(--accent); font-weight: 800; font-size: 14px; background: var(--surface); }
+.tut-rail .tut-line { flex: 1; width: 2px; border-radius: 1px; background: var(--border); }
+.tut-step:last-child .tut-line { display: none; }
+.tut-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 5px; }
+.tut-body h2 { font-size: 17px; line-height: 22px; }
+.tut-tap { margin: 0; font-size: 15px; line-height: 1.5; }
+.tut-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tut-notes li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--fg2); }
+.tut-notes li svg { flex: none; margin-top: 3px; color: var(--accent); }
+.tut-fig { margin: 4px 0 0; }
+.tut-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); overflow: hidden; cursor: zoom-in; text-align: left; }
+.tut-frame:not(.loaded):not(.failed) { animation: skel 1.2s ease-in-out infinite; background: var(--border); }
+.tut-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; display: block; }
+.tut-frame.loaded img.tut-pic { opacity: 1; }
+.tut-frame.failed { cursor: default; animation: none; }
+.tut-frame .tut-fail { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; color: var(--fg2); }
+.tut-frame.failed .tut-fail { display: flex; }
+.tut-frame.failed img, .tut-frame.failed .tut-expand { display: none; }
+.tut-frame .tut-expand { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--border); color: var(--fg); opacity: 0; transition: opacity .15s; }
+.tut-frame:hover .tut-expand, .tut-frame:focus-visible .tut-expand { opacity: 1; }
+@media (hover: none) { .tut-frame .tut-expand { opacity: 1; } }
+.tut-frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 899px) { .tut-frame { aspect-ratio: 4 / 3; } }
+@media (prefers-reduced-motion: reduce) { .tut-frame:not(.loaded):not(.failed) { animation: none; } .tut-frame img { transition: none; } }
+/* The picture, large: the photo viewer with the step picture at the frame's aspect, the step title under it. */
+.photo-view.tut-view { flex-direction: column; gap: 10px; display: flex; align-items: center; justify-content: center; }
+.photo-view .tut-big { width: min(calc(100vw - 32px), calc((100dvh - 110px) * 1.6), 1400px); aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; background: var(--elev); cursor: default; }
+.photo-view .tut-big img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.photo-view .tut-big-cap { color: #fff; opacity: .8; font-size: 14px; cursor: default; }
+@media (max-width: 899px) { .photo-view .tut-big { width: min(calc(100vw - 32px), calc((100dvh - 110px) * 4 / 3)); aspect-ratio: 4 / 3; } }
 .faq-item + .faq-item { border-top: 1px solid var(--border); padding-top: 12px; }
 .faq-see { align-self: flex-start; color: var(--accent); }
 </style>
@@ -3311,6 +3332,7 @@ const I = {
   more: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+  expand: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
   play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
   pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -3892,24 +3914,32 @@ function viewTutorials() {
       <ul class="tut-list">${TUTORIALS.filter((t) => t.group === g.id).map((t) => `<li><button class="tut-row" data-act="openTutorial" data-slug="${esc(t.slug)}" ${t.status === 'stub' ? 'disabled' : ''}><span class="tut-title">${esc(t.title)}</span>${tutorialHasFaq(t.slug) ? '<span class="chip">FAQ</span>' : ''}<span class="small muted tnum tut-steps">${tutorialStepsLabel(t)}</span></button></li>`).join('')}</ul></section>`).join('')}</div>
   </main>`;
 }
-// Q-TUTORIAL: one tutorial. Each step reserves its image box (3:4 on phones, 16:10 on desktop) so a picture that arrives later
-// (#1226) never moves the page; until then the box is a dashed placeholder naming the file.
+// Q-TUTORIAL: one tutorial. Each step reserves its picture box (4:3 on phones, 16:10 on desktop) so a picture that arrives
+// never moves the page; until then the box is a pulsing skeleton. Pictures load when the step nears the viewport
+// (setupTutorialArt). Owner, December 4 and 9, 2026: the steps are no longer cards, the Tap sentence leads, Happens and
+// Check are quiet notes, and the picture is the part of the screen around the tapped control (cropped by
+// apps/e2e/src/scripts/tutorials-focus.ts), not the whole page with a zoom inset.
+// The routed prototype serves the pictures from /queue-app/art/tutorials/ (read from apps/queue/public/tutorials); the standalone file has none and shows the failed state.
+const tutorialPicSrc = (t, i, w) => `${location.protocol === 'file:' || /\.html$/.test(location.pathname) ? '' : '/queue-app/'}art/tutorials/${t.slug}/${String(i + 1).padStart(2, '0')}-${w}.webp`;
 function tutorialStep(t, step, i) {
-  const nn = String(i + 1).padStart(2, '0');
-  // The routed prototype serves the pictures from /queue-app/art/tutorials/ (read from apps/queue/public/tutorials); the standalone file has none and keeps the placeholder.
-  const src = (w) => `${location.protocol === 'file:' || /\.html$/.test(location.pathname) ? '' : '/queue-app/'}art/tutorials/${t.slug}/${nn}-${w}.webp`;
-  return `<li class="card tut-step">
-    <div class="tut-step-head"><span class="tut-num tnum" aria-hidden="true">${i + 1}</span><h2>${esc(step.title)}</h2></div>
-    <dl class="tut-lines">
-      <div><dt>Tap</dt><dd>${esc(step.tap)}</dd></div>
-      <div><dt>Happens</dt><dd>${esc(step.happens)}</dd></div>
-      <div><dt>Check</dt><dd>${esc(step.check)}</dd></div>
-    </dl>
-    <figure class="tut-fig">
-      <div class="tut-frame"><span class="tut-ph tut-ph-m small muted" aria-hidden="true">${esc(src('375'))}</span><span class="tut-ph tut-ph-d small muted" aria-hidden="true">${esc(src('1280'))}</span>
-        <picture><source media="(max-width: 899px)" srcset="${esc(src('375'))}"><img src="${esc(src('1280'))}" alt="${esc(step.title)}" loading="lazy"></picture></div>
-      <figcaption class="small muted">${esc(step.title)}</figcaption>
-    </figure>
+  const src375 = tutorialPicSrc(t, i, '375'), src1280 = tutorialPicSrc(t, i, '1280');
+  return `<li class="tut-step">
+    <div class="tut-rail" aria-hidden="true"><span class="tut-num tnum">${i + 1}</span><span class="tut-line"></span></div>
+    <div class="tut-body">
+      <h2>${esc(step.title)}</h2>
+      <p class="tut-tap">${esc(step.tap)}</p>
+      <ul class="tut-notes">
+        <li>${I.q_next}<span><span class="sr-only">Happens: </span>${esc(step.happens)}</span></li>
+        <li>${I.check}<span><span class="sr-only">Check: </span>${esc(step.check)}</span></li>
+      </ul>
+      <figure class="tut-fig">
+        <button type="button" class="tut-frame" data-act="openTutorialPic" data-step="${i}" aria-label="${esc(step.title)}. Open the picture larger">
+          <img class="tut-pic" data-src="${esc(src1280)}" data-src-m="${esc(src375)}" alt="${esc(step.title)}" decoding="async">
+          <span class="tut-expand" aria-hidden="true">${I.expand}</span>
+          <span class="tut-fail small" aria-hidden="true"><span>${esc(step.title)}</span><span class="small">Picture not available</span></span>
+        </button>
+      </figure>
+    </div>
   </li>`;
 }
 function viewTutorial() {
@@ -3937,12 +3967,29 @@ function viewFaq() {
       ${list.map((f) => { const t = tutorialOf(f.tutorial); return `<article class="faq-item stack tight"><h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>${t ? `<button class="btn sm ghost faq-see" data-act="openTutorial" data-slug="${esc(t.slug)}">See: ${esc(t.title)} ${I.q_next}</button>` : ''}</article>`; }).join('')}</section>`; }).join('')}
   </main>`;
 }
-// A step picture that loads replaces its placeholder; one that is missing (before #1226) leaves the dashed box as it is.
+// Step pictures load lazily: each frame starts as a skeleton; when it comes within 300 px of the viewport its <img>s get
+// their src (the phone or desktop file by width). A picture that loads fades in; one that fails shows the failed state.
+let tutorialArtObserver = null;
 function setupTutorialArt() {
-  document.querySelectorAll('.tut-frame img').forEach((img) => {
-    const ok = () => img.closest('.tut-frame').classList.add('loaded');
-    if (img.complete && img.naturalWidth > 0) ok(); else img.addEventListener('load', ok, { once: true });
-  });
+  if (tutorialArtObserver) { tutorialArtObserver.disconnect(); tutorialArtObserver = null; }
+  const frames = [...document.querySelectorAll('.tut-frame')];
+  if (!frames.length) return;
+  const phone = matchMedia('(max-width: 899px)').matches;
+  const load = (frame) => {
+    if (frame.dataset.loading) return;
+    frame.dataset.loading = '1';
+    const pic = frame.querySelector('img.tut-pic');
+    const ok = () => frame.classList.add('loaded');
+    pic.addEventListener('load', ok, { once: true });
+    pic.addEventListener('error', () => frame.classList.add('failed'), { once: true });
+    pic.src = phone && pic.dataset.srcM ? pic.dataset.srcM : pic.dataset.src;
+    if (pic.complete && pic.naturalWidth > 0) ok();
+  };
+  if (!('IntersectionObserver' in window)) { frames.forEach(load); return; }
+  tutorialArtObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { load(e.target); tutorialArtObserver.unobserve(e.target); } });
+  }, { rootMargin: '300px 0px' });
+  frames.forEach((f) => tutorialArtObserver.observe(f));
 }
 
 // ---------- Financials and inventory (prototype; costs are estimates, ROTRA doesn't collect payments) ----------
@@ -7435,6 +7482,13 @@ function sessionQrCard(sh) {
   return { club, s, fmt, inv, invRow, invLink, full, card };
 }
 const SHEETS = {
+  // Q-TUTORIAL (December 4, 2026): a step picture, large. The frame's aspect (16:10 on desktop, 9:16 on phones); tapping outside closes it.
+  tutorialPic(sh) {
+    const t = tutorialOf(sh.slug), step = t && t.steps[sh.step];
+    if (!step) return '';
+    const phone = matchMedia('(max-width: 899px)').matches;
+    return `<div class="photo-view tut-view" data-act="closeSheet" role="dialog" aria-modal="true" aria-label="${esc(step.title)}"><button class="btn icon-btn photo-x" data-act="closeSheet" aria-label="Close" data-autofocus>${I.x}</button><div class="tut-big" data-photo-stop><img src="${esc(tutorialPicSrc(t, sh.step, phone ? '375' : '1280'))}" alt="${esc(step.title)}"></div><div class="tut-big-cap" data-photo-stop>${sh.step + 1}. ${esc(step.title)}</div></div>`;
+  },
   // D-2026-11-25-04: a shared podium place lists who is in it. A row opens that player's profile like a face does elsewhere
   // (none for a visitor on the public page, or for another club's player on the ROTRA board).
   podiumPlace(sh) {
@@ -8936,6 +8990,7 @@ const ACT = {
   go: (d) => go(d.to, d.id),
   // #1220: one tutorial's page.
   openTutorial: (d) => { if (!tutorialOf(d.slug)) return; S.ui.tutorialSlug = d.slug; go('tutorial'); },
+  openTutorialPic: (d) => { const el = document.querySelector(`.tut-frame[data-step="${d.step}"]`); if (el && el.classList.contains('failed')) return; openSheet({ type: 'tutorialPic', slug: S.ui.tutorialSlug, step: +d.step }); },
   // D-2026-11-25-04: the podium's shared-place dialog, and the Leaderboards page's board and period tabs.
   openPodiumPlace: (d) => openSheet({ type: 'podiumPlace', src: d.src, sid: d.sid, view: d.view, b: d.b, k: d.k, pos: +d.pos }),
   qlbBoard: (d) => { S.ui.qlbB = d.v === 'rotra' ? 'rotra' : 'club'; render(); },

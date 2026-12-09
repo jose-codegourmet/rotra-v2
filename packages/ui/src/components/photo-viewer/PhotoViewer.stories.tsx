@@ -26,6 +26,28 @@ type Story = StoryObj<typeof meta>
 /** An uploaded photo, open. */
 export const Photo: Story = {}
 
+/** A tutorial step picture at 16:10 (Q-TUTORIAL, December 4, 2026): as large as the screen allows, the step under it. */
+export const StepPictureWide: Story = {
+  args: {
+    src: '/tutorials/add-saved-players/02-1280.webp',
+    name: '',
+    label: 'Tap Add player',
+    frame: 'wide',
+    caption: '2. Tap Add player',
+  },
+}
+/** The same step's phone picture at 4:3. */
+export const StepPictureClassic: Story = {
+  args: {
+    src: '/tutorials/add-saved-players/02-375.webp',
+    name: '',
+    label: 'Tap Add player',
+    frame: 'classic',
+    caption: '2. Tap Add player',
+  },
+  globals: { viewport: { value: 'phone' } },
+}
+
 /** A chosen character picture. */
 export const Character: Story = {
   args: { src: characterSrc, name: 'Mikee Abellana' },

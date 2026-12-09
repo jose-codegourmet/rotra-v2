@@ -15,7 +15,7 @@ import { required } from '../mock/required'
 import { type MockState, readMockState } from '../mock/store'
 import { queueMutation, sessionIn } from '../mock/transaction'
 import { dispatch } from '../outbox/dispatch'
-import { PLAYING_LEVELS, type PlayingLevel } from '../player/player.types'
+import { PLAYING_LEVELS, type Player, type PlayingLevel } from '../player/player.types'
 import { isRtrId, normalizeRtrId } from '../player/rtrId'
 import {
   accountByEmail,
@@ -50,6 +50,7 @@ import {
 } from '../real/session-live'
 import { type HandicapSpot, handicapSpotsOf, isHandicapSpot } from './handicap.rules'
 import { levelRestrictionBlockFor } from './levelRestriction.rules'
+import { rankPlayerSearch, type SearchablePerson } from './playerSearch.rules'
 import {
   inUnfinishedMatch,
   levelLabel,
@@ -276,34 +277,77 @@ function unclaimedResult(s: MockState, player: { id: string; rtrId: string }): D
   }
 }
 
-/** D-2026-11-23-01: unclaimed players whose name (any club's) contains the query, not saved here. */
-function unclaimedByName(s: MockState, query: string): DirectoryPlayer[] {
-  const q = query.trim().toLowerCase()
-  if (q.length < 2) return []
+/** A registered (claimed) player as Player lookup shows them: public card, level and shared rank. */
+function registeredResult(s: MockState, player: Player): DirectoryPlayer {
+  const profile = s.playerProfiles.find((entry) => entry.playerId === player.id)
+  const listed = leaderboardPlayers.findIndex((entry) => entry.id === player.id)
+  const rankIndex = s.playerRanks[player.id]?.levelIndex
+  return {
+    id: player.id,
+    fullName: player.fullName,
+    nickname: player.nickname,
+    rtrId: player.rtrId,
+    identity: 'registered',
+    picture: profile?.picture ?? null,
+    suggestion:
+      leaderboardLevels[player.id] ??
+      (rankIndex == null ? null : (PLAYING_LEVELS[rankIndex] ?? null)),
+    rankLabel: listed >= 0 ? `#${listed + 1}` : 'Not ranked',
+  }
+}
+
+/**
+ * Name search (owner, December 9, 2026, replacing D-2026-11-23-01's unclaimed-only rule): registered
+ * and unclaimed players whose name or nickname matches any part of the query, best first
+ * (`rankPlayerSearch`), leaving out anyone already in this club's saved players, archived people,
+ * guests, and registered players who chose Hide me from Player Information. An unclaimed player
+ * matches on any club's name or nickname for them and is shown with the first club's.
+ */
+function playersByName(s: MockState, query: string): DirectoryPlayer[] {
   const mine = new Set(
     s.clubPlayers
       .filter((c) => c.clubId === DEMO_CLUB_ID && isCurrentRecord(c) && c.playerId)
       .map((c) => c.playerId),
   )
-  return s.players
-    .filter(
-      (p) =>
-        isUnclaimedPerson(s, p.id) &&
-        !mine.has(p.id) &&
-        !s.adminPlayerRecords[p.id]?.archivedAt &&
-        clubRecordsOf(s, p.id).some((r) => r.fullName.toLowerCase().includes(q)),
-    )
-    .slice(0, 20)
-    .map((p) => unclaimedResult(s, p))
+  const candidates: { person: SearchablePerson; result: () => DirectoryPlayer }[] = []
+  for (const p of s.players) {
+    if (mine.has(p.id) || s.adminPlayerRecords[p.id]?.archivedAt) continue
+    if (isUnclaimedPerson(s, p.id)) {
+      const records = clubRecordsOf(s, p.id)
+      if (!records.length) continue
+      // Any club's name or nickname finds them; the names are joined so every word can match one.
+      candidates.push({
+        person: {
+          fullName: records.map((r) => r.fullName).join(' '),
+          nickname:
+            records
+              .map((r) => r.nickname ?? '')
+              .join(' ')
+              .trim() || null,
+          rtrId: p.rtrId,
+        },
+        result: () => unclaimedResult(s, p),
+      })
+      continue
+    }
+    const account = s.playerAccounts.find((a) => a.playerId === p.id)
+    if (!account?.claimed) continue
+    if (!isListedInDirectory(s.playerProfiles.find((entry) => entry.playerId === p.id))) continue
+    candidates.push({
+      person: { fullName: p.fullName, nickname: p.nickname, rtrId: p.rtrId },
+      result: () => registeredResult(s, p),
+    })
+  }
+  return rankPlayerSearch(candidates, query, (c) => c.person).map((c) => c.result())
 }
 
 /**
  * Player lookup (D-2026-11-16-04): the one ROTRA player, registered or unclaimed, whose RTR ID or
- * email is exactly what was typed. No name search (names are searched in the club's own saved
- * players only) and a guest is never found. Another club's unclaimed player comes back with the RTR
- * ID and status only (`ownNameRequired`): no club is shown another club's name, picture or level.
- * Someone already in this club's saved players is not repeated: `savedName` says who they are here.
- * Hide me from Player Information keeps a registered player out. Online only.
+ * email is exactly what was typed; otherwise (owner, December 9, 2026) `matches` lists registered
+ * and unclaimed players by any part of their name or nickname, best first (`playersByName`). A guest
+ * is never found. Another club's unclaimed player comes back with the first club's name and picture
+ * and `ownNameRequired`. Someone already in this club's saved players is not repeated: `savedName`
+ * says who they are here. Hide me from Player Information keeps a registered player out. Online only.
  *
  * Real mode still runs its registered-only search until D-2026-11-16-04 is built there: the match
  * is the result whose RTR ID is exactly what was typed; an email finds nobody yet.
@@ -336,29 +380,13 @@ export async function lookupPlayer(q: string): Promise<PlayerLookup> {
       ? savedRecordBySocialKey(s, DEMO_CLUB_ID, link.key)
       : savedRecordByEmail(s, DEMO_CLUB_ID, query)
   if (saved) return { player: null, savedName: savedDisplayName(s, saved) }
-  if (!player) return { ...NO_MATCH, matches: unclaimedByName(s, query) }
+  if (!player) return { ...NO_MATCH, matches: playersByName(s, query) }
   if (s.adminPlayerRecords[player.id]?.archivedAt) return NO_MATCH
   if (isUnclaimedPerson(s, player.id))
     return { player: unclaimedResult(s, player), savedName: null }
   const profile = s.playerProfiles.find((entry) => entry.playerId === player.id)
   if (!isListedInDirectory(profile)) return NO_MATCH
-  const listed = leaderboardPlayers.findIndex((entry) => entry.id === player.id)
-  const rankIndex = s.playerRanks[player.id]?.levelIndex
-  return {
-    player: {
-      id: player.id,
-      fullName: player.fullName,
-      nickname: player.nickname,
-      rtrId: player.rtrId,
-      identity: 'registered',
-      picture: profile?.picture ?? null,
-      suggestion:
-        leaderboardLevels[player.id] ??
-        (rankIndex == null ? null : (PLAYING_LEVELS[rankIndex] ?? null)),
-      rankLabel: listed >= 0 ? `#${listed + 1}` : 'Not ranked',
-    },
-    savedName: null,
-  }
+  return { player: registeredResult(s, player), savedName: null }
 }
 
 /**

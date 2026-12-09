@@ -2617,7 +2617,7 @@ function seedPlayers() {
 // searched in the club's own saved players. Another club's unclaimed player comes back with no name, picture or level:
 // each club keeps its own version of the person. Guests are never found.
 const DIRECTORY = [
-  { id: 'g1', name: 'Paolo Reyes', identity: 'registered', rtr: 'RTR-PH-MNL-020326-0112', email: 'paolo.reyes@example.com', sugg: 6, rank: 'Rank 214' },
+  { id: 'g1', name: 'Paolo Reyes', nick: 'Pao', identity: 'registered', rtr: 'RTR-PH-MNL-020326-0112', email: 'paolo.reyes@example.com', sugg: 6, rank: 'Rank 214' },
   { id: 'g2', name: 'Trish Mendoza', identity: 'registered', rtr: 'RTR-PH-DVO-041926-0038', email: 'trish.mendoza@example.com', sugg: 5, rank: 'Rank 388' },
   { id: 'g4', name: 'Marco Lim', identity: 'registered', rtr: 'RTR-PH-ILO-071226-0009', email: 'marco.lim@example.com', sugg: 4, rank: 'Rank 1,042' },
   // Unclaimed players show the name and picture of the club that saved them first (owner, November 23, 2026).
@@ -8239,19 +8239,36 @@ const SHEETS = {
         ${added ? `<p class="small muted">${added} saved player${added > 1 ? 's are' : ' is'} already in this session and not listed.</p>` : ''}
         <div class="sel-list"${waiting ? ' aria-busy="true"' : ''}>${waiting ? `<span class="sr-only" role="status">Searching saved players…</span>${'<div class="opt skel-row" aria-hidden="true"><span class="skel circle"></span><span class="main"><span class="skel line"></span><span class="skel line short"></span></span><span class="skel pill"></span></div>'.repeat(4)}` : (list.slice(0, shown).map((p) => `<button class="opt" data-act="pickPlayer" data-id="${p.id}">${avatar(p)}<div class="main">${nameB(p)}<div class="small muted add-sub"><span>${idLine(p)}</span>${levelTag(p)}</div></div>${identChip(p)}</button>`).join('') + (list.length > shown ? `<button class="btn sm" data-act="addShowMore">Show more · ${list.length - shown} left</button>` : '')) || (filtered && matched.length ? `<div class="empty">No saved player${q ? ' matches these filters' : 's to add with these filters'}. <button class="btn sm" data-act="addClearFilters">Show all</button></div>` : added && !q ? '<div class="empty">Every saved player is already in this session. Add someone new or search Player Information.</div>' : '<div class="empty">No saved player matches. Try Player Information or add a new player.</div>')}</div>`;
     } else if (tab === 'global') {
-      // Exact RTR ID, email or social link (D-2026-11-16-04), or (owner, November 23, 2026) part of an unclaimed player's name.
+      // Exact RTR ID, email or social link (D-2026-11-16-04), or (owner, December 9, 2026: "should behave like an elastic
+      // search") any part of a registered or unclaimed player's name or nickname, best match first.
       const key = (sh.q || '').trim().toLowerCase();
       const sk = socialKey(key)?.key;
       const hit = (x) => (x.rtr || '').toLowerCase() === key || (x.email || '').toLowerCase() === key || (!!sk && x.identity === 'unclaimed' && socialKeys(x).includes(sk));
       const mine = key ? saved().find((x) => hit(x) || DIRECTORY.some((g) => hit(g) && g.rtr === x.rtr)) : null;
       const exact = key && !mine ? DIRECTORY.filter(hit) : [];
-      const byName = key.length >= 2 && !exact.length && !mine ? DIRECTORY.filter((g) => g.identity === 'unclaimed' && g.name.toLowerCase().includes(key) && !saved().some((x) => x.rtr === g.rtr)) : [];
+      const fold = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const terms = fold(key).split(/\s+/).filter(Boolean);
+      const score = (g) => {
+        const name = fold(g.name), nick = fold(g.nick), words = `${name} ${nick}`.split(/\s+/).filter(Boolean);
+        let n = 0;
+        for (const t of terms) {
+          if (words.some((w) => w.startsWith(t))) n += 10;
+          else if (name.includes(t) || nick.includes(t)) n += 3;
+          else if (fold(g.rtr).includes(t)) n += 1;
+          else return null;
+        }
+        const whole = terms.join(' ');
+        return n + (whole === name || (nick && whole === nick) ? 100 : name.startsWith(whole) || (nick && nick.startsWith(whole)) ? 10 : 0);
+      };
+      const byName = terms.length && !exact.length && !mine
+        ? DIRECTORY.filter((g) => !saved().some((x) => x.rtr === g.rtr)).map((g) => [g, score(g)]).filter(([, n]) => n != null).sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(([g]) => g)
+        : [];
       const list = exact.length ? exact : byName;
       body += !S.online ? notice('warn', 'Player Information search needs internet. Add them as a new player with their email or social link now; ROTRA looks them up after you reconnect.')
-        : `<label class="field"><span>Search Player Information</span><input class="input" id="add-gq" data-bind="ui.sheet.q" data-rerender value="${esc(sh.q || '')}" placeholder="RTR ID, email, social link or name" data-autofocus><span class="hint">Enter the full RTR ID, email or social link, or an unclaimed player's name. Registered players are found by RTR ID or email only.</span></label>
-        <div class="sel-list">${list.map((p) => `<button class="opt" data-act="pickPlayer" data-id="${p.id}" data-dir="1">${avatar(p)}<div class="main"><b>${esc(p.name)}</b><div class="small muted"><span class="mono">${esc(p.rtr)}</span>${p.rank ? ` · ${esc(p.rank)}` : ''}</div></div>${identChip(p)}</button>`).join('') || `<div class="empty">${mine ? `${esc(mine.name)} is already in your saved players.` : key ? 'No ROTRA player matches.' : 'Enter an RTR ID, email, social link or name to find a ROTRA player.'}</div>`}</div>
+        : `<label class="field"><span>Search Player Information</span><input class="input" id="add-gq" data-bind="ui.sheet.q" data-rerender value="${esc(sh.q || '')}" placeholder="Name, nickname, RTR ID, email or social link" data-autofocus><span class="hint">Type any part of a name or nickname; matches show as you type. A full RTR ID, email or social link finds that one player.</span></label>
+        <div class="sel-list">${list.map((p) => `<button class="opt" data-act="pickPlayer" data-id="${p.id}" data-dir="1">${avatar(p)}<div class="main"><b>${esc(p.name)}</b><div class="small muted"><span class="mono">${esc(p.rtr)}</span>${p.rank ? ` · ${esc(p.rank)}` : ''}</div></div>${identChip(p)}</button>`).join('') || `<div class="empty">${mine ? `${esc(mine.name)} is already in your saved players.` : key ? 'No ROTRA player matches.' : 'Type a name, nickname, RTR ID, email or social link to find a ROTRA player.'}</div>`}</div>
         <p class="small muted">Confirm with the player before adding them.</p>
-        <p class="small muted">Prototype: try RTR-PH-MNL-020326-0112, ivan.delarosa@example.com, facebook.com/jun.bautista or “jun”.</p>`;
+        <p class="small muted">Prototype: try “pao”, “trish”, “jun”, RTR-PH-MNL-020326-0112, ivan.delarosa@example.com or facebook.com/jun.bautista.</p>`;
     } else {
       body += `${newPicEditor(sh)}<label class="field"><span>Full or display name</span><input class="input${sh.err && !(sh.name || '').trim() ? ' bad' : ''}" id="add-name" data-bind="ui.sheet.name" value="${esc(sh.name || '')}" data-autofocus></label>
         <label class="field"><span>Nickname (optional)</span><input class="input" id="add-nick" data-bind="ui.sheet.nick" value="${esc(sh.nick || '')}"></label>

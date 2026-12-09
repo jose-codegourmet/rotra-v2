@@ -811,7 +811,7 @@ export async function realLookupPlayer(q: string): Promise<PlayerLookup> {
   return {
     player: wire.player ? { ...wire.player, rankLabel: 'Not ranked' } : null,
     savedName: wire.savedName,
-    // D-2026-11-23-01: unclaimed players found by name
+    // Registered and unclaimed players found by name or nickname (owner, December 9, 2026)
     matches: (wire.matches ?? []).map((p) => ({ ...p, rankLabel: 'Not ranked' })),
   }
 }

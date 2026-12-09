@@ -192,8 +192,9 @@ export type PlayerLookup = {
   player: DirectoryPlayer | null
   savedName: string | null
   /**
-   * D-2026-11-23-01: with no exact match, the unclaimed players whose name contains the query (two
-   * letters or more), leaving out anyone already in this club's saved players. Absent reads as none.
+   * With no exact match (owner, December 9, 2026, widening D-2026-11-23-01): registered and
+   * unclaimed players whose name or nickname matches any part of the query, best first, leaving out
+   * anyone already in this club's saved players. Absent reads as none.
    */
   matches?: DirectoryPlayer[]
 }

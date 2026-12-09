@@ -1,6 +1,6 @@
 # Player Information search finds registered and unclaimed players by name or nickname as you type
 
-Status: IN MOCK APP — (this PR)
+Status: IN MOCK APP — PR #1238
 Date: 2026-12-09
 App: queue
 Mockup: apps/mockup/queue-app/rotra-queue.html › sheet `add` (Player Information tab); `DIRECTORY`

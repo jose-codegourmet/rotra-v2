@@ -741,14 +741,14 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
               <>
                 <Field
                   label="Search Player Information"
-                  hint="Enter the full RTR ID, email or social link, or an unclaimed player's name. Registered players are found by RTR ID or email only."
+                  hint="Type any part of a name or nickname; matches show as you type. A full RTR ID, email or social link finds that one player."
                 >
                   <TextInput
                     key={round}
                     type="search"
                     value={query}
                     onChange={(event) => changeQuery(event.target.value)}
-                    placeholder="RTR ID, email, social link or name"
+                    placeholder="Name, nickname, RTR ID, email or social link"
                     autoComplete="off"
                   />
                 </Field>
@@ -796,7 +796,7 @@ export function AddPlayerSheet(props: AddPlayerSheetProps) {
                           ? `${directorySavedName} is already in your saved players.`
                           : q
                             ? 'No ROTRA player matches.'
-                            : 'Enter an RTR ID, email, social link or name to find a ROTRA player.'}
+                            : 'Type a name, nickname, RTR ID, email or social link to find a ROTRA player.'}
                       </EmptyState>
                     )}
                   </div>

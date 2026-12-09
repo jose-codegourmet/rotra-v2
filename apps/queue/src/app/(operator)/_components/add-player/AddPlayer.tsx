@@ -33,7 +33,7 @@ import type {
 } from '@rotra/ui/forms/new-player-form/schema'
 import { profilePictureSrc } from '@rotra/ui/profile-picture'
 import { toast } from '@rotra/ui/toaster'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { OverfillConfirm } from '@/app/(operator)/_components/overfill-confirm/OverfillConfirm'
 
 export type AddPlayerProps = {
@@ -75,11 +75,21 @@ const phoneFieldError = (error: unknown) =>
  * the sheet returns to the list. A failed save (retryable, offline) keeps the card or form with what
  * was typed.
  */
+/** Player Information search waits this long after the last keystroke before it looks up. */
+const DIRECTORY_SEARCH_DEBOUNCE_MS = 300
+
 function useAddSheet(open: boolean, returnsToList: (error: unknown) => boolean) {
   const submitting = useRef(false)
   const offline = !useConnectivity().online
   const [query, setQuery] = useState('')
-  const lookup = usePlayerLookup(query)
+  // The name search applies once typing pauses, so a quick "paolo" is one lookup, not five.
+  const [appliedQuery, setAppliedQuery] = useState('')
+  useEffect(() => {
+    if (query === appliedQuery) return
+    const timer = setTimeout(() => setAppliedQuery(query), DIRECTORY_SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [query, appliedQuery])
+  const lookup = usePlayerLookup(appliedQuery)
   const [lastAdded, setLastAdded] = useState<string | null>(null)
   const [addedCount, setAddedCount] = useState(0)
   const [serverError, setServerError] = useState<string | undefined>()
@@ -188,7 +198,8 @@ function useAddSheet(open: boolean, returnsToList: (error: unknown) => boolean) 
       newPlayerEmailSavedAs: emailSavedAs,
       newPlayerSocialLinkError: socialLinkError,
       newPlayerPhoneError: phoneError,
-      directoryLoading: !offline && lookup.isFetching && !lookup.data,
+      directoryLoading:
+        !offline && !!query && (query !== appliedQuery || (lookup.isFetching && !lookup.data)),
       serverErrorReturnsToList: errorReturnsToList,
       lastAdded,
       addedCount,

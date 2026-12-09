@@ -87,6 +87,7 @@
     "./queue-session/useSessionRecordHistory": "./src/queue-session/useSessionRecordHistory.ts",
     "./queue-session/sessionRecord.rules": "./src/queue-session/sessionRecord.rules.ts",
     "./session-roster/types": "./src/session-roster/sessionRoster.types.ts",
+    "./session-roster/playerSearch.rules": "./src/session-roster/playerSearch.rules.ts",
     "./license/types": "./src/license/license.types.ts",
     "./sync/types": "./src/sync/sync.types.ts",
     "./match/types": "./src/match/match.types.ts",

@@ -2,6 +2,11 @@ import 'server-only'
 import { yearGameStats } from '@rotra/data/player/rules'
 import { resolveProfileBanner } from '@rotra/data/profile-banner/rules'
 import type { ParticipantStatsRead } from '@rotra/data/public-session/types'
+import {
+  playerSearchTerms,
+  rankPlayerSearch,
+  type SearchablePerson,
+} from '@rotra/data/session-roster/playerSearch.rules'
 import { normalizeSocialLink } from '@rotra/schema/social-link'
 import { readShownProfileBanners } from '../admin/profile-banners'
 import type { ClubContext } from '../auth/account-context'
@@ -201,51 +206,147 @@ async function unclaimedResult(entry: { id: string; rtrId: string }) {
   }
 }
 
+/** A `contains` clause per typed word: every word must appear in the name, nickname or RTR ID. */
+const containsEveryTerm = (terms: string[], fields: (term: string) => object[]) =>
+  terms.map((term) => ({ OR: fields(term) }))
+
 /**
- * D-2026-11-23-01: open unclaimed people whose name at any club contains the query (two letters or
- * more), leaving out anyone this club already saved. Registered players are never found by name.
+ * Name search (owner, December 9, 2026, replacing D-2026-11-23-01's unclaimed-only rule): registered
+ * and unclaimed people whose name or nickname matches any part of the query, best first
+ * (`rankPlayerSearch`), leaving out anyone this club already saved. A registered player matches on
+ * their account name, nickname or RTR ID and is never found when they chose Hide me from Player
+ * Information (D-2026-11-12-01) or are archived; an unclaimed person matches on any club's name or
+ * nickname for them and is shown with the first club's. Guests are never found.
  */
-async function unclaimedByName(context: ClubContext, query: string) {
-  const q = query.trim()
-  if (q.length < 2) return []
-  const rows = await prisma.clubPlayer.findMany({
+async function searchPlayersByName(context: ClubContext, query: string) {
+  const terms = playerSearchTerms(query)
+  if (!terms.length) return []
+  const insensitive = (value: string) => ({ contains: value, mode: 'insensitive' as const })
+  const [registered, unclaimedRows] = await Promise.all([
+    prisma.player.findMany({
+      where: {
+        profileState: 'claimed',
+        hiddenFromDirectory: false,
+        archivedAt: null,
+        idAllocation: { isNot: null },
+        AND: containsEveryTerm(terms, (term) => [
+          { fullName: insensitive(term) },
+          { nickname: insensitive(term) },
+          { idAllocation: { rtrId: insensitive(term) } },
+        ]),
+      },
+      select: {
+        id: true,
+        fullName: true,
+        nickname: true,
+        avatarRef: true,
+        hidePhoneFromClubs: true,
+        idAllocation: { select: { rtrId: true } },
+        rankCurrent: { select: { skillLevelId: true } },
+      },
+      take: 100,
+    }),
+    prisma.clubPlayer.findMany({
+      where: {
+        removedAt: null,
+        linkedToClubPlayerId: null,
+        playerId: null,
+        sharedEntry: { claimedPlayerId: null, retiredAt: null, archivedAt: null },
+        AND: containsEveryTerm(terms, (term) => [
+          { displayName: insensitive(term) },
+          { nickname: insensitive(term) },
+          { sharedEntry: { rtrId: insensitive(term) } },
+        ]),
+      },
+      select: {
+        displayName: true,
+        nickname: true,
+        sharedEntry: { select: { id: true, rtrId: true } },
+      },
+      take: 200,
+    }),
+  ])
+  const entries = new Map<
+    string,
+    { id: string; rtrId: string; names: string[]; nicknames: string[] }
+  >()
+  for (const row of unclaimedRows) {
+    if (!row.sharedEntry) continue
+    const entry = entries.get(row.sharedEntry.id) ?? {
+      ...row.sharedEntry,
+      names: [],
+      nicknames: [],
+    }
+    entry.names.push(row.displayName)
+    if (row.nickname) entry.nicknames.push(row.nickname)
+    entries.set(entry.id, entry)
+  }
+  const mine = await prisma.clubPlayer.findMany({
     where: {
-      displayName: { contains: q, mode: 'insensitive' },
+      clubId: context.clubId,
       removedAt: null,
-      linkedToClubPlayerId: null,
-      playerId: null,
-      sharedEntry: { claimedPlayerId: null, retiredAt: null, archivedAt: null },
+      OR: [
+        { playerId: { in: registered.map((p) => p.id) } },
+        { sharedEntryId: { in: [...entries.keys()] } },
+      ],
     },
-    select: { sharedEntryId: true, sharedEntry: { select: { id: true, rtrId: true } } },
-    take: 100,
+    select: { playerId: true, sharedEntryId: true },
   })
-  const mine = new Set(
-    (
-      await prisma.clubPlayer.findMany({
-        where: {
-          clubId: context.clubId,
-          removedAt: null,
-          sharedEntryId: {
-            in: rows.map((r) => r.sharedEntryId).filter((id): id is string => !!id),
-          },
+  const savedPlayers = new Set(mine.map((m) => m.playerId))
+  const savedEntries = new Set(mine.map((m) => m.sharedEntryId))
+  type Candidate = { person: SearchablePerson; result: () => Promise<DirectoryPlayerDto> }
+  const candidates: Candidate[] = [
+    ...registered
+      .filter((p) => !savedPlayers.has(p.id))
+      .map((p) => ({
+        person: { fullName: p.fullName, nickname: p.nickname, rtrId: p.idAllocation?.rtrId ?? '' },
+        result: async () => registeredResult(p),
+      })),
+    ...[...entries.values()]
+      .filter((entry) => !savedEntries.has(entry.id))
+      .map((entry) => ({
+        // Any club's name or nickname finds them; joined so every typed word can match one of them.
+        person: {
+          fullName: entry.names.join(' '),
+          nickname: entry.nicknames.join(' ') || null,
+          rtrId: entry.rtrId,
         },
-        select: { sharedEntryId: true },
-      })
-    ).map((r) => r.sharedEntryId),
-  )
-  const entries = new Map<string, { id: string; rtrId: string }>()
-  for (const row of rows)
-    if (row.sharedEntry && !mine.has(row.sharedEntry.id))
-      entries.set(row.sharedEntry.id, row.sharedEntry)
-  return Promise.all([...entries.values()].slice(0, 20).map(unclaimedResult))
+        result: () => unclaimedResult(entry),
+      })),
+  ]
+  return Promise.all(rankPlayerSearch(candidates, query, (c) => c.person).map((c) => c.result()))
 }
+
+type RegisteredRow = {
+  id: string
+  fullName: string
+  nickname: string | null
+  avatarRef: string | null
+  hidePhoneFromClubs: boolean
+  idAllocation: { rtrId: string } | null
+  rankCurrent: { skillLevelId: number | null } | null
+}
+
+/** A registered (claimed) player as Player lookup shows them: public card, RTR ID and level. */
+const registeredResult = (p: RegisteredRow): DirectoryPlayerDto => ({
+  id: p.id,
+  fullName: p.fullName,
+  nickname: p.nickname,
+  rtrId: p.idAllocation?.rtrId ?? '',
+  identity: 'registered',
+  picture: p.avatarRef ?? null,
+  suggestion: levelCodeFor(p.rankCurrent?.skillLevelId ?? null),
+  phoneHidden: p.hidePhoneFromClubs,
+})
 
 /**
  * Player lookup (D-2026-11-16-04): the one ROTRA person whose RTR ID or email is exactly `query`
  * (#1019: or, for an unclaimed person only, whose normalized social link is)
- * (RTR ID uppercased; email trimmed and lowercased), registered or unclaimed. No name search and
- * no phone lookup. When this club already saved them, `savedName` is this club's name for them
- * instead. Players who chose Hide me from Player Information (D-2026-11-12-01) are not found.
+ * (RTR ID uppercased; email trimmed and lowercased), registered or unclaimed. Otherwise `matches`
+ * lists registered and unclaimed people by any part of their name or nickname, best first
+ * (`searchPlayersByName`, owner, December 9, 2026). No phone lookup. When this club already saved
+ * them, `savedName` is this club's name for them instead. Players who chose Hide me from Player
+ * Information (D-2026-11-12-01) are not found.
  */
 export async function lookupPlayer(context: ClubContext, query: string): Promise<PlayerLookupDto> {
   const q = query.trim()
@@ -254,7 +355,8 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
   const email = rtrId ? null : normalizeEmail(q)
   // #1019: an exact social link finds an unclaimed player only, never a registered one.
   const link = rtrId || email ? null : normalizeSocialLink(q)
-  if (!rtrId && !email && !link) return { ...NO_MATCH, matches: await unclaimedByName(context, q) }
+  if (!rtrId && !email && !link)
+    return { ...NO_MATCH, matches: await searchPlayersByName(context, q) }
   const entry = rtrId
     ? await openEntryByRtrId(prisma, rtrId)
     : email
@@ -274,7 +376,7 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
       : email
         ? await registeredPlayerByEmail(prisma, email)
         : null
-  if (!entry && !playerId) return { ...NO_MATCH, matches: await unclaimedByName(context, q) }
+  if (!entry && !playerId) return { ...NO_MATCH, matches: await searchPlayersByName(context, q) }
   const saved = await prisma.clubPlayer.findFirst({
     where: {
       clubId: context.clubId,
@@ -311,19 +413,7 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
     },
   })
   if (!p) return NO_MATCH
-  return {
-    player: {
-      id: p.id,
-      fullName: p.fullName,
-      nickname: p.nickname,
-      rtrId: p.idAllocation?.rtrId ?? '',
-      identity: 'registered',
-      picture: p.avatarRef ?? null,
-      suggestion: levelCodeFor(p.rankCurrent?.skillLevelId ?? null),
-      phoneHidden: p.hidePhoneFromClubs,
-    },
-    savedName: null,
-  }
+  return { player: registeredResult(p), savedName: null }
 }
 
 /**

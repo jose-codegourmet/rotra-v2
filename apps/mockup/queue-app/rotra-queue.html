@@ -3918,7 +3918,7 @@ function viewTutorials() {
 // never moves the page; until then the box is a pulsing skeleton. Pictures load when the step nears the viewport
 // (setupTutorialArt). Owner, December 4 and 9, 2026: the steps are no longer cards, the Tap sentence leads, Happens and
 // Check are quiet notes, and the picture is the part of the screen around the tapped control (cropped by
-// apps/e2e/src/scripts/tutorials-focus.ts), not the whole page with a zoom inset.
+// apps/e2e/src/scripts/tutorials-capture.ts), not the whole page with a zoom inset.
 // The routed prototype serves the pictures from /queue-app/art/tutorials/ (read from apps/queue/public/tutorials); the standalone file has none and shows the failed state.
 const tutorialPicSrc = (t, i, w) => `${location.protocol === 'file:' || /\.html$/.test(location.pathname) ? '' : '/queue-app/'}art/tutorials/${t.slug}/${String(i + 1).padStart(2, '0')}-${w}.webp`;
 function tutorialStep(t, step, i) {

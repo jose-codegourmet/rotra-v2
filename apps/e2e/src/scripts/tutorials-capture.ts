@@ -1,4 +1,5 @@
-// Capture one raw picture per tutorial step from the MOCK-mode Queue app (#1226).
+// Capture one picture per tutorial step from the MOCK-mode Queue app (#1226; owner, December 10, 2026:
+// plain Playwright captures at 3×, cropped to the region around the tapped control, no art pass).
 //
 //   node apps/e2e/src/scripts/tutorials-capture.ts [--base http://localhost:9100] [--only <slug>] [--out <dir>]
 //
@@ -9,7 +10,10 @@
 // (window.nd.router, the App Router's dev handle) to keep the state the earlier steps built.
 // Per step it runs the `setup=` actions, re-navigates when the step's Route differs from the
 // current path, waits for the network to go idle, draws a mint outline around the `highlight=`
-// control and saves `<out>/<slug>/<nn>-<width>.png`. A `Before: <slug>[#<step>]` header runs that
+// control and saves `<out>/<slug>/<nn>-<width>.png`: the part of the viewport around that control,
+// at 16:10 on desktop (the control about a fifth of the crop width) and 4:3 on phones (most of it),
+// never narrower than 36% / 72% of the viewport, at 3× device pixels (tutorials-webp.ts scales it
+// to the published size). A step without a highlight gets the top of the viewport at that aspect. A `Before: <slug>[#<step>]` header runs that
 // tutorial's setup actions (through that step) first, without capturing. Math.random is seeded in
 // every context so generated drafts come out the same on every run. A failing selector never aborts the run:
 // the step is captured without its highlight, logged, and listed at the end (exit code 1).
@@ -33,8 +37,8 @@ const MOCK_COOKIE = {
   ),
 }
 const WIDTHS = [
-  { width: 375, height: 812, deviceScaleFactor: 2 },
-  { width: 1280, height: 800, deviceScaleFactor: 1 },
+  { width: 375, height: 812, deviceScaleFactor: 3, aspect: 4 / 3, frac: 0.82, minW: 0.72 },
+  { width: 1280, height: 800, deviceScaleFactor: 3, aspect: 16 / 10, frac: 0.2, minW: 0.36 },
 ] as const
 const ACTION_TIMEOUT = 8000
 const SETTLE_MS = 450
@@ -163,7 +167,35 @@ async function hideDevChrome(page: Page) {
     .catch(() => {})
 }
 
-async function drawHighlight(page: Page, selector: string) {
+type Box = { x: number; y: number; width: number; height: number }
+
+/**
+ * The crop around the control, in viewport CSS pixels: the control takes `frac` of the crop width
+ * (at least `minW` of the viewport), at `aspect`, centred on the control and kept inside the viewport.
+ * Without a control: the top of the viewport at that aspect.
+ */
+function cropBox(control: Box | null, size: (typeof WIDTHS)[number]): Box {
+  let width: number = size.width
+  if (control)
+    width = Math.min(size.width, Math.max(control.width / size.frac, size.width * size.minW))
+  let height = width / size.aspect
+  if (height > size.height) {
+    height = size.height
+    width = height * size.aspect
+  }
+  const cx = control ? control.x + control.width / 2 : size.width / 2
+  const cy = control ? control.y + control.height / 2 : height / 2
+  const x = Math.max(0, Math.min(size.width - width, cx - width / 2))
+  const y = Math.max(0, Math.min(size.height - height, cy - height / 2))
+  return {
+    x: Math.round(x),
+    y: Math.round(y),
+    width: Math.round(width),
+    height: Math.round(height),
+  }
+}
+
+async function drawHighlight(page: Page, selector: string): Promise<Box> {
   const locator = toLocator(page, selector).first()
   await locator.waitFor({ state: 'visible', timeout: ACTION_TIMEOUT })
   // Centre the control: a minimal scroll can leave it under the sticky footer bar or the dock.
@@ -194,6 +226,7 @@ async function drawHighlight(page: Page, selector: string) {
     },
     { box, id: OVERLAY_ID, color: HIGHLIGHT_COLOR },
   )
+  return box
 }
 
 async function clearHighlight(page: Page) {
@@ -297,15 +330,16 @@ async function captureTutorial(
         let problem = await reachStep(page, opt.base, step, size.width, first)
         first = false
         const highlight = parseCapture(step.capture, size.width).highlight
+        let control: Box | null = null
         if (!problem && highlight) {
           try {
-            await drawHighlight(page, highlight)
+            control = await drawHighlight(page, highlight)
           } catch (error) {
             problem = `highlight \`${highlight}\`: ${describe(error)}`
           }
         }
         const file = path.join(outDir, `${String(step.number).padStart(2, '0')}-${size.width}.png`)
-        await page.screenshot({ path: file, type: 'png' })
+        await page.screenshot({ path: file, type: 'png', clip: cropBox(control, size) })
         await clearHighlight(page).catch(() => {})
         const tag = `${tutorial.slug} ${String(step.number).padStart(2, '0')} @${size.width}`
         if (problem) {

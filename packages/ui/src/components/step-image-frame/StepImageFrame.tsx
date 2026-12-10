@@ -22,7 +22,7 @@ export type StepImageFrameProps = {
  * 16:10 from 900 px), so a picture that loads later never moves the page, and pulses as a skeleton
  * until then. The picture is requested only once the frame comes within 300 px of the viewport.
  * The pictures themselves are the part of the screen around the tapped control (cropped by
- * apps/e2e/src/scripts/tutorials-focus.ts), so the frame draws nothing over them. With `onOpen`
+ * apps/e2e/src/scripts/tutorials-capture.ts), so the frame draws nothing over them. With `onOpen`
  * the frame is a button (cursor zoom-in, an expand corner on hover) that opens the picture large.
  * When the picture fails to load (missing file, or not cached while offline) the frame keeps its
  * box and shows the alt text with "Picture not available".

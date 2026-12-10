@@ -1,11 +1,12 @@
-// Publish the Higgsfield results as the tutorial step pictures (#1226).
+// Publish the captures as the tutorial step pictures (#1226).
 //
 //   node apps/e2e/src/scripts/tutorials-webp.ts [--only <slug>] [--in <dir>]
 //
-// Reads `<in>/<slug>/<nn>-<width>.png` (default apps/e2e/.tutorials/gen) and writes
-// apps/queue/public/tutorials/<slug>/<nn>-<width>.webp at the published sizes: 1280×800 for
-// desktop (16:10) and 750×1000 for phone (3:4). Playwright renders the PNG at that size and
-// screenshots it as WebP, quality 82 stepping down by 8 until the file is under 200 KB.
+// Reads `<in>/<slug>/<nn>-<width>.png` (default apps/e2e/.tutorials/raw, the 3× crops from
+// tutorials-capture.ts) and writes apps/queue/public/tutorials/<slug>/<nn>-<width>.webp at the
+// published sizes: 1120×700 for desktop (16:10) and 720×540 for phone (4:3). Playwright renders the
+// PNG at that size and screenshots it as WebP, quality 86 stepping down by 8 until the file is
+// under 200 KB.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -18,7 +19,7 @@ const OUT_ROOT = path.join(REPO_ROOT, 'apps/queue/public/tutorials')
 const MAX_BYTES = 200 * 1024
 
 function parseArgs(argv: string[]) {
-  const opt = { only: null as string | null, in: path.join(REPO_ROOT, 'apps/e2e/.tutorials/gen') }
+  const opt = { only: null as string | null, in: path.join(REPO_ROOT, 'apps/e2e/.tutorials/raw') }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only') opt.only = argv[++i] ?? null
     else if (argv[i] === '--in') opt.in = path.resolve(argv[++i] ?? opt.in)
@@ -45,14 +46,14 @@ async function main() {
       if (files.length === 0) continue
       mkdirSync(path.join(OUT_ROOT, slug), { recursive: true })
       for (const file of files.sort()) {
-        const [width, height] = file.endsWith('-1280.png') ? [1280, 800] : [750, 1000]
+        const [width, height] = file.endsWith('-1280.png') ? [1120, 700] : [720, 540]
         await page.setViewportSize({ width, height })
         const src = readFileSync(path.join(opt.in, slug, file)).toString('base64')
         await page.setContent(
           `<body style="margin:0;background:#0B0B0C"><img src="data:image/png;base64,${src}" style="width:${width}px;height:${height}px;display:block;object-fit:cover"></body>`,
         )
         await page.waitForTimeout(100)
-        let quality = 82
+        let quality = 86
         let buffer = await page.screenshot({ type: 'webp', quality })
         while (buffer.length > MAX_BYTES && quality > 50) {
           quality -= 8

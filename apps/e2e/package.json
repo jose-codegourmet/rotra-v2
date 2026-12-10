@@ -11,7 +11,6 @@
     "tutorials:capture": "node src/scripts/tutorials-capture.ts",
     "tutorials:sync": "node src/scripts/tutorials-sync.ts",
     "tutorials:webp": "node src/scripts/tutorials-webp.ts",
-    "tutorials:focus": "node src/scripts/tutorials-focus.ts",
     "lint": "biome check .",
     "type-check": "tsc --noEmit"
   },

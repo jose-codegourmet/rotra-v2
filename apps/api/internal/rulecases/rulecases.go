@@ -49,6 +49,7 @@ var GoCopyPending = map[string]bool{
 	"courts/expectedFinish":        true, // Q27.6, D-2026-11-23-08
 	"roster/levelRestrictionBlock": true, // Q28.5, D-2026-11-19-12
 	"roster/ordinaryOpenSlots":     true, // #1216, D-2026-12-03-01
+	"roster/rankedAtFinish":        true, // D-2026-12-14-02
 }
 
 // RepoRoot finds the monorepo root by walking up from the working directory (a package test's

@@ -41,6 +41,7 @@ export async function GET(
  * the session lock with the proposed #246 barriers; a retry or a second command returns the
  * committed status. Then this request drives the session's projection and slide jobs (interim
  * in-request worker, #243); a retry also makes this session's failed jobs due again.
+ * `rankedDowngraded` is true only on the commit that turned Record games off (D-2026-12-14-02).
  */
 export async function POST(
   request: Request,
@@ -59,6 +60,7 @@ export async function POST(
       body: {
         status: await readFinalizationStatus(club, sessionId),
         warnings: committed?.warnings ?? { belowMinimum: [] },
+        rankedDowngraded: committed?.rankedDowngraded === true,
       },
     }
   })

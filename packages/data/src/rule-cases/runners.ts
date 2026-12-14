@@ -42,6 +42,7 @@ import { courtFillModeOf, putOnCourt } from '../queue-session/courtFill'
 import {
   openSlots,
   ordinaryOpenSlots,
+  rankedAtFinish,
   sessionEndCourtConflict,
   sessionEndError,
   slotCapacity,
@@ -174,6 +175,8 @@ export const RULE_RUNNERS: Record<string, Runner> = {
     rosterCount: number
     reservedSlots: number
   }>((i) => ordinaryOpenSlots(i.capacity, i.rosterCount, i.reservedSlots)),
+  // Written in TypeScript first (D-2026-12-14-02); the Go copy follows before the next Go merge.
+  'roster/rankedAtFinish': rule<{ courts: number; players: number }>((i) => rankedAtFinish(i)),
   // Written in TypeScript first (Q28.5, D-2026-11-19-12); the Go copy follows before the next Go merge.
   'roster/levelRestrictionBlock': rule<{
     restriction: LevelRestriction | null

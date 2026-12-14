@@ -43,5 +43,7 @@ WebAssembly wrapper test skip it by name (`GoCopyPending` in `apps/api/internal/
 same way; its TypeScript is `@rotra/data` `session-roster/levelRestriction.rules.ts`.
 `v1/roster/ordinaryOpenSlots.json` (#1216, reserved session slots, D-2026-12-03-01) is pending the same way;
 its TypeScript is `@rotra/data` `queue-session/queueSession.rules.ts`.
+`v1/roster/rankedAtFinish.json` (ranked sessions need 2 courts and 16 players present at Finish, D-2026-12-14-02)
+is pending the same way; its TypeScript is `@rotra/data` `queue-session/queueSession.rules.ts`.
 
 Editing a case: change the JSON in the same PR as the rule change (`v1` is edited in place until the swap).

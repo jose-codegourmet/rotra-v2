@@ -1,4 +1,5 @@
 import 'server-only'
+import { presentPlayerCount, rankedAtFinish } from '@rotra/data/queue-session/queueSession.rules'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import type { Prisma, ProjectionKind, SessionFinalization } from '../generated/prisma/client'
@@ -8,6 +9,7 @@ import { closeSessionMatchRequests } from './match-request-store'
 import { freezeSessionHostsIn } from './session-host-snapshots'
 import {
   LIVE_ENTRY,
+  liveCourts,
   lockSession,
   mapDatabaseError,
   requireSessionAccess,
@@ -407,6 +409,53 @@ function summaries(
 }
 
 /**
+ * D-2026-12-14-02: whether Session done turns Record games off. A Record games session stays ranked
+ * only with 2+ live courts and 16+ counted players (`presentPlayerCount`): roster entries present at
+ * Finish (live, not released or No show) or that took part in a started match. A participation
+ * counts when it was in at the start or still in after it (a pre-start swap does not); a player who
+ * played and then left still counts.
+ */
+async function rankedDowngradeAtFinish(tx: Tx, sessionId: string, recordGames: boolean) {
+  if (!recordGames) return false
+  const [courts, entries, parts] = await Promise.all([
+    liveCourts(tx, sessionId),
+    tx.sessionPlayer.findMany({
+      where: { sessionId },
+      select: { id: true, present: true, releasedAt: true, noShowAt: true },
+    }),
+    tx.matchParticipation.findMany({
+      where: { sessionId, match: { startedAt: { not: null } } },
+      select: {
+        sessionPlayerId: true,
+        startedWithMatch: true,
+        leftAt: true,
+        match: { select: { startedAt: true } },
+      },
+    }),
+  ])
+  const played = new Set(
+    parts
+      .filter(
+        (p) =>
+          p.startedWithMatch ||
+          p.leftAt == null ||
+          (p.match.startedAt != null && p.leftAt > p.match.startedAt),
+      )
+      .map((p) => p.sessionPlayerId),
+  )
+  return !rankedAtFinish({
+    courts: courts.length,
+    players: presentPlayerCount(
+      entries.map((e) => ({
+        id: e.id,
+        present: e.present && e.releasedAt == null && e.noShowAt == null,
+      })),
+      played,
+    ),
+  })
+}
+
+/**
  * Q-DONE · Session done, once. One transaction under the session lock checks every barrier, then
  * commits the one `session_finalizations` row (frozen by trigger), the facts, the session
  * summaries, `completed` state, the released offline reservation and the downstream projection
@@ -417,7 +466,8 @@ function summaries(
  * A session with Record games off (D-2026-11-20-02) finishes exactly like any other: the same
  * barriers, facts, session summaries, result snapshot and player history. Only the leaderboard,
  * win-rate and rank reads skip its facts (by `queue_sessions.record_games`), so it enqueues no rank
- * job.
+ * job. A Record games session short of 2 courts or 16 counted players turns Record games off first,
+ * in the same transaction, and finishes Not ranked (D-2026-12-14-02): `rankedDowngraded` says so.
  */
 export async function finalizeSession(
   context: ClubContext,
@@ -430,7 +480,11 @@ export async function finalizeSession(
         const session = await lockSession(tx, context, sessionId)
         const existing = await tx.sessionFinalization.findUnique({ where: { sessionId } })
         if (existing)
-          return { status: await statusDto(tx, existing), warnings: { belowMinimum: [] } }
+          return {
+            status: await statusDto(tx, existing),
+            warnings: { belowMinimum: [] },
+            rankedDowngraded: false,
+          }
         await requireSessionAccess(context, session, tx)
         if (session.state !== 'active')
           throw new ServiceError('invalid', { state: 'Only a running session can be finished.' })
@@ -448,6 +502,13 @@ export async function finalizeSession(
           digest: s.sealedDigest ? Buffer.from(s.sealedDigest).toString('hex') : null,
         }))
         const warnings = { belowMinimum: await belowMinimum(tx, sessionId, session.minimumGames) }
+        // D-2026-12-14-02: short of 2 courts or 16 counted players, Record games turns off before
+        // anything is written, so the session finishes Not ranked (the trigger allows exactly
+        // true → false while the session is active).
+        const rankedDowngraded = await rankedDowngradeAtFinish(tx, sessionId, session.recordGames)
+        if (rankedDowngraded)
+          await tx.queueSession.update({ where: { id: sessionId }, data: { recordGames: false } })
+        const ranked = session.recordGames && !rankedDowngraded
         // Record games off (D-2026-11-20-02): facts, summaries and results are written like any
         // session; only the leaderboard, win-rate and rank reads skip the session.
         const facts = await buildFacts(tx, sessionId)
@@ -521,9 +582,7 @@ export async function finalizeSession(
         })
         // A not ranked session never moves the skill rank, so it enqueues no rank job (and sends
         // no "Your rank was updated" notification); its snapshot and history jobs run as usual.
-        for (const job of FINALIZATION_JOBS.filter(
-          (j) => session.recordGames || j.kind !== 'player_rank',
-        ))
+        for (const job of FINALIZATION_JOBS.filter((j) => ranked || j.kind !== 'player_rank'))
           await tx.projectionJob.create({
             data: {
               kind: job.kind,
@@ -532,7 +591,7 @@ export async function finalizeSession(
               sourceFinalizationId: sessionId,
             },
           })
-        return { status: await statusDto(tx, finalization), warnings }
+        return { status: await statusDto(tx, finalization), warnings, rankedDowngraded }
       },
       { timeout: 30_000 },
     )
@@ -543,6 +602,7 @@ export async function finalizeSession(
       return {
         status: await readFinalizationStatus(context, sessionId),
         warnings: { belowMinimum: [] },
+        rankedDowngraded: false,
       }
     mapDatabaseError(error)
   }

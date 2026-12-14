@@ -2486,6 +2486,12 @@ const scoringDef = (s) => SCORING[scoringOf(s)];
 // result slides, awards, publishing, and the games on each player's record). The only difference: its wins don't count
 // toward the ROTRA leaderboards or anyone's win rate.
 const recordedOf = (s) => !s || s.recorded !== false;
+// D-2026-12-14-02 (owner, December 14, 2026): checked only at Finish. A Record games session stays ranked only with at
+// least 2 courts and at least 16 players present: a roster entry counts if it's marked present at Finish or it played in
+// any match of this session (a player who played and then left still counts). Otherwise it finishes not ranked.
+const RANKED_MIN_PLAYERS = 16, RANKED_MIN_COURTS = 2;
+const rankedCount = (s) => { const played = new Set(); s.matches.forEach((m) => { if (m.startedAt) { all(m).forEach((pid) => played.add(pid)); (m.subs || []).forEach((x) => { if (x.in) played.add(x.in); }); } }); return s.roster.filter((r) => r.present || played.has(r.pid)).length; };
+const rankedAtFinish = (s) => recordedOf(s) && s.courts.length >= RANKED_MIN_COURTS && rankedCount(s) >= RANKED_MIN_PLAYERS;
 const NOT_RANKED = "<b>This session isn't ranked.</b> Its games and results are recorded as usual, but its wins don't count toward the ROTRA leaderboards or anyone's win rate.";
 // Score of a finished match for display: { main, games } or null. Old matches only have scoreA/scoreB. `flip` shows Team B first.
 function scoreParts(m, flip) {
@@ -5386,8 +5392,12 @@ function viewSetup() {
               <div class="deuce-row"><div class="main"><b>Deuce</b><span class="small muted">${pt.off ? (deuce ? `Deuce at ${SCORING[sel].target - 1}–${SCORING[sel].target - 1}.` : `No deuce: the first to ${SCORING[sel].target} wins.`) : 'One game to 21 always plays deuce at 20–20.'}</span></div>${pt.off ? sw(deuce, 'setDraft', `data-k="scoring" data-v="${flip}"`, 'Deuce') : sw(true, 'setDraft', 'data-k="scoring" data-v="21" disabled', 'Deuce')}</div>
               <div class="score-sum">${I.check}<span><b>${SCORING[sel].label}</b> · ${SCORING[sel].text}</span></div>`; })() + `<span class="hint">How games are scored tonight. The match result dialog asks only for what this needs.</span>`; })()}</div>
       <div class="field">${(() => { const ex = d.id && S.sessions.find((x) => x.id === d.id), locked = !!ex && ex.status !== 'prepared', on = d.recorded !== false;
+        // D-2026-12-14-02: fewer than 2 courts can't be ranked, so the switch shows Off and is disabled.
+        const few = !locked && d.courts.length < RANKED_MIN_COURTS;
+        if (few) return `<div class="between"><span>Record games</span>${sw(false, 'toggleDraft', 'data-k="recorded" disabled', 'Record games')}</div>
+          <span class="hint">Ranked sessions need at least ${RANKED_MIN_COURTS} courts and ${RANKED_MIN_PLAYERS} players present.</span>`;
         return `<div class="between"><span>Record games</span>${locked ? chip(on ? 'On' : 'Off') : sw(on, 'toggleDraft', 'data-k="recorded"', 'Record games')}</div>
-          <span class="hint">${on ? 'Results, standings, result slides and awards are kept, and wins count toward the ROTRA leaderboards and win rate.' : "Games and results are recorded as usual, but wins don't count toward the ROTRA leaderboards or anyone's win rate."}${locked ? " Record games can't change after Start." : ''}</span>`; })()}</div>`,
+          <span class="hint">${on ? `Results, standings, result slides and awards are kept, and wins count toward the ROTRA leaderboards and win rate.${locked ? '' : ` Needs ${RANKED_MIN_PLAYERS} players marked present by Finish, or the session finishes not ranked.`}` : "Games and results are recorded as usual, but wins don't count toward the ROTRA leaderboards or anyone's win rate."}${locked ? " Record games can't change after Start." : ''}</span>`; })()}</div>`,
     `<div class="between"><span>Minimum completed games per player</span>${d.minAuto ? chip('Calculated', 'ok') : chip('Set by you')}</div>
       <div class="fgrid">
         ${rosterN ? `<div class="field"><span>Players</span><span>${rosterN} on the roster</span><span class="hint">Updates as you add or remove players.</span></div>`
@@ -5410,7 +5420,7 @@ function viewSetup() {
           <dt>Formats</dt><dd>${fmtFormats(d)} · ${MODES[d.mode].label} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Levels</dt><dd>${restrictText(d)} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Scoring</dt><dd>${(SCORING[d.scoring] || SCORING['31']).label} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
-          <dt>Record games</dt><dd>${d.recorded !== false ? 'On' : 'Off · not ranked'} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
+          <dt>Record games</dt><dd>${d.recorded !== false && (d.courts.length >= RANKED_MIN_COURTS || (d.id && (S.sessions.find((x) => x.id === d.id) || {}).status !== 'prepared')) ? 'On' : 'Off · not ranked'} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Minimum</dt><dd>${d.minAuto ? est.low : esc(d.minimum)} games per player ${d.minAuto ? '(calculated)' : ''} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Costs</dt><dd>${(() => { const c = financeCalc(d, d.courts.length, durMins, nPlayers); return `${peso(c.total)} total · players pay ${peso(c.perHead)}${c.custom ? ' (custom)' : ' (break-even)'} · ${resultText(c)}`; })()}</dd>
         </dl></div>`,
@@ -6012,7 +6022,7 @@ function viewConsole() {
     <div class="crumb"><button class="btn sm ghost" data-act="go" data-to="home">${I.back} Home</button></div>
     <div class="between">
       <div class="between" style="align-items:flex-start;gap:12px"><div class="stack tight"><div class="row"><span class="label">Live session</span>${chip(MODES[s.mode].label)}${chip(fmtFormats(s))}${chip(`Min ${s.minimum} games`)}${chip(`Scoring · ${scoringDef(s).label}`)}${recordedOf(s) ? '' : chip('Not ranked', 'warn')}</div>
-        ${sessTitle(s)}<p class="muted small">${esc(s.venue)} · Started ${fmtWhen(s.startedAt, { lower: true })} · Ends ${fmtWhen(s.end, { lower: true })} · ${endSt.over ? `<span style="color:var(--warn)">${endSt.text}</span>` : endSt.text}</p></div>
+        ${sessTitle(s)}<p class="muted small">${esc(s.venue)} · Started ${fmtWhen(s.startedAt, { lower: true })} · Ends ${fmtWhen(s.end, { lower: true })} · ${endSt.over ? `<span style="color:var(--warn)">${endSt.text}</span>` : endSt.text}</p>${/* D-2026-12-14-02: short of 16 counted players, the session would finish not ranked. */ ''}${recordedOf(s) && s.courts.length >= RANKED_MIN_COURTS && rankedCount(s) < RANKED_MIN_PLAYERS ? `<p class="small muted">${RANKED_MIN_PLAYERS} players present needed to rank · ${rankedCount(s)} now</p>` : ''}</div>
         ${(() => { const n = reqCount(s), open = S.ui.courtMenu === 'live-more'; return `<div class="row live-acts" style="flex:none;justify-content:flex-end;gap:8px">
           ${/* Owner artifact comment, same day, on the header: "put match request icon here, make it as a button in mobile". Wide screens
             show a hand icon with the count badge; phones show it as a full button with its words. */ ''}
@@ -9715,7 +9725,7 @@ const ACT = {
     const courts = d.courts.map((label, i) => ({ id: `c${i + 1}`, label: label.trim() || `Court ${i + 1}`, startsAt: when(d.courtStarts[i], d.courtStartDays[i]), until: when(d.courtEnds[i], d.courtEndDays[i]) }));
     const finance = { courtFee: d.courtFee === '' ? null : +d.courtFee, entryFee: d.entryFee === '' ? null : +d.entryFee, custom: !!d.custom, payFee: d.custom ? +d.payFee : null, shuttles: (d.shuttles || []).filter((x) => x.itemId && +x.tubes > 0).map((x) => ({ itemId: x.itemId, tubes: +x.tubes })) };
     const est = estimateGames(courts.length, Math.round((end - start) / 60000), (existing && existing.roster.length) || +d.expected || courts.length * (+d.perCourt || 8), perGameOf(d));
-    const fields = { title: d.title.trim(), start, end, venue: d.venue.trim(), address: d.address.trim(), courts, singles: d.singles, doubles: d.doubles, reqFormats: { ...reqDefaults(d), ...(d.reqFormats || {}) }, mode: d.mode, scoring: SCORING[d.scoring] ? d.scoring : '31', recorded: d.recorded !== false, minimum: d.minAuto ? est.low : +d.minimum, minAuto: d.minAuto, expected: d.expectedAuto ? null : +d.expected || null, perCourt: +d.perCourt || 8, reserved: draftReserved(d), restrict: d.restrict && d.restrict.k === 'slots' ? { k: 'slots', slots: Object.fromEntries(BAND_KEYS.map(([b]) => [b, +d.restrict.slots[b] || 0])) } : { k: (d.restrict && d.restrict.k) || 'all' }, notes: d.notes.trim(), finance };
+    const fields = { title: d.title.trim(), start, end, venue: d.venue.trim(), address: d.address.trim(), courts, singles: d.singles, doubles: d.doubles, reqFormats: { ...reqDefaults(d), ...(d.reqFormats || {}) }, mode: d.mode, scoring: SCORING[d.scoring] ? d.scoring : '31', recorded: d.recorded !== false && (courts.length >= RANKED_MIN_COURTS || (!!existing && existing.status !== 'prepared')), minimum: d.minAuto ? est.low : +d.minimum, minAuto: d.minAuto, expected: d.expectedAuto ? null : +d.expected || null, perCourt: +d.perCourt || 8, reserved: draftReserved(d), restrict: d.restrict && d.restrict.k === 'slots' ? { k: 'slots', slots: Object.fromEntries(BAND_KEYS.map(([b]) => [b, +d.restrict.slots[b] || 0])) } : { k: (d.restrict && d.restrict.k) || 'all' }, notes: d.notes.trim(), finance };
     let bal = { moved: 0, filled: 0 };
     let hb = { reg: 0, wait: 0 };
     if (d.id) { const s = S.sessions.find((x) => x.id === d.id); Object.assign(s, fields); if (s.status === 'prepared') bal = rebalanceSlots(s); hb = applyHosts(s, d.hosts || []); }
@@ -10445,11 +10455,15 @@ const ACT = {
     (s.dropOuts || []).forEach((r) => { if (r.status === 'open') r.status = 'closed'; });
     // D-2026-11-26-01: Session done takes the planned tubes off stock, never below zero.
     ((s.finance || {}).shuttles || []).forEach((x) => { const it = S.inventory.find((i) => i.id === x.itemId); if (it) it.stock = Math.max(0, it.stock - (+x.tubes || 0)); });
+    // D-2026-12-14-02: before Updating player records, a Record games session short of 2 courts or 16 players present
+    // finishes not ranked (Record games off).
+    const short = recordedOf(s) && !rankedAtFinish(s);
+    if (short) s.recorded = false;
     S.ui.sheet = null; S.ui.finalStage = 0; S.screen = 'finalizing'; render();
     const tick = () => {
       S.ui.finalStage += 1; render();
       if (S.ui.finalStage < 4) setTimeout(tick, 650);
-      else setTimeout(() => { const rec = recordedOf(s), note = rec ? 'player records updated' : 'player records updated, not ranked'; s.status = 'finalized'; s.finalizedAt = Date.now(); freezeHosts(s); S.lastSync = Date.now(); curAct = 'confirmDone'; logSync(`${s.title} finished · ${note}`); save(); go('results'); toast(`Session finished · ${note}`); }, 500);
+      else setTimeout(() => { const rec = recordedOf(s), note = rec ? 'player records updated' : `player records updated, not ranked${short ? ` (fewer than ${RANKED_MIN_PLAYERS} players present)` : ''}`; s.status = 'finalized'; s.finalizedAt = Date.now(); freezeHosts(s); S.lastSync = Date.now(); curAct = 'confirmDone'; logSync(`${s.title} finished · ${note}`); save(); go('results'); toast(`Session finished · ${note}`); }, 500);
     };
     setTimeout(tick, 650);
   },

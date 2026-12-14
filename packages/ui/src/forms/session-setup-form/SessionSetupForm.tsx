@@ -29,6 +29,7 @@ import { sessionSetupDefaultValues } from './SessionSetupForm.defaultValues'
 import {
   durationMinutes,
   isEnterSubmitTarget,
+  recordGamesAllowed,
   type SetupCardArt,
   setupSubmitAction,
   slotBudget,
@@ -269,6 +270,10 @@ export function SessionSetupForm({
       if (!isPending && !offline)
         onSubmit({
           ...parsedValues,
+          // D-2026-12-14-02: fewer than 2 courts can't be ranked, so Record games saves off.
+          recordGames: recordGamesLocked
+            ? parsedValues.recordGames
+            : parsedValues.recordGames && recordGamesAllowed(parsedValues.courtLabels.length),
           // Still following the slots: save null so the session keeps following them.
           expectedPlayers: parsedValues.expectedIsAuto ? null : parsedValues.expectedPlayers,
           minimumGames: parsedValues.minimumIsCalculated
@@ -357,6 +362,7 @@ export function SessionSetupForm({
       estimatedMinimum={estimatedMinimum}
       onEditPage={goTo}
       costsReviewLine={costsLine}
+      recordGamesLocked={recordGamesLocked}
       hostNames={
         hosts
           ? (values.hostClubPlayerIds ?? []).map(

@@ -150,7 +150,9 @@ removes the key from both. `levelRestrictionBlock` (roster; session level restri
 `packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. `ordinaryOpenSlots` (roster; reserved
 session slots, [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) is pending the same way: it
 lives in `@rotra/data` (`queue-session/queueSession.rules.ts`) with its cases in
-`packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
+`packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`. `rankedAtFinish` (roster; ranked sessions need 2 courts
+and 16 players present at Finish, [D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) is pending the same way, in the same file, with
+its cases in `packages/rule-cases/cases/v1/roster/rankedAtFinish.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
 shared rule: they live only in `@rotra/data` (`match/planAhead.rules.ts`).
 
 ---

@@ -3,6 +3,7 @@ import {
   clampReservedSlots,
   ordinaryOpenSlots,
   publicSlugFor,
+  RANKED_MIN_COURTS,
   sessionEndCourtConflict,
   sessionEndError,
   sessionOccurrences,
@@ -61,7 +62,8 @@ export type QueueSessionInput = {
   requestFormats?: unknown
   /**
    * Record games (D-2026-11-18-06). Left out on create, true (recorded); on edit, unchanged. Only a
-   * prepared session can be edited, so it never changes after Start (the database refuses it too).
+   * prepared session can be edited, so it never changes after Start (the database refuses it too)
+   * except Session done turning it off (D-2026-12-14-02). Fewer than 2 courts always saves false.
    */
   recordGames?: boolean
   /**
@@ -321,7 +323,8 @@ export async function createQueueSession(
               requestFormatsInput(input.requestFormats) ??
               (input.allowSingles ? ['doubles', 'singles'] : ['doubles']),
             // Every date of a series gets the same choice; anything but an explicit false records.
-            recordGames: input.recordGames !== false,
+            // Fewer than 2 courts can never be ranked, so it saves off (D-2026-12-14-02).
+            recordGames: input.recordGames !== false && input.courts.length >= RANKED_MIN_COURTS,
             // Every date of a series gets the same restriction; left out is All levels.
             ...(levelRestriction ?? {}),
             // Every date of a series holds the same reserved slots (D-2026-12-03-01).
@@ -432,7 +435,12 @@ export async function updateQueueSession(
           ...(requestFormatsInput(input.requestFormats)
             ? { requestFormats: requestFormatsInput(input.requestFormats) }
             : {}),
-          ...(typeof input.recordGames === 'boolean' ? { recordGames: input.recordGames } : {}),
+          // Fewer than 2 courts can never be ranked, so it saves off (D-2026-12-14-02).
+          ...(input.courts.length < RANKED_MIN_COURTS
+            ? { recordGames: false }
+            : typeof input.recordGames === 'boolean'
+              ? { recordGames: input.recordGames }
+              : {}),
           ...(levelRestriction ?? {}),
           reservedSlots,
           revision: { increment: 1 },

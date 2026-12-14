@@ -23,6 +23,7 @@ const GO_COPY_PENDING: ReadonlySet<string> = new Set([
   'courts/expectedFinish',
   'roster/levelRestrictionBlock',
   'roster/ordinaryOpenSlots', // #1216, D-2026-12-03-01
+  'roster/rankedAtFinish', // D-2026-12-14-02
 ])
 const files: { key: string; file: CaseFile }[] = []
 for (const v of readdirSync(CASES)) {

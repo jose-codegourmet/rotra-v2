@@ -85,7 +85,7 @@ Sheet **Suggested match**: format chip and “MODE mode” chip, then **Team A**
 - “Kat and Jo are below the minimum (Kat 2/6, Jo 3/6).” or “Everyone here has met the minimum; they have the fewest games among present players.”
 - “Teams are split by win chance to suit MODE mode.”
 
-Actions: **Skip suggestion** (shows a new one), **Edit then add** (opens Q-MANUAL; saving protects it), **Add to queue** (adds as Suggested, unprotected unless players were switched). Under the teams: “Drag a player onto someone on the other team to switch sides.” No win probabilities or fatigue scores.
+Actions: **Generate again** and **Clear** at the top right, **← Back** and **Add to queue** in the footer (adds as Suggested, unprotected unless players were switched, replaced or picked by hand). **Skip suggestion** and **Edit then add** were removed on November 26, 2026; **Reshuffle** was renamed **Generate again** on December 14, 2026 (details in [session-console.md](session-console.md), Suggested match). Under the teams: “Tap a player to replace them. Drag a player onto someone on the other team to switch sides.”, or “Tap an empty spot to choose a player.” while a slot is empty. No fatigue scores.
 
 When no lineup is possible, the sheet shows the reason (both formats off, or “Only N players are present. Doubles needs 4. Mark arrivals present in Players.”) with **Close**.
 

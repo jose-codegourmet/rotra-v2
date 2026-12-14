@@ -431,7 +431,7 @@ export const ICONS = {
     strokeWidth: 2.2,
     body: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   },
-  // Reshuffle (SHEETS.suggest, I.swap): two arrows trading places.
+  // Generate again (SHEETS.suggest, I.swap; was Reshuffle): two arrows trading places.
   swap: {
     size: 18,
     strokeWidth: 2,

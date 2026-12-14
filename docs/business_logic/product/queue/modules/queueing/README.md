@@ -12,10 +12,10 @@
 |---|---|---|---|
 | Add match (manual) | Operator picks format and fills every Team A / Team B slot | Manual | Yes |
 | Make match | Operator taps players in the Players view; ROTRA picks the format from the count; the operator confirms the teams in pick order or after Arrange to balance (by level) | Manual | Yes |
-| Suggest | ROTRA proposes **one** lineup with a reason; operator adds it, edits it, or skips to the next suggestion | Suggested | No, unless edited |
+| Suggest | ROTRA proposes **one** lineup with a reason; operator adds it, replaces players in it, generates it again, or clears it and picks the players by hand | Suggested | No, unless edited |
 | Generate matches | Generates alternative drafts; the Queue Master selects and explicitly adds them to the Main Queue | Auto | No |
 
-Editing any waiting match makes it **Manual and protected**, and that includes switching two players between teams. Accepting a suggestion without edits keeps it unprotected, like transferred Generate matches output. A suggestion whose players were switched before it was added goes in protected.
+Editing any waiting match makes it **Manual and protected**, and that includes switching two players between teams. Accepting a suggestion without edits keeps it unprotected, like transferred Generate matches output. A suggestion whose players were switched or replaced, or that was cleared and filled by hand, before it was added goes in protected.
 
 **Switching sides.** Until **Start match**, the operator can move a player to the other team by swapping them with a player there. That includes a match that is On court (placed but not started). Team sizes stay the same, so a 1v2 stays 1v2. Swapping two teammates changes nothing. Once a match is Playing its teams are fixed. A change during play goes through a substitution.
 
@@ -127,6 +127,8 @@ Errors are explained, not hidden: "Singles and doubles are both off for this ses
 ### Suggest
 
 The suggestion explains why: who is below the minimum (with games/target), or that everyone has met it and these players have the fewest games. Teams are split by assigned level to suit the mode. The suggestion text gives no win probabilities; the match cards carry the [Win chance](#win-chance) chips.
+
+**Generate again** draws a different fair lineup (every slot filled, no longer counted as edited). **Clear** empties every slot and keeps the format (doubles 2 + 2, singles 1 + 1); the operator picks each player by hand, and the suggestion can't be added until every slot is filled (owner, December 14, 2026; [log](../../../../../mockup-changes/2026-12-14-queue-suggest-generate-again-clear.md)).
 
 ### Generate matches workspace
 

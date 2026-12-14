@@ -13,7 +13,9 @@ const propsFor = (l: MatchLineupFixture): SuggestedMatchSheetProps => ({
   minimumGames: l.minimumGames,
   onSelectPlayer: fn(),
   onSwap: fn(),
-  onReshuffle: fn(),
+  onGenerateAgain: fn(),
+  onClear: fn(),
+  onPickEmpty: fn(),
   onReplace: fn(),
   onBack: fn(),
   onAdd: fn(),
@@ -39,7 +41,7 @@ export const NoLineup: Story = {
 export const BothFormatsOff: Story = {
   args: { lineup: null, reason: matchLineupFixtures.bothFormatsOff },
 }
-function ReshuffleDemo(args: SuggestedMatchSheetProps) {
+function GenerateAgainDemo(args: SuggestedMatchSheetProps) {
   const [key, setKey] = useState(0)
   const { lineup } = args
   return (
@@ -47,15 +49,47 @@ function ReshuffleDemo(args: SuggestedMatchSheetProps) {
       {...args}
       dealKey={key}
       lineup={key % 2 && lineup ? { ...lineup, teamA: [...lineup.teamA].reverse() } : lineup}
-      onReshuffle={() => setKey((k) => k + 1)}
+      onGenerateAgain={() => setKey((k) => k + 1)}
     />
   )
 }
 
-/** After Reshuffle: a new dealKey deals the faces back in (press Reshuffle to see it). */
-export const AfterReshuffle: Story = {
+/** After Generate again: a new dealKey deals the faces back in (press Generate again to see it). */
+export const AfterGenerateAgain: Story = {
   args: propsFor(matchLineupFixtures.everyoneMet),
-  render: (args) => <ReshuffleDemo {...args} />,
+  render: (args) => <GenerateAgainDemo {...args} />,
+}
+
+// Clear keeps the format and empties every spot: "+ Choose player", no win chance chips, no Why this
+// lineup card, Add to queue disabled.
+const cleared = (l: MatchLineupFixture): SuggestedMatchSheetProps => ({
+  ...propsFor(l),
+  lineup: { format: l.format, teamA: l.teamA.map(() => null), teamB: l.teamB.map(() => null) },
+  winChance: { a: 39, b: 61, favored: 'B', strong: false } as const,
+})
+
+/** After Clear: every spot is empty, Clear is disabled and Add to queue waits for a full lineup. */
+export const Cleared: Story = { args: cleared(matchLineupFixtures.someBelow) }
+export const ClearedSingles: Story = { args: cleared(matchLineupFixtures.singles) }
+export const ClearedLight: Story = {
+  args: cleared(matchLineupFixtures.someBelow),
+  globals: { theme: 'light' },
+}
+
+/** Some spots chosen again after Clear: the rest still read "+ Choose player". */
+export const PartlyFilled: Story = {
+  args: {
+    ...cleared(matchLineupFixtures.someBelow),
+    lineup: {
+      format: matchLineupFixtures.someBelow.format,
+      teamA: [matchLineupFixtures.someBelow.teamA[0] ?? null, null],
+      teamB: [null, matchLineupFixtures.someBelow.teamB[1] ?? null],
+    },
+  },
+}
+export const PartlyFilledPhone: Story = {
+  args: PartlyFilled.args,
+  globals: { viewport: { value: 'phone' } },
 }
 export const Pending: Story = { args: { isPending: true } }
 export const Phone: Story = {
@@ -71,10 +105,9 @@ export const DesktopLight: Story = { globals: { viewport: { value: 'desktop' }, 
 
 // Name stacks on the player cards (D-2026-11-26-09): club nickname, nickname, full name, then "N/M games".
 const withStacks = (): SuggestedMatchSheetProps => {
-  const base = propsFor(matchLineupFixtures.someBelow)
-  const lineup = base.lineup
-  if (!lineup) return base
-  const stack = (p: (typeof lineup.teamA)[number], i: number) =>
+  const fixture = matchLineupFixtures.someBelow
+  const base = propsFor(fixture)
+  const stack = (p: MatchLineupFixture['teamA'][number], i: number) =>
     i % 3 === 0
       ? { ...p, name: 'Miguel Santos', nickname: 'Migs', clubNickname: 'Kuya Migs' }
       : i % 3 === 1
@@ -82,7 +115,11 @@ const withStacks = (): SuggestedMatchSheetProps => {
         : { ...p, name: 'Ysa Fernandez', nickname: null, clubNickname: null }
   return {
     ...base,
-    lineup: { ...lineup, teamA: lineup.teamA.map(stack), teamB: lineup.teamB.map(stack) },
+    lineup: {
+      format: fixture.format,
+      teamA: fixture.teamA.map(stack),
+      teamB: fixture.teamB.map(stack),
+    },
   }
 }
 export const NameStacks: Story = { args: withStacks() }

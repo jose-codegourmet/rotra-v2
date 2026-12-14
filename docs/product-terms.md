@@ -151,7 +151,7 @@ Rules: [Ranking](business_logic/product/player-information/modules/ranking/READM
 |---|---|
 | Playing level | One of nine: Beginner, Intermediate, Advanced × Low, Mid, High (e.g. "Intermediate High") |
 | Club assessment | The latest of the nine levels one club assigned to a player |
-| Session playing level | The level the club set for this session; locks at Start session (late entries lock when added) |
+| Session playing level | The level the club set for this session. Set in preparation (late entries when added); the Queue Master can change it during play from Edit player, and the level at Session done is the night's level ([D-2026-12-14-01](mvp/decisions/2026-12-14.md#d-2026-12-14-01)) |
 | Shared rank | Cross-club skill rank, based on wins weighted by opponent strength |
 | Top annual, Top quarterly, Top monthly, Top weekly | The four leaderboard periods, on ROTRA’s cross-club leaderboard and on each club leaderboard. Each shows the top 50 by wins in standard matches for the calendar period (quarters: January to March, April to June, July to September, October to December). Top annual replaces the overall list. Players with the same wins and win rate share a place (D-2026-11-25-04) |
 | Club leaderboard | A club's own leaderboard on its club page: the same four periods, counting only standard-match wins in that club's sessions; anyone who played in them can appear (D-2026-11-25-04) |
@@ -408,7 +408,7 @@ URL segments, component names, and query keys use the same words: `sessions/[ses
 | Join request ↔ Match request ↔ Drop-out notice | Asking for a slot vs. a present player asking for a specific game vs. a confirmed player saying they can't come. Join requests and drop-out notices live in the preparation Requests card; match requests live in the live console's **Match requests · N** button |
 | Match number ↔ Queue position | Fixed creation number vs. current, changing place in the queue |
 | Present ↔ Available ↔ Wait time | Operator switch vs. present and not playing vs. derived minutes |
-| Playing level ↔ Club assessment ↔ Session playing level ↔ Shared rank | The nine-level scale vs. one club's latest level vs. the level locked for one session vs. cross-club rank |
+| Playing level ↔ Club assessment ↔ Session playing level ↔ Shared rank | The nine-level scale vs. one club's latest level vs. the level for one session (as at Session done) vs. cross-club rank |
 | Blocked ↔ Needs attention | Temporarily busy players/courts vs. a broken lineup |
 | Generate matches ↔ Auto Queue | The draft generator vs. the court-fill switch (before November 6, 2026, "Auto Queue" meant the generator) |
 | Put on court ↔ Start match | Places a match on a court (On court, Getting ready) vs. starts it (Playing, timer runs) |

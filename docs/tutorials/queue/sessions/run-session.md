@@ -28,7 +28,7 @@ Capture: setup=`role=button[name="Download for offline use"]`; setup=`wait:role=
 Note: In the mock data one roster player (Dexter) has no level yet, so the capture sets it on **Roster and levels** first; until then the bar reads "1 player needs a level before you can start." and the button is disabled.
 
 - **Tap:** In the bar at the bottom, tap **Start session**.
-- **Happens:** The dialog **Start session?** lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster ("N confirmed · M present") and says "Every player's level locks now. Players you add later get a level when you add them, and it locks too."
+- **Happens:** The dialog **Start session?** lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster ("N confirmed · M present") and says "Every player has a level now. You can still change a player's level during play from Edit player."
 - **Check:** The button is disabled, with the reason in the bar, while a roster player has no level, another of your sessions is running, the device is offline or the license has ended. An empty roster does not block the start.
 
 ## 3. Confirm the start
@@ -38,7 +38,7 @@ Route: /sessions/s-tonight/preparation
 Capture: setup=`role=button[name="Start session"]`; highlight=`role=dialog >> role=button[name="Start session"]`
 
 - **Tap:** Tap **Start session** in the dialog (set a **New end** first if the session was planned for another day).
-- **Happens:** Every level locks, no match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on **Courts** with the toast "Session started · levels locked".
+- **Happens:** No match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on **Courts** with the toast "Session started".
 - **Check:** The header reads **Live session** with chips for the mode, scoring, formats and "Min N games", and the footer bar reads "0 games recorded · 0 in play · 0 waiting" with **Session done**.
 
 ## 4. Put a match on a free court

@@ -33,7 +33,8 @@ model SessionPlayer {
   /// transaction that also writes the assessment, or for a prepared row without a level (#245).
   assessmentId     String?              @map("assessment_id") @db.Uuid
   skillLevelId     Int?                 @map("skill_level_id") @db.SmallInt
-  /// Set at start or late entry; level and assessment are immutable afterwards (trigger in SQL).
+  /// Set at start or late entry. Afterwards the level and assessment change only by appending an
+  /// assessment during play (Edit player, D-2026-12-14-01); the entry is never released (trigger in SQL).
   levelLockedAt    DateTime?            @map("level_locked_at") @db.Timestamptz(6)
   /// Slot order is confirmed_at (first come, first served).
   confirmedAt      DateTime             @map("confirmed_at") @db.Timestamptz(6)

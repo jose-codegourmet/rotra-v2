@@ -40,7 +40,7 @@ Use scoped FKs to the match and roster entry, and unique `(match_id, session_pla
 
 Full participation is derived only when the player was present for the entire completed match with no gap. A pre-start substitution (a lineup change while waiting or `on_court`) does not count as a participation gap and creates no substitution record. A Replace player on an `active` match (fixing a mistake, November 14, 2026, #840) is stored without a closed segment: segments of a started match are never deleted, so the outgoing player's open row is rewritten to the replacement (their next `segment_no`) and keeps `joined_at`, `started_with_match`, `team`, `credit_to` and `joined_operation_id`, so substitution chains still link. Both sides of an in-game substitution lack full-game credit even if the outgoing player later re-enters, unless the substitution's credit choice names one of them for session counting (below).
 
-Team membership and locked level come from the session entry/recorded lineup, not today's profile rank. Preserve this evidence for opponent/partner calculations. Do not trust a client-provided `performance_eligible` boolean.
+Team membership and the session level come from the session entry/recorded lineup, not today's profile rank. Preserve this evidence for opponent/partner calculations. Do not trust a client-provided `performance_eligible` boolean.
 
 Team-size validation is transactional at start: singles 1/1, doubles 2/2, 1v2 1/2, 3v3 3/3, 4v4 4/4, 5v5 5/5. Fun 5v5 requires exactly two courts; every other format requires exactly one.
 

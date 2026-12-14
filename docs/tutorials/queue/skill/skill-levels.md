@@ -3,7 +3,7 @@
 Group: skill
 Slug: skill-levels
 Audience: Queue Master
-Summary: Understand the nine playing levels, set or reassess a player's level for this club while preparing the roster, and read the level ring and its games number on the console.
+Summary: Understand the nine playing levels, set or reassess a player's level for this club while preparing the roster or during play, and read the level ring and its games number on the console.
 Next: set-handicaps
 Status: published
 Sources: docs/business_logic/product/queue/modules/players/README.md#levels, docs/business_logic/product/queue/modules/players/README.md#public-participant-names, docs/business_logic/product/queue/modules/queueing/README.md#win-chance, docs/product-terms.md#5-levels-and-ranking, docs/screens/product/modules/queue/players-roster.md#q-assess--club-level-selection, docs/screens/product/modules/queue/session-console.md#q-courts--court-cards
@@ -18,7 +18,7 @@ Capture: highlight=`role=tab[name=/Roster and levels/]`; highlight@375=`role=but
 
 - **Tap:** Tap the **Roster and levels** tab on the preparation page.
 - **Happens:** ROTRA lists every confirmed player with a level select and, under it, how the level compares with the Player Information suggestion.
-- **Check:** The header reads "Confirm each player's slot and set their level for this club. Levels lock when the session starts.", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level.
+- **Check:** The header reads "Confirm each player's slot and set their level for this club. You can still change a level during play.", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level.
 
 ## 2. Open a player's level select
 
@@ -50,12 +50,12 @@ Capture: setup=`role=listbox >> role=group[name="Intermediate"] >> role=option[n
 - **Happens:** A player who already has a level is added in one tap; a level step appears only when they have none yet, and the slot cannot be confirmed without it.
 - **Check:** The sheet refuses to add a player without a level with "Choose a level for this club before adding."
 
-## 5. Know when levels lock
+## 5. Change a level during play
 
-Screen: Q-START
-Route: /sessions/s-next-partial/preparation?tab=roster
-Capture: highlight=`role=button[name="Start session"]`
+Screen: Q-POOL
+Route: /sessions/s-tonight?tab=roster
+Capture: highlight=`role=button[name=/^Edit /] >> nth=0`
 
-- **Tap:** Tap **Start session** when the night begins.
-- **Happens:** Every player's level locks for the session; a late arrival gets a level on entry and it locks too, and there are no mid-session level changes.
-- **Check:** The **Start session?** dialog reads "Every player's level locks now. Players you add later get a level when you add them, and it locks too.", and after the start each roster card reads "LEVEL · Fixed after start".
+- **Tap:** After the start, tap the pencil on the player's card in the **Players** tab, then pick a new level in the **Level** line under **Tonight** and tap **Save changes**.
+- **Happens:** The level changes from now on: matches on court or in the queue keep their teams, and Make match, Arrange and Generate use the new level. The toast reads "NAME: LEVEL". A level outside the session's levels warns first, and **Change anyway** saves it.
+- **Check:** The **Start session?** dialog reads "Every player has a level now. You can still change a player's level during play from Edit player.", and after the start each roster card reads "LEVEL · Change it in Edit player".

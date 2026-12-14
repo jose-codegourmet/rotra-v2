@@ -153,7 +153,7 @@ composite FK only accepts an assessment for this exact club, session and entry.
 | Schedule clash | exclusion constraint | names the clashing session and whether it is a venue or time clash; series inserts only free dates |
 | Capacity | — (slots are derived) | lock the session row; count live entries against `players_per_court × live courts` |
 | One active session | partial unique on active/finalizing | offline-start reservation (later ticket) (moot for MVP: offline start is out of MVP under [D-2026-11-07-03](../../mvp/decisions/2026-11-07.md#d-2026-11-07-03)) |
-| Locked levels | level-lock trigger + locked check | set at start / late entry |
+| Locked entries | level-lock trigger + locked check | `level_locked_at` set at start / late entry; the trigger freezes it (only Back to preparation clears it) and refuses releasing a locked entry; `skill_level_id` / `assessment_id` may change on a locked entry when a new assessment is appended ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)) |
 | Visitor ownership | — | pending #248; no public write here |
 
 `decided_by_device_id` and `club_assessments.device_id` gain club-scoped FKs to `devices` in F07.12.
@@ -171,7 +171,7 @@ Q-PREPARE and Q-ROSTER commands for a verified `ClubContext`. No Route Handlers 
 | Retries | Create/series: IDs derived from `commandId`. Admissions: `operationId` is the assessment's `source_operation_id`, and the waitlist/entry/club-player IDs derive from it. A retry returns the first result |
 | Budget change | Prepared save releases entries beyond the new capacity (`demoted`), adds them to the waitlist with demotion evidence (front, in slot order); a larger budget fills from waitlist order. Active sessions never rebalance |
 | Regaining a slot | Reactivates the player's released entry, so paid marks and assessments keyed on it stay attached |
-| Levels | Each admission or level change appends a `club_assessments` row and selects it; start refuses any entry without a level and locks all levels; a late entry locks on insert; the trigger rejects later changes |
+| Levels | Each admission or level change appends a `club_assessments` row and selects it; start refuses any entry without a level and sets `level_locked_at` on every entry; a late entry is locked on insert. Since [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01) a locked (active) entry's level can still change: the change appends a new assessment and points the entry at it (`skill_level_id`, `assessment_id`); the trigger only freezes `level_locked_at` and refuses releasing a locked entry. The level at Session done is the one in the results snapshot |
 | Schedule | Clash messages come from the shared `sessionOccurrences` rule (`@rotra/data`); the exclusion constraint is the race backstop. Series insert only free dates |
 | License | Create, edit and start need a current entitlement; start records `start_license_term_id`. An active session started under a term keeps working after expiry (completion exception) |
 | Minimum | Recomputed with the shared `estimateMinimum` rule while prepared and calculated; frozen at start |

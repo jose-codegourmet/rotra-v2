@@ -62,7 +62,7 @@ export async function realStartSession(input: { sessionId: string; newEndAt?: nu
   const released = reservedReleasedNote(session.reservedReleased ?? 0, session.waitlistFilled ?? 0)
   return accepted(
     await realGetQueueSession(sessionId),
-    `Session started · levels locked${ends}${closed}${released}`,
+    `Session started${ends}${closed}${released}`,
   )
 }
 

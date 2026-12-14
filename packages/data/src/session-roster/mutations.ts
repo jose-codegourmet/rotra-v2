@@ -246,7 +246,7 @@ export function addSavedPlayerChange(s: MockState, input: AddSavedPlayerInput) {
     data,
     text: data.waitlistPosition
       ? `${name} added to the waitlist as #${data.waitlistPosition} · ${levelLabel(input.level)}`
-      : `${name} added · ${levelLabel(input.level)}${data.locked ? ' · level locked' : ''}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
+      : `${name} added · ${levelLabel(input.level)}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addSavedPlayerToSession(input: AddSavedPlayerInput) {
@@ -420,7 +420,7 @@ export function addDirectoryPlayerChange(s: MockState, input: AddDirectoryPlayer
   )
   return {
     data,
-    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${!data.waitlistPosition && data.locked ? ' · level locked' : ''}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
+    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addDirectoryPlayerToSession(input: AddDirectoryPlayerInput) {
@@ -481,20 +481,39 @@ function row(s: MockState, id: string, sessionId: string) {
   if (!p) fail('Player not available.')
   return p
 }
+/**
+ * A roster entry's level, before Start (Roster and levels) or during play (Edit player,
+ * D-2026-12-14-01). During play a level outside the session's restriction (or into a full band) is
+ * refused with the reason unless the Queue Master pressed Change anyway (`allowOutsideLevels`); the
+ * entry itself doesn't count against its band. Matches already made keep their teams; the lock time
+ * stays as it is.
+ */
 export async function setRosterLevel(input: {
   sessionId: string
   rosterId: string
   level: PlayingLevel
+  allowOutsideLevels?: boolean
 }) {
   if (isRealDataMode()) {
     await flushSessionBatches(input.sessionId)
     return realSetRosterLevel(input)
   }
   return rosterMutation(input.sessionId, (s) => {
+    const session = sessionIn(s, input.sessionId)
+    if (session.state !== 'prepared' && session.state !== 'active') fail('This session is closed.')
+    // A no show or released entry is off the roster, so `row` doesn't find it.
     const p = row(s, input.rosterId, input.sessionId)
-    if (sessionIn(s, input.sessionId).state !== 'prepared' || p.levelLockedAt)
-      fail('Levels are locked after the session starts.')
     levelCheck(input.level)
+    if (session.state === 'active' && !input.allowOutsideLevels) {
+      const reason = levelRestrictionBlockFor(
+        session.levelRestriction,
+        input.level,
+        s.roster
+          .filter((r) => r.sessionId === input.sessionId && r.id !== p.id)
+          .map((r) => r.level),
+      )
+      if (reason) fail(reason)
+    }
     p.level = input.level
     return { data: null, text: `${nameIn(s, p)}: ${levelLabel(input.level)}` }
   })
@@ -785,7 +804,7 @@ export async function giveSlot(input: {
         budget = capacity(s, input.sessionId)
       return {
         data: null,
-        text: `${savedPlayerName(p)} got a ${reserved ? 'reserved ' : ''}slot${session.state === 'active' ? ' · level locked' : ''}${reserved ? reservedLeftText(s, input.sessionId) : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
+        text: `${savedPlayerName(p)} got a ${reserved ? 'reserved ' : ''}slot${reserved ? reservedLeftText(s, input.sessionId) : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
       }
     }),
   )

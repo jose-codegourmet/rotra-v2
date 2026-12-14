@@ -225,7 +225,9 @@ export async function recomputeMinimum(tx: Tx, session: QueueSession) {
 
 /**
  * Appends an assessment for this exact roster entry and selects it, superseding the entry's
- * previous selection. Repeat-safe on `operationId`. Refused once the entry's level is locked.
+ * previous selection. Repeat-safe on `operationId`. Refused once the entry's level is locked,
+ * unless `duringPlay` (Edit player › Level, D-2026-12-14-01): then `level_locked_at` is kept as it
+ * is and only the level and selected assessment change.
  */
 export async function assessEntry(
   tx: Tx,
@@ -241,13 +243,14 @@ export async function assessEntry(
   skillLevelId: number,
   operationId: string,
   now: Date,
+  { duringPlay = false }: { duringPlay?: boolean } = {},
 ) {
   const existing = await tx.clubAssessment.findUnique({ where: { sourceOperationId: operationId } })
   if (existing) {
     if (existing.sessionPlayerId !== entry.id) throw new ServiceError('conflict')
     return existing
   }
-  if (entry.levelLockedAt)
+  if (entry.levelLockedAt && !duringPlay)
     throw new ServiceError('invalid', { level: 'Levels are locked after the session starts.' })
   const session = await tx.queueSession.findUniqueOrThrow({
     where: { id: entry.sessionId },

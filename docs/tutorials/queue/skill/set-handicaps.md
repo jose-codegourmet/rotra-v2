@@ -28,7 +28,7 @@ Route: /sessions/s-tonight?tab=roster
 Capture: highlight=`role=button[name=/^Edit /] >> nth=0`
 
 - **Tap:** Tap the pencil on the player's card.
-- **Happens:** The **Edit NAME** sheet opens with **Club nickname**, **Tonight** (Games played, Availability) and **Handicap · tonight**; tapping the pencil never selects the card.
+- **Happens:** The **Edit NAME** sheet opens with **Club nickname**, **Tonight** (Level, Games played, Availability) and **Handicap · tonight**; tapping the pencil never selects the card.
 - **Check:** The **Handicap · tonight** section shows a front-facing figure with eleven spots and the chip **No handicap**.
 
 ## 3. Mark the spots

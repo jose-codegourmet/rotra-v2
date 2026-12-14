@@ -140,7 +140,7 @@ export const FullWithWaitlist: Story = {
 }
 /** The roster is still loading: heading and Skeleton rows, no meter or actions. */
 export const Loading: Story = { args: { players: [], loading: true } }
-/** After the session started: levels are locked text with a lock, no select. */
+/** After the session started: levels are text, "LEVEL · Change it in Edit player", no select. */
 export const Locked: Story = {
   args: {
     players: rosterPlayers.map((p) => ({

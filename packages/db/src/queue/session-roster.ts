@@ -126,17 +126,22 @@ async function takeReservedSlot(tx: Tx, session: QueueSession) {
 /**
  * Level restrictions on slots (D-2026-11-19-12): why a player of this level can't take a slot in the
  * session now, or null. Counts the live roster by band; the caller holds the session lock.
+ * `excludeEntryId` leaves one entry out of the count: a live entry changing its own level
+ * (D-2026-12-14-01) doesn't take a second slot in its band.
  */
 export async function levelRestrictionBlockIn(
   tx: Tx,
   session: QueueSession,
   skillLevelId: number | null,
+  excludeEntryId?: string,
 ) {
   if (session.levelRestriction === 'all' || skillLevelId == null) return null
   return levelRestrictionBlockFor(
     levelRestrictionDto(session),
     levelCodeFor(skillLevelId),
-    (await liveRoster(tx, session.id)).map((entry) => levelCodeFor(entry.skillLevelId)),
+    (await liveRoster(tx, session.id))
+      .filter((entry) => entry.id !== excludeEntryId)
+      .map((entry) => levelCodeFor(entry.skillLevelId)),
   )
 }
 
@@ -657,17 +662,33 @@ async function waiter(
   return entry
 }
 
-/** Changes a prepared entry's level by appending a new assessment (never rewriting the old one). */
+/**
+ * Changes an entry's level by appending a new assessment (never rewriting the old one): before
+ * Start, or during play from Edit player (D-2026-12-14-01). A released or no show entry is not on
+ * the roster (`not_found`). During play a level outside the session's restriction, or into a full
+ * band (the entry itself not counted), is refused with the reason unless `allowOutsideLevels`; a
+ * retry of an operation that already applied is never re-checked. `level_locked_at` stays as it
+ * is, and matches already made keep their teams. Repeat-safe on `operationId`.
+ */
 export async function setRosterLevel(
   context: ClubContext,
   sessionId: string,
-  input: { operationId: string; rosterId: string; level: string },
+  input: { operationId: string; rosterId: string; level: string; allowOutsideLevels?: boolean },
 ) {
   const skillLevelId = levelIdFor(input.level)
   return rosterCommand(context, sessionId, async (tx, session) => {
-    requireState(session, ['prepared'], 'Levels are locked after the session starts.')
+    requireState(session, ['prepared', 'active'], 'This session is closed.')
     const entry = await liveEntry(tx, sessionId, input.rosterId)
-    await assessEntry(tx, context, entry, skillLevelId, input.operationId, new Date())
+    const applied = await tx.clubAssessment.findUnique({
+      where: { sourceOperationId: input.operationId },
+    })
+    if (!applied && session.state === 'active' && !input.allowOutsideLevels) {
+      const blocked = await levelRestrictionBlockIn(tx, session, skillLevelId, entry.id)
+      if (blocked) throw new ServiceError('forbidden', { levelRestriction: blocked })
+    }
+    await assessEntry(tx, context, entry, skillLevelId, input.operationId, new Date(), {
+      duringPlay: true,
+    })
     const updated = await tx.sessionPlayer.findUniqueOrThrow({ where: { id: entry.id } })
     const clubPlayer = await tx.clubPlayer.findUniqueOrThrow({ where: { id: entry.clubPlayerId } })
     return rosterEntryDto(updated, await rosterNamesFor(tx, clubPlayer.id))

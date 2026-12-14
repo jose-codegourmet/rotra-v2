@@ -13,7 +13,7 @@ export const rosterRowMeta = {
     'Use inside RosterPanel for every player with a slot in a prepared session.',
     'Do not use in the live console: Queue › Players shows locked levels and no remove action (PlayerPoolCard).',
     'Do not use for the Grid view: that is RosterCard.',
-    'The level select is highlighted while the level is missing; pass levelLocked once the session started: the level becomes text with a lock icon and "Level locked for this session", no edit path.',
+    'The level select is highlighted while the level is missing; pass levelLocked once the session started: the level becomes the text "LEVEL · Change it in Edit player" (D-2026-12-14-01), no select.',
   ],
   prototype: {
     file: 'apps/mockup/queue-app/rotra-queue.html',

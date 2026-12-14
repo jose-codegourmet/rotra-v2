@@ -315,9 +315,9 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
       )}
       {live ? (
         <Notice>
-          Preparation values are read-only during play. Mode, formats, minimum and playing levels
-          are fixed after start. Use the live controls in Overview to manage courts, time, arrivals,
-          requests and payments.
+          Preparation values are read-only during play. Mode, formats and the minimum are fixed
+          after start; change a player's level from Edit player in the live Players view. Use the
+          live controls in Overview to manage courts, time, arrivals, requests and payments.
         </Notice>
       ) : (
         <JoinRequests sessionId={sessionId} />

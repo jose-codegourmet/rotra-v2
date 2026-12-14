@@ -481,7 +481,7 @@ export function startSession(input: string | { sessionId: string; newEndAt?: num
     }
     return {
       data: s,
-      text: `Session started · levels locked${late ? ` · ends ${atWhenLabel(s.scheduledEndAt, now)}` : ''}${joinRequestsClosedNote(closed)}${reservedReleasedNote(released, filled)}`,
+      text: `Session started${late ? ` · ends ${atWhenLabel(s.scheduledEndAt, now)}` : ''}${joinRequestsClosedNote(closed)}${reservedReleasedNote(released, filled)}`,
     }
   })
 }

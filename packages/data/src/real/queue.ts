@@ -686,10 +686,19 @@ export async function realSetRosterLevel(input: {
   sessionId: string
   rosterId: string
   level: PlayingLevel
+  /** Change anyway (D-2026-12-14-01): a level outside the session's restriction during play */
+  allowOutsideLevels?: boolean
 }) {
   const entry = await realRequest<WireRosterEntry>(
     `/api/sessions/${encodeURIComponent(input.sessionId)}/roster/${encodeURIComponent(input.rosterId)}/level`,
-    { method: 'POST', body: { level: input.level, operationId: crypto.randomUUID() } },
+    {
+      method: 'POST',
+      body: {
+        level: input.level,
+        operationId: crypto.randomUUID(),
+        ...(input.allowOutsideLevels ? { allowOutsideLevels: true } : {}),
+      },
+    },
   )
   return accepted(null, `${queueMasterName(entry)}: ${levelLabel(input.level)}`)
 }

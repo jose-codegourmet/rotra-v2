@@ -9,7 +9,7 @@
 | State | Meaning |
 |---|---|
 | Prepared | Created online; roster, levels, and settings can still change |
-| Active | Started; levels locked; matches run from the console |
+| Active | Started; every roster player has a level (changeable from Edit player, [D-2026-12-14-01](../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)); matches run from the console |
 | Finalized | Valid Session done; results exist |
 | Invalid | Records could not be trusted; no official results |
 | Cancelled | Called off before **Start session**; final; no games, no results; counts nowhere (owner decision, November 6, 2026) |
@@ -43,7 +43,7 @@ The venue may differ from the club's fixed founding address and never changes it
 - **Auto-registration.** Saving gives each new host a host record and registers them as a player, unless they (or another saved record of the same ROTRA player) already hold a slot or a waitlist place: no duplicate registration. A host takes one slot (two hosts on a 16-slot session = 2/16) with their saved level, or no level (set in Roster and levels before Start). Capacity follows the existing preparation rule: past the open slots, the remaining hosts go on the **waitlist** in the order picked ([Slots and waitlist](../players/README.md#slots-and-waitlist)); the setup says so before saving. The save toast adds “· N hosts registered” / “· N hosts waitlisted”.
 - **Series.** Every date of a repeating series gets the same hosts, each registered on that date.
 - **Editing.** In Edit preparation, removing a host ends only the host record; their slot or waitlist place stays. Hosts kept from before are left as they are. A session that is deleted takes its host records with it.
-- **Changing hosts before and during the session** (#1005; [log](../../../../../mockup-changes/2026-11-22-queue-change-hosts.md)). The Overview of Q-PREPARE (prepared and live; the live console's Settings opens it) has a compact **Hosts** card with **Add host** and **Remove**, with club credentials and the existing queue controls only: no new role. Add host is the setup's picker, trusted-host confirmation included, with the same placement: a slot while one is open, otherwise the end of the waitlist, never a second registration. A host added to a live slot is present with a locked level, like any player admitted during play. Because levels are locked once play starts, a host who is not on the roster or waitlist and has no saved level is refused with a message to add them as a player with a level first.
+- **Changing hosts before and during the session** (#1005; [log](../../../../../mockup-changes/2026-11-22-queue-change-hosts.md)). The Overview of Q-PREPARE (prepared and live; the live console's Settings opens it) has a compact **Hosts** card with **Add host** and **Remove**, with club credentials and the existing queue controls only: no new role. Add host is the setup's picker, trusted-host confirmation included, with the same placement: a slot while one is open, otherwise the end of the waitlist, never a second registration. A host added to a live slot is present with their level, like any player admitted during play. Because a player who takes a place during play needs a level, a host who is not on the roster or waitlist and has no saved level is refused with a message to add them as a player with a level first.
 - **Remove** ends only the host record. It never withdraws the player (their slot or waitlist place stays) and never touches the club's trusted-host list. The other way round, **withdrawing, sitting out, stepping down to the waitlist or a no-show never removes a host record**: the host stays listed and the card says “Not on the roster”. Withdrawal and rejoin stay with the existing roster and waitlist controls. Changing hosts is online only.
 - A waitlisted host without a level (possible before Start) is skipped by the automatic fills; an explicit Give slot asks for a level first.
 - **On the public page** (#1006; [log](../../../../../mockup-changes/2026-11-22-queue-public-hosts.md)). The session's current hosts show in a compact **Hosts** section above Players and Waitlisted, whether or not they are playing. The section is **optional**: with no hosts it is hidden. A host who plays is in Hosts and Players but counts once toward the player count and capacity (hosts are never counted separately). Names, pictures and the profile tap follow the same public rule as Players: masked for visitors, full for a registered player seen by a signed-in Player, never the club's nickname. The hosts are part of the existing public read; no new request. Ending a host record removes them from the section; their Players tile stays.
@@ -164,7 +164,7 @@ Start session is blocked when any of these is true:
 
 An empty roster or no present players does not block the start.
 
-Starting locks every roster level and starts no match. The console opens on the Session view.
+Starting needs every roster player to have a level and starts no match. During play the Queue Master can still change a level from the live Edit player sheet ([D-2026-12-14-01](../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). The console opens on the Session view.
 
 **Reserved slots are released at Start** ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216): every reserved slot still unassigned becomes an open slot in the same transaction, and the front of the waitlist fills the freed slots (first come, first served, D-2026-11-23-06); the Start toast adds “· N reserved slots released, M filled from the waitlist”. A live session has no reserved slots.
 
@@ -188,8 +188,8 @@ went wrong."
 **Back to preparation (owner, November 25, 2026, [log](../../../../../mockup-changes/2026-11-25-queue-back-to-preparation.md)).**
 Until any game starts, the Queue Master can undo Start from the live console's ⋯ menu (**Back to
 preparation…**, confirmed in [D-BACK-TO-PREP](../../../../../screens/product/dialogs.md#d-back-to-prep--undo-start)). It is refused once any match is active,
-completed or invalid, and offline. Confirming makes the session prepared again: the start time clears, every
-level unlocks, the planned start and end and each court's planned start go back to what they were before
+completed or invalid, and offline. Confirming makes the session prepared again: the start time clears, levels
+are set again in Roster and levels, the planned start and end and each court's planned start go back to what they were before
 Start (a late or other-day start had changed them), and matches waiting in the Main Queue or put on court
 are removed. Join requests closed at Start stay closed; the session link takes new join requests again. How
 the real database keeps the pre-Start planned times is still an open question (see the log).
@@ -198,9 +198,9 @@ The actual start time (`startedAt`) is fixed once play begins: "Start time is fi
 
 ## Running
 
-**Owner decision, November 1, 2026 (#323):** active sessions expose **Session settings**, the read-only preparation summary. Mode, formats, minimum, saved fee/costs, notes and roster levels can be inspected; fixed fields explain that they lock after start. Existing live controls remain available through their current sheets (courts/time, adding players, match requests, payments; join requests end at Start). This does not authorize editing preparation during play.
+**Owner decision, November 1, 2026 (#323):** active sessions expose **Session settings**, the read-only preparation summary. Mode, formats, minimum, saved fee/costs, notes and roster levels can be inspected; fixed fields (mode, formats, scoring, Record games, minimum) explain that they are fixed after start. A player's level is changed from the live Edit player sheet ([D-2026-12-14-01](../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). Existing live controls remain available through their current sheets (courts/time, adding players, match requests, payments; join requests end at Start). This does not authorize editing preparation during play.
 
-- The operator can add players at any time, including offline; late players get a level that locks immediately.
+- The operator can add players at any time, including offline; late players get a level when added, which the Queue Master can change later from Edit player.
 - **Add court:** label (defaults to the next "Court N") and **Open until** — either until the session ends (moves when the end time changes) or until a set time within the session; the planned start determines when the court becomes available, unless the operator opens it early with **Start anyway**.
 - **Court order (owner, November 25, 2026; [log](../../../../../mockup-changes/2026-11-25-queue-settings-courts-arrange.md)):** the courts keep one order for the session. New courts go last; the Queue Master changes the order during play by dragging a court card by its handle in the Settings tab (or with the arrow keys on the handle), and it saves at once. That order is used everywhere: the Courts tab, the public page, and Auto Queue, which fills free courts in court order ([court filling](../queueing/README.md#auto-queue-and-manual-queue-court-filling)).
 - **Court labels may repeat (owner, November 25, 2026):** a label is required and up to 20 characters; two courts in a session may share one. The Queue Master renames a court from the Courts tab's ⋯ menu or by pressing its label in the Settings tab.

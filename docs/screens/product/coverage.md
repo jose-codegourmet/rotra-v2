@@ -30,7 +30,7 @@ Every agreed business module has a corresponding screen contract. The checks bel
 | Offline late arrival allowed | [Roster](modules/queue/players-roster.md), [sync](modules/queue/offline-recovery.md) | Name/level/optional phone saved locally; link waits for connection |
 | One of nine levels assigned; global rank only a suggestion | [Assessment selector](modules/queue/players-roster.md) | All nine levels; local Beginner allowed despite higher global label |
 | Reassess only during roster preparation | [Assessment selector](modules/queue/players-roster.md) | No unrestricted reassess button on saved-player/profile view |
-| Levels locked during session; late entrant assigned then locked | [Roster](modules/queue/players-roster.md) | Existing/late player levels cannot be edited while active |
+| Levels set before start; late entrant assigned on entry; changed during play from Edit player ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)) | [Roster](modules/queue/players-roster.md), [D-EDIT-LIVE-PLAYER](dialogs.md#d-edit-live-player--edit-player-during-a-session) | Queued and on-court matches keep their teams; outside the session's levels warns, then Change anyway |
 | Present switch; no detailed resting statuses | [Roster](modules/queue/players-roster.md) | Automatic pool uses presence; switching off affects future matches, not active outcome |
 | Hidden phones use ID/QR | [Player privacy](modules/player-information/identity-privacy.md), [identify](modules/queue/players-roster.md) | QR/search does not reveal phone or act as login |
 

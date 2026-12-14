@@ -43,7 +43,7 @@ export type RosterCardProps = {
   leftAt?: number | null
   /** Whether this player has a payment mark for the session */
   paid?: boolean
-  /** Levels lock when the session starts: "LEVEL · Fixed after start", no select */
+  /** After the session starts: "LEVEL · Change it in Edit player" (D-2026-12-14-01), no select */
   levelLocked?: boolean
   /** Settings summary: presence is text and removal is unavailable. */
   readOnly?: boolean
@@ -90,7 +90,7 @@ const COMPACT = {
 /**
  * One confirmed slot on the preparation roster grid (the prototype's .rv-card). First level:
  * picture, name, remove, a full-width Present band (accent tint when present) and a level block
- * tinted in the skill group's color (level select or "LEVEL · Fixed after start", plus the
+ * tinted in the skill group's color (level select or "LEVEL · Change it in Edit player", plus the
  * suggestion indicator). Second level: one small muted line with the identity chip, Paid / Not
  * paid and "Suggestion: LEVEL". Last, Move to waitlist when `onStepDown` is given and `hideStepDown` is not (#735).
  */
@@ -206,7 +206,7 @@ export function RosterCard({
         >
           {afterStart ? (
             <span className="font-semibold [overflow-wrap:anywhere]">
-              {level ? levelLabel(level) : 'No level'} · Fixed after start
+              {level ? levelLabel(level) : 'No level'} · Change it in Edit player
             </span>
           ) : (
             <LevelSelectMenu

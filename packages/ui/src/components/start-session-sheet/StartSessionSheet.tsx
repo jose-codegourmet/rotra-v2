@@ -145,7 +145,7 @@ export function StartSessionSheet({
           {offline ? <Notice tone="warn">Starting needs an internet connection.</Notice> : null}
         </>
       }
-      consequence="Every player's level locks now. Players you add later get a level when you add them, and it locks too."
+      consequence="Every player has a level now. You can still change a player's level during play from Edit player."
     />
   )
 }

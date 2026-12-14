@@ -4,7 +4,7 @@
 
 ## Roster assessment
 
-The Queue Master confirms the local level during roster preparation. It locks at session start or when a late arrival is added. Only a new player's first level for the night seeds their shared rating. Subsequent local assessments serve that session.
+The Queue Master confirms the local level during roster preparation, or gives one when a late arrival is added, and can change it during play from the live Edit player sheet ([D-2026-12-14-01](../../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). Each change appends a new club assessment. Only a new player's level for the night **at Session done** seeds their shared rating, and it is the level in the results snapshot. Other local assessments serve that session.
 
 ## Valid session finalization
 

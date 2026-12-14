@@ -114,7 +114,7 @@ A conflict is not permission to open a generic winner editor. Accepted unchanged
 
 | State | Presentation | Action |
 |---|---|---|
-| Active session above slot budget | Show attendance and budget; additional admission remains available | Admit chosen player, present and level locked |
+| Active session above slot budget | Show attendance and budget; additional admission remains available | Admit chosen player, present with their level |
 | Court before planned start | Show planned window and not-started status | No placement on that court; Auto Queue skips it |
 | Court past planned end | Show Booking ended | Placing continues (by hand, or by Auto Queue) until manually removed while free |
 | Next-match picker, no ready match (`Q-NEXT-MATCH`) | Notice “No ready match for Court N right now.” and only **Close** | Close behaves as Skip; Auto Queue then tries that court as usual |
@@ -131,7 +131,7 @@ A conflict is not permission to open a generic winner editor. Accepted unchanged
 
 ### Flexible admission (mock)
 
-Prepared overflow waits by default; active arrivals enter directly and lock their level. Waitlist and join-request actions disable while pending. A failed or conflicting write retains list membership and chosen levels; new-player inputs stay in the sheet. Saved/directory duplicate identities are rejected atomically. Finalized, invalid and cancelled sessions remain read-only. Offline writes still require the existing downloaded-copy mock guard; license expiry allows finishing an active session only. These are in-memory states, reset on reload.
+Prepared overflow waits by default; active arrivals enter directly with their level. Waitlist and join-request actions disable while pending. A failed or conflicting write retains list membership and chosen levels; new-player inputs stay in the sheet. Saved/directory duplicate identities are rejected atomically. Finalized, invalid and cancelled sessions remain read-only. Offline writes still require the existing downloaded-copy mock guard; license expiry allows finishing an active session only. These are in-memory states, reset on reload.
 
 ### Court booking windows (mock)
 

@@ -80,7 +80,7 @@ export type RosterPanelProps = {
   onReleaseReserved?: (count: 1 | 'all') => void
   /** A release is saving: the dialog's Release shows a spinner */
   releasePending?: boolean
-  /** Levels lock when the session starts */
+  /** After the session starts: levels are text; Edit player in the live Players view changes them */
   levelsLocked?: boolean
   /** The roster is still loading: Skeleton rows in place of the list, meter and actions */
   loading?: boolean
@@ -322,8 +322,8 @@ export function RosterPanel({
             <h2 className="text-lg font-bold">Roster and levels</h2>
             <p className="text-[13px] text-fg2">
               {readOnly
-                ? 'Fixed after start: playing levels. Manage presence in the live Players view.'
-                : "Confirm each player's slot and set their level for this club. Levels lock when the session starts."}
+                ? 'Playing levels. Change a level or presence in the live Players view.'
+                : "Confirm each player's slot and set their level for this club. You can still change a level during play."}
             </p>
           </div>
           <Skeleton className="h-2 w-full rounded-full" />
@@ -339,8 +339,8 @@ export function RosterPanel({
             <h2 className="text-lg font-bold">Roster and levels</h2>
             <p className="text-[13px] text-fg2">
               {readOnly
-                ? 'Fixed after start: playing levels. Manage presence in the live Players view.'
-                : "Confirm each player's slot and set their level for this club. Levels lock when the session starts."}
+                ? 'Playing levels. Change a level or presence in the live Players view.'
+                : "Confirm each player's slot and set their level for this club. You can still change a level during play."}
             </p>
           </div>
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">

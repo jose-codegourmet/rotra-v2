@@ -2390,6 +2390,8 @@ const restrictOf = (s) => (s && s.restrict && RESTRICT[s.restrict.k] ? s.restric
 const bandOfLevel = (lv) => (lv == null || !LEVELS[lv] ? null : LEVELS[lv].band.toLowerCase());
 const slotsOf = (rs, b) => +((rs.slots || {})[b]) || 0;
 const restrictText = (s) => { const rs = restrictOf(s); return rs.k === 'slots' ? BAND_KEYS.map(([b, l]) => `${slotsOf(rs, b)} ${l.toLowerCase()}`).join(' · ') : RESTRICT[rs.k].label; };
+// D-2026-12-14-01: a live level change is checked like an add, with the player's own place left out of the band counts.
+const editLevelBlock = (s, r, lv) => restrictBlock({ ...s, roster: s.roster.filter((x) => x !== r) }, lv);
 function restrictBlock(s, lv) {
   const rs = restrictOf(s), b = bandOfLevel(lv);
   if (!b) return '';
@@ -2775,7 +2777,7 @@ function applyHosts(s, ids) {
     s.hosts.push({ pid, at: now + i });
     if (R(s, pid) || (s.waitlist || []).some((w) => w.pid === pid)) return;
     const lv = (P(pid) || {}).sugg ?? null;
-    // Epic #1002 (#1005): added during play, a host's slot is present and the level locks, like any player admitted live.
+    // Epic #1002 (#1005): added during play, a host's slot is present and needs a level, like any player admitted live.
     if (openSlots(s)) { const live = s.status === 'active'; s.roster.push({ pid, level: lv, present: live, locked: live, presentAt: now + i }); reg++; }
     else { s.waitlist = [...(s.waitlist || []), { pid, level: lv, at: now + i }]; wait++; }
   });
@@ -2791,7 +2793,7 @@ function hostsCard(s) {
     <span class="hint small muted">${open ? `${open} slot${open === 1 ? '' : 's'} open. A new host takes one unless they're already in.` : "Every slot is taken. A new host who isn't in yet goes on the waitlist."} Removing a host keeps their player place${s.status === 'active' ? '' : ', and withdrawing keeps the host designation'}. Hosting doesn't let anyone sign in to Queue.</span></section>`;
 }
 // Adds one host to the current session (before or during play): the Q-SETUP rules (a slot while one is open, else the waitlist;
-// never a second registration). During play levels are locked, so a host who would take a place needs a saved level.
+// never a second registration). During play a player who takes a place needs a level, so a host who would take one needs a saved level.
 function addLiveHost(pid) {
   const s = cur(), p = P(pid); if (!s || !p || p.removed || currentHostIds(s).includes(pid)) return false;
   if (s.status === 'active' && !R(s, pid) && !(s.waitlist || []).some((w) => w.pid === pid) && p.sugg == null) {
@@ -3790,7 +3792,7 @@ const TUTORIALS = [
     { title: 'Review and tap Create session', tap: 'Tap Next to Costs and review, add a cost estimate and Notes if you want (notes show on the public session page), read the review list, then tap Create session.', happens: 'The session is saved as Prepared and its Preparation page opens with the toast "Session created"; with Repeats set, one prepared session is created per free date ("4 sessions created · 1 clashing date skipped").', check: 'Each review row has an Edit link back to its page. A page with an error shows "Fix the highlighted fields to continue." and saving jumps to the first page with an error.' },
   ] },
   { slug: 'manage-roster', group: 'sessions', title: 'Managing the roster', summary: 'Confirm slots and levels, act on join requests, drop-out notices and slot transfers, and run the waitlist before the session starts.', status: 'published', next: 'reserve-slots', faq: false, steps: [
-    { title: 'Open Roster and levels', tap: 'Open the Roster and levels tab and set each player\'s level in the row\'s level select.', happens: 'A level saves at once with the toast "NAME: LEVEL"; under it the roster says "▲ May be too high", "▼ May be too low" or "✓ Matches suggestion" against the Player Information suggestion, and your choice stands.', check: 'The summary box reads "N/M slots · K left before the waitlist" and the warning "N players need a level before the session can start." disappears once everyone has one. Levels lock when the session starts.' },
+    { title: 'Open Roster and levels', tap: 'Open the Roster and levels tab and set each player\'s level in the row\'s level select.', happens: 'A level saves at once with the toast "NAME: LEVEL"; under it the roster says "▲ May be too high", "▼ May be too low" or "✓ Matches suggestion" against the Player Information suggestion, and your choice stands.', check: 'The summary box reads "N/M slots · K left before the waitlist" and the warning "N players need a level before the session can start." disappears once everyone has one. You can still change a level during play.' },
     { title: 'Open the Requests card', tap: 'On the Overview tab, tap Requests · N.', happens: 'The Requests sheet opens with Can\'t make it · N on top, then Slot transfers · N, then Join requests · N, oldest first. "Nothing changes until you act on one."', check: 'N counts all three kinds. After Start the card is gone: join requests close at Start and the live console shows match requests only.' },
     { title: 'Confirm or decline a join request', tap: 'On a request, check it is a real person you expect, set the level for this club (preset to the middle of the level they said, or a ROTRA player\'s shared rank), then tap Confirm guest (or Confirm for a ROTRA player, Confirm to waitlist when they asked to be waitlisted or every slot is taken, Give slot for a waitlisted player who asks for a slot) or Decline.', happens: 'Confirming saves them as a club player and gives them a slot, or a waitlist place in request order; the toast names their level. A ROTRA player new to your club is saved as "Joined via session link".', check: 'The request shows the player\'s own choice in bold, Asks for a slot or Asks to be waitlisted, and the roster count goes up. A request is never a booking.' },
     { title: 'Handle a drop-out notice', tap: 'Under Can\'t make it · N ("Says they can\'t make it · TIME"), tap Remove from roster or Keep.', happens: 'Remove from roster frees the slot with the toast "NAME removed from the roster"; Keep closes the notice with "NAME stays on the roster".', check: 'The slot never frees by itself: the line reads "The slot stays until you remove the player."' },
@@ -3807,8 +3809,8 @@ const TUTORIALS = [
   ] },
   { slug: 'run-session', group: 'sessions', title: 'Running a session', summary: 'Download the session, start it, put matches on courts and start them, record each Match done, then close the night with Session done.', status: 'published', next: 'manage-queues', faq: true, steps: [
     { title: 'Download the session to this device', tap: 'On the This device card, tap Download for offline use.', happens: 'The chip goes from Not downloaded on this device through Downloading… to Ready on this device, with the toast "Ready on this device"; the button then reads Update download.', check: 'A download on one device doesn\'t prepare any other device. Downloading needs an internet connection.' },
-    { title: 'Tap Start session', tap: 'In the bar at the bottom, tap Start session.', happens: 'The dialog Start session? lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster ("N confirmed · M present") and says "Every player\'s level locks now. Players you add later get a level when you add them, and it locks too."', check: 'The button is disabled, with the reason in the bar, while a roster player has no level, another of your sessions is running, the device is offline or the license has ended. An empty roster does not block the start.' },
-    { title: 'Confirm the start', tap: 'Tap Start session in the dialog (set a New end first if the session was planned for another day).', happens: 'Every level locks, no match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on Courts with the toast "Session started · levels locked".', check: 'The header reads Live session with chips for the mode, scoring, formats and "Min N games", and the footer bar reads "0 games recorded · 0 in play · 0 waiting" with Session done.' },
+    { title: 'Tap Start session', tap: 'In the bar at the bottom, tap Start session.', happens: 'The dialog Start session? lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster ("N confirmed · M present") and says "Every player has a level now. You can still change a player\'s level during play from Edit player."', check: 'The button is disabled, with the reason in the bar, while a roster player has no level, another of your sessions is running, the device is offline or the license has ended. An empty roster does not block the start.' },
+    { title: 'Confirm the start', tap: 'Tap Start session in the dialog (set a New end first if the session was planned for another day).', happens: 'No match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on Courts with the toast "Session started".', check: 'The header reads Live session with chips for the mode, scoring, formats and "Min N games", and the footer bar reads "0 games recorded · 0 in play · 0 waiting" with Session done.' },
     { title: 'Put a match on a free court', tap: 'On a free court card showing "Next eligible: #P · FORMAT", tap Put on court (or Pick another when more than one match is waiting). With the Auto Queue switch on, free courts get the next ready match by themselves.', happens: 'The match lands on that court as Waiting (On court), not Playing; its players are now busy and can\'t be put on another court.', check: 'The court\'s status chip reads Waiting and the card shows Start match. Every session starts on Manual Queue, and "A match never starts by itself when a court frees up. You start each one."' },
     { title: 'Tap Start match', tap: 'Tap Start match on the Waiting court.', happens: 'ROTRA rechecks presence and busy players, then starts the timer with the toast "Match N started on Court X"; if something changed it refuses with "Something changed. Review the match again."', check: 'The card now has the accent glow, the Playing chip and the minutes, and offers Pause match (back to Waiting, for a match started by mistake) and Match done.' },
     { title: 'Tap Match done', tap: 'Tap Match done on the Playing court, pick the winner (or type the scores) in Match N result, and confirm.', happens: 'The game is recorded, the court frees for the next match, and the standings update; Match done ends this one game only.', check: 'The footer count "G games recorded" goes up, the Match History tab reads "N played", and the Leaderboard chip names who leads.' },
@@ -3852,16 +3854,16 @@ const TUTORIALS = [
     { title: 'Decline a request', tap: 'Tap Decline on a request you do not want to queue.', happens: 'The request closes as declined; nothing tells the other players, and you judge fairness yourself.', check: 'The request leaves the sheet and the Match requests · N count goes down.' },
     { title: 'See which formats players may request', tap: 'Tap the Settings tab and look at the Players card.', happens: 'The card shows the match request formats the session allows under Players can request, with its own Match requests · N button.', check: 'A new session allows 2 v 2, and 1 v 1 when Singles is on; a fun format is offered only once you turned it on.' },
   ] },
-  { slug: 'skill-levels', group: 'skill', title: 'Skill levels: what they are and how to set them', summary: 'Understand the nine playing levels, set or reassess a player\'s level for this club while preparing the roster, and read the level ring and its games number on the console.', status: 'published', next: 'set-handicaps', faq: true, steps: [
-    { title: 'Open Roster and levels', tap: 'Tap the Roster and levels tab on the preparation page.', happens: 'ROTRA lists every confirmed player with a level select and, under it, how the level compares with the Player Information suggestion.', check: 'The header reads "Confirm each player\'s slot and set their level for this club. Levels lock when the session starts.", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level.' },
+  { slug: 'skill-levels', group: 'skill', title: 'Skill levels: what they are and how to set them', summary: 'Understand the nine playing levels, set or reassess a player\'s level for this club while preparing the roster or during play, and read the level ring and its games number on the console.', status: 'published', next: 'set-handicaps', faq: true, steps: [
+    { title: 'Open Roster and levels', tap: 'Tap the Roster and levels tab on the preparation page.', happens: 'ROTRA lists every confirmed player with a level select and, under it, how the level compares with the Player Information suggestion.', check: 'The header reads "Confirm each player\'s slot and set their level for this club. You can still change a level during play.", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level.' },
     { title: 'Open a player\'s level select', tap: 'Tap the level select on a player\'s row (it is named "Level for NAME at this club").', happens: 'The nine options open, grouped Beginner, Intermediate and Advanced, each with Low, Mid and High; with no level yet it reads "Choose a level…".', check: 'When Player Information has a suggestion, the select starts at that suggestion.' },
     { title: 'Pick the level for this club', tap: 'Tap a level, for example Intermediate Mid.', happens: 'The level is saved for this club; you may choose any level, even one far below the shared rank, and your choice stands, while the saved assessment influences the shared rank as soon as it syncs.', check: 'Under the select the indicator reads "Matches suggestion", "May be too high · N levels above suggestion" or "May be too low · N levels below suggestion".' },
     { title: 'Set a level when adding a player', tap: 'Tap Add player, pick a saved player, a Player Information profile or a new player, and choose a level when the sheet asks for one.', happens: 'A player who already has a level is added in one tap; a level step appears only when they have none yet, and the slot cannot be confirmed without it.', check: 'The sheet refuses to add a player without a level with "Choose a level for this club before adding."' },
-    { title: 'Know when levels lock', tap: 'Tap Start session when the night begins.', happens: 'Every player\'s level locks for the session; a late arrival gets a level on entry and it locks too, and there are no mid-session level changes.', check: 'The Start session? dialog reads "Every player\'s level locks now. Players you add later get a level when you add them, and it locks too.", and after the start each roster card reads "LEVEL · Fixed after start".' },
+    { title: 'Change a level during play', tap: 'After the start, tap the pencil on the player\'s card in the Players tab, then pick a new level in the Level line under Tonight and tap Save changes.', happens: 'The level changes from now on: matches on court or in the queue keep their teams, and Make match, Arrange and Generate use the new level. The toast reads "NAME: LEVEL". A level outside the session\'s levels warns first, and Change anyway saves it.', check: 'The Start session? dialog reads "Every player has a level now. You can still change a player\'s level during play from Edit player.", and after the start each roster card reads "LEVEL · Change it in Edit player".' },
   ] },
   { slug: 'set-handicaps', group: 'skill', title: 'Setting handicaps', summary: 'Mark where a player has a handicap tonight so Generate matches rests them sooner, and clear it again.', status: 'published', next: 'leaderboards', faq: true, steps: [
     { title: 'Open the Players tab', tap: 'Tap the Players tab on the live console.', happens: 'ROTRA shows a card per roster player with the pencil Edit player on its top-right corner.', check: 'A player who already has a handicap shows a small warning-colour icon after their name, titled "Handicap: left knee, lower back".' },
-    { title: 'Open Edit player', tap: 'Tap the pencil on the player\'s card.', happens: 'The Edit NAME sheet opens with Club nickname, Tonight (Games played, Availability) and Handicap · tonight; tapping the pencil never selects the card.', check: 'The Handicap · tonight section shows a front-facing figure with eleven spots and the chip No handicap.' },
+    { title: 'Open Edit player', tap: 'Tap the pencil on the player\'s card.', happens: 'The Edit NAME sheet opens with Club nickname, Tonight (Level, Games played, Availability) and Handicap · tonight; tapping the pencil never selects the card.', check: 'The Handicap · tonight section shows a front-facing figure with eleven spots and the chip No handicap.' },
     { title: 'Mark the spots', tap: 'Tap a spot on the figure, for example Left knee; tap it again to clear it.', happens: 'The spot fills with the warning colour and a chip appears under the figure; any number of the eleven spots (shoulders, elbows, wrists, lower back, knees, ankles) can be marked.', check: 'The hint reads "Tap a spot to mark it, tap again to clear. Generate matches rests NAME after 1 game in a row (Hard mode: 2). Only you see it, and it clears when the session ends."' },
     { title: 'Save the handicap', tap: 'Tap Save changes.', happens: 'The handicap is saved for tonight; presence, games played, level, results and Make match are untouched.', check: 'The toast reads "Changes saved · NAME" and the player\'s card shows the handicap icon next to their name.' },
     { title: 'Clear it when they are fine', tap: 'Open Edit player again, tap the × on each handicap chip (or the spot itself), then Save changes.', happens: 'With no spot marked the player has No handicap and is rested after the usual 2 games in a row (Hard mode: 3).', check: 'The handicap icon is gone from the card.' },
@@ -5869,7 +5871,7 @@ function lvMenu(r, p) {
   const list = open ? `<div class="lvm-list" role="listbox" aria-label="Level for ${esc(p.name)}">${LEVEL_GROUPS.map((g) => `<div class="lvm-grp lv-${g.toLowerCase()}"><span class="lvm-gh"><i></i>${g}</span>${LEVELS.map((l, i) => (l.band === g ? `<button type="button" role="option" class="lvm-opt${r.level === i ? ' on' : ''}" aria-selected="${r.level === i}" data-act="lvMenuPick" data-pid="${r.pid}" data-v="${i}">${l.label.replace(`${g} `, '')}${r.level === i ? I.check : ''}</button>` : '')).join('')}</div>`).join('')}</div>` : '';
   return `<div class="lvm${open ? ' open' : ''}"><button type="button" class="lvm-btn lv-${band}" id="lv-${r.pid}" data-act="lvMenuToggle" data-pid="${r.pid}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Level for ${esc(p.name)} at this club: ${esc(r.level == null ? 'not set' : lvLabel(r.level))}" aria-describedby="lvd-${r.pid}"><i class="lvm-dot" aria-hidden="true"></i><span class="lvm-v">${esc(r.level == null ? 'Choose a level…' : lvLabel(r.level))}</span>${I.down}</button>${list}</div>`;
 }
-const rvLevel = (r, p, live) => `<div class="lvcol">${live ? `<b>${esc(lvLabel(r.level))} · Fixed after start</b>` : lvMenu(r, p)}${levelDiff(r.level, p.sugg, `lvd-${r.pid}`)}</div>`;
+const rvLevel = (r, p, live) => `<div class="lvcol">${live ? `<b>${esc(lvLabel(r.level))} · Change it in Edit player</b>` : lvMenu(r, p)}${levelDiff(r.level, p.sugg, `lvd-${r.pid}`)}</div>`;
 const rvSugg = (p) => `<span class="small muted">${p.sugg != null ? `Suggestion: ${esc(lvLabel(p.sugg))}` : 'No suggestion'}</span>`;
 // #735 (proposed): an admitted player steps down to the waitlist; level and paid mark stay on the record.
 const rvStepDown = (r, p) => `<button class="btn xs" data-act="stepDown" data-pid="${r.pid}" aria-label="Move ${esc(p.name)} to the waitlist">Move to waitlist</button>`;
@@ -5948,7 +5950,7 @@ function rosterPanel(s, live, missing) {
   const body = (list) => (view === 'grid' ? `<div class="rv-grid">${list.map((r) => rvCard(s, r, live)).join('')}</div>` : `<div class="list">${list.map((r) => rvRow(s, r, live)).join('')}</div>`);
   const sections = by[2] ? by[3].map((g) => [g, rows.filter((r) => by[2](s, r) === g)]).filter(([, list]) => list.length) : null;
   return `<section class="card stack">
-      <div class="between"><div><h2>Roster and levels</h2><p class="small muted">${live ? 'Fixed after start: playing levels. Manage presence in the live Players view.' : "Confirm each player's slot and set their level for this club. Levels lock when the session starts."}</p></div>
+      <div class="between"><div><h2>Roster and levels</h2><p class="small muted">${live ? 'Playing levels. Change a level or presence in the live Players view.' : "Confirm each player's slot and set their level for this club. You can still change a level during play."}</p></div>
         <div class="row acts"><button class="btn sm primary" data-act="openAdd">Add player</button></div></div>
       ${rosterSummary(s, tab)}
       ${missing ? notice('warn', `${missing} player${missing > 1 ? 's need' : ' needs'} a level before the session can start.`) : ''}
@@ -5978,7 +5980,7 @@ function viewPrepare() {
     <div class="crumb"><button class="btn sm ghost" data-act="go" data-to="home">${I.back} Home</button></div>
     <div class="between"><div class="stack tight"><span class="label">${live ? 'Session settings' : 'Preparation'}</span><div class="title-row">${sessTitle(s)}${live ? '' : prepDangerMenu()}</div><p class="muted">${live ? `${fmtDate(s.startedAt)} · Started ${fmtTime(s.startedAt)} · Ends ${fmtTime(s.end)}${laterDay(s.startedAt, s.end)}` : `${fmtDate(s.start)} · ${fmtRange(s.start, s.end)}`} · ${esc(s.venue)}</p></div>
       <div class="row acts">${live ? `<button class="btn sm" data-act="go" data-to="console" aria-label="Back to live session">${I.back} <span class="lbl-long">Back to live session</span><span class="lbl-short">Live session</span></button>` : ''}<button class="btn sm" data-act="openShare" aria-haspopup="dialog">${I.share} Share</button></div></div>
-    ${live ? notice('', 'Preparation values are read-only during play. Mode, formats, minimum and playing levels are fixed after start. Use the live controls in Overview to manage courts, time, arrivals, requests and payments.') : reqCount(s) ? requestsPanel(s) : ''}
+    ${live ? notice('', 'Preparation values are read-only during play. Mode, formats and the minimum are fixed after start; change a player\'s level from Edit player in the live Players view. Use the live controls in Overview to manage courts, time, arrivals, requests and payments.') : reqCount(s) ? requestsPanel(s) : ''}
     ${(() => {
       const tab = ['overview', 'roster', 'waitlist', 'payments', ...(live ? [] : ['settings'])].includes(S.ui.prepTab) ? S.ui.prepTab : 'overview';
       const paidN = s.roster.filter((r) => slotPay(s, r.pid)).length;
@@ -5993,7 +5995,7 @@ function viewPrepare() {
       : S.licenseExpired ? 'Your license has ended, so new sessions can’t start.'
       : !S.online ? 'Starting needs an internet connection.'
       : missing ? `${missing} player${missing > 1 ? 's need' : ' needs'} a level before you can start.`
-      : `${s.roster.length} players · ${present} present. Starting locks levels; no match starts by itself.`}</span>
+      : `${s.roster.length} players · ${present} present. No match starts by itself.`}</span>
     <button class="btn primary" data-act="openStart" ${cantStart ? 'disabled' : ''}>Start session</button>
   </div></div>` : ''}`;
 }
@@ -7733,12 +7735,17 @@ const SHEETS = {
   // Owner artifact comment, November 19, 2026: the live card's pencil opens one Edit player form. Mockup change 2026-11-27
   // (owner): the Queue Master edits only Club nickname, Games played, Availability and Handicap; full name and picture are
   // not edited here. Before the session starts (Roster and levels) the same sheet shows Club nickname and Handicap only.
-  // "Set games for all…" keeps D-SET-GAMES.
+  // "Set games for all…" keeps D-SET-GAMES. D-2026-12-14-01 (owner, December 14, 2026): during play the sheet also changes the
+  // player's level (first line of Tonight). Matches on court or in the queue keep their teams; the new level applies from now on.
   editLive(sh) {
     const s = cur(), r = R(s, sh.pid), p = P(sh.pid), prep = s && s.status === 'prepared';
     if (!Array.isArray(sh.hc)) sh.hc = hcOf(r);
     if (!r || !p) return sheetShell('Edit player', '<p>This player is no longer on the roster.</p>', '<button class="btn" data-act="closeSheet">Close</button>');
     const busy = busyOf(s, p.id), now = gamesOf(s, p.id), shown = clubNickOf(p) || p.nick || p.name;
+    if (sh.level === undefined) sh.level = r.level;
+    const lvChanged = !prep && sh.level != null && sh.level !== r.level;
+    // The same warning as adding a player outside the session's levels; Save asks once, then Change anyway saves.
+    const lvBlk = lvChanged ? editLevelBlock(s, r, sh.level) : '', lvOver = lvBlk && sh.over === sh.level;
     const who = { registered: 'Registered', unclaimed: 'Unclaimed', guest: 'Guest' }[p.identity] || '';
     const tonight = prep ? '' : busy ? chip(`${busy.status === 'oncourt' ? 'On court' : 'Playing'} · ${esc(courtsOf(s, busy))}`, 'ok') : r.present ? chip('Present') : chip('Not here', 'warn');
     const head = `<div class="el-head lv-${rvBand(r)}">${avatar(p)}<div class="main"><span class="el-name">${esc(shown)}</span>${shown !== p.name ? `<span class="small muted">${esc(p.name)}</span>` : ''}
@@ -7752,6 +7759,10 @@ const SHEETS = {
     const profile = `<section class="el-sec" aria-labelledby="el-prof-h"><h3 id="el-prof-h">Profile</h3>${nick}</section>`;
     return sheetShell(`Edit ${esc(shown)}`, `${head}${profile}
       ${prep ? '' : `<section class="el-sec" aria-labelledby="el-night-h"><h3 id="el-night-h">Tonight</h3>
+        <div class="el-line"><div><b id="el-lv-l">Level</b><span class="small muted">Now ${esc(lvLabel(r.level))}${lvChanged ? ` · will be ${esc(lvLabel(sh.level))}` : ''}</span></div>
+          ${selectLevel('el-level', sh.level, 'data-bind="ui.sheet.level" data-num data-rerender aria-labelledby="el-lv-l"')}</div>
+        <span class="hint" style="margin-top:-6px">Matches on court or in the queue keep their teams. Make match and Generate use the new level from now on.</span>
+        ${lvBlk ? notice('warn', `${esc(lvBlk)}${lvOver ? ` Press Change anyway to give ${esc(short(p.id))} ${esc(lvLabel(sh.level))}.` : ` You can still give ${esc(short(p.id))} this level.`}`) : ''}
         <div class="el-line"><div><b id="el-games-l">Games played</b><span class="small muted">Now ${now}${sh.games !== now ? ` · will be ${sh.games}` : ''}</span></div>
           <div class="el-step"><button class="btn sm icon-btn" data-act="elGames" data-d="-1" aria-label="One game fewer" ${sh.games <= 0 ? 'disabled' : ''}>−</button><b class="tnum" aria-live="polite" aria-labelledby="el-games-l">${sh.games}</b><button class="btn sm icon-btn" data-act="elGames" data-d="1" aria-label="One game more" ${sh.games >= 99 ? 'disabled' : ''}>+</button></div></div>
         <span class="hint" style="margin-top:-6px">Auto Queue, Catch Up and fewest-games sorting use the new count right away.</span>
@@ -7762,7 +7773,7 @@ const SHEETS = {
         ${hcFigure(sh.hc, short(p.id))}
         <div class="row" style="gap:8px" aria-live="polite">${sh.hc.length ? HC_SPOTS.filter((x) => sh.hc.includes(x.k)).map((x) => `<span class="ex-chip hc-chip"><b>${x.label}</b><button type="button" class="btn xs ghost icon-btn" data-act="hcToggle" data-k="${x.k}" aria-label="Clear ${x.label.toLowerCase()}" title="Remove">${I.x}</button></span>`).join('') : chip('No handicap')}</div>
         <span class="hint" style="margin-top:-6px">Tap a spot to mark it, tap again to clear. Generate matches rests ${esc(short(p.id))} after 1 game in a row (Hard mode: 2). Only you see it, and it clears when the session ends.${prep ? ' Set it now and it applies from the first match.' : ''}</span></section>`,
-      `<button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" data-act="saveEditLive">Save changes</button>`);
+      `<button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" data-act="saveEditLive">${lvOver ? 'Change anyway' : 'Save changes'}</button>`);
   },
   // Exemption list picker: search, filter by level, tap players to toggle, then Save list.
   exemptPick(sh) {
@@ -8239,8 +8250,8 @@ const SHEETS = {
     const tab = sh.tab || (club ? 'global' : 'saved');
     const primary = club ? 'Save player' : rsv ? 'Use a reserved slot' : full ? 'Add to waitlist' : 'Confirm player slot';
     const addBtns = (act) => `${rsv ? `<button class="btn" data-act="${act}" data-wait="1">Add to waitlist</button>` : ''}<button class="btn primary" data-act="${act}">${primary}</button>`;
-    const levelLabel = club ? 'Level for this club (optional)' : `Level for this club${live ? ' (locks immediately)' : ''}`;
-    let body = `${club ? notice('', "Adding to your saved players. They won't be added to a session.") : notice('', `Adding to <b>${esc(s.title)}</b>.${live ? ' Late players get a level now, and it locks for the rest of the session.' : ''}`)}${sh.last && !sh.pick ? `<div role="status">${notice('ok', `${esc(sh.last)}${sh.added > 1 ? ` <span class="small muted">· ${sh.added} added so far</span>` : ''}`)}</div>` : ''}${rsv ? notice('warn', `<b>All ${capacityOf(s) - rsv} ordinary slots are taken</b> · ${rsv} reserved. Use a reserved slot, or add to the waitlist as #${waitOf(s).length + 1}.`) : full ? notice('warn', `<b>All ${capacityOf(s)} slots are taken.</b> New players go on the waitlist as #${waitOf(s).length + 1}. You can give them a slot later.`) : ''}`;
+    const levelLabel = club ? 'Level for this club (optional)' : 'Level for this club';
+    let body = `${club ? notice('', "Adding to your saved players. They won't be added to a session.") : notice('', `Adding to <b>${esc(s.title)}</b>.${live ? ' Late players get a level now. You can change it later from Edit player.' : ''}`)}${sh.last && !sh.pick ? `<div role="status">${notice('ok', `${esc(sh.last)}${sh.added > 1 ? ` <span class="small muted">· ${sh.added} added so far</span>` : ''}`)}</div>` : ''}${rsv ? notice('warn', `<b>All ${capacityOf(s) - rsv} ordinary slots are taken</b> · ${rsv} reserved. Use a reserved slot, or add to the waitlist as #${waitOf(s).length + 1}.`) : full ? notice('warn', `<b>All ${capacityOf(s)} slots are taken.</b> New players go on the waitlist as #${waitOf(s).length + 1}. You can give them a slot later.`) : ''}`;
     if (sh.pick) {
       const p = sh.pick.dir ? DIRECTORY.find((x) => x.id === sh.pick.id) : P(sh.pick.id);
       // Another club's unclaimed player: shown with the first club's name and picture; this club keeps its own name for them, prefilled.
@@ -8343,7 +8354,7 @@ const SHEETS = {
     const planned = s.beforeStart || { start: s.start, end: s.end };
     return sheetShell('Back to preparation?', `<p>${esc(s.title)} goes back to preparation, as if it had not started.</p>
       <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
-        <li>Every player's level unlocks.</li>
+        <li>Levels are set again in Roster and levels.</li>
         <li>The start time clears, and the planned time goes back to ${esc(plannedFor({ start: planned.start, end: planned.end }))}.</li>
         ${queued ? `<li>${queued} match${queued === 1 ? '' : 'es'} in the Main Queue or on court ${queued === 1 ? 'is' : 'are'} removed.</li>` : ''}
         <li>Join requests closed at Start stay closed. The session link takes new requests again.</li>
@@ -8359,7 +8370,7 @@ const SHEETS = {
     const endPicker = late ? `${notice('warn', `This session was planned for ${plannedFor(s)}. ${early ? 'Starting now moves its start to now. ' : ''}Set a new end time to start.`)}
       ${dtPicker({ k: 'sheet.endAt', label: 'New end', id: 'st-end', value: sh.endAt, days: daysBetween(now, now + 864e5), base: dayStart(now), ok: (t) => t > now && t <= now + 864e5, set: (t) => { sh.endAt = t; }, autofocus: true })}` : '';
     return sheetShell('Start session?', `${endPicker}<dl class="kv"><dt>Session</dt><dd>${esc(s.title)}</dd><dt>Courts</dt><dd>${s.courts.length}</dd><dt>Formats</dt><dd>${fmtFormats(s)}</dd><dt>Mode</dt><dd>${MODES[s.mode].label}</dd><dt>Levels</dt><dd>${restrictText(s)}</dd><dt>Scoring</dt><dd>${scoringDef(s).label}</dd><dt>Record games</dt><dd>${recordedOf(s) ? 'On' : 'Off · not ranked'}</dd><dt>Minimum</dt><dd>${s.minimum} games</dd><dt>Roster</dt><dd>${s.roster.length} confirmed · ${s.roster.filter((r) => r.present).length} present${(s.waitlist || []).length ? ` · ${s.waitlist.length} on the waitlist` : ''}</dd></dl>
-      ${notice('', "Every player's level locks now. Players you add later get a level when you add them, and it locks too.")}
+      ${notice('', "Every player has a level now. You can still change a player's level during play from Edit player.")}
       ${!S.online ? notice('warn', 'Starting needs an internet connection.') : ''}`,
       `<button class="btn" data-act="closeSheet">Back</button><button class="btn primary" data-act="confirmStart" ${!S.online || (late && !(sh.endAt > now)) ? 'disabled' : ''}>Start session</button>`);
   },
@@ -9744,8 +9755,13 @@ const ACT = {
   saveEditLive: () => {
     const sh = S.ui.sheet, s = cur(); if (sh?.type !== 'editLive' || !s) return;
     const r = R(s, sh.pid), p = P(sh.pid); if (!r || !p) { S.ui.sheet = null; render(); return; }
-    let changed = false;
+    let changed = false, lvTo = null;
     const prep = s.status === 'prepared';
+    // D-2026-12-14-01: a level outside the session's levels warns first (Save once), then Change anyway saves it.
+    if (!prep && sh.level != null && sh.level !== r.level) {
+      if (editLevelBlock(s, r, sh.level) && sh.over !== sh.level) { sh.over = sh.level; render(); return; }
+      lvTo = sh.level;
+    }
     if (p.identity !== 'registered') {
       const n = (sh.nick || '').replace(/\s+/g, ' ').trim();
       if (n !== (p.nick || '')) { if (n) p.nick = n; else delete p.nick; changed = true; }
@@ -9759,8 +9775,10 @@ const ACT = {
       r.present = sh.present; if (r.present) { r.presentAt = Date.now(); r.selfLeft = false; } else r.selfCheckedIn = false;
       changed = true;
     }
+    if (lvTo != null) r.level = lvTo;
     S.ui.sheet = null;
-    if (changed) commit(`Changes saved · ${p.name}`); else toast('No changes');
+    if (lvTo != null) commit(changed ? `Changes saved · ${p.name}: ${lvLabel(lvTo)}` : `${short(p.id)}: ${lvLabel(lvTo)}`);
+    else if (changed) commit(`Changes saved · ${p.name}`); else toast('No changes');
     render();
   },
   // #717: Set games played, for one player (data-pid) or everyone on the roster.
@@ -9871,7 +9889,7 @@ const ACT = {
     if (useRsv) s.reserved = reservedOf(s) - 1;
     s.waitlist = s.waitlist.filter((x) => x.pid !== d.pid);
     s.roster.push({ pid: w.pid, level: w.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() });
-    commit(`${nm(w.pid)} got a ${useRsv ? 'reserved ' : ''}slot${s.status === 'active' ? ' · level locked' : ''}${useRsv ? ` · ${reservedOf(s)} reserved left` : ''}${over ? ` · now ${s.roster.length} players for ${capacityOf(s)} slots` : ''}`); render();
+    commit(`${nm(w.pid)} got a ${useRsv ? 'reserved ' : ''}slot${useRsv ? ` · ${reservedOf(s)} reserved left` : ''}${over ? ` · now ${s.roster.length} players for ${capacityOf(s)} slots` : ''}`); render();
   },
   fillSlots: () => {
     const s = cur(); const filled = fillFromWaitlist(s);
@@ -9964,7 +9982,7 @@ const ACT = {
     if (sh.toWait) { s.waitlist = [...(s.waitlist || []), { pid, level: +sh.level, at: Date.now() }]; afterAdd(sh, `${nm(pid)} added to the waitlist as #${s.waitlist.length} · ${lvLabel(+sh.level)}`); return; }
     if (useRsv) s.reserved = reservedOf(s) - 1;
     s.roster.push({ pid, level: +sh.level, present: s.status === 'active', locked: s.status === 'active', presentAt: Date.now() });
-    afterAdd(sh, `${nm(pid)} added · ${lvLabel(+sh.level)}${s.status === 'active' ? ' · level locked' : ''}${useRsv ? ` · reserved slot · ${reservedOf(s)} reserved left` : ''}`);
+    afterAdd(sh, `${nm(pid)} added · ${lvLabel(+sh.level)}${useRsv ? ` · reserved slot · ${reservedOf(s)} reserved left` : ''}`);
   },
   confirmNew: (d) => {
     const sh = S.ui.sheet, name = (sh.name || '').trim(), email = (sh.email || '').trim(), social = (sh.social || '').trim();
@@ -10022,7 +10040,7 @@ const ACT = {
     s.status = 'prepared'; s.startedAt = null;
     s.roster.forEach((r) => { r.locked = false; });
     S.ui.sheet = null; S.ui.sel = []; S.screen = 'prepare';
-    commit(`Back to preparation · levels unlocked${removed ? ` · ${removed} match${removed === 1 ? '' : 'es'} removed` : ''}`); render(); window.scrollTo(0, 0);
+    commit(`Back to preparation${removed ? ` · ${removed} match${removed === 1 ? '' : 'es'} removed` : ''}`); render(); window.scrollTo(0, 0);
   },
   confirmStart: () => {
     const s = cur(), sh = S.ui.sheet || {};
@@ -10046,7 +10064,7 @@ const ACT = {
     closed.forEach((r) => { r.status = 'closed'; r.closedAt = s.startedAt; });
     // #1011: pending slot transfers expire at Start; every slot stays with its holder.
     closeTransfers(s, 'expired');
-    S.ui.sheet = null; S.ui.pane = 'live'; S.screen = 'console'; commit(`Session started · levels locked${newEnd ? ` · ends ${atWhen(s.end)}` : ''}${closed.length ? ` · ${closed.length} join request${closed.length === 1 ? '' : 's'} closed` : ''}${released ? ` · ${released} reserved slot${released === 1 ? '' : 's'} released${filled ? `, ${filled} filled from the waitlist` : ''}` : ''}`); render(); window.scrollTo(0, 0);
+    S.ui.sheet = null; S.ui.pane = 'live'; S.screen = 'console'; commit(`Session started${newEnd ? ` · ends ${atWhen(s.end)}` : ''}${closed.length ? ` · ${closed.length} join request${closed.length === 1 ? '' : 's'} closed` : ''}${released ? ` · ${released} reserved slot${released === 1 ? '' : 's'} released${filled ? `, ${filled} filled from the waitlist` : ''}` : ''}`); render(); window.scrollTo(0, 0);
   },
   setCourtView: (d) => { S.ui.courtView = d.k; try { localStorage.setItem('rotra.courtView', d.k); } catch (e) { /* private mode */ } render(); },
   pane: (d) => { S.ui.pane = d.k; S.ui.cvOpen = false; render(); },

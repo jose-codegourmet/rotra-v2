@@ -9,7 +9,7 @@ export const startSessionSheetMeta = {
     'scoringLabel is the Scoring row after Mode (SCORING[key].label from @rotra/schema/scoring); omitted reads as 16/31.',
     'Open from StartSessionBar or the phone dock; the container runs useStartSession and re-checks the blocker at confirm (error shows in the sheet).',
     'Pass plannedStartAt and plannedEndAt so the sheet can tell a late or other-day start (after the planned end, or on another day than planned). Then New end is pre-filled with now plus the planned length rounded up to 15 minutes, offers times after now up to 24 h later, and Start session stays disabled until it is after now.',
-    'onConfirm(newEndAt) receives the chosen New end only when one was required; an on-time start calls onConfirm() with nothing. The toast ("Session started · levels locked · ends at 9:30 PM") is the container\'s.',
+    'onConfirm(newEndAt) receives the chosen New end only when one was required; an on-time start calls onConfirm() with nothing. The toast ("Session started · ends at 9:30 PM") is the container\'s.',
   ],
   prototype: {
     file: 'apps/mockup/queue-app/rotra-queue.html',

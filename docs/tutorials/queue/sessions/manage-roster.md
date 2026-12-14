@@ -18,7 +18,7 @@ Capture: highlight=`role=button[name=/^Level for /] >> nth=0`
 
 - **Tap:** Open the **Roster and levels** tab and set each player's level in the row's level select.
 - **Happens:** A level saves at once with the toast "NAME: LEVEL"; under it the roster says "▲ May be too high", "▼ May be too low" or "✓ Matches suggestion" against the Player Information suggestion, and your choice stands.
-- **Check:** The summary box reads "N/M slots · K left before the waitlist" and the warning "N players need a level before the session can start." disappears once everyone has one. Levels lock when the session starts.
+- **Check:** The summary box reads "N/M slots · K left before the waitlist" and the warning "N players need a level before the session can start." disappears once everyone has one. You can still change a level during play.
 
 ## 2. Open the Requests card
 

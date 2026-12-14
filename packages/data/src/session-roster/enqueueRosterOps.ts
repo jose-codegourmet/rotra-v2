@@ -244,7 +244,7 @@ export function enqueueAddSavedPlayer(
       placed(place, input.clubPlayerId),
       place.toWaitlist
         ? `${name} added to the waitlist as #${place.position} · ${levelLabel(input.level)}`
-        : `${name} added · ${levelLabel(input.level)}${place.live ? ' · level locked' : ''}${place.reservedText}`,
+        : `${name} added · ${levelLabel(input.level)}${place.reservedText}`,
     ),
   }
 }
@@ -299,7 +299,7 @@ export function enqueueAddDirectoryPlayer(
     sessionId: input.sessionId,
     outcome: accepted(
       placed(place, clubPlayerId),
-      `${name} added${place.toWaitlist ? ` to the waitlist as #${place.position}` : ''} · ${levelLabel(input.level)}${!place.toWaitlist && place.live ? ' · level locked' : ''}${place.reservedText}`,
+      `${name} added${place.toWaitlist ? ` to the waitlist as #${place.position}` : ''} · ${levelLabel(input.level)}${place.reservedText}`,
     ),
   }
 }

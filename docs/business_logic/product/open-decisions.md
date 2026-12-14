@@ -139,7 +139,7 @@ owner asked for example sessions on the Queue dashboard; the cancelled example n
 
 | Area | Decision |
 |---|---|
-| Live preparation access (#323) | Option 1: read-only Session settings with links to existing live controls. Mode, formats, minimum and levels remain fixed after start. Mid-session editing remains unresolved above. |
+| Live preparation access (#323) | Option 1: read-only Session settings with links to existing live controls. Mode, formats and minimum remain fixed after start (levels can change during play from Edit player since December 14, 2026, [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). Mid-session editing remains unresolved above. |
 
 ## Settled by the product owner on October 28, 2026
 
@@ -206,7 +206,7 @@ Decided by the platform owner on October 27, 2026, while reviewing the [ROTRA Ad
 - Results and invalid-match decisions are permanent after confirmation, including for Admin.
 - No reconstructing permanently lost offline results.
 - No session finalization or final result slides offline.
-- Reassessment occurs during roster preparation; no mid-session level changes.
+- Reassessment occurs during roster preparation; no mid-session level changes. *Replaced December 14, 2026 by [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01): the Queue Master can also change a level during play from the live Edit player sheet.*
 - Off Day is private unless explicitly shared.
 - Expiry deletion affects public pages, not player match history/earned rankings.
 - Do not import old MMR, EXP, six-dimension peer-rating, cost-splitting, or umpire rules as defaults.

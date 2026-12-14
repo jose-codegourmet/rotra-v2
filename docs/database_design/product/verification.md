@@ -52,7 +52,7 @@ touched, and no migration references them.
 The checks cover, among others: cross-club roster/club-player/inventory/device/court links;
 an entry selecting another entry's assessment; a conflict implicating another session's operation;
 duplicate club names, usernames, phones, RTR IDs, roster entries, payment marks, facts, projection
-sources and open contact changes; overlapping and second active sessions; level changes after lock;
+sources and open contact changes; overlapping and second active sessions; level changes on a locked entry (allowed with a new assessment, [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)) and `level_locked_at` staying frozen;
 decision update/delete, tied or disagreeing scores (winner-only accepted); facts from invalid
 matches; finalizing an invalid session; paid clubs without prices, free terms that record money,
 rewritten license amounts, negative marks (null accepted); Off Day or unselected slides in a public

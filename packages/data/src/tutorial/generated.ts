@@ -382,7 +382,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
           "title": "Open Roster and levels",
           "tap": "Open the Roster and levels tab and set each player's level in the row's level select.",
           "happens": "A level saves at once with the toast \"NAME: LEVEL\"; under it the roster says \"▲ May be too high\", \"▼ May be too low\" or \"✓ Matches suggestion\" against the Player Information suggestion, and your choice stands.",
-          "check": "The summary box reads \"N/M slots · K left before the waitlist\" and the warning \"N players need a level before the session can start.\" disappears once everyone has one. Levels lock when the session starts."
+          "check": "The summary box reads \"N/M slots · K left before the waitlist\" and the warning \"N players need a level before the session can start.\" disappears once everyone has one. You can still change a level during play."
         },
         {
           "number": 2,
@@ -494,14 +494,14 @@ export const TUTORIAL_CONTENT: TutorialContent = {
           "number": 2,
           "title": "Tap Start session",
           "tap": "In the bar at the bottom, tap Start session.",
-          "happens": "The dialog Start session? lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster (\"N confirmed · M present\") and says \"Every player's level locks now. Players you add later get a level when you add them, and it locks too.\"",
+          "happens": "The dialog Start session? lists Session, Courts, Formats, Mode, Scoring, Minimum and Roster (\"N confirmed · M present\") and says \"Every player has a level now. You can still change a player's level during play from Edit player.\"",
           "check": "The button is disabled, with the reason in the bar, while a roster player has no level, another of your sessions is running, the device is offline or the license has ended. An empty roster does not block the start."
         },
         {
           "number": 3,
           "title": "Confirm the start",
           "tap": "Tap Start session in the dialog (set a New end first if the session was planned for another day).",
-          "happens": "Every level locks, no match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on Courts with the toast \"Session started · levels locked\".",
+          "happens": "No match starts by itself, pending join requests close and unassigned reserved slots are released; the console opens on Courts with the toast \"Session started\".",
           "check": "The header reads Live session with chips for the mode, scoring, formats and \"Min N games\", and the footer bar reads \"0 games recorded · 0 in play · 0 waiting\" with Session done."
         },
         {
@@ -789,7 +789,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
       "slug": "skill-levels",
       "group": "skill",
       "title": "Skill levels: what they are and how to set them",
-      "summary": "Understand the nine playing levels, set or reassess a player's level for this club while preparing the roster, and read the level ring and its games number on the console.",
+      "summary": "Understand the nine playing levels, set or reassess a player's level for this club while preparing the roster or during play, and read the level ring and its games number on the console.",
       "status": "published",
       "next": "set-handicaps",
       "hasFaq": true,
@@ -799,7 +799,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
           "title": "Open Roster and levels",
           "tap": "Tap the Roster and levels tab on the preparation page.",
           "happens": "ROTRA lists every confirmed player with a level select and, under it, how the level compares with the Player Information suggestion.",
-          "check": "The header reads \"Confirm each player's slot and set their level for this club. Levels lock when the session starts.\", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level."
+          "check": "The header reads \"Confirm each player's slot and set their level for this club. You can still change a level during play.\", and the skill mix bar splits the roster into Beginner, Intermediate, Advanced and No level."
         },
         {
           "number": 2,
@@ -824,10 +824,10 @@ export const TUTORIAL_CONTENT: TutorialContent = {
         },
         {
           "number": 5,
-          "title": "Know when levels lock",
-          "tap": "Tap Start session when the night begins.",
-          "happens": "Every player's level locks for the session; a late arrival gets a level on entry and it locks too, and there are no mid-session level changes.",
-          "check": "The Start session? dialog reads \"Every player's level locks now. Players you add later get a level when you add them, and it locks too.\", and after the start each roster card reads \"LEVEL · Fixed after start\"."
+          "title": "Change a level during play",
+          "tap": "After the start, tap the pencil on the player's card in the Players tab, then pick a new level in the Level line under Tonight and tap Save changes.",
+          "happens": "The level changes from now on: matches on court or in the queue keep their teams, and Make match, Arrange and Generate use the new level. The toast reads \"NAME: LEVEL\". A level outside the session's levels warns first, and Change anyway saves it.",
+          "check": "The Start session? dialog reads \"Every player has a level now. You can still change a player's level during play from Edit player.\", and after the start each roster card reads \"LEVEL · Change it in Edit player\"."
         }
       ]
     },
@@ -851,7 +851,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
           "number": 2,
           "title": "Open Edit player",
           "tap": "Tap the pencil on the player's card.",
-          "happens": "The Edit NAME sheet opens with Club nickname, Tonight (Games played, Availability) and Handicap · tonight; tapping the pencil never selects the card.",
+          "happens": "The Edit NAME sheet opens with Club nickname, Tonight (Level, Games played, Availability) and Handicap · tonight; tapping the pencil never selects the card.",
           "check": "The Handicap · tonight section shows a front-facing figure with eleven spots and the chip No handicap."
         },
         {

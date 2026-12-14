@@ -614,7 +614,7 @@ select.input.inline { width: auto; min-height: 42px; }
 .fill-lbl { font-size: 14px; }
 button.pg-total { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: var(--r-sm); }
 button.pg-total:hover { background: var(--elev); } button.pg-total:hover span { text-decoration: underline; text-underline-offset: 2px; }
-/* Reshuffle (owner, November 26, 2026): faces deal back in, one after another. */
+/* Generate again (owner, November 26, 2026, renamed from Reshuffle December 14, 2026): faces deal back in, one after another. */
 .qteams.shuffle .sg-team > * { animation: shuf-in .42s cubic-bezier(.2, .9, .3, 1.25) both; }
 .qteams.shuffle .sg-team:nth-of-type(1) > *:nth-child(2) { animation-delay: .04s; } .qteams.shuffle .sg-team:nth-of-type(1) > *:nth-child(3) { animation-delay: .1s; }
 .qteams.shuffle .sg-team:nth-of-type(2) > *:nth-child(2) { animation-delay: .16s; } .qteams.shuffle .sg-team:nth-of-type(2) > *:nth-child(3) { animation-delay: .22s; }
@@ -3425,6 +3425,8 @@ const swapAttrs = (scope, team, i, pid) => scope ? `data-swap="${scope}" data-te
 // picture opens their profile. `card(pid)` gives the card's action attributes; without it the whole card opens the profile.
 // `wc` is the pair's win chance chip (D-WIN-CHANCE); it sits right-aligned on the label row, empty while a team is empty.
 const faceTeam = (s, ids, label, swap, card, wc) => `<div class="sg-team" role="group" aria-label="${label}">${wc ? `<div class="tl-row"><span class="tl">${label}</span>${wc}</div>` : `<span class="tl">${label}</span>`}${ids.map((pid, i) => {
+  // An empty slot (Suggested match after Clear, December 14, 2026) is the lineup editor's "+ Choose player" slot.
+  if (!pid) { const team = label === 'Team A' ? 'teamA' : 'teamB'; return `<div class="slot-row"><button type="button" class="slot-btn empty" id="slot-${team}-${i}" data-act="pickSlot" ${swap ? swapAttrs(swap, team, i) : `data-team="${team}" data-i="${i}"`} aria-label="Choose ${label} player ${i + 1}">+ Choose player</button></div>`; }
   const p = P(pid), r = R(s, pid), g = gamesOf(s, pid);
   if (card) {
     const c = card(pid);
@@ -7340,9 +7342,10 @@ function swapPicker(s, m, sh, outLabel, extra = '', actions = '', title = '', sw
       ${pages > 1 ? `<nav class="pager" aria-label="Player pages"><button type="button" class="btn sm" data-act="sheetSet" data-k="pg" data-v="${pg - 1}" ${pg === 0 ? 'disabled' : ''}>${I.back} Previous</button><span class="small muted">Page ${pg + 1} of ${pages}</span><button type="button" class="btn sm" data-act="sheetSet" data-k="pg" data-v="${pg + 1}" ${pg >= pages - 1 ? 'disabled' : ''}>Next</button></nav>` : ''}</section></div>${narrow ? '</div><!--/sp-stack-->' : '</div>'}`}`;
 }
 function pickerSheet(s, sh) {
-  const pk = sh.picking;
-  const current = sh[pk.team][pk.i];
-  const others = sh.teamA.concat(sh.teamB).filter((p, idx) => p && p !== current);
+  // The lineup editor keeps its teams on the sheet; the Suggested match keeps them on sh.lineup.
+  const pk = sh.picking, t = sh.type === 'suggest' ? sh.lineup : sh;
+  const current = t[pk.team][pk.i];
+  const others = t.teamA.concat(t.teamB).filter((p, idx) => p && p !== current);
   const f = sh.pf || 'avail';
   const q = (sh.pq || '').trim().toLowerCase();
   let list = s.roster.filter((r) => !q || nm(r.pid).toLowerCase().includes(q) || short(r.pid).toLowerCase().includes(q));
@@ -7678,7 +7681,7 @@ const SHEETS = {
   // Replacing a player in a Suggested match uses the same Replace dialog as a match on court: Who's coming out?, Swap from match,
   // Suggestion with Other, All players with search, level filter and sort. Nothing is recorded; it only changes the suggestion.
   sgPick(sh) {
-    const s = cur(), m = sh.back.lineup;
+    const s = cur(), lu = sh.back.lineup, m = { ...lu, teamA: lu.teamA.filter(Boolean), teamB: lu.teamB.filter(Boolean) }; // empty slots are left out
     const note = '<p class="small muted">This only changes the suggested lineup. Nothing is recorded until you add it to the queue.</p>';
     return spLift(sheetShell('Replace a player in the suggested match', swapPicker(s, m, sh, "Who's coming out?", note, `<button class="btn primary" data-act="sgConfirm" ${sh.out && sh.in ? '' : 'disabled'}>${sh.from ? 'Swap players' : 'Replace player'}</button>`, 'Replace a player in the suggested match', true), '', true, sh.all && innerWidth >= 900 ? 'sp-dlg' : 'sp-dlg sp-compact'));
   },
@@ -8701,20 +8704,25 @@ const SHEETS = {
   suggest(sh) {
     const s = cur();
     if (sh.error || !sh.lineup) return sheetShell('Suggested match', notice('warn', esc(sh.error || 'No valid match right now.')), '<button class="btn" data-act="closeSheet">Close</button>');
+    if (sh.picking) return pickerSheet(s, sh);
     const m = sh.lineup;
-    const below = all(m).filter((p) => gamesOf(s, p) < s.minimum);
+    const below = all(m).filter((p) => p && gamesOf(s, p) < s.minimum);
     // Owner artifact comment, November 26, 2026: "add a back button, and remove edit and add, remove skip suggestion, you can click on
     // the players and replace individually". Footer: Back · Add to queue. Each player card opens Replace player.
     const sgCard = (pid) => ({ attrs: `data-act="sgReplace" data-pid="${pid}"`, label: 'Replace' });
-    // Owner artifact comment, November 26, 2026: "add a reshuffle button, add a animation". Reshuffle draws a different fair lineup;
-    // the faces deal back in (a short staggered flip). CSS only: the prototype has no React, so no React Motion.
-    return sheetShell('Suggested match', `<div class="between"><div class="row">${chip(matchLabel(m), 'solid')}${chip(MODES[s.mode].label + ' mode')}</div><button type="button" class="btn sm" data-act="reshuffleSuggest">${I.swap} Reshuffle</button></div>
-      <div class="qteams${sh.shuf ? ' shuffle' : ''}" ${sh.shuf ? `data-shuf="${sh.shuf}"` : ''}>${faceTeam(s, m.teamA, 'Team A', 'sg', sgCard, wcPair(s, m, 'A'))}<span class="vs">VS</span>${faceTeam(s, m.teamB, 'Team B', 'sg', sgCard, wcPair(s, m, 'B'))}</div>
-      <p class="small muted">Tap a player to replace them. Drag a player onto someone on the other team to switch sides.</p>
-      <div class="card stack tight"><span class="label">Why this lineup</span>
+    // Owner, December 14, 2026 (chat): "add another button called generate again" (it replaces Reshuffle: same fair lineup draw,
+    // and the faces deal back in with a short staggered flip; CSS only, the prototype has no React) and "add also another button
+    // called clear so the user can manually pick players". Clear empties every slot and keeps the format; an empty slot is the
+    // lineup editor's "+ Choose player" slot and opens its player picker. While a slot is empty: no win-chance chips, no Why this
+    // lineup, Add to queue disabled. A lineup filled by hand counts as edited (added protected, like after a Replace).
+    const empty = all(m).some((p) => !p), allEmpty = all(m).every((p) => !p);
+    return sheetShell('Suggested match', `<div class="between"><div class="row">${chip(empty ? FORMAT_LABEL[m.format] : matchLabel(m), 'solid')}${chip(MODES[s.mode].label + ' mode')}</div><div class="row"><button type="button" class="btn sm" data-act="generateAgainSuggest">${I.swap} Generate again</button><button type="button" class="btn sm" data-act="clearSuggest" ${allEmpty ? 'disabled' : ''}>${I.x} Clear</button></div></div>
+      <div class="qteams${sh.shuf ? ' shuffle' : ''}" ${sh.shuf ? `data-shuf="${sh.shuf}"` : ''}>${faceTeam(s, m.teamA, 'Team A', 'sg', sgCard, empty ? '' : wcPair(s, m, 'A'))}<span class="vs">VS</span>${faceTeam(s, m.teamB, 'Team B', 'sg', sgCard, empty ? '' : wcPair(s, m, 'B'))}</div>
+      <p class="small muted">${empty ? 'Tap an empty spot to choose a player.' : 'Tap a player to replace them. Drag a player onto someone on the other team to switch sides.'}</p>
+      ${empty ? '' : `<div class="card stack tight"><span class="label">Why this lineup</span>
         ${below.length ? `<p class="small">${esc(listNames(below))} ${below.length > 1 ? 'are' : 'is'} below the minimum (${below.map((p) => `${esc(short(p))} ${gamesOf(s, p)}/${s.minimum}`).join(', ')}).</p>` : '<p class="small">Everyone here has met the minimum; they have the fewest games among present players.</p>'}
-        <p class="small muted">Teams are split by win chance to suit ${MODES[s.mode].label} mode.</p></div>`,
-      `<button class="btn" data-act="sheetBack">${I.back} Back</button><button class="btn primary" data-act="addSuggest">Add to queue</button>`);
+        <p class="small muted">Teams are split by win chance to suit ${MODES[s.mode].label} mode.</p></div>`}`,
+      `<button class="btn" data-act="sheetBack">${I.back} Back</button><button class="btn primary" data-act="addSuggest" ${empty ? 'disabled' : ''}>Add to queue</button>`);
   },
   autoReview(sh) {
     const s = cur(), a = autoState(s), cards = Object.values(a.batches).flatMap((b) => b.cards), selected = sh.ids.map((id) => cards.find((m) => m.draftId === id)).filter(Boolean);
@@ -9007,6 +9015,8 @@ function skipNextMatch() {
 function closeSheet() {
   if (S.ui.sheet?.type === 'nextMatch') { skipNextMatch(); return; }
   if (S.ui.sheet?.type === 'photo') { S.ui.sheet = S.ui.sheet.back || null; render(); return; }
+  // The player picker inside Suggested match returns to the lineup first.
+  if (S.ui.sheet?.type === 'suggest' && S.ui.sheet.picking) { ACT.pickBack(); return; }
   // A time picker opened from inside another dialog returns to that dialog.
   if (S.ui.sheet?.type === 'timePick') { const k = S.ui.sheet.k; S.ui.sheet = S.ui.timeBack || null; S.ui.timeBack = null; render(); document.getElementById(DT[k]?.id || `dt-${k.replace(/\W/g, '-')}`)?.focus(); return; }
   // Owner, November 26, 2026: "the problems with stacking dialogs here is that when you click x it doesnt go back to the previous
@@ -10292,7 +10302,7 @@ const ACT = {
   },
   pickSlot: (d) => { const sh = S.ui.sheet; sh.picking = { team: d.team, i: +d.i }; sh.pq = ''; sh.pf = sh.pf || 'avail'; render(); },
   clearSlot: (d) => { const sh = S.ui.sheet; sh[d.team][+d.i] = null; render(); },
-  choosePick: (d) => { const sh = S.ui.sheet; const { team, i } = sh.picking; sh[team][i] = d.id; sh.picking = null; sh.err = ''; render(); const b = document.getElementById(`slot-${team}-${i}`); if (b) b.focus(); },
+  choosePick: (d) => { const sh = S.ui.sheet; const { team, i } = sh.picking; if (sh.type === 'suggest') { sh.lineup[team][i] = d.id; sh.edited = true; sh.shuf = 0; } else sh[team][i] = d.id; sh.picking = null; sh.err = ''; render(); const b = document.getElementById(`slot-${team}-${i}`); if (b) b.focus(); },
   pickBack: () => { const sh = S.ui.sheet; const { team, i } = sh.picking; sh.picking = null; render(); const b = document.getElementById(`slot-${team}-${i}`); if (b) b.focus(); },
   editorFormat: (d) => { const sh = S.ui.sheet; sh.format = d.v; const [a, b] = FORMATS[d.v]; sh.teamA = sh.teamA.slice(0, a); sh.teamB = sh.teamB.slice(0, b); sh.err = ''; render(); },
   saveEditor: () => {
@@ -10316,14 +10326,17 @@ const ACT = {
     const swap = (arr) => arr.map((x) => (x === out ? inn : sh.from === 'match' && x === inn ? out : x));
     back.lineup = { ...m, teamA: swap(m.teamA), teamB: swap(m.teamB) }; back.edited = true; back.shuf = 0; S.ui.sheet = back; render();
     toast(sh.from === 'match' ? `${short(out)} and ${short(inn)} swapped places` : `${P(inn).name} in for ${P(out).name}`); },
-  reshuffleSuggest: () => {
-    const sh = S.ui.sheet, key = (m) => (m ? [...m.teamA].sort().join() + '|' + [...m.teamB].sort().join() : ''), before = key(sh.lineup);
+  // Generate again (owner, December 14, 2026; was Reshuffle): a different fair lineup, every slot filled, no longer edited.
+  generateAgainSuggest: () => {
+    const sh = S.ui.sheet; sh.picking = null; const key = (m) => (m ? [...m.teamA].sort().join() + '|' + [...m.teamB].sort().join() : ''), before = key(sh.lineup);
     let r = null; for (let i = 0; i < 8; i++) { r = generate(cur(), 1, (p) => wcRating(cur(), p, {})); if (!r.matches || key(r.matches[0]) !== before) break; }
     sh.lineup = r.matches ? r.matches[0] : null; sh.error = r.error; sh.edited = false; sh.shuf = Date.now(); render(); setTimeout(() => { sh.shuf = 0; }, 800); // animate once, not on later renders
   },
+  // Clear (owner, December 14, 2026): every slot empty, same format, so the Queue Master picks the players by hand.
+  clearSuggest: () => { const sh = S.ui.sheet, m = sh.lineup; if (!m || all(m).every((p) => !p)) return; sh.lineup = { ...m, teamA: m.teamA.map(() => null), teamB: m.teamB.map(() => null) }; sh.shuf = 0; render(); },
   skipSuggest: () => { const r = generate(cur(), 1, (p) => wcRating(cur(), p, {})); S.ui.sheet.lineup = r.matches ? r.matches[0] : null; S.ui.sheet.error = r.error; render(); },
   editSuggest: () => { const m = S.ui.sheet.lineup; openSheet({ type: 'editor', id: null, format: m.format, teamA: m.teamA.slice(), teamB: m.teamB.slice() }); },
-  addSuggest: () => { const s = cur(); addMatch(s, S.ui.sheet.lineup, 'suggested', !!S.ui.sheet.edited); S.ui.sheet = null; S.ui.pane = 'queue'; commit(`Suggestion added to the queue${autoNote(s, autoFill(s))}`); render(); },
+  addSuggest: () => { const s = cur(); if (!S.ui.sheet.lineup || all(S.ui.sheet.lineup).some((p) => !p)) return; addMatch(s, S.ui.sheet.lineup, 'suggested', !!S.ui.sheet.edited); S.ui.sheet = null; S.ui.pane = 'queue'; commit(`Suggestion added to the queue${autoNote(s, autoFill(s))}`); render(); },
   queueWorkspace: (d) => { S.ui.pane = d.k === 'auto' ? 'generate' : 'queue'; render(); },
   autoTab: (d) => { autoState(cur()).tab = d.k; autoState(cur()).error = ''; render(); },
   autoCount: (d) => { autoState(cur()).count = +d.n; render(); },

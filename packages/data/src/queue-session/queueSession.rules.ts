@@ -25,6 +25,34 @@ export function openSlots(capacity: number, rosterCount: number) {
 export function ordinaryOpenSlots(capacity: number, rosterCount: number, reservedSlots: number) {
   return Math.max(0, capacity - rosterCount - reservedSlots)
 }
+/** Ranked sessions need at least this many counted players at Finish (D-2026-12-14-02). */
+export const RANKED_MIN_PLAYERS = 16
+/** Ranked sessions need at least this many courts at Finish (D-2026-12-14-02). */
+export const RANKED_MIN_COURTS = 2
+/**
+ * Ranked at Finish (D-2026-12-14-02): a Record games session stays ranked only with at least 2 courts
+ * (live, not removed) and at least 16 counted players (`presentPlayerCount`) when it finishes.
+ * Otherwise Session done sets `recordGames = false` before the player records are written, so it
+ * finishes Not ranked.
+ */
+export function rankedAtFinish({ courts, players }: { courts: number; players: number }) {
+  return courts >= RANKED_MIN_COURTS && players >= RANKED_MIN_PLAYERS
+}
+/**
+ * The players `rankedAtFinish` counts (D-2026-12-14-02): every roster entry of the session that is
+ * marked present at Finish or took part in any match of the session (played, then left, still
+ * counts). Each entry counts once.
+ */
+export function presentPlayerCount(
+  entries: readonly { id: string; present: boolean }[],
+  playedIds: ReadonlySet<string>,
+) {
+  return new Set(entries.filter((e) => e.present || playedIds.has(e.id)).map((e) => e.id)).size
+}
+/** The Session done toast's suffix when Finish ran a Record games session Not ranked (D-2026-12-14-02). */
+export function notRankedAtFinishNote(downgraded: boolean) {
+  return downgraded ? ` (fewer than ${RANKED_MIN_PLAYERS} players present)` : ''
+}
 /**
  * The reserved count a session may hold: never more than the slots the confirmed roster leaves
  * free (a shrinking budget clamps the reserved count first, D-2026-12-03-01), never below 0.

@@ -105,6 +105,8 @@ While it is **off**, the games are recorded as usual, but **their wins don't cou
 
 Open points are listed in the decision.
 
+**Ranked minimum (owner, December 14, 2026, [D-2026-12-14-02](../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-02); [log](../../../../../mockup-changes/2026-12-14-queue-ranked-minimum.md); mockup only).** Checked only at **Finish**: when the Queue Master confirms Session done, before player records are updated, a Record games session stays ranked only with **at least 2 courts** and **at least 16 players present**. A roster entry counts if it is marked present at Finish or played in any match of this session (a player who played and then left still counts). Short of that, the session finishes with Record games off, so it is not ranked as above; the finish toast adds “(fewer than 16 players present)”. Start does not check it. With fewer than 2 courts the switch on the session form is Off and disabled, and saving stores Record games off. While live, the console shows “16 players present needed to rank · N now” when short. The first version (roster counted at Start) was replaced the same day.
+
 ### Minimum games
 
 The minimum is a target, not a guarantee and not a closing rule. Full fun games count toward it; partial and invalid games do not.

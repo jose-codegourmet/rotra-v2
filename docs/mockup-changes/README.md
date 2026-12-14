@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 4 · IN PROGRESS: 2 · IN MOCK APP: 304 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
+NEW: 5 · IN PROGRESS: 2 · IN MOCK APP: 304 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -524,4 +524,5 @@ NEW: 4 · IN PROGRESS: 2 · IN MOCK APP: 304 · IN REAL MODE: 24 · CANCELLED: 4
 | [2026-12-03-queue-reserved-slots](2026-12-03-queue-reserved-slots.md) | Queue reserved session slots: a Reserved slots count in setup, Reserved tiles on the public page, release before or at Start | count-stepper, session-setup-form (setup-courts-section), session-setup-card, slot-meter, skill-distribution-bar, roster-panel, waitlist-panel, add-player-sheet, confirm-sheet, join-request-card, public-participant-tile, public-participants, facebook-post-sheet | IN PROGRESS — #1216 |
 | [2026-12-03-queue-tutorials](2026-12-03-queue-tutorials.md) | Queue Tutorials section: a Tutorials nav entry, an index of five groups, one tutorial page with steps and pictures, and an FAQ | tutorial-group-card, tutorial-header, tutorial-step, step-image-frame, faq-item, next-tutorial-link (proposed for #1227) | IN PROGRESS — #1224 |
 | [2026-12-14-queue-live-level-change](2026-12-14-queue-live-level-change.md) | The Queue Master changes a player's level during play from Edit player | edit-live-player-sheet, roster-row, roster-panel, start-session-sheet, add-player-sheet | IN MOCK APP — PR #1245 |
+| [2026-12-14-queue-ranked-minimum](2026-12-14-queue-ranked-minimum.md) | Queue app: a ranked session needs 2 courts and 16 players present at Finish, or it finishes not ranked | session-setup-form, the live console header, the finalizing flow (finish toast) | NEW |
 <!-- status-index:end -->

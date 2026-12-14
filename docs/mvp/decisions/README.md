@@ -130,6 +130,7 @@ This README holds the index, the status conventions and the entry template.
 | [D-2026-12-09-01](2026-12-09.md#d-2026-12-09-01) | Player Information search finds registered and unclaimed players by name or nickname as you type | approved 2026-12-09 | implemented (mockup, mock store, real services) | none | [Queue](../workstreams/queue.md) |
 | [D-2026-12-09-02](2026-12-09.md#d-2026-12-09-02) | A signed-in Player sees every name on the session page; only always-private stays masked | approved 2026-12-09 | implemented (mock store, real services) | none | [Queue](../workstreams/queue.md), [Player](../workstreams/player.md) |
 | [D-2026-12-14-01](2026-12-14.md#d-2026-12-14-01) | The Queue Master can change a player's level during a live Queue Session | approved 2026-12-14 | implemented (mockup, mock and real app in the same change) | none | [Queue](../workstreams/queue.md), [Ranking](../workstreams/ranking.md) |
+| [D-2026-12-14-02](2026-12-14.md#d-2026-12-14-02) | A ranked session needs 2 courts and 16 players present at Finish; otherwise it finishes not ranked | approved 2026-12-14 | implemented (mockup, mock store, real services) | none | [Queue](../workstreams/queue.md) |
 
 ## Status conventions
 

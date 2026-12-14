@@ -27,9 +27,19 @@ function respond(status: number, body: unknown, headers: Record<string, string>)
 
 /** Prisma's code and the database's own code (SQLSTATE), wherever the driver adapter puts it. */
 function errorCodes(error: unknown) {
-  const e = error as { code?: unknown; meta?: { code?: unknown }; cause?: { code?: unknown } }
+  const e = error as {
+    code?: unknown
+    // P2039 ("Database error") keeps the SQLSTATE in the adapter error's cause, e.g. XX000 for the
+    // pooler's EMAXCONN.
+    meta?: { code?: unknown; driverAdapterError?: { cause?: { originalCode?: unknown } } }
+    cause?: { code?: unknown }
+  }
   const code = typeof e?.code === 'string' ? e.code : undefined
-  const dbCode = [e?.meta?.code, e?.cause?.code].find((c): c is string => typeof c === 'string')
+  const dbCode = [
+    e?.meta?.code,
+    e?.cause?.code,
+    e?.meta?.driverAdapterError?.cause?.originalCode,
+  ].find((c): c is string => typeof c === 'string')
   return { code, dbCode }
 }
 

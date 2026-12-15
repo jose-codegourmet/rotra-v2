@@ -11,7 +11,7 @@ export type SavedPlayersFilters = {
   band: 'all' | 'beginner' | 'intermediate' | 'advanced' | 'none'
   /** 'all', a city name, or 'none' (not registered yet) */
   city: string
-  added: 'any' | '7' | '30' | '90' | 'older'
+  added: 'any' | 'week' | '7' | '30' | '90' | 'older'
   status: 'all' | 'registered' | 'unclaimed' | 'details' | 'guest'
   live: 'all' | 'playing' | 'waiting' | 'session'
 }
@@ -52,6 +52,7 @@ const SELECTS = {
     'Added',
     [
       ['any', 'Any time'],
+      ['week', 'This week'],
       ['7', 'Last 7 days'],
       ['30', 'Last 30 days'],
       ['90', 'Last 3 months'],

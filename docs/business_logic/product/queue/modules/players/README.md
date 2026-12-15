@@ -44,6 +44,11 @@ players. No identities are combined by name.
 Missing, non-finite and future dates do not count. Counts are derived, never persisted separately.
 The mock seeds three recent additions when its fixtures load; a reload resets the in-memory store.
 
+The Added filter has a **This week** option that uses that same boundary (one shared function for the count
+and the filter; it is not Last 7 days). The six statistics cards apply a filter when clicked (#1221): Total
+players clears everything, Total registered sets Account = Registered, the three level cards set Skill level,
+and New players this week sets Added = This week. Each click clears the search and the other filters first.
+
 ## Identity states
 
 | State | Meaning |

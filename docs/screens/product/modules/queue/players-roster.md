@@ -28,6 +28,8 @@ is named “Saved player statistics”; slides have their position and label. No
 reduced motion makes control navigation instant. All six zero values remain visible for an empty club.
 Loading shows labelled placeholders; an error offers retry instead of misleading zero counts.
 
+**The cards filter the list** (owner, December 3, 2026, #1221; [log](../../../../mockup-changes/2026-12-15-queue-saved-player-cards-filter.md)). Each card is a button (`aria-pressed`; selected = accent border and subtle accent fill). Clicking one clears the search and every other filter, then sets exactly one: Total players none (everything), Total registered Account = Registered, Total beginners / intermediates / advanced Skill level = that band, New players this week Added = This week. The selected card is derived from the controls, never stored: it is the card whose filter is the only one set with no search (Total players when nothing is set, no card when the controls match none). Clicking the selected card again returns to the defaults; Total players is already the defaults. The counts stay club-wide and independent of the filters, so after a click the “Showing N of M” line matches the card.
+
 The mockup uses native horizontal scrolling; the real app uses Embla Carousel.
 
 **Tools row:** Search (“Name or nickname”; RTR IDs also match) and four filters:
@@ -36,7 +38,7 @@ The mockup uses native horizontal scrolling; the real app uses Embla Carousel.
 |---|---|
 | Skill level | All levels, Beginner, Intermediate, Advanced, No level yet (by the Player Information suggestion's band) |
 | Registered in | Anywhere, each city found in players' RTR IDs (e.g. Cebu City, Manila), Not registered yet (unclaimed players have an RTR ID since November 16, 2026, so their city is listed too) |
-| Added | Any time, Last 7 days, Last 30 days, Last 3 months, More than 3 months ago |
+| Added | Any time, This week (Monday 00:00 Asia/Manila through now, the same boundary as the New players this week card), Last 7 days, Last 30 days, Last 3 months, More than 3 months ago |
 | Account | Everyone, Registered, Unclaimed, Details required, Guest ([D-2026-11-16-04](../../../../mvp/decisions/2026-11-16.md#d-2026-11-16-04); **Details required** lists older unclaimed records with a phone and no email) |
 | Right now | Anyone, Playing now, At the session, not playing, In the live session. The results line reads “Showing N of M · SESSION is live” or “… · No session is live right now” (then the other options are disabled). Cards of players in the live session show “● Playing · Court 1” (accent) or “● At the session” |
 

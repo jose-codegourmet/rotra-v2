@@ -7,7 +7,7 @@ import { MockError } from '../mock/errors'
 import { delay } from '../mock/latency'
 import { required } from '../mock/required'
 import { type MockState, mockStore, readMockState } from '../mock/store'
-import { queueMutation, sessionIn } from '../mock/transaction'
+import { anySessionIn, queueMutation, sessionIn } from '../mock/transaction'
 import { closeSessionRequests } from '../public-session/publicSession.rules'
 import { realDownloadSession } from '../real/device'
 import { isRealDataMode } from '../real/mode'
@@ -53,8 +53,9 @@ import {
   type QueueSessionInput,
   reservedSlotsOf,
 } from './queueSession.types'
+/** Any club's session: the caller has checked it may change it. */
 export function recomputeMinimum(state: MockState, id: string) {
-  const s = sessionIn(state, id)
+  const s = anySessionIn(state, id)
   if (s.state !== 'prepared' || !s.minimumIsCalculated) return
   const courts = state.courts.filter((c) => c.sessionId === id && !c.removedAt).length
   s.minimumGames = estimateMinimum({
@@ -68,8 +69,9 @@ export function recomputeMinimum(state: MockState, id: string) {
     allowDoubles: s.allowDoubles,
   }).low
 }
+/** Any club's session: the caller has checked it may change it. */
 export function promoteWaiter(state: MockState, entry: SessionWaitlistEntry, now = Date.now()) {
-  const s = sessionIn(state, entry.sessionId),
+  const s = anySessionIn(state, entry.sessionId),
     p = state.clubPlayers.find((p) => p.id === entry.clubPlayerId)
   if (!p || !entry.level) throw new MockError('permission', 'Choose a level before giving a slot.')
   state.roster.push({

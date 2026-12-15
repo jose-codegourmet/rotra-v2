@@ -29,6 +29,7 @@ import type {
 import { sessionRecordHistory } from '@rotra/data/queue-session/sessionRecord.rules'
 import type { SessionCourt as CourtView } from '@rotra/data/queue-session/types'
 import { amountDuePerHead } from '@rotra/data/session-cost/rules'
+import { heldJoinFields } from '@rotra/data/session-roster/oneSession.rules'
 import type { SessionPlayer as RosterView } from '@rotra/data/session-roster/types'
 import { readShownProfileBanners } from '../admin/profile-banners'
 import { type ClubContext, loadAccountContext, type PlayerContext } from '../auth/account-context'
@@ -43,6 +44,7 @@ import { estimateFor } from './financials'
 import { closeStaleMatchRequests } from './match-request-store'
 import { peopleFor, readMyMatchRequest } from './match-requests'
 import { matchContext } from './match-store'
+import { holdTargetOf, playerHoldsIn } from './player-holds'
 import { readPublishedResults } from './results'
 import { endedState, shownHostRows } from './session-host-snapshots'
 import { levelRestrictionBlockIn, placeClubMember, stepDownIn } from './session-roster'
@@ -1143,6 +1145,41 @@ async function bandFor(tx: Tx, clubId: string, playerId: string): Promise<Stated
 }
 
 /**
+ * One join at a time per Player (#1223), for the rest of the transaction, so two joins sent at the
+ * same instant to two sessions can't both pass the one-session check.
+ *
+ * Lock order: this lock, then the session row. Only `joinSessionAsPlayer` takes it, always first,
+ * so whoever waits for it holds no other lock and can never be part of a deadlock. An advisory lock
+ * and not the `players` row, because Admin and claim commands lock that row and every insert that
+ * names the Player needs a share of it.
+ */
+async function lockPlayerJoins(tx: Tx, playerId: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`player-join:${playerId}`}, 0))`
+}
+
+/**
+ * One session at a time (D-2026-11-29-02, #1223): declines the Player's own join while another
+ * unfinished session holds them at an overlapping time. The earliest hold words the refusal; it
+ * names the other club because it is the Player's own data.
+ */
+async function requireNotHeld(tx: Tx, session: QueueSession, playerId: string) {
+  const [held] = await playerHoldsIn(
+    tx,
+    { playerId, sharedEntryId: null },
+    holdTargetOf(session),
+    new Date(),
+  )
+  if (!held) return
+  const other = await tx.queueSession.findUnique({
+    where: { id: held.sessionId },
+    select: { publicSlug: true, publication: { select: { state: true } } },
+  })
+  // A page removed by retention can't be opened.
+  const slug = other?.publication?.state === 'deleted' ? null : other?.publicSlug
+  throw new ServiceError('conflict', heldJoinFields(held, slug))
+}
+
+/**
  * Q-PUBLIC-JOIN · **Request to join as NAME** (D-2026-11-09-02): a signed-in Player's one tap. The
  * request carries the account (`player_id`) and the profile's name; no phone. Same session rules
  * and cap as a guest's request. Refused while the Player's earlier request is pending (also the
@@ -1154,6 +1191,11 @@ async function bandFor(tx: Tx, clubId: string, playerId: string): Promise<Stated
  * present), or a `session_waitlist` row at the end when they chose Be waitlisted or every slot is
  * taken. No `session_join_requests` row; the session revision bumps like any roster change.
  * Replies `{ requestId: null, clubPlayerId, message }` with “You're in” / “You're on the waitlist”.
+ *
+ * One session at a time (D-2026-11-29-02, #1223): declined with `heldJoin` (and `heldJoinSlug`)
+ * before anything is written, so the other club's Queue Master sees nothing. The answers about this
+ * same session (request already sent, already in this session) come first, so a retry of a join that
+ * went through never reads as held elsewhere. Join from waitlist isn't checked.
  */
 export async function joinSessionAsPlayer(
   context: PlayerContext,
@@ -1169,6 +1211,7 @@ export async function joinSessionAsPlayer(
   let joined: { clubPlayerId: string; waitlisted: boolean } | null = null
   try {
     await prisma.$transaction(async (tx) => {
+      await lockPlayerJoins(tx, context.playerId)
       const current = await lockSession(tx, { clubId: session.clubId }, session.id)
       if (current.state === 'cancelled')
         throw new ServiceError('forbidden', { request: 'This session is cancelled.' })
@@ -1188,6 +1231,7 @@ export async function joinSessionAsPlayer(
           await clubLevelIdOf(tx, session.clubId, context.playerId),
         )
         if (blocked) throw new ServiceError('forbidden', { request: blocked })
+        await requireNotHeld(tx, current, context.playerId)
       }
       const full = await slotsFull(tx, current)
       // D-2026-11-12-02: a club member joins right away (Join from waitlist stays a request).

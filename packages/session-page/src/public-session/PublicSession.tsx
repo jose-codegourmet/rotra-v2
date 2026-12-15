@@ -34,6 +34,7 @@ import { useRefreshSession } from '@rotra/data/public-session/useRefreshSession'
 import { useSessionPageAccount } from '@rotra/data/public-session/useSessionPageAccount'
 import { useSessionPageSignOut } from '@rotra/data/public-session/useSessionPageSignOut'
 import { isRealDataMode } from '@rotra/data/real/mode'
+import { heldJoinOf } from '@rotra/data/session-roster/otherSessionCheck'
 import type { JoinRequestPlacement } from '@rotra/data/session-roster/types'
 import { useClaimTransferLink } from '@rotra/data/slot-transfer/useClaimTransferLink'
 import { useTransferLink } from '@rotra/data/slot-transfer/useTransferLink'
@@ -114,6 +115,8 @@ const HERO_STATE = {
   cancelled: 'cancelled',
 } as const
 
+type JoinAvailability = Extract<JoinRequestCardProps, { variant: 'open' }>
+
 /** A signed-in ROTRA Player on the visitor's own page (D-2026-11-09-02): one tap, Cancel request. */
 type SignedInViewer = {
   name: string
@@ -132,6 +135,8 @@ type SignedInViewer = {
   member: boolean
   /** Not open to your level (D-2026-11-19-12): set while their level here can't take a slot; no request is offered */
   levelBlock: PlayerLevelBlock | null
+  /** The last tap was declined: another session holds them at this time (D-2026-11-29-02) */
+  heldJoin: JoinAvailability['heldJoin']
 }
 
 /** The signed-in Player's ID: the mock session's account, or the Player app's access read. */
@@ -214,6 +219,7 @@ function joinCardProps(
         // sends, and the server places them instead of writing a request.
         member: signedIn.member && page.status === 'prepared' && !page.alwaysRequireRequest,
         clubName: page.club.name,
+        heldJoin: signedIn.heldJoin,
       }
     : { onRequestToJoin, disabled: offline }
   // D-2026-12-03-01: reserved slots are never open to a join; the card says so ("· R reserved",
@@ -533,12 +539,26 @@ export function PublicSession({
   // the Queue Master can admit additional players, so the choice stays open.
   const slotsFull = p.status === 'prepared' && p.openSlots === 0
   const chosenPlacement = slotsFull ? 'waitlist' : placement
-  const sendAsPlayer = (as: NonNullable<typeof signedInAs>, how: JoinRequestPlacement) =>
+  // D-2026-11-29-02 (#1223): a join declined because another session holds the Player shows as a
+  // notice on the card until the next tap. The Participants tab's button can be far from the card,
+  // so a tap there gets the toast too.
+  const declinedHold =
+    signedInAs && joinAsPlayer.variables?.playerId === signedInId(signedInAs)
+      ? heldJoinOf(joinAsPlayer.error)
+      : null
+  const sendAsPlayer = (
+    as: NonNullable<typeof signedInAs>,
+    how: JoinRequestPlacement,
+    fromCard = true,
+  ) =>
     joinAsPlayer.mutate(
       { playerId: signedInId(as), inviteCode: inviteCode ?? null, placement: how },
       {
         onSuccess: (done) => toast(done.message),
-        onError: (error) => toast.error(error.message),
+        onError: (error) => {
+          const held = heldJoinOf(error)
+          if (!fromCard || !held) toast.error(held?.text ?? error.message)
+        },
       },
     )
   const signedIn: SignedInViewer | undefined = signedInAs
@@ -556,6 +576,10 @@ export function PublicSession({
             : (night.data?.isClubMember ?? false),
         levelBlock:
           (realPlayer && !viewerAccount ? realPlayer.levelBlock : night.data?.levelBlock) ?? null,
+        heldJoin: declinedHold && {
+          text: declinedHold.text,
+          sessionHref: declinedHold.slug && `/s/${encodeURIComponent(declinedHold.slug)}`,
+        },
         waitlistPosition:
           realPlayer && !viewerAccount
             ? (realPlayer.waitlistPosition ?? null)
@@ -932,7 +956,11 @@ export function PublicSession({
                   reservedSlots={p.reservedSlots ?? 0}
                   finished={p.status === 'completed' || p.status === 'invalid'}
                   acceptJoinRequests={p.acceptJoinRequests && p.status === 'prepared'}
-                  onRequestToJoin={signedIn ? signedIn.onJoin : () => setJoinOpen(true)}
+                  onRequestToJoin={
+                    signedInAs
+                      ? () => sendAsPlayer(signedInAs, chosenPlacement, false)
+                      : () => setJoinOpen(true)
+                  }
                   onOpenParticipant={profileViewerId ? setProfileOf : undefined}
                   disabled={offline || !!signedIn?.busy}
                 />

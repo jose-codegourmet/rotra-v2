@@ -100,6 +100,33 @@ export function otherSessionWarning(name: string, other: OtherSession) {
     : `${name} is already in another of your sessions at this time.`
 }
 
+/**
+ * The player's own join, declined because another session holds them at this time (#1223). Their own
+ * data, so the club is named. With several holds pass the earliest: `playerHolds` sorts them.
+ */
+export function heldJoinMessage({ kind, clubName }: Pick<PlayerHold, 'kind' | 'clubName'>) {
+  switch (kind) {
+    case 'request':
+      return `You already asked to join ${clubName}'s session at this time. Cancel that request to join this one.`
+    case 'roster':
+      return `You're already in ${clubName}'s session at this time. Leave that session to join this one.`
+    case 'waitlist':
+      return `You're on the waitlist for ${clubName}'s session at this time. Leave that waitlist to join this one.`
+  }
+}
+
+/**
+ * The decline's error fields, the same from the server and the mock: the text to show as it is, and
+ * the holding session's public slug for **Open that session** (left out when it has no page).
+ */
+export const heldJoinFields = (
+  hold: Pick<PlayerHold, 'kind' | 'clubName'>,
+  slug: string | null | undefined,
+): Record<string, string> => ({
+  heldJoin: heldJoinMessage(hold),
+  ...(slug ? { heldJoinSlug: slug } : {}),
+})
+
 /** The match step: the player is on court at another club, so this match can't go on court. */
 export const playingElsewhereError = (name: string) =>
   `${name} is playing at another club right now.`

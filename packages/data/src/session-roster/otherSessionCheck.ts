@@ -79,3 +79,12 @@ function inStore(s: MockState, question: OtherSessionQuestion) {
  */
 export const playingElsewhereText = (error: unknown) =>
   error instanceof MockError ? (error.fieldErrors?.playingElsewhere ?? null) : null
+
+/**
+ * The player's own join declined because another session holds them at this time (#1223): the text
+ * to show as it is and the holding session's slug, or null for every other failure.
+ */
+export function heldJoinOf(error: unknown): { text: string; slug: string | null } | null {
+  const fields = error instanceof MockError ? error.fieldErrors : undefined
+  return fields?.heldJoin ? { text: fields.heldJoin, slug: fields.heldJoinSlug ?? null } : null
+}

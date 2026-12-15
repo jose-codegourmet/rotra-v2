@@ -12,8 +12,8 @@ import { requireOnline } from '../mock/bridge'
 import { MockError } from '../mock/errors'
 import { delay } from '../mock/latency'
 import { required } from '../mock/required'
-import { type MockState, readMockState } from '../mock/store'
-import { queueMutation, sessionIn } from '../mock/transaction'
+import { type MockState, mockStore, readMockState } from '../mock/store'
+import { anySessionIn, queueMutation, sessionIn } from '../mock/transaction'
 import { dispatch } from '../outbox/dispatch'
 import { PLAYING_LEVELS, type Player, type PlayingLevel } from '../player/player.types'
 import { isRtrId, normalizeRtrId } from '../player/rtrId'
@@ -48,6 +48,7 @@ import {
   realSetAcceptJoinRequests,
   realSetAlwaysRequireRequest,
 } from '../real/session-live'
+import type { SaveOutcome } from '../sync/sync.types'
 import { type HandicapSpot, handicapSpotsOf, isHandicapSpot } from './handicap.rules'
 import { levelRestrictionBlockFor } from './levelRestriction.rules'
 import { requireNoOtherSession } from './playerHolds'
@@ -74,24 +75,27 @@ function fail(text: string): never {
 function levelCheck(level: PlayingLevel) {
   if (!PLAYING_LEVELS.includes(level)) fail('Choose a level for this club before confirming.')
 }
+// capacity, ordinaryOpen, takesReservedSlot, place, stepDownChange, slotsFull and request take any
+// club's session, because the Player's own commands use them. Queue commands check the session is
+// the club's own before they get here (`queueMutation`'s `sessionId`, or `sessionIn`).
 export const capacity = (s: MockState, id: string) =>
   slotCapacity(
     s.courts.filter((c) => c.sessionId === id && !c.removedAt).length,
-    sessionIn(s, id).playersPerCourt,
+    anySessionIn(s, id).playersPerCourt,
   )
 const rosterCount = (s: MockState, id: string) => s.roster.filter((r) => r.sessionId === id).length
 /** The ordinary open slots (D-2026-12-03-01): budget − roster − unassigned reserved slots. */
 export const ordinaryOpen = (s: MockState, id: string) =>
-  ordinaryOpenSlots(capacity(s, id), rosterCount(s, id), reservedSlotsOf(sessionIn(s, id)))
+  ordinaryOpenSlots(capacity(s, id), rosterCount(s, id), reservedSlotsOf(anySessionIn(s, id)))
 /**
  * Whether an add before Start takes a reserved slot (the prototype's usesReservedSlot): every
  * ordinary slot taken and a reserved slot left. The Queue Master chose Use a reserved slot or Give a
  * reserved slot (`useReservedSlot`); the slot ignores the level bands.
  */
 export const takesReservedSlot = (s: MockState, id: string) =>
-  sessionIn(s, id).state !== 'active' &&
+  anySessionIn(s, id).state !== 'active' &&
   ordinaryOpen(s, id) === 0 &&
-  reservedSlotsOf(sessionIn(s, id)) > 0
+  reservedSlotsOf(anySessionIn(s, id)) > 0
 /** "· R reserved left" after an add or a Give that took a reserved slot. */
 const reservedLeftText = (s: MockState, id: string) =>
   ` · ${reservedSlotsOf(sessionIn(s, id))} reserved left`
@@ -187,7 +191,7 @@ export function place(
   useReservedSlot = false,
 ) {
   levelCheck(level)
-  const session = sessionIn(s, sessionId)
+  const session = anySessionIn(s, sessionId)
   const linked = s.clubPlayers
     .filter((x) => x.id === p.id || (p.playerId && x.playerId === p.playerId))
     .map((x) => x.id)
@@ -556,7 +560,7 @@ export type StepDownInput = { sessionId: string; rosterId: string; operationId?:
  * leave tonight's mock standings (the real app keeps them on the record).
  */
 export function stepDownChange(s: MockState, input: StepDownInput, blocked?: string) {
-  const session = sessionIn(s, input.sessionId)
+  const session = anySessionIn(s, input.sessionId)
   if (session.state !== 'prepared' && session.state !== 'active') fail('This session is closed.')
   const p = row(s, input.rosterId, input.sessionId)
   if (
@@ -905,9 +909,9 @@ export const JOIN_REQUESTS_STARTED_ERROR =
  */
 export const slotsFull = (s: MockState, sessionId: string) =>
   // D-2026-12-03-01: reserved slots are never open to a request, a member join or Give slot.
-  sessionIn(s, sessionId).state !== 'active' && ordinaryOpen(s, sessionId) === 0
+  anySessionIn(s, sessionId).state !== 'active' && ordinaryOpen(s, sessionId) === 0
 function request(s: MockState, input: JoinRequestInput) {
-  const session = sessionIn(s, input.sessionId)
+  const session = anySessionIn(s, input.sessionId)
   if (session.state === 'active') fail(JOIN_REQUESTS_STARTED_ERROR)
   if (!session.acceptJoinRequests || session.state !== 'prepared') fail('Join requests are off.')
   const fields: Record<string, string> = {}
@@ -939,13 +943,33 @@ function request(s: MockState, input: JoinRequestInput) {
 export async function submitJoinRequest(input: JoinRequestInput) {
   await flushSessionPresence(input.sessionId)
   return queueMutation({ area: 'Roster', onlineOnly: true }, (s) => {
+    sessionIn(s, input.sessionId)
     const r = request(s, input)
     return { data: { requestId: r.id }, text: 'Request sent' }
   })
 }
+/**
+ * A guest's request from the session page of any club. Another club's session has no Queue device
+ * here, so its request is saved without an entry in this club's sync log.
+ */
+export async function submitPublicJoinRequest(
+  input: JoinRequestInput,
+): Promise<SaveOutcome & { data: { requestId: string } }> {
+  if (anySessionIn(readMockState(), input.sessionId).clubId === DEMO_CLUB_ID)
+    return submitJoinRequest(input)
+  await delay()
+  requireOnline()
+  let requestId = ''
+  mockStore.update((s) => {
+    requestId = request(s, input).id
+  })
+  return { data: { requestId }, savedOffline: false, message: 'Request sent' }
+}
 function pending(s: MockState, id: string) {
   const r = s.joinRequests.find((r) => r.id === id)
   if (!r || r.status !== 'pending') fail('This join request has already been decided.')
+  // A request is found by its own id, so its session is checked here, not only the burst's.
+  sessionIn(s, r.sessionId)
   return r
 }
 /**

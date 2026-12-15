@@ -123,8 +123,6 @@ export const PUBLIC_READS = [
   'public-session.page',
   /** Share payment status (#1010): masked names and amounts of the confirmed roster only */
   'public-session.payment-status',
-  'player.public-profile',
-  'player.match-history',
   'player.public-clubs',
   'ranking.settings',
   'profile-character.shown',
@@ -170,6 +168,8 @@ export const VISITOR_COMMANDS = [
   'player.club-page',
   'leaderboard.list',
   'player.public-profile',
+  /** P-MATCH-HISTORY: public, but faces are masked per viewer, so private and no-store */
+  'player.match-history',
   /** Google sign-in (#922): start, outcome, link, registration and claim; each checks the flag */
   'player.google-sign-in',
   /** P-INVITE: the invite card and, signed in, where the viewer stands */

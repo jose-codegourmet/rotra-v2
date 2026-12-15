@@ -3,8 +3,8 @@ import type { ClubPageMember } from '@rotra/data/club-page/types'
 import { ProfileCard } from '@/app/_components/profile-card/ProfileCard'
 
 /**
- * The profile dialog a club member opens (P-CLUB-PAGE grid, P-CLUB-MEMBERS rows). Signed-in only;
- * a masked member gets the private card with their own banner and nothing is requested for them.
+ * The profile dialog a club member opens (P-CLUB-PAGE grid, P-CLUB-MEMBERS rows). A visitor
+ * opens Public members too; a masked row is not a button (D-2026-12-15-01).
  */
 export function MemberProfile({
   member,

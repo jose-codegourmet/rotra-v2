@@ -12,7 +12,7 @@ import { ServiceError } from '../service/errors'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** The club page read's body: masking is applied here, so a visitor never receives a full name. */
+/** The club page read's body: masking is applied here, so a masked full name never leaves the server. */
 export type ClubPageDto = {
   club: {
     id: string
@@ -64,8 +64,9 @@ export async function optionalPlayerId(cookies: CookieAdapter) {
  * P-CLUB-PAGE / P-CLUB-MEMBERS (#737): the club, its registered members and its sessions. No table
  * is added (identity.md › Public club page reads). Members are `club_players` rows that are not
  * removed, linked to a claimed profile (guests and unclaimed profiles never appear). Masking
- * follows D-2026-11-11-11 for the viewer; always-private members stay masked for everyone but
- * themselves, and members hidden from Player Information are left out (D-2026-11-12-01).
+ * follows D-2026-12-15-01 for the viewer: a visitor sees Public members by name and the rest masked,
+ * a signed-in player sees all but always-private members. Members hidden from Player Information
+ * are left out (D-2026-11-12-01).
  */
 export async function readClubPage(clubId: string, viewerId: string | null): Promise<ClubPageDto> {
   if (!UUID.test(clubId)) throw new ServiceError('not_found')
@@ -145,7 +146,7 @@ export async function readClubPage(clubId: string, viewerId: string | null): Pro
                   shownBanners,
                 ),
               },
-              { alwaysPrivate: row.player.profileVisibility === 'always_private' },
+              row.player.profileVisibility,
               viewerId,
             ),
           ]

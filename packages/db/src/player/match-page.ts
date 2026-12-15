@@ -10,7 +10,8 @@ import {
 import type { MatchPage, MatchPagePlayer } from '@rotra/data/match-page/types'
 import { gameWinChanceBreakdown, gameWinChanceFields } from '@rotra/data/player/game-win-chance'
 import { countYearCountedWins } from '@rotra/data/player/rules'
-import type { PlayerGame, PlayerGamePlayer, ProfileVisibility } from '@rotra/data/player/types'
+import type { PlayerGame, PlayerGamePlayer } from '@rotra/data/player/types'
+import { effectiveVisibility } from '@rotra/data/player/visibility-rules'
 import { publicLevel } from '@rotra/data/public-session/rules'
 import { prisma } from '../client/prisma'
 import { levelCodeFor } from '../queue/session-store'
@@ -28,9 +29,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * Before this game. Visible registered players also get their counted-game win rate this year.
  * Only a match with facts in a valid finalized (`completed`) session has a page,
  * the same matches profile games show (`readPlayerMatchHistory`); anything else is not found.
- * Faces follow the profile rules for the viewer (`matchFaceAccess`), applied here, so a masked
- * name never leaves the server. No costs, levels beyond the skill group, Off Day or private
- * identity. No new table: `player_match_facts.match_id` is the shared id.
+ * Faces follow the one name and link rule for the viewer (D-2026-12-15-01, `projectMatchFace`),
+ * applied here, so a masked player's full name, and for a visitor their id, never leave the server.
+ * No costs, levels beyond the skill group, Off Day or private identity. No new table: `player_match_facts.match_id` is the shared id.
  *
  * Win chance (D-2026-11-27-03): the match and every earlier game carry it, from each face's level
  * in this session and its club form before it, the inputs `readPlayerMatchHistory` uses, so the
@@ -129,11 +130,7 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
     const identity = (entryId: string): MatchFaceIdentity => {
       const player = byEntry.get(entryId)?.playerAtEntry
       if (!player?.idAllocation) return { kind: 'guest' }
-      const visibility: ProfileVisibility =
-        player.profileVisibility === 'always_private' || player.profileState === 'claimed'
-          ? player.profileVisibility
-          : 'public'
-      return { kind: 'player', playerId: player.id, visibility }
+      return { kind: 'player', playerId: player.id, visibility: effectiveVisibility(player) }
     }
     const face = (entryId: string) => {
       const entry = byEntry.get(entryId)

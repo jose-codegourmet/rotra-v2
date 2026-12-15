@@ -96,7 +96,8 @@ const page: MatchPageData = {
         score: '18–21',
       },
     ]),
-    { ...player('J*** R***', 'jasper', null), beforeGame: null },
+    // Masked for this visitor: no id, and nothing opens (D-2026-12-15-01).
+    { ...player('J*** R***', null, null), opensProfile: false, beforeGame: null },
   ],
   viewerPlayerId: null,
 }

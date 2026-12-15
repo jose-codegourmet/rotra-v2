@@ -20,6 +20,8 @@ import { readLeaderboardPlaces } from './leaderboard'
 
 type Db = Prisma.TransactionClient | typeof prisma
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 const SOCIAL: SocialProvider[] = ['facebook', 'instagram', 'youtube', 'linkedin']
 
 /**
@@ -207,11 +209,42 @@ async function profileWithBanner(db: Db, row: PublicPlayerRow, own = false) {
   return { ...dto, ...(await resolvePlayerBanner(row.banner, db)) }
 }
 
+/** Refuses a viewer who may not open this profile: 403 Always private, 401 sign in to see it. */
+function requireProfileAudience(
+  row: Pick<PublicPlayerRow, 'id' | 'profileState' | 'profileVisibility'> & {
+    clubPlayers: unknown[]
+  },
+  viewerId: string | null,
+) {
+  if (viewerId === row.id) return
+  if (row.profileState === 'unclaimed' && row.clubPlayers.length === 1) return
+  if (row.profileVisibility === 'always_private') throw new ServiceError('forbidden')
+  if (!viewerId && (row.profileVisibility === 'private' || row.profileState === 'unclaimed'))
+    throw new ServiceError('unauthenticated')
+}
+
+/**
+ * The same refusal for a read beside the profile that carries the player's name (the rank read,
+ * D-2026-12-15-01). An id with no `players` row passes: the read answers for it.
+ */
+export async function requireProfileAccess(playerId: string, viewerId: string | null) {
+  if (viewerId === playerId || !UUID.test(playerId)) return
+  const row = await prisma.player.findUnique({
+    where: { id: playerId },
+    select: {
+      id: true,
+      profileState: true,
+      profileVisibility: true,
+      clubPlayers: PUBLIC_PLAYER_SELECT.clubPlayers,
+    },
+  })
+  if (row) requireProfileAudience(row, viewerId)
+}
+
 /** Verify the audience before reading a profile's places or Compare statistics. */
 export async function readVisibleProfile(playerId: string, viewerId: string | null) {
   // A URL segment that is not a UUID can name no player.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(playerId))
-    throw new ServiceError('not_found')
+  if (!UUID.test(playerId)) throw new ServiceError('not_found')
   const row = await prisma.player.findUnique({
     where: { id: playerId },
     select: PUBLIC_PLAYER_SELECT,
@@ -220,14 +253,8 @@ export async function readVisibleProfile(playerId: string, viewerId: string | nu
   // `players` row: its id is the entry's (D-2026-11-16-04, D-2026-11-23-01).
   if (!row) return readEntryProfile(playerId, viewerId)
   if (!row.idAllocation) throw new ServiceError('not_found')
-  const own = viewerId === playerId
-  const singleClub = row.profileState === 'unclaimed' && row.clubPlayers.length === 1
-  if (!own && !singleClub) {
-    if (row.profileVisibility === 'always_private') throw new ServiceError('forbidden')
-    if (!viewerId && (row.profileVisibility === 'private' || row.profileState === 'unclaimed'))
-      throw new ServiceError('unauthenticated')
-  }
-  const dto = await profileWithBanner(prisma, row, own)
+  requireProfileAudience(row, viewerId)
+  const dto = await profileWithBanner(prisma, row, viewerId === playerId)
   if (!dto) throw new ServiceError('not_found')
   return dto
 }

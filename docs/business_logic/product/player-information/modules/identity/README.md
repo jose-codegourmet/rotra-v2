@@ -144,11 +144,20 @@ Registered players may hide their phone number from club operators. Phone/email 
 
 | Level | Who sees the profile |
 |---|---|
-| **Public** | Visitors and signed-in ROTRA players see name, level, games and the profile |
+| **Public** | Anyone sees name, level, games and the profile, even when they're not signed in |
 | **Private** (default) | Visitors who aren't signed in see a masked name; signed-in ROTRA players see the profile. On leaderboards the full name and picture show to everyone and the leaderboard's name search finds them (see below); the row doesn't open the profile for a visitor, RTR ID search doesn't find them, and a shared link shows "Log in with ROTRA to see this profile." Guests are treated the same way |
 | **Always private** | Nobody but the player sees their **name, level and games**, signed in or not, except the Queue Master of a session the player joins. The **picture and banner stay public**. A profile card or page for them shows the picture, the banner, a masked name and a **Private profile** note; there is no sign-in button, because signing in would not change what is shown. Leaderboards are the exception: they show the full name and picture (see below) |
 
 Visibility changes nothing about phone privacy.
+
+**One name and link rule for signed-out visitors** ([D-2026-12-15-01](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-01); #937). On every Player Information surface (the profile, Recent games, Recent sessions, the game page, the club Members card and the full members list):
+
+- A **Public** player shows their name, and the name or picture opens their profile.
+- A **Private** or **Always private** player shows a masked name and opens nothing. The server sends no player ID, full name or nickname for them.
+- Pictures and banners still show for masked players.
+- Guests and unclaimed players keep the handling each surface already has.
+
+Signed in, nothing changes: Private players show, and Always private players stay masked for everyone but themselves. Leaderboards (below) and the public session page keep their own rules. These reads differ by viewer, so they are never cached.
 
 **Leaderboards show every full name and picture** ([D-2026-11-25-04](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-04); owner, November 25, 2026: "please do not hide the full name"). On every leaderboard (the ROTRA leaderboard, a club leaderboard and a session leaderboard, podium and list) each player's full name, nickname and picture show to everyone, signed in or not, whatever the player's visibility level, and the leaderboard's name search finds them. This overrides the masking rule for leaderboards only: profiles and profile cards, club member lists, session participants, search outside the leaderboard and share images keep the rules in this section. A leaderboard row or podium place of a profile the viewer may not open shows the name and picture and opens nothing.
 

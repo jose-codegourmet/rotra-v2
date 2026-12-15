@@ -420,7 +420,8 @@ over saved flags.
 
 **Player Information player and account (#400).** In real mode the `@rotra/data/player` public reads
 call Player Information's `GET /api/players/[playerId]`, `…/rank`, `…/games` and `GET /api/rtr-ids/[rtrId]`
-(`handlePublicRead`, `player.public-profile` / `player.match-history`), backed by `@rotra/db/player/profile`
+(`handleVisitorRequest`, private and never cached because names, links and access follow the viewer,
+D-2026-12-15-01; `player.public-profile` / `player.match-history`), backed by `@rotra/db/player/profile`
 and `player/projections`. Rank is the stored projection only: with no approved formula (#247) the level
 is null and the screens show their truthful no-rank state. The own-account reads and saves
 (`getMyAccount`, `updateMyProfile`, `setPhonePrivacy`) call `GET /api/me/account`, `PATCH /api/me/profile`

@@ -538,6 +538,7 @@
     "./public-match-history": "./src/components/public-match-history/PublicMatchHistory.tsx",
     "./session-standings": "./src/components/session-standings/SessionStandings.tsx",
     "./leaderboard-share-card": "./src/components/leaderboard-share-card/LeaderboardShareCard.tsx",
+    "./podium-share-card": "./src/components/podium-share-card/PodiumShareCard.tsx",
     "./award-share-card": "./src/components/award-share-card/AwardShareCard.tsx",
     "./award-card": "./src/components/award-card/AwardCard.tsx",
     "./public-awards": "./src/components/public-awards/PublicAwards.tsx",

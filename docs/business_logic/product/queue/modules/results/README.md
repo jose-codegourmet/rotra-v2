@@ -83,6 +83,8 @@ Publishing needs at least one selection. The operator can publish again later to
 
 Published slides appear on the public session page: Standings on the **Leaderboard** tab (with the viewer's position), Awards and Off Day under Details, which also lists the session's **Match history** in place of the Queue (owner, November 13, 2026, [D-2026-11-13-05](../../../../../mvp/decisions/2026-11-13.md#d-2026-11-13-05)). Until publication a signed-in player sees only their own record and matches. Before publication the page says "Results for this session have not been shared."
 
+**Sharing a podium place** ([D-2026-12-15-02](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-02), #1219). Once Standings are published, anyone who opens the public page can share any player in 1st, 2nd or 3rd place, not only themselves: an image with the player's full name and picture, the session, date, club, place and win–loss record, and the link to that published leaderboard. When players share a place, the sharer picks one of them, and the image says the place is shared. Private and Always private players appear with their full name and picture, exactly as on the published podium. Nothing can be shared before publication, or when only Awards were published.
+
 Publishing does not delay profile, performance, or global leaderboard updates after valid finalization. Public session-page lifetime follows [license retention rules](../../../admin/modules/clubs-licenses/README.md): no time limit while the club is licensed. Public pages are **never indexed and never static**: served per request with `noindex, nofollow`, disallowed in `robots.txt`, no static generation or ISR ([D-2026-11-11-09](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-09)).
 
 ## Image downloads

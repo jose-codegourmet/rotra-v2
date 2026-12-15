@@ -222,6 +222,7 @@ textarea.input { min-height: 80px; resize: vertical; }
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 3px; gap: 3px; flex-wrap: wrap; align-self: flex-start; }
 .seg button { border: 0; background: transparent; min-height: 36px; padding: 0 14px; border-radius: 7px; cursor: pointer; font-weight: 600; color: var(--fg2); }
 .seg button[aria-pressed="true"] { background: var(--elev); color: var(--fg); }
+.seg button:disabled { opacity: 0.45; cursor: not-allowed; }
 .switch { position: relative; width: 46px; height: 28px; border-radius: 999px; background: var(--overlay); border: 0; cursor: pointer; flex: none; transition: background .15s; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--knob); box-shadow: var(--shadow); transition: transform .15s; }
 .switch[aria-checked="true"] { background: var(--accent); }
@@ -532,6 +533,9 @@ a.srow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 8px),
     var(--surface); }
 .pod-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+.pod-head.share { align-items: center; flex-wrap: nowrap; }
+.pod-head.share .pod-cap { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
+.pod-head.share .btn { flex: none; }
 .pod-head h2 { font-family: var(--pixel); font-weight: 700; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
 .pod-stage { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; padding-top: 40px; }
 .pod { --glow: 30%; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
@@ -1065,6 +1069,15 @@ button.chip.wc-chip:focus-visible { outline: 2px solid var(--accent); outline-of
 .sh-big b { font-family: var(--mono); font-size: 40px; line-height: 1; font-weight: 700; color: var(--qc-accent); }
 .sh-big span { font-size: 13px; color: var(--qc-dim); }
 .sh-stat { font-size: 15px; font-weight: 700; color: var(--qc-fg); }
+/* Share podium (#1219): the place as the hero, in the fixed medal colours (the dark theme's gold, silver and bronze). */
+.sh-place { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; white-space: nowrap; }
+.sh-place b { font-size: 36px; line-height: 1.05; font-weight: 800; color: var(--medal); }
+.sh-place span { font-size: 13px; color: var(--qc-dim); }
+.sh-place.p1 { --medal: #f2c14e; } .sh-place.p2 { --medal: #c3c8d0; } .sh-place.p3 { --medal: #d38b52; }
+.sh-card.post .sh-place b, .sh-card.story .sh-place b { font-size: 40px; }
+.sh-card.post .sh-place span, .sh-card.story .sh-place span { font-size: 15px; }
+.sh-who { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sh-who .seg { align-self: center; } .sh-who .ob-chips { justify-content: center; }
 .sh-ladder { display: flex; gap: 10px; }
 .sh-ladder .t { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sh-ladder .bs { display: flex; gap: 3px; }
@@ -2555,7 +2568,7 @@ function pubPodium(s) {
       : `<div class="pod p${k + 1}" role="group" aria-disabled="true" aria-label="${esc(label)}">${inner}</div>`;
   };
   return `<section class="podium" aria-labelledby="pod-pub"><span class="embers" aria-hidden="true">${embers}</span>
-    <div class="pod-head"><h2 id="pod-pub">Top three</h2><span class="small muted">This session · ${st.length} ${st.length === 1 ? 'player' : 'players'}</span></div>
+    <div class="pod-head${places.length ? ' share' : ''}"><div class="pod-cap"><h2 id="pod-pub">Top three</h2><span class="small muted">This session · ${st.length} ${st.length === 1 ? 'player' : 'players'}</span></div>${places.length ? `<button type="button" class="btn sm" data-act="openPodShare" data-sid="${esc(s.id)}">${I.share} Share podium</button>` : ''}</div>
     <div class="pod-stage">${[0, 1, 2].map(step).join('')}</div></section>`;
 }
 // The session's standings with the viewer's position on top. Before the club shares the results, only the viewer's own record shows.
@@ -4720,7 +4733,24 @@ document.addEventListener('scroll', (e) => { if (SHTILT.el && e.target instanceo
 const shareFmtOf = (sh) => (SHARE_FMTS.some(([k]) => k === sh.fmt) ? sh.fmt : 'post');
 const copyField = (id, value, label, act) => `<div class="copy-field"><label class="label" for="${id}">${label}</label><div class="cf-box"><input id="${id}" readonly value="${esc(value)}" onfocus="this.select()"><button type="button" class="cf-btn" data-act="${act}" aria-label="Copy ${label.toLowerCase()}" title="Copy">${I.copy}</button></div></div>`;
 const sharePerson = (name) => ({ id: name, name: shareName(name), photo: !SHARE_MASKED.has(name) });
+// Share podium (#1219, D-2026-12-15-02): any player in places 1 to 3 of a session's shared Leaderboard, for anyone, with the full name
+// and picture the podium shows. Nothing exists before the club shares the Standings.
+function podShareModel(sh) {
+  const s = pubSession(sh.sid);
+  if (!s || s.status !== 'finalized' || !s.published || !s.published.slides.includes(0)) return null;
+  const places = [1, 2, 3].map((pos) => s.standings.filter((r) => r.pos === pos)), at = sh.pos || places.findIndex((x) => x.length) + 1;
+  const rows = places[at - 1] || [], r = rows[sh.pi || 0];
+  if (!r) return null;
+  const origin = /^https?:/.test(location.origin) ? location.origin : 'https://rotra.example';
+  return { kind: `podium-${POD_SHORT[at - 1]}`, title: 'Share podium', podium: { places, at, rows, pi: sh.pi || 0 }, top: { p: r.p, title: r.p.name, sub: '' },
+    link: `${origin}${sesLink(sh.sid)}?tab=leaderboard`, blocks: [{ t: 'h', text: s.title }, { t: 'p', text: `${fmtSesDate(s.start)} · ${s.club}` },
+      { t: 'place', pos: at, shared: rows.length > 1 }, { t: 'stat', text: `${r.g} ${r.g === 1 ? 'game' : 'games'} · ${r.w}–${r.l}` }] };
+}
+const podSharePick = (m) => { const { places, at, rows, pi } = m.podium; return `<div class="sh-who">
+      <div class="seg" role="group" aria-label="Place">${places.map((x, i) => `<button type="button" data-act="podSharePlace" data-v="${i + 1}" aria-pressed="${at === i + 1}" ${x.length ? '' : 'disabled'}>${POD_SHORT[i]} place</button>`).join('')}</div>
+      ${rows.length > 1 ? `<div class="ob-chips" role="radiogroup" aria-label="Player">${rows.map((r, i) => `<button type="button" class="ob-chip" role="radio" aria-checked="${i === pi}" data-act="podSharePlayer" data-v="${i}">${i === pi ? I.check : ''}${esc(r.p.name)}</button>`).join('')}</div>` : ''}</div>`; };
 function shareModel(sh) {
+  if (sh.kind === 'podium') return podShareModel(sh);
   // Owner, November 13, 2026: Share profile also opens from another player's profile card (sh.pid).
   const other = sh.kind === 'profile' && sh.pid;
   if (!S.me && !other) return null;
@@ -4777,6 +4807,7 @@ function shareCardHTML(m, fmt) {
     if (b.t === 'stats') return `<div class="sh-stats"><span>${esc(b.note)}</span><div class="g">${b.items.map(([k, v]) => `<div><b>${esc(v)}</b><em>${esc(k)}</em></div>`).join('')}</div></div>`;
     if (b.t === 'ladder') return `<div class="sh-ladder" aria-hidden="true">${TIERS.map(([name, bands]) => `<div class="t"><div class="bs">${bands.map((i) => `<i class="${i === b.level ? 'cur' : i < b.level ? 'on' : ''}"></i>`).join('')}</div><em>${name}</em></div>`).join('')}</div>`;
     if (b.t === 'big') return `<div class="sh-big"><b>${esc(b.value)}</b><span>${esc(b.label)}</span></div>`;
+    if (b.t === 'place') return `<div class="sh-place p${b.pos}"><b>${POD_SHORT[b.pos - 1]} place</b>${b.shared ? `<span>shared ${POD_SHORT[b.pos - 1]}</span>` : ''}</div>`;
     if (b.t === 'stat') return `<div class="sh-stat">${esc(b.text)}</div>`;
     if (b.t === 'more') return `<div class="sh-more">${esc(b.text)}</div>`;
     const team = (people, label, winning) => `<div class="sh-team${winning ? ' win' : ''}"><div class="sh-faces">${people.slice(0, 2).map(q => avatar(q)).join('')}${people.length > 2 ? `<span class="extra">+${people.length - 2}</span>` : ''}</div><span class="names" title="${esc(people.map(q => q.name).join(', '))}">${esc(label)}</span></div>`;
@@ -4851,6 +4882,10 @@ async function drawShareCard(m, fmt) {
     } else if (b.t === 'big') {
       font(700, 40, MONO); x.fillStyle = ACC; x.fillText(b.value, pad, y + 38); const vw = x.measureText(b.value).width;
       font(400, 13); x.fillStyle = DIM; x.fillText(b.label, pad + vw + 8, y + 38); y += 52;
+    } else if (b.t === 'place') {
+      const t = POD_SHORT[b.pos - 1]; font(800, 36); x.fillStyle = ['#f2c14e', '#c3c8d0', '#d38b52'][b.pos - 1]; x.fillText(`${t} place`, pad, y + 34); const vw = x.measureText(`${t} place`).width;
+      if (b.shared) { font(400, 13); x.fillStyle = DIM; const fits = vw + 8 + x.measureText(`shared ${t}`).width <= W; x.fillText(`shared ${t}`, fits ? pad + vw + 8 : pad, fits ? y + 34 : y + 54); if (!fits) y += 20; }
+      y += 48;
     } else if (b.t === 'stat') { font(700, 15); x.fillStyle = FG; x.fillText(b.text, pad, y + 16); y += 26; }
     else if (b.t === 'more') { font(400, 11); x.fillStyle = DIM; x.fillText(b.text, pad, y + 11); y += 18; }
     else if (b.t === 'lines') {
@@ -5059,7 +5094,7 @@ const SHEETS = {
     const pick = Array.isArray(sh.pick) ? sh.pick : SHARE_FMTS.map(([k]) => k), n = pick.length;
     const tile = ([k, l, hint]) => shPick({ on: pick.includes(k), label: l, hint, card: shareCardHTML(m, k), pick: `data-act="shareFmt" data-v="${k}"`, view: `data-act="shareView" data-v="${k}"` });
     const vw = SHARE_FMTS.find(([k]) => k === sh.shv);
-    return sheetWrap(m.title, `<div class="stack sh-wrap">
+    return sheetWrap(m.title, `<div class="stack sh-wrap">${m.podium ? podSharePick(m) : ''}
       <div class="sh-pickbar"><span class="small muted">Tap an image to pick it. ${n} of ${SHARE_FMTS.length} picked · <button type="button" class="sh-linkish" data-act="shareAllPick">${n === SHARE_FMTS.length ? 'Clear' : 'Pick all'}</button></span></div>
       <div class="sh-tiles" role="group" aria-label="Images">${SHARE_FMTS.map(tile).join('')}</div>
       <div class="row sh-acts">${SAVE_PHOTOS ? savePhotosBtn('savePhotos', n) : `<button class="btn" data-act="downloadShare" ${n ? '' : 'disabled'}>Download ${n || ''} ${n === 1 ? 'image' : 'images'}</button>`}${navigator.share || SAVE_PHOTOS ? `<button class="btn primary" data-act="shareNative" ${n ? '' : 'disabled'}>Share</button>` : ''}</div>${SAVE_PHOTOS ? savePhotosHint(n) : ''}
@@ -5281,13 +5316,16 @@ const ACT = {
   },
   retryBoard: () => { S.board = 'loading'; render(); later(900, () => { S.board = S.online ? 'ok' : 'error'; }); },
   openShare: (el) => { S.ui.sheet = { type: 'share', kind: el.dataset.kind, sid: el.dataset.sid || null, gi: el.dataset.gi ?? null, pid: el.dataset.pid || null, fmt: 'post' }; render(); },
+  openPodShare: (el) => { S.ui.sheet = { type: 'share', kind: 'podium', sid: el.dataset.sid, pos: 0, pi: 0, fmt: 'post' }; render(); },
+  podSharePlace: (el) => { Object.assign(S.ui.sheet, { pos: +el.dataset.v, pi: 0 }); render(); },
+  podSharePlayer: (el) => { S.ui.sheet.pi = +el.dataset.v; render(); },
   shareFmt: (el) => { const sh = S.ui.sheet; if (sh?.type !== 'share') return; const v = el.dataset.v, cur = Array.isArray(sh.pick) ? sh.pick : SHARE_FMTS.map(([k]) => k); sh.pick = cur.includes(v) ? cur.filter((x) => x !== v) : SHARE_FMTS.map(([k]) => k).filter((k) => k === v || cur.includes(k)); render(); },
   shareAllPick: () => { const sh = S.ui.sheet; if (sh?.type !== 'share') return; const cur = Array.isArray(sh.pick) ? sh.pick : SHARE_FMTS.map(([k]) => k); sh.pick = cur.length === SHARE_FMTS.length ? [] : SHARE_FMTS.map(([k]) => k); render(); },
   shareView: (el) => { if (S.ui.sheet?.type === 'share') { S.ui.sheet.shv = el.dataset.v; render(); } },
   shareViewClose: () => { if (S.ui.sheet) { S.ui.sheet.shv = null; render(); } },
   copyShareLink: () => {
     const m = S.ui.sheet ? shareModel(S.ui.sheet) : null, game = S.ui.sheet?.kind === 'game';
-    const link = m ? m.link : profileLink(S.ui.sheet?.pid || S.me), what = game ? 'The game link' : 'Your profile link';
+    const link = m ? m.link : profileLink(S.ui.sheet?.pid || S.me), what = game ? 'The game link' : m?.podium ? 'The session link' : 'Your profile link';
     try { navigator.clipboard.writeText(link).then(() => toast('Link copied'), () => toast(`Couldn't copy. ${what} is ${link}`)); } catch (e) { toast(`Couldn't copy. ${what} is ${link}`); }
   },
   shareNative: () => toast('Share sheet opened'),

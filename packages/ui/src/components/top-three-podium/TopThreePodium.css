@@ -36,6 +36,18 @@
   gap: 8px 16px;
   flex-wrap: wrap;
 }
+.rotra-pod-head.share {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.rotra-pod-cap {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-width: 0;
+}
 .rotra-pod-head h2 {
   font-family: var(--pixel);
   font-weight: 700;

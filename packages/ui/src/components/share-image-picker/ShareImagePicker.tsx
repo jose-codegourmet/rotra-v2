@@ -38,6 +38,8 @@ export type ShareImagePickerProps = {
   items: ShareImagePickerItem[]
   /** Title passed to the system share sheet */
   shareTitle: string
+  /** Message sent with the images by Share, its link included (Share podium); never by Save to Photos */
+  shareText?: string
   /** Pictures drawn into the PNG, keyed by each picture's data-qr-logo name (`spot`, game avatars) */
   images?: Record<string, string | null | undefined>
   /** The link under OR; leave out (with onCopy) to hide the OR divider and the link field */
@@ -104,6 +106,7 @@ function untilt(el: HTMLElement) {
 export function ShareImagePicker({
   items,
   shareTitle,
+  shareText,
   images,
   link,
   linkLabel = 'Link',
@@ -218,7 +221,11 @@ export function ShareImagePicker({
         onError?.("Couldn't make the image. Try again.")
         return
       }
-      await navigator.share({ files, title: shareTitle })
+      await navigator.share({
+        files,
+        title: shareTitle,
+        ...(shareText && !save ? { text: shareText } : {}),
+      })
       if (!save) onShared?.()
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError'))

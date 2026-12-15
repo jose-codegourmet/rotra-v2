@@ -27,6 +27,8 @@ export type SessionPodiumProps = {
    * `back` reopens it (the profile's Back to place). Omit for faces that open nothing.
    */
   onOpenPlayer?: (id: string, back?: () => void) => void
+  /** Share podium in the head: the public session page only (D-2026-12-15-02). Omit for no button. */
+  onShare?: () => void
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
@@ -38,7 +40,7 @@ const winRate = (wins: number, losses: number) =>
  * the table under it, captioned "This session · N players", each step "W W · L L"; a shared place
  * opens PodiumPlaceDialog ("Same wins and losses: 2 W and 1 L each.").
  */
-export function SessionPodium({ rows, onOpenPlayer }: SessionPodiumProps) {
+export function SessionPodium({ rows, onOpenPlayer, onShare }: SessionPodiumProps) {
   const [place, setPlace] = useState<PodiumPosition | null>(null)
   const places = ([1, 2, 3] as const).map((position) => ({
     position,
@@ -62,6 +64,7 @@ export function SessionPodium({ rows, onOpenPlayer }: SessionPodiumProps) {
         caption={`This session · ${plural(rows.length, 'player', 'players')}`}
         onOpenPlayer={onOpenPlayer ? (id) => onOpenPlayer(id) : undefined}
         onOpenPlace={setPlace}
+        onShare={onShare}
       />
       {place ? (
         <PodiumPlaceDialog

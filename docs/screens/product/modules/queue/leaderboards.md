@@ -18,6 +18,7 @@ One podium for every leaderboard in the Queue app, so the session views and the 
 - **A place with no one yet:** the step stays, with an empty dashed circle and “No one yet” (named “Third place, no one yet”). The podium always shows, even with fewer than three places or none at all; with no one in 1st place there is no fire.
 - **Names and pictures are never masked** on a leaderboard, on any screen.
 - **Record line:** session leaderboards show “W W · L L” (“3 W · 1 L”); the Leaderboards page shows “N wins”.
+- **Share podium** (D-2026-12-15-02): only on the public session page's Leaderboard tab, right of the head; see [public session](public-session.md). No other podium has it.
 - **Muted line:** session leaderboards: “This session · N players”. Leaderboards page: “Top monthly · November 2026 · top 50”.
 
 ## Q-PODIUM-PLACE — Podium place dialog

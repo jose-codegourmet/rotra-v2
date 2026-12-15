@@ -188,7 +188,7 @@ Wired end to end in real data mode (see [architecture.md](../../architecture.md)
 | Q-ACCESS, Q-CLUB | Queue `GET /api/license`, `GET /api/club` | `readOwnLicense`, `readClubSettings` |
 | Q-VENUES | Queue `GET`/`POST /api/venues` (create only) | `readVenues`, `saveVenue` |
 | Q-HOME, Q-SETUP | Queue `GET`/`POST /api/sessions`, `GET /api/sessions/[sessionId]` | `readQueueSessions`, `readQueueSession`, `createQueueSession`, `saveSessionCost` |
-| Q-ROSTER | Queue `GET`/`POST /api/sessions/[sessionId]/roster`, `POST …/roster/[rosterId]/level` | `readSessionRoster`, `addNewPlayerToSession`, `setRosterLevel` |
+| Q-ROSTER | Queue `GET`/`POST /api/sessions/[sessionId]/roster`, `POST …/roster/[rosterId]/level`, `POST …/roster/other-session` (#1222) | `readSessionRoster`, `addNewPlayerToSession`, `setRosterLevel`, `otherSessionFor` (`queue/player-holds`) |
 | Q-PREPARE, Q-MONEY, Q-RECORD (#397) | Queue `GET /api/sessions/[sessionId]/cost`, `GET`/`POST …/payments`, `POST …/payments/mark-all` | `readSessionCost`, `readSessionPayments`, `setPaymentMarks`, `markAllPaid` |
 
 Admin directory and detail reads additionally expose an active Queue Session, a pending club-name request,

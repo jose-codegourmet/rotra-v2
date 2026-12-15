@@ -202,9 +202,9 @@ export async function getPostPreview(draft: {
   requireClubAccess()
   const state = readMockState()
   const session =
-    state.sessions.find((s) => s.state === 'active') ??
+    state.sessions.find((s) => s.clubId === DEMO_CLUB_ID && s.state === 'active') ??
     state.sessions
-      .filter((s) => s.state === 'prepared')
+      .filter((s) => s.clubId === DEMO_CLUB_ID && s.state === 'prepared')
       .sort((a, b) => a.scheduledStartAt - b.scheduledStartAt)[0]
   if (!session) return null
   return postFor(state, session.id, draft)

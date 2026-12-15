@@ -126,6 +126,13 @@ export function cancelBlocker(session: Pick<QueueSession, 'state'>) {
 }
 export const timeLabel = (at: number) =>
   new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+/** Planned times intersect. Touching ends don't: one session may start as another ends. */
+export function plannedTimesOverlap(
+  a: { start: number; end: number },
+  b: { start: number; end: number },
+) {
+  return a.start < b.end && b.start < a.end
+}
 export function sessionOccurrences(
   draft: Pick<
     QueueSessionInput,
@@ -152,8 +159,7 @@ export function sessionOccurrences(
         (s) =>
           s.id !== draft.id &&
           countsForClash(s) &&
-          s.scheduledStartAt < end &&
-          start < s.scheduledEndAt,
+          plannedTimesOverlap({ start: s.scheduledStartAt, end: s.scheduledEndAt }, { start, end }),
       )
       .sort((a, b) => Number(b.venueId === draft.venueId) - Number(a.venueId === draft.venueId))[0]
     const venue = other?.venueId === draft.venueId

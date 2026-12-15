@@ -282,7 +282,10 @@ export function updateQueueSession({
           reservedSlotsOf(s),
         ),
         date = required(
-          sessionOccurrences({ ...values, id: sessionId, repeat: 'none' }, state.sessions)[0],
+          sessionOccurrences(
+            { ...values, id: sessionId, repeat: 'none' },
+            state.sessions.filter((x) => x.clubId === s.clubId),
+          )[0],
         )
       if (date.clash)
         throw new MockError('conflict', `${date.clash.text}. Pick another date or time.`)

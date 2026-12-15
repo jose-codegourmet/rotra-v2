@@ -20,6 +20,7 @@ import { MockError } from '@rotra/data/mock/errors'
 import type { QueueSession } from '@rotra/data/queue-session/types'
 import { useOpenCourtEarly } from '@rotra/data/queue-session/useOpenCourtEarly'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
+import { playingElsewhereText } from '@rotra/data/session-roster/otherSessionCheck'
 import type { SessionPlayer } from '@rotra/data/session-roster/types'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { type ChooseMatchItem, ChooseMatchSheet } from '@rotra/ui/choose-match-sheet'
@@ -387,7 +388,7 @@ function OpenStartMatch({
         onError: (failure) => {
           toast.error(errorMessage(failure))
           if (isRecheckFailure(failure)) {
-            setMessage(CHANGED)
+            setMessage(playingElsewhereText(failure) ?? CHANGED)
             onRefresh()
           } else {
             // A save failure wrote nothing: the match is still waiting and the courts stay chosen,

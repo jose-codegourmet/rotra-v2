@@ -97,6 +97,7 @@ const placementFlags = ({
   toWaitlist,
   allowOutsideLevels,
   useReservedSlot,
+  allowOtherSession,
 }: RosterAddPlacement) => ({
   ...(allowOverfill ? { allowOverfill: true } : {}),
   ...(toWaitlist ? { toWaitlist: true } : {}),
@@ -104,6 +105,8 @@ const placementFlags = ({
   ...(allowOutsideLevels ? { allowOutsideLevels: true } : {}),
   // D-2026-12-03-01: Use a reserved slot.
   ...(useReservedSlot ? { useReservedSlot: true } : {}),
+  // D-2026-11-29-02: Add anyway for a player already in another session at this time.
+  ...(allowOtherSession ? { allowOtherSession: true } : {}),
 })
 
 function savedPlayer(client: QueryClient, clubPlayerId: string) {
@@ -405,6 +408,7 @@ export function enqueueAcceptRequest(
       requestId: request.id,
       level: input.level,
       ...(input.allowOutsideLevels ? { allowOutsideLevels: true } : {}),
+      ...(input.allowOtherSession ? { allowOtherSession: true } : {}),
     },
     preview: preview(
       {

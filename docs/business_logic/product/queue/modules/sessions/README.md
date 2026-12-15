@@ -79,6 +79,8 @@ No session may overlap another of the club's sessions (invalid and cancelled ses
 
 A single clashing session cannot be saved. In a series, clashing dates are skipped and listed as skipped; if every date clashes, nothing is created. Editing a saved session's time or venue is checked the same way.
 
+Sessions of **different clubs** may overlap. A player can be in only one of them at a time ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02); [Players](../players/README.md#slots-and-waitlist)), by the same overlap rule on planned times.
+
 ### Saved venues
 
 The club keeps a list of venues it books: name (required, unique within the club), optional address, an optional **court fee per hour, per court**, and an optional **entrance fee per head** for venues that charge each player to get in. In setup the operator picks a venue from this list (searchable by name or area) or types a new name and saves it with its address and fee, so it appears next time. Venues can also be added and edited from the **Venues** page in the sidebar, which also shows each venue's rate, how many sessions were held there, the next one booked, and **Create session here**. Picking a venue fills in the session's venue name and address, its court fee when one is saved, and its entrance fee per head (a misc cost in the [estimate](../financials/README.md)) when one is saved. A venue's entrance fee takes priority over the club default.

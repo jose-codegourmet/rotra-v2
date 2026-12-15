@@ -19,6 +19,7 @@ import {
   requireLevelAllowed,
   slotsFull,
 } from './mutations'
+import { requireNoOtherSession } from './playerHolds'
 import { levelLabel } from './sessionRoster.rules'
 import type { SessionJoinRequest } from './sessionRoster.types'
 
@@ -130,6 +131,11 @@ export function confirmRequestChange(s: MockState, input: ConfirmRequestInput) {
     allowOutsideLevels: input.allowOutsideLevels,
   })
   const p = accountPlayer(s, clubId, request)
+  // D-2026-11-29-02: the earliest request holds, so only a session asked for before this one warns.
+  requireNoOtherSession(s, request.sessionId, p, {
+    allowOtherSession: input.allowOtherSession,
+    before: request.requestedAt,
+  })
   const data = place(
     s,
     request.sessionId,

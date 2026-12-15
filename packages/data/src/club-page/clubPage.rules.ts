@@ -1,6 +1,12 @@
-import type { PlayingLevel } from '../player/player.types'
+import type { PlayingLevel, ProfileVisibility } from '../player/player.types'
+import { isNameMasked } from '../player/visibility.rules'
 import { maskPublicName } from '../public-session/publicSession.rules'
-import type { ClubPageMember, ClubPageSession, ClubPageSessionStatus } from './clubPage.types'
+import type {
+  ClubPage,
+  ClubPageMember,
+  ClubPageSession,
+  ClubPageSessionStatus,
+} from './clubPage.types'
 
 /** Members shown at a time on the club page grid (Show more adds as many again). */
 export const CLUB_MEMBERS_PAGE = 12
@@ -11,28 +17,10 @@ const DAY = 864e5
 export type ClubMemberBand = 'all' | 'beginner' | 'intermediate' | 'advanced' | 'none'
 
 /**
- * Visibility flags read for a member (D-2026-11-12-01): `alwaysPrivate` is
- * `profile_visibility = 'always_private'`; `hiddenFromDirectory` is `hidden_from_directory`.
+ * Projects one registered member for the viewer (D-2026-12-15-01, `isNameMasked`): a visitor sees
+ * Public members by name and the rest masked; a signed-in player sees everyone but Always private
+ * members. A masked row loses its player id and nickname, so it never opens.
  */
-export type MemberVisibility = {
-  alwaysPrivate?: boolean
-  hiddenFromDirectory?: boolean
-}
-
-/**
- * D-2026-11-11-11: a visitor sees every name masked (like the public session page); a signed-in
- * player sees names; an always-private member stays masked for everyone but themself.
- */
-export function isMemberMasked(
-  visibility: MemberVisibility,
-  viewer: { signedIn: boolean; isSelf: boolean },
-) {
-  if (viewer.isSelf) return false
-  if (!viewer.signedIn) return true
-  return !!visibility.alwaysPrivate
-}
-
-/** Projects one registered member for the viewer; masked rows lose their player id and nickname. */
 export function projectMember(
   row: {
     key: string
@@ -44,11 +32,11 @@ export function projectMember(
     bannerKey?: string | null
     bannerImageUrl?: string | null
   },
-  visibility: MemberVisibility,
+  visibility: ProfileVisibility,
   viewerId: string | null,
 ): ClubPageMember {
   const isSelf = viewerId === row.playerId
-  const masked = isMemberMasked(visibility, { signedIn: !!viewerId, isSelf })
+  const masked = isNameMasked(visibility, { signedIn: !!viewerId, isSelf })
   return masked
     ? {
         key: row.key,
@@ -66,6 +54,10 @@ export function projectMember(
       }
     : { ...row, isYou: isSelf, masked: false }
 }
+
+/** “Some names are masked. Sign in with ROTRA to see them.” shows to a visitor with a masked member. */
+export const showsMaskedNamesHint = (page: Pick<ClubPage, 'signedIn' | 'members'>) =>
+  !page.signedIn && page.members.some((member) => member.masked)
 
 export const byShownName = (a: ClubPageMember, b: ClubPageMember) => a.name.localeCompare(b.name)
 

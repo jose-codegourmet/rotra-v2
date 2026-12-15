@@ -53,6 +53,7 @@ const face = (player: MatchPagePlayer): GameRowPlayer => ({
   name: player.name,
   picture: player.picture,
   playerId: player.playerId,
+  opensProfile: player.opensProfile,
   sessionGameNumber: player.sessionGameNumber,
 })
 
@@ -236,11 +237,14 @@ function MatchPageContent({
   const year = Number(MANILA_YEAR.format(Date.now()))
   const leftWon = (page.winner === 'a') !== flipped
   const score = flipped && page.score ? flipScore(page.score) : page.score
-  const skill = new Map(
-    players.flatMap(({ player }) =>
-      player.playerId ? [[player.playerId, player.skillGroup]] : [],
-    ),
-  )
+  const partnerFaces = partners.map(face)
+  const opponentFaces = right.map(({ player }) => face(player))
+  // By face, not by id: a masked player has no id here (D-2026-12-15-01). The lead's face is drawn
+  // from `me`, so a face that isn't listed is the lead.
+  const skill = new Map([
+    ...partnerFaces.map((f, ix) => [f, partners[ix]?.skillGroup ?? null] as const),
+    ...opponentFaces.map((f, ix) => [f, right[ix]?.player.skillGroup ?? null] as const),
+  ])
   const label = (player: MatchPagePlayer) =>
     viewer && player.playerId === viewer ? 'You' : firstName(player.name)
   const vsPlayer = ({ id, player }: (typeof players)[number]) => ({
@@ -248,7 +252,7 @@ function MatchPageContent({
     name: viewer && player.playerId === viewer ? 'You' : player.name,
     picture: player.picture,
     skillGroup: player.skillGroup,
-    guest: !player.playerId,
+    guest: !player.playerId && player.opensProfile !== false,
   })
   const share = (player: MatchPagePlayer) =>
     own && viewer && player.playerId === viewer ? onShareGame : undefined
@@ -280,8 +284,8 @@ function MatchPageContent({
         format: page.format,
         partners: partners.map((player) => player.name),
         opponents: right.map(({ player }) => player.name),
-        partnerPlayers: partners.map(face),
-        opponentPlayers: right.map(({ player }) => face(player)),
+        partnerPlayers: partnerFaces,
+        opponentPlayers: opponentFaces,
         counting: lead.counting,
         result: leftWon ? 'won' : 'lost',
         score,
@@ -310,11 +314,12 @@ function MatchPageContent({
                     label: label(lead),
                     picture: lead.picture,
                     playerId: lead.playerId,
+                    opensProfile: lead.opensProfile,
                   }}
                   onOpenPlayer={onOpenPlayer}
                   onShare={shareCourt ? () => shareCourt(page.matchId) : undefined}
                   skillRings={(player) =>
-                    player.playerId ? (skill.get(player.playerId) ?? null) : null
+                    skill.has(player) ? (skill.get(player) ?? null) : lead.skillGroup
                   }
                   onOpenWinChance={breakdown ? openChance : undefined}
                 />

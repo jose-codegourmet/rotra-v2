@@ -372,8 +372,9 @@ export async function readAdminPlayerGames(
     select: { playerId: true },
   })
   let sessions: Awaited<ReturnType<typeof readPlayerMatchHistory>>
-  // Admin sees every name, as on its other player reads; public reads mask always-private players.
-  if (player) sessions = await readPlayerMatchHistory(playerId, { maskAlwaysPrivate: false })
+  // Admin sees every name, as on its other player reads; public reads mask names per viewer.
+  const everyName = { maskNames: false }
+  if (player) sessions = await readPlayerMatchHistory(playerId, everyName)
   else {
     // An unclaimed person's shared entry: the games of every club record pointing to it.
     const records = await prisma.clubPlayer.findMany({
@@ -383,11 +384,11 @@ export async function readAdminPlayerGames(
     if (records.length) {
       sessions = []
       for (const record of records)
-        sessions.push(...(await readClubPlayerMatchHistory(record.clubId, record.id)))
+        sessions.push(...(await readClubPlayerMatchHistory(record.clubId, record.id, everyName)))
     } else {
       const [clubOnly] = await readClubOnlyRecords(playerId)
       if (!clubOnly?.createdByClubId) throw new ServiceError('not_found')
-      sessions = await readClubPlayerMatchHistory(clubOnly.createdByClubId, playerId)
+      sessions = await readClubPlayerMatchHistory(clubOnly.createdByClubId, playerId, everyName)
     }
   }
   return sessions.flatMap((s) =>

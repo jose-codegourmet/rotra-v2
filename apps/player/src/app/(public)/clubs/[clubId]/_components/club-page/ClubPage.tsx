@@ -4,6 +4,7 @@ import {
   calendarMonthRange,
   monthIndex,
   sessionsThisMonth,
+  showsMaskedNamesHint,
   upcomingSessions,
 } from '@rotra/data/club-page/rules'
 import { useClubPage } from '@rotra/data/club-page/useClubPage'
@@ -217,10 +218,10 @@ export function ClubPage({ clubId }: { clubId: string }) {
                 name: m.name,
                 picture: picture(m),
                 caption: m.isYou ? 'You' : levelLabel(m.level),
-                openable: signedIn && !m.masked,
+                openable: !m.masked,
               }))}
               totalCount={members.length}
-              signedIn={signedIn}
+              showMaskedHint={showsMaskedNamesHint(page.data)}
               onShowMore={() => setShown((n) => n + CLUB_MEMBERS_PAGE)}
               seeAllHref={`/clubs/${encodeURIComponent(club.id)}/members`}
               onOpen={setOpenKey}

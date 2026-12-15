@@ -1,8 +1,8 @@
 import 'server-only'
 import { gameWinChanceFields } from '@rotra/data/player/game-win-chance'
 import { WINDOW_DAYS, yearGameStats } from '@rotra/data/player/rules'
-import type { PlayerGame } from '@rotra/data/player/types'
-import { maskPublicName } from '@rotra/data/public-session/rules'
+import type { PlayerGame, PlayerGamePlayer, ProfileVisibility } from '@rotra/data/player/types'
+import { effectiveVisibility, projectPlayerName } from '@rotra/data/player/visibility-rules'
 import { awardBaseline, createResultSnapshot } from '@rotra/data/session-result/sessionResult.rules'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
@@ -515,12 +515,20 @@ export async function confirmHistoryAttribution(
 }
 
 /**
+ * Who reads a match history. `viewerId`: the signed-in player, or null for a visitor (the default,
+ * so a read that forgets its viewer shows the least). `maskNames: false` only behind the Admin
+ * account boundary, which sees every name.
+ */
+type HistoryAudience = { viewerId?: string | null; maskNames?: boolean }
+
+/**
  * One person on a game court (`PlayerGamePlayer`): the entry's name snapshot, the ROTRA player's
  * picture reference (a photo URL or `character:<id>`; the client resolves it) and player ID. A
  * guest or unclaimed record (no profile with an RTR ID) has no player ID and shows the picture the
  * club set for it (D-2026-11-09-12), else initials, as on the session page; their name shows as it
- * always has on game rows. With `maskAlwaysPrivate`, an always-private player
- * (D-2026-11-12-01) shows a masked name; their picture and player ID stay, as on the leaderboard.
+ * always has on game rows. Everyone else's name and link follow the viewer (`projectPlayerName`,
+ * D-2026-12-15-01): a visitor gets no player ID for a Private or Always private player. The picture
+ * always stays. An unclaimed player is public until they register.
  */
 type CourtEntry = {
   nameSnapshot: string
@@ -528,25 +536,23 @@ type CourtEntry = {
   playerAtEntry: {
     id: string
     avatarRef: string | null
-    profileVisibility: string
+    profileState: string
+    profileVisibility: ProfileVisibility
     idAllocation: { rtrId: string } | null
   } | null
 }
 function courtPlayer(
   entry: CourtEntry | undefined,
-  maskAlwaysPrivate: boolean,
-): { name: string; picture: string | null; playerId: string | null } {
+  { viewerId = null, maskNames = true }: HistoryAudience,
+): Omit<PlayerGamePlayer, 'sessionGameNumber'> {
   if (!entry) return { name: '', picture: null, playerId: null }
   const player = entry.playerAtEntry
   if (!player?.idAllocation)
     return { name: entry.nameSnapshot, picture: entry.clubPlayer.avatarRef ?? null, playerId: null }
+  const person = { playerId: player.id, name: entry.nameSnapshot }
   return {
-    name:
-      maskAlwaysPrivate && player.profileVisibility === 'always_private'
-        ? maskPublicName(entry.nameSnapshot)
-        : entry.nameSnapshot,
+    ...(maskNames ? projectPlayerName(person, effectiveVisibility(player), viewerId) : person),
     picture: player.avatarRef ?? null,
-    playerId: player.id,
   }
 }
 
@@ -554,7 +560,7 @@ function courtPlayer(
  * P-HISTORY public read (`player.match-history`): valid finalized sessions only, grouped by
  * session, with each game's counting status and the faces on its court (`partnerPlayers` /
  * `opponentPlayers`, in the order of `partners` / `opponents`). No costs, levels, Off Day or
- * private identity; always-private players are masked unless `maskAlwaysPrivate` is false (Admin).
+ * private identity; names and links are projected for the audience (`courtPlayer`).
  * With `winChance` (ROTRA Player's games read only, D-2026-11-27-03) every game with a full
  * participation and two sides carries `winChance` (`a` = this player's side) and `upset`, from each
  * face's level in that session and its club form before it (`readClubForms`).
@@ -562,7 +568,7 @@ function courtPlayer(
 async function historyFromFacts(
   tx: Tx,
   facts: PlayerMatchFact[],
-  maskAlwaysPrivate = true,
+  audience: HistoryAudience = {},
   winChance = false,
 ) {
   const sessionIds = [...new Set(facts.map((f) => f.sessionId))]
@@ -591,6 +597,7 @@ async function historyFromFacts(
           select: {
             id: true,
             avatarRef: true,
+            profileState: true,
             profileVisibility: true,
             idAllocation: { select: { rtrId: true } },
           },
@@ -634,7 +641,7 @@ async function historyFromFacts(
     gameNumbers.get(`${sessionId}:${entryId}:${matchId}`)
   const people = (ids: string[], sessionId: string, matchId: string) =>
     ids.map((id) => ({
-      ...courtPlayer(byId.get(id), maskAlwaysPrivate),
+      ...courtPlayer(byId.get(id), audience),
       sessionGameNumber: gameNumber(sessionId, id, matchId),
     }))
   return sessions
@@ -693,12 +700,12 @@ async function historyFromFacts(
 }
 
 /**
- * `maskAlwaysPrivate: false` only behind the Admin account boundary (A-PLAYER games). `winChance:
+ * `viewerId` is who reads it (`HistoryAudience`); Admin passes `maskNames: false`. `winChance:
  * true` only for ROTRA Player's games read (D-2026-11-27-03): never for Admin, Queue or exports.
  */
 export async function readPlayerMatchHistory(
   playerId: string,
-  { maskAlwaysPrivate = true, winChance = false } = {},
+  { winChance = false, ...audience }: HistoryAudience & { winChance?: boolean } = {},
 ) {
   if (!UUID.test(playerId)) return []
   // An unclaimed player saved by clubs (a shared entry, no `players` row): every club record's games.
@@ -709,19 +716,24 @@ export async function readPlayerMatchHistory(
   if (entry) {
     const sessions: Awaited<ReturnType<typeof readClubPlayerMatchHistory>> = []
     for (const record of entry.clubPlayers)
-      sessions.push(...(await readClubPlayerMatchHistory(record.clubId, record.id, { winChance })))
+      sessions.push(
+        ...(await readClubPlayerMatchHistory(record.clubId, record.id, { ...audience, winChance })),
+      )
     return sessions
   }
   return prisma.$transaction(async (tx) =>
-    historyFromFacts(tx, await playerFacts(tx, playerId), maskAlwaysPrivate, winChance),
+    historyFromFacts(tx, await playerFacts(tx, playerId), audience, winChance),
   )
 }
 
-/** Admin history for a club-only unclaimed record, scoped to that club's existing match facts. */
+/**
+ * One club record's history, scoped to that club's match facts: Admin's read of a club-only
+ * unclaimed record (`maskNames: false`), and the public games of an unclaimed player's records.
+ */
 export async function readClubPlayerMatchHistory(
   clubId: string,
   clubPlayerId: string,
-  { winChance = false } = {},
+  { winChance = false, ...audience }: HistoryAudience & { winChance?: boolean } = {},
 ) {
   if (!UUID.test(clubId) || !UUID.test(clubPlayerId)) return []
   return prisma.$transaction(async (tx) => {
@@ -729,7 +741,7 @@ export async function readClubPlayerMatchHistory(
       where: { clubId, clubPlayerId },
       orderBy: [{ playedAt: 'desc' }, { matchId: 'asc' }],
     })
-    return historyFromFacts(tx, facts, false, winChance)
+    return historyFromFacts(tx, facts, audience, winChance)
   })
 }
 

@@ -102,14 +102,10 @@ export function realResetPassword(input: { token: string; password: string }) {
 
 // ---------- Public reads (P-PUBLIC-PROFILE, P-RANK-DETAIL, P-MATCH-HISTORY, /find) ----------
 
-export async function realGetPlayerProfile(playerId: string, signal?: AbortSignal) {
+/** 401 and 403 on a profile read are the sign-in and the private-profile states the pages show. */
+async function withProfileAccess<T>(read: () => Promise<T>): Promise<T> {
   try {
-    const body = await orNull(
-      realRequest<{ profile: PlayerProfile }>(`/api/players/${encodeURIComponent(playerId)}`, {
-        signal,
-      }),
-    )
-    return body?.profile ?? null
+    return await read()
   } catch (error) {
     if (error instanceof RealRequestError && error.status === 401)
       throw new MockError('permission', PROFILE_LOGIN_MESSAGE)
@@ -119,11 +115,23 @@ export async function realGetPlayerProfile(playerId: string, signal?: AbortSigna
   }
 }
 
+export async function realGetPlayerProfile(playerId: string, signal?: AbortSignal) {
+  const body = await withProfileAccess(() =>
+    orNull(
+      realRequest<{ profile: PlayerProfile }>(`/api/players/${encodeURIComponent(playerId)}`, {
+        signal,
+      }),
+    ),
+  )
+  return body?.profile ?? null
+}
+
 /** The stored projection only; null is "no rank yet". No rank formula is approved (#247). */
 export async function realGetPlayerRank(playerId: string, signal?: AbortSignal) {
-  const { rank } = await realRequest<{ rank: PlayerRank | null }>(
-    `/api/players/${encodeURIComponent(playerId)}/rank`,
-    { signal },
+  const { rank } = await withProfileAccess(() =>
+    realRequest<{ rank: PlayerRank | null }>(`/api/players/${encodeURIComponent(playerId)}/rank`, {
+      signal,
+    }),
   )
   return rank
 }

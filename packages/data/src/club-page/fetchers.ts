@@ -3,6 +3,7 @@ import { requireOnline } from '../mock/bridge'
 import { delay } from '../mock/latency'
 import { readMockState } from '../mock/store'
 import { publicSessionUrl } from '../player/mySessions'
+import { profileVisibility } from '../player/visibility'
 import { resolveMockProfileBanner } from '../profile-banner/fetchers'
 import { realGetClubPage } from '../real/club-page'
 import { isRealDataMode } from '../real/mode'
@@ -10,7 +11,6 @@ import {
   byShownName,
   clubJoinHref,
   clubSessionStatus,
-  type MemberVisibility,
   projectMember,
   sessionPageKept,
 } from './clubPage.rules'
@@ -43,12 +43,8 @@ export async function getClubPage(clubId: string, signal?: AbortSignal): Promise
       const account = state.playerAccounts.find((a) => a.playerId === p.playerId)
       // Guests and unclaimed profiles never appear (identity above, and an unclaimed account).
       if (account && !account.claimed) return []
-      const visibility: MemberVisibility = {
-        alwaysPrivate: profile?.profileVisibility === 'always_private',
-        hiddenFromDirectory: !!profile?.hiddenFromDirectory,
-      }
       // Hide me from Player Information: never listed, and not counted.
-      if (visibility.hiddenFromDirectory) return []
+      if (profile?.hiddenFromDirectory) return []
       return [
         projectMember(
           {
@@ -60,7 +56,7 @@ export async function getClubPage(clubId: string, signal?: AbortSignal): Promise
             level: p.playingLevel,
             ...resolveMockProfileBanner(profile?.bannerId),
           },
-          visibility,
+          profileVisibility(p.playerId, state),
           viewerId,
         ),
       ]

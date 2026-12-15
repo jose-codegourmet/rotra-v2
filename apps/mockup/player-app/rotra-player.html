@@ -876,7 +876,7 @@ a.srow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .gm-av { position: relative; display: block; line-height: 0; }
 .gm-g { position: absolute; top: -3px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; line-height: 1; color: #0b0b0c; background: rgba(255, 255, 255, .9); }
 .gm-pl.won .gm-g { background: var(--accent); color: var(--on-accent); }
-.gm-pl:hover .avatar, .gm-pl:focus-visible .avatar { box-shadow: 0 0 0 3px var(--accent), 0 0 0 5px rgba(255, 255, 255, .5); }
+.gm-pl:not(.still):hover .avatar, .gm-pl:focus-visible .avatar { box-shadow: 0 0 0 3px var(--accent), 0 0 0 5px rgba(255, 255, 255, .5); }
 .gm-pl b { font-size: 12px; font-weight: 700; line-height: 1.3; padding: 0 7px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-res { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; margin: 0 4px; border-radius: 12px; background: rgba(0, 0, 0, .78); color: #fff; text-align: center; min-width: 96px; }
 /* Artifact comment, same day ("find a way for the center to be readable and not cramped"): the centre keeps only the score and the result;
@@ -902,14 +902,15 @@ button.gm-wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
 .gm-open:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); }
 .gm-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .gm-court.opens .gm-side, .gm-court.opens .gm-res, .gm-court.opens .gm-pills { pointer-events: none; }
-.gm-court.opens .gm-pl, .gm-court.opens .gm-share { pointer-events: auto; }
+.gm-court.opens .gm-pl:not(.still), .gm-court.opens .gm-share { pointer-events: auto; }
+.gm-pl.still { cursor: inherit; }
 /* Skill-group rings on the match page court: the picture's own border is the skill group (the public session tiles' colors);
    the winning side keeps an outer accent ring, set off from the skill ring by a dark gap so both read. */
 .gm.rings .gm-pl { --ring: var(--lv-none); }
 .gm.rings .gm-pl.lv-beginner { --ring: var(--lv-beg); } .gm.rings .gm-pl.lv-intermediate { --ring: var(--lv-int); } .gm.rings .gm-pl.lv-advanced { --ring: var(--lv-adv); }
 .gm.rings .gm-pl .avatar { box-shadow: 0 0 0 3px var(--ring); }
 .gm.rings .gm-pl.won .avatar { box-shadow: 0 0 0 3px var(--ring), 0 0 0 5px rgba(0, 0, 0, .72), 0 0 0 8px var(--accent); }
-.gm.rings .gm-pl:hover .avatar, .gm.rings .gm-pl:focus-visible .avatar { box-shadow: 0 0 0 3px var(--ring), 0 0 0 5px rgba(0, 0, 0, .72), 0 0 0 8px rgba(255, 255, 255, .6); }
+.gm.rings .gm-pl:not(.still):hover .avatar, .gm.rings .gm-pl:focus-visible .avatar { box-shadow: 0 0 0 3px var(--ring), 0 0 0 5px rgba(0, 0, 0, .72), 0 0 0 8px rgba(255, 255, 255, .6); }
 .gm.rings .gm-side { padding: 16px 6px; }
 .mt-src { margin: 0; }
 .mt-left { display: grid; grid-template-rows: minmax(0, 4fr) minmax(0, 1fr); gap: 20px; min-width: 0; }
@@ -1693,8 +1694,9 @@ const CLUBS = [
 ];
 // Players who also appear in the Queue prototype keep their names here (index = order before Migs is placed).
 const FIXED = { 2: ['Theo Ramos'], 17: ['Nina Ocampo', 'Nins'], 40: ['Marco Lopez'], 62: ['Enzo Navarro'], 96: ['Paulo Garcia', 'Pau'], 155: ['Bea Castillo'], 200: ['Rafa Aquino'], 339: ['Kat Lim'], 511: ['Dani Rivera'], 702: ['Carlo Medina'], 860: ['Iya Mercado'] };
-// Two sample players with a private profile (leaderboard positions 6 and 10), so visitors see the masking and the gate.
-const PRIVATE_SEED = new Set([5, 9]);
+// Sample players with a private profile, so visitors see the masking and the gate: leaderboard positions 6, 7, 8, 10 and 14, so every
+// club page lists Public and masked members in its first rows, plus Rafa Aquino and Kat Lim, who play in Migs' games (D-2026-12-15-01).
+const PRIVATE_SEED = new Set([5, 6, 7, 9, 13, 200, 339]);
 // Proposed (#715): one sample player is always private (leaderboard position 12) and three are hidden from Player Information.
 const ALWAYS_SEED = new Set([11]);
 const HIDDEN_SEED = new Set([3, 20, 41]);
@@ -2046,7 +2048,9 @@ function profileOf(pid) {
   const sessions = genCache.get(pid);
   return { ...e, claimed: !e.unclaimed, state: 'eligible', style: '', expY: '', expM: '', social: {}, sessions, recent: countedIn(sessions, WINDOW_DAYS) };
 }
-// Visitors (not signed in) never see a private player or a guest: masked and not opened (D-2026-11-09-07).
+// Visitors (not signed in) never see a private player or a guest: masked and not opened (D-2026-11-09-07). One rule on every Player
+// surface (D-2026-12-15-01): profile, Recent games, Recent sessions, game page, club Members card and Members page. A Public player
+// shows their name and opens their profile. Pictures and banners always show. Leaderboards always show full names.
 // Proposed (#715): an always-private player stays masked for signed-in players too; the player sees their own profile.
 const hiddenFromViewer = (p) => !!p && p.id !== S.me && (!!p.alwaysPrivate || (!S.me && !!(p.profilePrivate || p.guest)));
 // D-2026-11-16-04: an unclaimed player (saved by a club with an email, not registered yet) is public and carries this mark.
@@ -2143,13 +2147,16 @@ function wcGame(left, right, res) {
 const wcOfGame = (g, whoName) => (g.kind === 'partial' || !whoName ? null : wcGame([whoName, ...g.partner], g.opp, g.res));
 const wcSigned = (v) => { const x = Math.round(v * 100) / 100; return x === 0 ? '0.00' : `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`; };
 // Match page (mockup change 2026-11-25-player-match-page). `o.open` (default on): the court box opens the game's match page; the faces
-// and the share button keep their own actions. `o.rings`: each face gets its skill-group ring (the match page court). `o.mask`: names
-// follow the profile privacy rules for this viewer (the match page is public). `at.ownerName`: the profile whose session this is, when
+// and the share button keep their own actions. `o.rings`: each face gets its skill-group ring (the match page court). Players'
+// names follow the profile privacy rules for this viewer on every game row (D-2026-12-15-01); `o.mask` also masks guests for visitors (the
+// match page). A masked player's face opens nothing for a visitor. `at.ownerName`: the profile whose session this is, when
 // the row is drawn from another player's side (their own count is then their appearances, not the game's place).
 const skillGroupOf = (p) => (!p || p.level == null || hiddenFromViewer(p) ? 'none' : ['beginner', 'intermediate', 'advanced'][LEVELS[p.level].tier]);
 const faceMasked = (q) => (q.real ? hiddenFromViewer(q.p) : !S.me);
+const faceCloses = (q) => !S.me && q.real && hiddenFromViewer(q.p); // a visitor can't open a masked player
 function gameRow(g, who, ctx = null, at = null, o = {}) {
   const won = g.res === 'W', partial = g.kind === 'partial', opens = o.open !== false && !!g.mid;
+  const rowMasked = (q) => (q.real || o.mask) && faceMasked(q);
   const wc = wcOfGame(g, who ? who.name : null);
   // Owner, November 14, 2026: each face carries how many games that person had played in that session up to and
   // including this one (the Queue console's face badge). The profile owner's count is the game's place in the session;
@@ -2158,9 +2165,10 @@ function gameRow(g, who, ctx = null, at = null, o = {}) {
   const badge = (n, label) => n ? `<i class="gm-g tnum" role="img" aria-label="${esc(label)}: game ${n} of that session">${n}</i>` : '';
   // Artifact comment, same day ("since there are avatars they should open a dialog"): every face opens the profile card.
   const face = (q, label, lit, n) => {
-    const hid = o.mask && faceMasked(q), name = hid ? maskName(q.name) : q.name, shown = hid ? maskName(label) : label;
+    const hid = rowMasked(q), name = hid ? maskName(q.name) : q.name, shown = hid ? maskName(label) : label;
     const id = q.real ? q.id : '', a = id ? `data-id="${esc(id)}"` : `data-name="${esc(name)}"`;
     const lv = o.rings ? ` lv-${skillGroupOf(q.real ? q.p : null)}` : '';
+    if (faceCloses(q)) return `<span class="gm-pl still${lit ? ' won' : ''}${lv}"><span class="gm-av">${avatar(maskedView(q.p))}${badge(n, name)}</span><b>${esc(shown)}</b></span>`;
     return `<button type="button" class="gm-pl${lit ? ' won' : ''}${lv}" data-act="openProfileCard" ${a} aria-label="${esc(name)}${n ? `, game ${n} of that session` : ''}. View profile"><span class="gm-av">${avatar(q.real ? (hid ? maskedView(q.p) : q.p) : { ...q, name })}${badge(n, name)}</span><b>${esc(shown)}</b></button>`;
   };
   const other = (n) => { const id = idByName(n); return id ? { real: true, id, name: n, p: profileOf(id) } : { id: `x-${n}`, name: n, photo: hashStr(n) % 4 !== 0 }; };
@@ -2173,7 +2181,7 @@ function gameRow(g, who, ctx = null, at = null, o = {}) {
   const theirs = g.opp.map((n) => { const q = other(n); return face(q, lbl(q, n), !won && !partial, played(n)); }).join('');
   const res = partial ? '<span class="chip">Not counted</span>' : `<span class="chip ${won ? 'ok' : 'bad'}">${won ? 'Won' : 'Lost'}</span>`;
   const score = g.score ? `<span class="gm-score tnum" aria-label="Score ${g.score}">${g.score}</span>` : '<span class="gm-noscore" title="Winner recorded; score not entered">No score</span>';
-  const nm = (n) => (o.mask && faceMasked(other(n)) ? maskName(n) : n), meName = o.mask && whoQ && faceMasked(whoQ) ? maskName(meLabel) : meLabel;
+  const nm = (n) => (rowMasked(other(n)) ? maskName(n) : n), meName = whoQ && rowMasked(whoQ) ? maskName(meLabel) : meLabel;
   const label = `${esc(g.fmt)}: ${esc(meName)}${g.partner.length ? ` and ${esc(g.partner.map(nm).join(' and '))}` : ''} versus ${esc(g.opp.map(nm).join(' and '))}`;
   return `<div class="gm${partial ? ' partial' : ''}${o.rings ? ' rings' : ''}"><div class="gm-court ${won ? 'w-left' : 'w-right'}${opens ? ' opens' : ''}" role="group" aria-label="${label}">${gmCourtSVG()}${opens ? `<button type="button" class="gm-open" data-act="openMatch" data-mid="${esc(g.mid)}" aria-label="Open the match page: ${label}"></button>` : ''}<div class="gm-side">${mine}</div><div class="gm-pills"><span class="gm-fmt">${esc(g.fmt)}</span>${wc ? (o.wcMid ? `<button type="button" class="gm-fmt gm-wc" data-act="openWinChance" data-mid="${esc(o.wcMid)}" data-lead="${esc(who.name)}" aria-haspopup="dialog" aria-label="Win chance ${wc.l.pct}% and ${wc.r.pct}%. Explain">${wc.text}</button>` : `<span class="gm-fmt gm-wc" title="Win chance ${wc.text}">${wc.text}</span>`) + (wc.upset ? '<span class="gm-fmt gm-wc up">Upset</span>' : '') : ''}</div>${ctx && !partial ? `<button type="button" class="gm-share" data-act="openShare" data-kind="game" data-sid="${esc(ctx.sid)}" data-gi="${ctx.gi}" aria-label="Share this game" title="Share this game">${I.share}</button>` : ''}<div class="gm-res">${score}${res}</div><div class="gm-side">${theirs}</div></div>${g.note ? `<div class="gm-note small">${esc(g.note)}${g.kind === 'unranked' ? '' : ' · not counted'}</div>` : ''}</div>`;
 }
@@ -2272,7 +2280,7 @@ function viewMatch() {
     const yr = !pick.who.guest && !pick.hid && pick.who.sessions ? (() => { const c = pick.who.sessions.filter((x) => x.ago >= 0 && x.ago <= YEAR_DAYS()).flatMap((x) => x.games.filter((y) => y.kind === 'counted')); return c.length ? Math.round((c.filter((y) => y.res === 'W').length / c.length) * 100) : null; })() : null;
     const a = pick.who.guest ? `data-name="${esc(pick.hid ? maskName(n) : n)}"` : `data-id="${esc(pick.who.id)}"`;
     return `<section class="card stack mt-stats" aria-live="polite"><div class="between"><div class="row" style="gap:10px">${pick.pic}<div class="stack tight" style="gap:0"><h2>${esc(pick.shown)}</h2>${pick.sub ? `<span class="small muted">${esc(pick.sub)}</span>` : ''}<span class="small muted">Before this game</span></div></div>
-        <div class="row"><button type="button" class="btn xs" data-act="openProfileCard" ${a}>Profile</button><button type="button" class="btn xs ghost" data-act="mtPick" data-n="${esc(n)}" aria-label="Close ${esc(pick.shown)}'s stats">Close</button></div></div>
+        <div class="row">${!S.me && !pick.who.guest && pick.hid ? '' : `<button type="button" class="btn xs" data-act="openProfileCard" ${a}>Profile</button>`}<button type="button" class="btn xs ghost" data-act="mtPick" data-n="${esc(n)}" aria-label="Close ${esc(pick.shown)}'s stats">Close</button></div></div>
       ${/* Owner artifact comment, same day, on these figures: "use the same style as when you open a profile using the dialog, remember the
         background grid design". The profile card's stats block: win rate on the left with the fire, counts on the right, the accent grid. */ ''}
       <div class="pp-sec pp-split mt-pp"><div class="pp-wrbox"><span class="label">Win rate</span><div class="pp-wr"><span class="tnum">${asN.length ? `${Math.round((w / asN.length) * 100)}%` : '—'}</span>${asN.length ? ppFire(Math.round((w / asN.length) * 100)) : ''}</div></div>
@@ -3343,8 +3351,8 @@ function clubsPanel(p, own) {
 }
 
 // ---------- P-CLUB-PAGE (public club page, epic P07, proposed #737) ----------
-// Public: anyone can open /clubs/[clubId]. Registered members only; visitors see names masked like the public session page,
-// signed-in players see names, always-private members stay masked, members hidden from Player Information are not listed,
+// Public: anyone can open /clubs/[clubId]. Registered members only; visitors see Public members by name and open them, the rest masked
+// (D-2026-12-15-01), signed-in players see names, always-private members stay masked, members hidden from Player Information are not listed,
 // and guests and unclaimed profiles never appear. The page is separate from the club invite link (Join this club opens that link).
 const CLUB_IDS = Object.keys(CLUB_DIR);
 const CLUB_MEMBERS_PAGE = 12;
@@ -3468,7 +3476,7 @@ function viewClub() {
       </div>
       <aside class="stack" style="gap:20px">
         <section class="card stack"><div class="between"><h2>Members</h2><button type="button" class="btn xs" data-act="openClubMembers" data-id="${id}">See all ${num(members.length)}</button></div>
-          ${S.me ? '' : '<p class="small muted" style="margin:0">Names are masked. Sign in with ROTRA to see them.</p>'}
+          ${!S.me && members.some(hiddenFromViewer) ? '<p class="small muted" style="margin:0">Some names are masked. Sign in with ROTRA to see them.</p>' : ''}
           ${members.length ? `<div class="mgrid">${members.slice(0, shown).map(member).join('')}</div>${shown < members.length ? `<div class="row"><button class="btn sm" data-act="clubMore">Show more</button><span class="small muted">${num(shown)} of ${num(members.length)}</span></div>` : ''}` : '<div class="empty">No registered members yet.</div>'}</section>
       </aside>
     </div>
@@ -3497,7 +3505,7 @@ function viewClubMembers() {
   const bands = [['all', 'All levels'], ['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['none', 'No level yet']];
   const filtered = q || f.band !== 'all';
   return `<main class="wrap mid">
-    <div class="page-head">${backBtn('openClubBack', club.name)}<h1>Members</h1><p class="muted">${esc(club.name)} · ${num(all.length)} registered member${all.length === 1 ? '' : 's'}.${S.me ? '' : ' Names are masked. Sign in with ROTRA to see them.'}</p></div>
+    <div class="page-head">${backBtn('openClubBack', club.name)}<h1>Members</h1><p class="muted">${esc(club.name)} · ${num(all.length)} registered member${all.length === 1 ? '' : 's'}.${!S.me && all.some(hiddenFromViewer) ? ' Some names are masked. Sign in with ROTRA to see them.' : ''}</p></div>
     <section class="card stack">
       <div class="sp-filters"><label class="field sp-search"><span>Search</span><input class="input" id="cm-search" type="search" data-bind="ui.cm.q" data-live placeholder="Name or nickname" value="${esc(f.q || '')}" autocomplete="off"></label>
         <div class="field"><span>Level</span><div class="seg" role="group" aria-label="Level">${bands.map(([v, l]) => `<button type="button" aria-pressed="${f.band === v}" data-act="cmBand" data-v="${v}">${l}</button>`).join('')}</div></div></div>
@@ -3757,7 +3765,7 @@ function requestCard(p) {
 }
 // Proposed (#715): three profile visibility levels. Public sets neither flag, Private sets profilePrivate, Always private sets both.
 const VIS = [
-  ['public', 'Public', 'Visitors and signed-in ROTRA players see your profile.'],
+  ['public', 'Public', 'Let anyone see my name and profile, even when they\'re not signed in.'],
   ['private', 'Private', 'Visitors see your name masked. Signed-in ROTRA players see your profile.'],
   ['always', 'Always private', 'Everyone sees your name masked; your picture and banner stay visible. Only the Queue Master of a session you join sees your name.'],
 ];

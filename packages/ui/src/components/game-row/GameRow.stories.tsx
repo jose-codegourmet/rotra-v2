@@ -49,6 +49,35 @@ export const NotRankedPhone: Story = {
 export const SomeoneElse: Story = {
   args: { me: { name: 'Mikee Abellana', label: 'Mikee', playerId: 'mikee' } },
 }
+/**
+ * Signed out (D-2026-12-15-01): the masked partner and opponent keep their pictures and are not
+ * buttons; the Public opponent shows their name and opens their profile card.
+ */
+export const MaskedForVisitor: Story = {
+  args: {
+    me: { name: 'Mikee Abellana', label: 'Mikee', playerId: 'mikee' },
+    game: {
+      ...withFaces(0, 0),
+      partners: ['A***'],
+      opponents: ['Gab', 'K*** L***'],
+      partnerPlayers: [
+        { name: 'A***', picture: null, playerId: null, opensProfile: false, sessionGameNumber: 2 },
+      ],
+      opponentPlayers: [
+        { name: 'Gab', picture: null, playerId: 'gab', sessionGameNumber: 1 },
+        {
+          name: 'K*** L***',
+          picture: null,
+          playerId: null,
+          opensProfile: false,
+          sessionGameNumber: 2,
+        },
+      ],
+    },
+  },
+  globals: { theme: 'dark' },
+}
+export const MaskedForVisitorLight: Story = { ...MaskedForVisitor, globals: { theme: 'light' } }
 /** No per-player detail (real mode for now): only the owner's face opens a card. */
 export const NamesOnly: Story = { args: { game: joseGame(0, 0) } }
 export const WithDateLine: Story = {

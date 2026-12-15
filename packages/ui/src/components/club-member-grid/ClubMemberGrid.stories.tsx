@@ -16,11 +16,12 @@ const named: ClubMemberCell[] = clubPlayers.slice(0, 12).map((p, i) => ({
   caption: i === 0 ? 'You' : levelLabel(p.playingLevel),
   openable: i !== 3,
 }))
-const masked: ClubMemberCell[] = named.map((m, i) => ({
+/** A visitor: every third member is Private, so masked without a button; the rest are Public. */
+const visitor: ClubMemberCell[] = named.map((m, i) => ({
   ...m,
-  name: mask(clubPlayers[i]?.fullName ?? ''),
+  name: i % 3 === 0 ? mask(clubPlayers[i]?.fullName ?? '') : (clubPlayers[i]?.fullName ?? ''),
   caption: levelLabel(clubPlayers[i]?.playingLevel ?? null),
-  openable: false,
+  openable: i % 3 !== 0,
 }))
 
 const meta = {
@@ -29,7 +30,7 @@ const meta = {
   args: {
     members: named,
     totalCount: 23,
-    signedIn: true,
+    showMaskedHint: false,
     onShowMore: fn(),
     seeAllHref: '#',
     onOpen: fn(),
@@ -39,7 +40,11 @@ export default meta
 type Story = StoryObj<typeof meta>
 /** Signed in: names, You on the own cell; the fourth member is always-private (masked, no button). */
 export const SignedIn: Story = {}
-export const SignedOut: Story = { args: { members: masked, signedIn: false } }
+export const SignedOut: Story = { args: { members: visitor, showMaskedHint: true } }
+/** Signed out with only Public members: no hint. */
+export const SignedOutAllPublic: Story = {
+  args: { members: visitor.filter((m) => m.openable) },
+}
 export const AllShown: Story = { args: { members: named.slice(0, 5), totalCount: 5 } }
 export const Empty: Story = { args: { members: [], totalCount: 0 } }
 export const SignedInLight: Story = { globals: { theme: 'light' } }

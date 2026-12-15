@@ -79,7 +79,7 @@ No session may overlap another of the club's sessions (invalid and cancelled ses
 
 A single clashing session cannot be saved. In a series, clashing dates are skipped and listed as skipped; if every date clashes, nothing is created. Editing a saved session's time or venue is checked the same way.
 
-Sessions of **different clubs** may overlap. A player can be in only one of them at a time ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02); [Players](../players/README.md#slots-and-waitlist)), by the same overlap rule on planned times.
+Sessions of **different clubs** may overlap. A player can be in only one of them at a time ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02); [Players](../players/README.md#slots-and-waitlist)), by the same overlap rule on planned times: the Queue Master is warned when adding them (#1222), and the player's own join is declined (#1223).
 
 ### Saved venues
 

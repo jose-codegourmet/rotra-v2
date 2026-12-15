@@ -51,7 +51,7 @@ import { amountDuePerHead } from '../session-cost/sessionCost.rules'
 import { shownSessionHostRows } from '../session-host/sessionHost.history'
 import { amountlessShareRow, type PaymentShareRow } from '../session-payment/paymentShare.rules'
 import { receivedAmount } from '../session-payment/sessionPayment.rules'
-import { submitJoinRequest } from '../session-roster/mutations'
+import { submitPublicJoinRequest } from '../session-roster/mutations'
 import { slotPaymentsIn } from '../slot-transfer/slotPayments'
 import { mySlotTransfer } from '../slot-transfer/slotTransferViews'
 import { playerOrigin } from './context'
@@ -925,7 +925,7 @@ export async function getMatchRequestOptions(
 export async function sendJoinRequest(slug: string, input: SendJoinRequestInput) {
   if (isRealDataMode()) return realSendJoinRequest(slug, input)
   const session = sessionBySlug(mockStore.getSnapshot() as MockState, slug)
-  const outcome = await submitJoinRequest({
+  const outcome = await submitPublicJoinRequest({
     sessionId: session.id,
     name: input.name,
     nickname: input.nickname ?? undefined,

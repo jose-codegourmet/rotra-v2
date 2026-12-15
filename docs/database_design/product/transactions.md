@@ -29,6 +29,8 @@ Start does not touch `matches`: prepared matches are already the session's waiti
 
 **Adding a player ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1222).** Inside the add or confirm transaction, after the session lock, one query finds the player's live roster places, waiting waitlist places and pending join requests in other sessions, across clubs; the shared rule (`@rotra/data/session-roster/oneSession.rules`) keeps those that overlap. A hold refuses the add unless `allowOtherSession`, and the whole transaction rolls back. No table, constraint or index is added and no other club's row is locked, so two clubs adding the same player at the same moment can both succeed; the match step's unique player hold still lets them play at only one.
 
+**A player's own join ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1223).** `joinSessionAsPlayer` runs the same holds query inside its transaction and refuses before any write, with no override. Two joins sent together to two sessions must not both pass, so it first takes a transaction advisory lock on the player (`player-join:<player id>`), then the session row. No other command takes that lock and this one always takes it first, so a join waiting for it holds nothing and cannot be part of a deadlock. A Queue Master's add doesn't take it: an add and the player's own join to another club at the same instant can both succeed.
+
 ## 3. Start, substitute, or finish a match
 
 Start: lock session queue revision, verify the selected match is waiting and its participants are eligible, validate team sizes, acquire all player/court holds, record court usage, and mark active atomically. A conflicting hold rolls back the whole start.

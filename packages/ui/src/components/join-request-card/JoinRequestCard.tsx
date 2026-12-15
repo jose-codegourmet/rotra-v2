@@ -59,6 +59,12 @@ type AvailabilityProps = {
   member?: boolean
   /** The club's name for the member sentence */
   clubName?: string
+  /**
+   * One session at a time (D-2026-11-29-02, #1223): the signed-in player's last tap was declined
+   * because another session holds them at this time. `text` shows as it is in a notice above the
+   * button, which stays so they can try again; `sessionHref` adds **Open that session**.
+   */
+  heldJoin?: { text: string; sessionHref?: string | null } | null
 }
 
 export const PLACEMENT_LABEL = 'How do you want to join?'
@@ -299,6 +305,20 @@ export function JoinRequestCard(props: JoinRequestCardProps) {
                 {full ? PLACEMENT_FULL_HINT : PLACEMENT_HINT}
               </span>
             </div>
+          ) : null}
+          {props.heldJoin ? (
+            <Notice
+              tone="warn"
+              action={
+                props.heldJoin.sessionHref ? (
+                  <Button asChild size="sm">
+                    <a href={props.heldJoin.sessionHref}>Open that session</a>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {props.heldJoin.text}
+            </Notice>
           ) : null}
           <Button
             variant="primary"

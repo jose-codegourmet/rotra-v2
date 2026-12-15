@@ -1822,11 +1822,17 @@ const SESSION_DIR = {
   's-tonight': { title: 'Sunday Night Queue', club: 'c1' }, 's-thu-open': { title: 'Thursday Open Play', club: 'c1' },
   's-fri-smash': { title: 'Friday Night Smash', club: 'c2' },
   's-sat-doubles': { title: 'Saturday Doubles Night', club: 'c3' },
+  // D-2026-11-29-02 (#1223): Talamban's sessions at the same time as one of Migs's, for the "one session at a time" notice.
+  's-thu-late': { title: 'Thursday Late Games', club: 'c4' }, 's-fri-late': { title: 'Friday Late Games', club: 'c4' },
+  's-sat-social': { title: 'Saturday Social', club: 'c4' },
 };
 // Google sign-in design (proposal, November 16, 2026). Fictional data for the invite and Google screens only.
 // Session invites carry a short invite code, one per player and session (D-2026-11-09-08). Invites only work before the session starts (D-2026-11-09-11).
 const INVITES = { k7m2: { by: 'u1', session: 's-thu-open' }, p4x9: { byName: 'Kat Lim', session: 's-sat-doubles' } };
-const INVITE_TIMES = { 's-sat-doubles': { day: 6, time: '2:00–5:00 PM' } };
+const INVITE_TIMES = {
+  's-sat-doubles': { day: 6, time: '2:00–5:00 PM' },
+  's-thu-late': { day: 3, time: '8:00–11:00 PM' }, 's-fri-late': { day: 5, time: '9:00–11:30 PM' }, 's-sat-social': { day: 6, time: '3:00–6:00 PM' },
+};
 // Stand-ins for the accounts Google's own window would list.
 const G_ACCOUNTS = [
   { email: 'ana.reyes@gmail.com', name: 'Ana Reyes', hint: 'New to ROTRA' },
@@ -2368,6 +2374,9 @@ const SES_UP = {
   's-fri-smash': { courts: 2, n: 16, wl: 3, mode: 'hard', min: 5 },
   // D-2026-12-03-01: 4 reserved slots held by the Queue Master; 16 slots, 9 joined, so 3 are open and 4 read Reserved.
   's-sat-doubles': { courts: 2, n: 9, mode: 'fair', min: 4, doublesOnly: true, ranked: false, scoring: '31', reserved: 4 },
+  's-thu-late': { courts: 2, n: 8, mode: 'fair', min: 4 },
+  's-fri-late': { courts: 2, n: 8, mode: 'fair', min: 4 },
+  's-sat-social': { courts: 2, n: 8, mode: 'chill', min: 4 },
 };
 const SES_MODES = {
   chill: { label: 'Chill', text: 'Aims for roughly 30% easy games per player.' },
@@ -2636,6 +2645,29 @@ function skillMix(rows, cap) {
     <div class="sm-bar" role="group" aria-label="Skill mix">${items.map(([k, l, c]) => `<i class="sm-${k}" style="flex-grow:${c}" tabindex="0" role="img" data-tip="${tip(l, c)}" aria-label="${tip(l, c)}"></i>`).join('')}${open > 0 ? `<i class="sm-open" style="flex-grow:${open}" tabindex="0" role="img" data-tip="${open} open slot${open === 1 ? '' : 's'}" aria-label="${open} open slot${open === 1 ? '' : 's'}"></i>` : ''}</div></div>`;
 }
 const pubReqOf = (s) => (S.ui.pubReq || {})[`${S.me || 'visitor'}:${s.id}`] || null;
+// D-2026-11-29-02 (#1223): a signed-in player is in one session at a time, across clubs. The session that already holds them
+// at an overlapping time (touching ends don't overlap), or null. This prototype keeps no request times, so it takes the first
+// one it finds; the app takes the earliest.
+function pubHeldBy(s) {
+  for (const slug of Object.keys(SESSION_DIR)) {
+    if (slug === s.id) continue;
+    const o = pubSession(slug);
+    if (!o || (o.status !== 'prepared' && o.status !== 'active') || o.start >= s.end || o.end <= s.start) continue;
+    const kind = o.roster.some((r) => r.p.id === S.me) ? 'roster' : o.waitlist.some((w) => w.p.id === S.me) ? 'waitlist' : pubReqOf(o) === 'pending' ? 'request' : '';
+    if (kind) return { kind, slug, club: o.club };
+  }
+  return null;
+}
+const PUB_HELD = {
+  request: (club) => `You already asked to join ${club}'s session at this time. Cancel that request to join this one.`,
+  roster: (club) => `You're already in ${club}'s session at this time. Leave that session to join this one.`,
+  waitlist: (club) => `You're on the waitlist for ${club}'s session at this time. Leave that waitlist to join this one.`,
+};
+// Shown on the card after the tap was declined. The button stays, so the player can try again.
+const pubHeldNotice = (s) => {
+  const h = (S.ui.pubHeld || {})[`${S.me}:${s.id}`];
+  return h ? `<div role="status">${notice('warn', `${esc(PUB_HELD[h.kind](h.club))}<div class="row" style="margin-top:8px"><a class="btn sm" href="${sesLink(h.slug)}" data-act="sessionPage" data-slug="${esc(h.slug)}">Open that session</a></div>`)}</div>` : '';
+};
 function joinCard(s) {
   if (s.status !== 'prepared' && s.status !== 'active') return '';
   const v = pubViewer(), open = sesOpen(s), rsv = sesReserved(s), rsvTxt = rsv ? ` · ${rsv} reserved` : '';
@@ -2652,6 +2684,7 @@ function joinCard(s) {
     return `<section class="card stack join-card"><div class="jc-top"><h2>Want to play?</h2>${slots}</div>
     ${s.roster.length ? skillMix(s.roster, sesCap(s)) : ''}
     <p class="small muted">${open ? '' : 'Confirmed players join the waitlist. '}One tap sends your request and the Queue Master confirms it.</p>
+    ${pubHeldNotice(s)}
     <button class="btn primary jc-btn" data-act="pubSendReq" data-sid="${esc(s.id)}">Request to join as ${esc(v.name)}</button></section>`;
   }
   if (s.status === 'active') return '<section class="card join-card"><p class="small muted">The session has started, so online join requests are closed. Ask the Queue Master at the venue to add you.</p></section>';
@@ -2733,7 +2766,7 @@ const sesFromLabel = () => {
 function openSessionPage(slug) {
   if (!slug) return;
   if (S.screen !== 'session') S.ui.sesFrom = { to: S.screen, id: S.viewId, label: sesFromLabel() };
-  S.ui.pubTab = 'auto'; S.ui.pubHistTab = 'mine'; S.ui.pubMenu = false; S.ui.pubOpenedAt = Date.now(); S.ui.pubRefreshedAt = null;
+  S.ui.pubTab = 'auto'; S.ui.pubHistTab = 'mine'; S.ui.pubMenu = false; S.ui.pubOpenedAt = Date.now(); S.ui.pubRefreshedAt = null; S.ui.pubHeld = null;
   go('session', slug);
 }
 // ---------- Q-PUBLIC (ported view) ----------
@@ -2807,6 +2840,11 @@ const SHEETS_PUB = {
   },
 };
 const ACT_PUB = {
+  demoHeld: (el) => {
+    const v = el.dataset.v; S.me = 'u1'; S.sesDemo = 'live'; S.ui.sheet = null;
+    S.ui.pubReq = v === 'request' ? { 'u1:s-sat-doubles': 'pending' } : {};
+    openSessionPage({ roster: 's-thu-late', waitlist: 's-fri-late', request: 's-sat-social' }[v]);
+  },
   sessionPage: (el) => openSessionPage(el.dataset.sid || el.dataset.slug),
   sesBack: () => { const f = S.ui.sesFrom; S.ui.sesFrom = null; S.ui.pubMenu = false; if (f && f.to !== 'session') go(f.to, f.id); else go(S.me ? 'home' : 'board'); },
   pubTab: (el) => { S.ui.pubTab = el.dataset.k; render(); },
@@ -2818,7 +2856,8 @@ const ACT_PUB = {
   pubSignOut: () => { S.ui.pubMenu = false; S.me = null; render(); toast('Signed out'); },
   pubMyProfile: () => { S.ui.pubMenu = false; go('profile', S.me); },
   pubOpenJoin: (el) => { S.ui.sheet = { type: 'pubJoin', sid: el.dataset.sid }; render(); },
-  pubSendReq: (el) => { S.ui.pubReq = { ...(S.ui.pubReq || {}), [`${S.me}:${el.dataset.sid}`]: 'pending' }; render(); toast('Request sent'); },
+  // D-2026-11-29-02: declined when sent while another session holds the player at this time; nothing is saved.
+  pubSendReq: (el) => { const held = pubHeldBy(pubSession(el.dataset.sid)); S.ui.pubHeld = held ? { [`${S.me}:${el.dataset.sid}`]: held } : null; if (held) { render(); return; } S.ui.pubReq = { ...(S.ui.pubReq || {}), [`${S.me}:${el.dataset.sid}`]: 'pending' }; render(); toast('Request sent'); },
   pubCancelReq: (el) => { const r = { ...(S.ui.pubReq || {}) }; delete r[`${S.me}:${el.dataset.sid}`]; S.ui.pubReq = r; render(); toast('Request cancelled'); },
   pubCantMakeIt: (el) => { S.ui.pubCant = { ...(S.ui.pubCant || {}), [`${S.me}:${el.dataset.sid}`]: true }; render(); toast('The Queue Master knows you can\'t make it'); },
   pubQueueMatch: (el) => { S.ui.sheet = { type: 'pubQueueMatch', sid: el.dataset.sid, mid: el.dataset.mid, pos: el.dataset.pos }; render(); },
@@ -5168,6 +5207,7 @@ const SHEETS = {
         <p class="small muted">In Google's window: Ana is new; Migs's example.com email matches his ROTRA account; his Gmail doesn't; Jomar is for the club-created profile (one club saved his email, so its details prefill); two clubs saved Paolo's email, so he picks an identity. On the leaderboard, #18 and #23 are unclaimed players.</p></div>
       <div class="demo-sec"><span class="label">Account</span><div class="row">${S.me ? `<span class="small">Signed in as <b>${esc(S.accounts[S.me].name)}</b></span><button class="btn xs" data-act="signOut">Sign out</button>` : '<span class="small muted">Not signed in</span><button class="btn xs" data-act="demoSignIn">Sign in as Migs</button>'}</div></div>
       <div class="demo-sec"><span class="label">Your sessions, any signed-in player (dock and Home)</span>${seg('setSes', S.sesDemo || 'live', [['live', 'Current session'], ['today', 'Incoming today'], ['next', 'Incoming in a few days'], ['none', 'No session']])}</div>
+      <div class="demo-sec"><span class="label">One session at a time (opens Talamban's session as Migs; tap Request to join)</span><div class="row"><button class="btn xs" data-act="demoHeld" data-v="request">Asked another club</button><button class="btn xs" data-act="demoHeld" data-v="roster">In another session</button><button class="btn xs" data-act="demoHeld" data-v="waitlist">On another waitlist</button></div></div>
       <div class="demo-sec"><span class="label">Migs's rank</span>${seg('setRank', S.rank, [['eligible', 'On the leaderboard'], ['below', 'Below threshold'], ['reassess', 'Needs reassessment'], ['processing', 'Updating'], ['new', 'No rank yet']])}</div>
       <div class="demo-sec"><div class="setting"><div class="main"><b>Offline</b><p class="small muted">Shows saved copies; sign-in and saving fail.</p></div>${sw(!S.online, 'toggleOnline', 'Offline')}</div></div>
       <div class="demo-sec"><span class="label">Leaderboard</span>${seg('setBoard', S.board, [['ok', 'Normal'], ['loading', 'Loading'], ['error', 'Can\'t load'], ['empty', 'No one qualifies']])}

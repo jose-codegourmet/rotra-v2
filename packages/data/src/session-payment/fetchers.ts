@@ -1,4 +1,5 @@
 import { formatPeso } from '@rotra/schema/money'
+import { playerDiscountLabel, playerDiscountSchema } from '@rotra/schema/player-discount'
 import { getConnectivity } from '../connectivity/connectivity'
 import portraits from '../fixtures/playerPortraits.json'
 import { getMockDevState } from '../mock/bridge'
@@ -15,14 +16,17 @@ import type { SessionCostInput } from '../session-cost/sessionCost.types'
 import { slotPaymentsIn, slotPaymentTransfer } from '../slot-transfer/slotPayments'
 import { TRANSFER_PAYMENT_LOCKED_ERROR } from '../slot-transfer/transferAccounting.rules'
 import {
+  amountDueFor,
+  DISCOUNT_PAYMENT_LOCKED_ERROR,
   FREE_PAYMENT_LOCKED_ERROR,
   paymentStatus,
-  paymentTotals,
   receivedAmount,
+  rosterPaymentTotals,
 } from './sessionPayment.rules'
 import type {
   SetPaymentAmountInput,
   SetPaymentMarksInput,
+  SetPlayerDiscountInput,
   SetPlayerFreeInput,
 } from './sessionPayment.types'
 
@@ -43,12 +47,6 @@ export async function getSessionPayments(sessionId: string) {
   // waivers an approved transfer carried into it. Senders are off the roster, so cash counts once.
   const ledger = slotPaymentsIn(state, sessionId, amountDue)
   const entries = roster.map((p) => ({ p, payment: ledger.paymentOf(p.id) }))
-  // D-2026-11-27-01: a free player owes nothing and is left out of Paid X/Y, still due and reimburse.
-  const isFreeEntry = ({ p, payment }: (typeof entries)[number]) => !!p.isFree && !payment.mark
-  // #1014: `amountMinor` is the cash kept (net of a manual refund); the refund is counted apart.
-  const marks = entries.flatMap(({ payment }) =>
-    payment.mark ? [{ ...payment.mark, refundedMinor: payment.refundedMinor }] : [],
-  )
   const players = entries
     .map(({ p, payment }) => {
       const clubPlayer = state.clubPlayers.find((c) => c.id === p.clubPlayerId)
@@ -56,19 +54,23 @@ export async function getSessionPayments(sessionId: string) {
       const transfer = slotPaymentTransfer(state, payment)
       const approvedAt = transfer?.steps[transfer.steps.length - 1]?.approvedAt ?? 0
       const refund = ledger.refundOf(p.id)
+      const due = ledger.dueOf(p.id)
       return {
         sessionPlayerId: p.id,
         clubPlayerId: p.clubPlayerId,
         name: p.nameSnapshot,
         free: !!p.isFree && !payment.mark,
+        /** #1215: the Queue Master's discount, and what this player owes with it */
+        discount: p.discount ?? null,
+        amountDue: due,
         picture: clubPlayer?.playerId ? pictures[clubPlayer.playerId] : undefined,
         paid: payment.mark
           ? {
-              amount: receivedAmount(payment.mark, amountDue),
+              amount: receivedAmount(payment.mark, due),
               at: Math.max(own?.markedAt ?? 0, approvedAt),
             }
           : undefined,
-        status: paymentStatus(payment.mark, amountDue),
+        status: paymentStatus(payment.mark, due),
         transfer,
         /** #1014: the manual full refund recorded for this player; `paid.amount` is net of it */
         refund: refund ? { amount: refund.amountMinor, at: refund.refundedAt } : undefined,
@@ -81,12 +83,15 @@ export async function getSessionPayments(sessionId: string) {
     amountDue,
     dueBasis,
     entranceFeeIncluded: estimate?.entranceFeePerHead,
-    totals: paymentTotals({
-      marks,
-      total: entries.filter((e) => !isFreeEntry(e)).length,
+    totals: rosterPaymentTotals({
+      // #1014: `amountMinor` is the cash kept (net of a manual refund); the refund is counted apart.
+      entries: entries.map(({ p, payment }) => ({
+        mark: payment.mark ? { ...payment.mark, refundedMinor: payment.refundedMinor } : null,
+        free: p.isFree,
+        discount: p.discount,
+      })),
       amountDue,
       cost: estimate?.total ?? null,
-      free: entries.filter(isFreeEntry).length,
     }),
   }
 }
@@ -109,6 +114,10 @@ function requirePaymentsWrite(state: MockState, sessionId: string) {
   if (getConnectivity() === 'offline' && state.downloads[sessionId] !== 'ready')
     throw new MockError('offline', 'No downloaded copy on this device. Connect, or download first.')
 }
+/** What a quick paid tick records: the player's own amount due now (#1215), 0 with no fee set. */
+const tickAmount = (state: MockState, player: MockState['roster'][number]) =>
+  amountDueFor(sessionCostIn(state, player.sessionId)?.estimate.perHead ?? null, player.discount) ??
+  0
 /** One atomic desired-state write; existing paid amounts/timestamps are never rewritten. */
 export function setPaymentMarks({ sessionId, marks }: SetPaymentMarksInput) {
   if (!marks.length)
@@ -117,7 +126,6 @@ export function setPaymentMarks({ sessionId, marks }: SetPaymentMarksInput) {
     queueMutation({ area: 'Payments' }, (state) => {
       requirePaymentsWrite(state, sessionId)
       const wanted = new Map(marks.map((mark) => [mark.clubPlayerId, mark.paid]))
-      const amount = sessionCostIn(state, sessionId)?.estimate.perHead ?? 0
       for (const [clubPlayerId, paid] of wanted) {
         const player = state.roster.find(
           (p) => p.sessionId === sessionId && p.clubPlayerId === clubPlayerId,
@@ -136,7 +144,7 @@ export function setPaymentMarks({ sessionId, marks }: SetPaymentMarksInput) {
           state.paymentMarks.push({
             sessionId,
             sessionPlayerId: player.id,
-            amountMinor: amount,
+            amountMinor: tickAmount(state, player),
             currency: 'PHP',
             markedAt: Date.now(),
           })
@@ -211,7 +219,7 @@ export function togglePaid({
         state.paymentMarks = state.paymentMarks.filter((m) => m !== mark)
         return { data: { paid: false }, text: `${player.nameSnapshot} marked not paid` }
       }
-      const amount = sessionCostIn(state, sessionId)?.estimate.perHead ?? 0
+      const amount = tickAmount(state, player)
       state.paymentMarks.push({
         sessionId,
         sessionPlayerId: player.id,
@@ -228,7 +236,6 @@ export function markAllPaid(sessionId: string) {
   return dispatch('payments.markAll', sessionId, () =>
     queueMutation({ area: 'Payments' }, (state) => {
       requirePaymentsWrite(state, sessionId)
-      const amount = sessionCostIn(state, sessionId)?.estimate.perHead ?? 0
       let count = 0
       for (const p of state.roster.filter((p) => p.sessionId === sessionId)) {
         if (state.paymentMarks.some((m) => m.sessionId === sessionId && m.sessionPlayerId === p.id))
@@ -240,7 +247,7 @@ export function markAllPaid(sessionId: string) {
         state.paymentMarks.push({
           sessionId,
           sessionPlayerId: p.id,
-          amountMinor: amount,
+          amountMinor: tickAmount(state, p),
           currency: 'PHP',
           markedAt: Date.now(),
         })
@@ -274,6 +281,37 @@ export function setPlayerFree({ sessionId, clubPlayerId, free }: SetPlayerFreeIn
       return {
         data: { free },
         text: free ? `${player.nameSnapshot} plays free` : `${player.nameSnapshot} pays again`,
+      }
+    }),
+  )
+}
+/**
+ * #1215 · one roster player's **discount** for this session (D-2026-12-15-03): whole pesos or a
+ * percentage; null removes it. Validated against the current fee. Recorded amounts are never
+ * touched: status, balance and totals follow the new amount due. A slot paid through a transfer, or
+ * refunded, is history. Free wins over a discount, which is kept.
+ */
+export function setPlayerDiscount({ sessionId, clubPlayerId, discount }: SetPlayerDiscountInput) {
+  return dispatch('payments.discount', { sessionId, clubPlayerId, discount }, () =>
+    queueMutation({ area: 'Payments' }, (state) => {
+      requirePaymentsWrite(state, sessionId)
+      const player = state.roster.find(
+        (p) => p.sessionId === sessionId && p.clubPlayerId === clubPlayerId,
+      )
+      if (!player) throw new MockError('permission', 'Player not in this session.')
+      const parsed = playerDiscountSchema(
+        sessionCostIn(state, sessionId)?.estimate.perHead ?? null,
+      ).safeParse(discount)
+      if (!parsed.success)
+        throw new MockError('permission', parsed.error.issues[0]?.message ?? 'Check the discount.')
+      if (isPaymentLocked(state, sessionId, player.id))
+        throw new MockError('permission', DISCOUNT_PAYMENT_LOCKED_ERROR)
+      player.discount = parsed.data
+      return {
+        data: { discount: parsed.data },
+        text: parsed.data
+          ? `${player.nameSnapshot}: ${playerDiscountLabel(parsed.data)}`
+          : `${player.nameSnapshot}: discount removed`,
       }
     }),
   )

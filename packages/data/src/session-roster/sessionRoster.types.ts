@@ -1,3 +1,4 @@
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { Gender } from '../club-player/clubPlayer.types'
 import type { PlayingLevel } from '../player/player.types'
 import type { HandicapSpot } from './handicap.rules'
@@ -53,6 +54,11 @@ export type SessionPlayer = {
    * set on Payments. Missing means false.
    */
   isFree?: boolean
+  /**
+   * This player's discount for this session (#1215, D-2026-12-15-03), set on Payments. Queue Master
+   * only: never in public or player reads. Read it through `amountDueFor`. Missing means none.
+   */
+  discount?: PlayerDiscount | null
   /**
    * Win chance inputs from the player's history (D-2026-11-27-02). Derived by the Queue Master
    * roster read; never stored on the roster row and never in public or player reads. Missing = no

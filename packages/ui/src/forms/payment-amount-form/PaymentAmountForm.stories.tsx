@@ -1,6 +1,8 @@
-import { statusForReceived } from '@rotra/data/session-payment/rules'
+import { amountDueFor, statusForReceived } from '@rotra/data/session-payment/rules'
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { playerDiscountInputFrom } from '../player-discount-form/PlayerDiscountForm.defaultValues'
 import { PaymentAmountForm } from './PaymentAmountForm'
 import { paymentAmountInputFrom } from './PaymentAmountForm.defaultValues'
 
@@ -56,3 +58,19 @@ export const PlaysFree: Story = {
   },
 }
 export const PlaysFreeLight: Story = { ...PlaysFree, globals: { theme: 'light' } }
+/** #1215: ₱50 off ₱700, so the amount due and the prefill are ₱650. */
+export const WithDiscount: Story = {
+  args: {
+    amountDue: 65000,
+    defaultValues: paymentAmountInputFrom(null, 65000),
+    previewStatus: (received: number) => statusForReceived(received, 65000),
+    free: { checked: false, hasCash: false, onChange: fn(), name: 'Bea Castillo' },
+    discount: {
+      feeMinor: due,
+      defaultValues: playerDiscountInputFrom({ type: 'fixed', value: 5000 }),
+      amountDueWith: (discount: PlayerDiscount) => amountDueFor(due, discount),
+      onSubmit: fn(),
+    },
+  },
+}
+export const WithDiscountLight: Story = { ...WithDiscount, globals: { theme: 'light' } }

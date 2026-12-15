@@ -22,6 +22,10 @@ export function sessionCostIn(state: MockState, id: string) {
       slotCapacity(courts, session.playersPerCourt),
     // D-2026-11-27-01: free roster players leave the break-even head count.
     freePlayers: state.roster.filter((p) => p.sessionId === id && p.isFree).length,
+    // #1215: the club absorbs the paying players' discounts.
+    discounts: state.roster.flatMap((p) =>
+      p.sessionId === id && !p.isFree && p.discount ? [p.discount] : [],
+    ),
     inventory: state.inventory.filter((i) => i.clubId === session.clubId),
   })
   const shuttleLines = saved.shuttles.map((line, index) => ({

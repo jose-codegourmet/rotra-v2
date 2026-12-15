@@ -110,6 +110,13 @@ export function createQueueFixtures(now = Date.now()) {
               : p.playingLevel,
       levelLockedAt: null,
       confirmedAt: now - 14 + i,
+      // #1215: two discounts on tonight's ₱900, seen only on the Queue Master's Payments.
+      discount:
+        i === 1
+          ? { type: 'fixed' as const, value: 5000 }
+          : i === 7
+            ? { type: 'percent' as const, value: 20 }
+            : null,
     })),
     ...registeredTonight.map((p, i) => ({
       id: `s-tonight-player-${15 + i}`,

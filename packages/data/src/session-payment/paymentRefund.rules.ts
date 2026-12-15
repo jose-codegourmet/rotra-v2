@@ -67,6 +67,8 @@ export type RefundListInput = {
   receivedMinor: number
   /** Waived on the slot by transfers (a record, never cash, never refunded) */
   waivedMinor: number
+  /** This player's own amount due (amountDueFor, #1215); the session's when missing */
+  amountDue?: number | null
   /** The refund recorded on this entry, or null */
   refund: { amountMinor: number; refundedAt: number } | null
 }
@@ -93,7 +95,7 @@ export function refundList(rows: readonly RefundListInput[], amountDue: number |
     if (received <= 0 && !row.refund) continue
     const status = paymentStatus(
       { amountMinor: received, waivedMinor: Math.max(row.waivedMinor, 0) },
-      amountDue,
+      row.amountDue === undefined ? amountDue : row.amountDue,
     )
     out.push({
       entryId: row.entryId,

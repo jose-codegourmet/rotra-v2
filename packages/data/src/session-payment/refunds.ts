@@ -29,12 +29,17 @@ export function recordSessionRefund(input: RecordSessionRefundInput) {
     if (session.state !== 'cancelled') throw new MockError('conflict', REFUND_NOT_CANCELLED_ERROR)
     const entry = s.roster.find((r) => r.id === input.sessionPlayerId && r.sessionId === session.id)
     if (!entry) throw new MockError('permission', 'Player not in this session.')
-    const amountDue = amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null)
-    const ledger = slotPaymentsIn(s, session.id, amountDue)
+    const ledger = slotPaymentsIn(
+      s,
+      session.id,
+      amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null),
+    )
     // Recorded already (a repeated tap or retry): nothing changes, one refund per player.
     const done = ledger.refundOf(entry.id)
     if (done) return { data: null, text: sessionRefundToast(entry.nameSnapshot, done.amountMinor) }
-    const amount = fullRefundAmount(receivedAmount(ledger.paymentOf(entry.id).mark, amountDue))
+    const amount = fullRefundAmount(
+      receivedAmount(ledger.paymentOf(entry.id).mark, ledger.dueOf(entry.id)),
+    )
     if (amount <= 0) throw new MockError('conflict', REFUND_NOTHING_TO_REFUND_ERROR)
     if (input.expectedAmountMinor !== amount)
       throw new MockError('conflict', REFUND_CHANGED_ERROR(formatPeso(amount)))

@@ -16,12 +16,16 @@ import {
   sessionRefundToast,
 } from '@rotra/data/session-payment/refund-rules'
 import {
+  amountDueFor,
+  DISCOUNT_PAYMENT_LOCKED_ERROR,
   FREE_PAYMENT_LOCKED_ERROR,
-  paymentTotals,
   receivedAmount,
+  rosterPaymentTotals,
 } from '@rotra/data/session-payment/rules'
+import { amountlessShareRow, type PaymentShareRow } from '@rotra/data/session-payment/share-rules'
 import { TRANSFER_PAYMENT_LOCKED_ERROR } from '@rotra/data/slot-transfer/transferAccounting.rules'
 import { formatPeso } from '@rotra/schema/money'
+import { playerDiscountSchema } from '@rotra/schema/player-discount'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import type {
@@ -36,6 +40,7 @@ import { ServiceError } from '../service/errors'
 import { toDecimalString, toIso, toIsoOrNull, toMoney } from '../service/serialize'
 import {
   derivedId,
+  entryDiscount,
   isOffRoster,
   liveCourts,
   liveRoster,
@@ -237,6 +242,11 @@ export async function estimateFor(tx: Tx, session: QueueSession) {
       slotCapacity(courts.length, session.playersPerCourt),
     // D-2026-11-27-01: free roster players leave the break-even head count.
     freePlayers: roster.filter((p) => p.isFree).length,
+    // #1215: the club absorbs the paying players' discounts.
+    discounts: roster.flatMap((p) => {
+      const discount = p.isFree ? null : entryDiscount(p)
+      return discount ? [discount] : []
+    }),
     inventory,
   })
   return {
@@ -347,7 +357,8 @@ function requirePaymentsOpen(session: QueueSession) {
 
 /**
  * Q-MONEY read. Recorded amounts received come from the marks, never recomputed from today's fee;
- * status and totals compare them with today's amount due (#479).
+ * status and totals compare them with today's amount due (#479), which is the player's own when they
+ * have a discount (#1215). Clients work each player's due out from `amountDue` and `discount`.
  */
 export async function readSessionPayments(context: ClubContext, sessionId: string) {
   const session = await prisma.queueSession.findUnique({
@@ -363,7 +374,10 @@ export async function readSessionPayments(context: ClubContext, sessionId: strin
     // #1013: each live entry's own mark (unless frozen into a transfer it sent) plus the cash and
     // waivers an approved transfer carried into it. Senders are off the roster: cash counts once.
     const ledger = await slotLedger(tx, sessionId)
-    const entries = roster.map((p) => ({ p, payment: ledger.paymentOf(p.id, amountDue) }))
+    const entries = roster.map((p) => ({
+      p,
+      payment: ledger.paymentOf(p.id, amountDueFor(amountDue, entryDiscount(p))),
+    }))
     const players = entries
       .map(({ p, payment }) => {
         const own = payment.frozen ? undefined : ledger.markOf(p.id)
@@ -377,6 +391,8 @@ export async function readSessionPayments(context: ClubContext, sessionId: strin
           name: p.nameSnapshot,
           // D-2026-11-27-01: plays free (owes nothing, left out of the split and the totals)
           free: p.isFree && !payment.mark,
+          // #1215: Queue Master only; this read is never public.
+          discount: entryDiscount(p),
           paid: payment.mark
             ? {
                 // A legacy own mark with no amount stays null (paid in full at today's due, #479).
@@ -397,18 +413,18 @@ export async function readSessionPayments(context: ClubContext, sessionId: strin
       amountDue,
       dueBasis: input?.paymentMode ?? 'break_even',
       entranceFeeIncluded: estimate?.entranceFeePerHead ?? null,
-      totals: paymentTotals({
+      totals: rosterPaymentTotals({
         // `amountMinor` is the cash received (#479; a legacy null counts as today's amount due),
         // `waivedMinor` a transferred slot's waivers (#1013), never collected.
         // #1014: `amountMinor` is net of a manual refund (net kept); `refundedMinor` is the refund.
         // D-2026-11-27-01: free players are left out of Paid X/Y, still due and to reimburse.
-        marks: entries.flatMap(({ payment }) =>
-          payment.mark ? [{ ...payment.mark, refundedMinor: payment.refundedMinor }] : [],
-        ),
-        total: entries.filter(({ p, payment }) => !(p.isFree && !payment.mark)).length,
+        entries: entries.map(({ p, payment }) => ({
+          mark: payment.mark ? { ...payment.mark, refundedMinor: payment.refundedMinor } : null,
+          free: p.isFree,
+          discount: entryDiscount(p),
+        })),
         amountDue,
         cost: estimate?.total ?? null,
-        free: entries.filter(({ p, payment }) => p.isFree && !payment.mark).length,
       }),
     }
   })
@@ -419,6 +435,8 @@ export async function readSessionPayments(context: ClubContext, sessionId: strin
  * confirmed roster person with names masked here (`maskPublicName`, #475), so a full name never
  * leaves the server. Roster only (no waitlist, no no-shows); no contacts, ids, times or costs. A
  * cancelled or invalid session, an unknown slug or a removed page reveals nothing.
+ * #1215: a discounted person's row is built here as the status alone, with null amounts, so nothing
+ * that could be worked back to the discount leaves the server.
  */
 export async function readPublicPaymentStatus(slug: string) {
   const session = await prisma.queueSession.findUnique({
@@ -434,17 +452,21 @@ export async function readPublicPaymentStatus(slug: string) {
     // #1013: a transferred slot's carried cash counts for its holder once; waivers are never cash.
     const ledger = await slotLedger(tx, session.id)
     const rows = roster
-      .map((p) => ({ p, payment: ledger.paymentOf(p.id, amountDue) }))
+      .map((p) => {
+        const due = amountDueFor(amountDue, entryDiscount(p))
+        return { p, due, payment: ledger.paymentOf(p.id, due) }
+      })
       // D-2026-11-27-01: free players owe nothing, so the share leaves them out.
       .filter(({ p, payment }) => !(p.isFree && !payment.mark))
-      .map(({ p, payment }) => {
-        return {
+      .map(({ p, due, payment }): PaymentShareRow => {
+        const row = {
           name: maskPublicName(p.nameSnapshot),
           // A legacy mark with no amount counts as paid in full at today's amount due (#479).
-          receivedMinor: payment.mark ? receivedAmount(payment.mark, amountDue) : null,
+          receivedMinor: payment.mark ? receivedAmount(payment.mark, due) : null,
           waivedMinor: payment.mark?.waivedMinor ?? 0,
           viaTransfer: payment.chain.length > 0,
         }
+        return entryDiscount(p) ? amountlessShareRow(row, due) : row
       })
       .sort((a, b) => a.name.localeCompare(b.name))
     return { amountDue, rows }
@@ -458,9 +480,10 @@ export async function readPublicPaymentStatus(slug: string) {
 const NO_FEE_TICK = 'Paid ticks with no fee set aren’t connected to saved data yet.'
 
 /**
- * One tick or untick inside the caller's transaction. A tick records `amountMinor` (the amount due
- * now, kept as the amount received, #479) under `operationId`; an existing mark is returned
- * unchanged, so a duplicate applies once and a later fee change never rewrites it. Unticking deletes the mark.
+ * One tick or untick inside the caller's transaction. A tick records the entry's own amount due now
+ * (`feeMinor`, the session fee, less their discount #1215; kept as the amount received, #479) under
+ * `operationId`; an existing mark is returned unchanged, so a duplicate applies once and a later fee
+ * change never rewrites it. Unticking deletes the mark.
  */
 async function applyMark(
   tx: Tx,
@@ -469,7 +492,7 @@ async function applyMark(
   input: {
     operationId: string
     paid: boolean
-    amountMinor: number | null
+    feeMinor: number | null
     deviceId?: string | null
   },
 ) {
@@ -492,13 +515,14 @@ async function applyMark(
     if (mark) return { paid: true, amount: toMoney(mark.amountMinor, mark.currency) }
     if (isOffRoster(entry))
       throw new ServiceError('invalid', { player: 'Player not in this session.' })
-    if (input.amountMinor === null) throw new ServiceError('invalid', { fee: NO_FEE_TICK })
+    const amountMinor = amountDueFor(input.feeMinor, entryDiscount(entry))
+    if (amountMinor === null) throw new ServiceError('invalid', { fee: NO_FEE_TICK })
     const created = await tx.sessionPaymentMark.create({
       data: {
         sessionId: entry.sessionId,
         sessionPlayerId: entry.id,
         clubId: context.clubId,
-        amountMinor: input.amountMinor,
+        amountMinor,
         markedAt: new Date(),
         sourceOperationId: input.operationId,
         actorClubId: context.clubId,
@@ -541,7 +565,7 @@ export async function setPaid(
     const entry = await tx.sessionPlayer.findUnique({ where: { id: input.sessionPlayerId } })
     if (!entry || entry.sessionId !== sessionId) throw new ServiceError('not_found')
     const { estimate } = await estimateFor(tx, session)
-    return applyMark(tx, context, entry, { ...input, amountMinor: amountDuePerHead(estimate) })
+    return applyMark(tx, context, entry, { ...input, feeMinor: amountDuePerHead(estimate) })
   })
 }
 
@@ -567,7 +591,7 @@ export async function setPaymentMarks(
     await requireSessionAccess(context, session, tx)
     requirePaymentsOpen(session)
     const { estimate } = await estimateFor(tx, session)
-    const amountMinor = amountDuePerHead(estimate)
+    const feeMinor = amountDuePerHead(estimate)
     const marks = []
     for (const [clubPlayerId, paid] of wanted) {
       const entry = await tx.sessionPlayer.findUnique({
@@ -575,7 +599,7 @@ export async function setPaymentMarks(
       })
       if (!entry || entry.clubId !== context.clubId) throw new ServiceError('not_found')
       const operationId = await derivedId(input.operationId, clubPlayerId)
-      const result = await applyMark(tx, context, entry, { operationId, paid, amountMinor })
+      const result = await applyMark(tx, context, entry, { operationId, paid, feeMinor })
       marks.push({ clubPlayerId, ...result })
     }
     return { count: wanted.size, marks }
@@ -674,8 +698,51 @@ export async function setPlayerFree(
 }
 
 /**
- * Q-MONEY · Mark all paid: ticks every live unpaid entry at the current amount, once. Refused with
- * no fee set while any entry is unpaid (#245).
+ * D-2026-12-15-03 · #1215 one roster entry's **discount** for this session, keyed by club player;
+ * null (or 0%) removes it. Checked against the current fee. No payment mark is read or written:
+ * amounts received stay, and status, balance and totals follow the new amount due. Refused for a
+ * slot paid through a slot transfer or refunded (the same guard as Plays free). A free entry keeps
+ * its discount with no effect. Idempotent: setting the current value is a no-op.
+ */
+export async function setPlayerDiscount(
+  context: ClubContext,
+  sessionId: string,
+  input: { operationId: string; clubPlayerId: string; discount: unknown },
+) {
+  if (!UUID.test(input.operationId)) throw new ServiceError('invalid')
+  if (!UUID.test(input.clubPlayerId)) throw new ServiceError('not_found')
+  return prisma.$transaction(async (tx) => {
+    const session = await lockSession(tx, context, sessionId)
+    await requireSessionAccess(context, session, tx)
+    requirePaymentsOpen(session)
+    const entry = await tx.sessionPlayer.findUnique({
+      where: { sessionId_clubPlayerId: { sessionId, clubPlayerId: input.clubPlayerId } },
+    })
+    if (!entry || entry.clubId !== context.clubId) throw new ServiceError('not_found')
+    if (isOffRoster(entry))
+      throw new ServiceError('invalid', { player: 'Player not in this session.' })
+    const { estimate } = await estimateFor(tx, session)
+    const parsed = playerDiscountSchema(amountDuePerHead(estimate)).safeParse(input.discount)
+    if (!parsed.success)
+      throw new ServiceError('invalid', {
+        discount: parsed.error.issues[0]?.message ?? 'Check the discount.',
+      })
+    const discount = parsed.data
+    const saved = entryDiscount(entry)
+    if (saved?.type === discount?.type && saved?.value === discount?.value) return { discount }
+    if (await paymentLockError(tx, entry))
+      throw new ServiceError('conflict', { payment: DISCOUNT_PAYMENT_LOCKED_ERROR })
+    await tx.sessionPlayer.update({
+      where: { id: entry.id },
+      data: { discountType: discount?.type ?? null, discountValue: discount?.value ?? null },
+    })
+    return { discount }
+  })
+}
+
+/**
+ * Q-MONEY · Mark all paid: ticks every live unpaid entry at its own current amount due, once.
+ * Refused with no fee set while any entry is unpaid (#245).
  */
 export async function markAllPaid(
   context: ClubContext,
@@ -689,7 +756,7 @@ export async function markAllPaid(
     requirePaymentsOpen(session)
     const roster = await liveRoster(tx, sessionId)
     const { estimate } = await estimateFor(tx, session)
-    const amountMinor = amountDuePerHead(estimate)
+    const feeMinor = amountDuePerHead(estimate)
     const ledger = await slotLedger(tx, sessionId)
     let count = 0
     for (const entry of roster) {
@@ -704,7 +771,7 @@ export async function markAllPaid(
       await applyMark(tx, context, entry, {
         operationId: await derivedId(input.operationId, entry.id),
         paid: true,
-        amountMinor,
+        feeMinor,
         deviceId: input.deviceId,
       })
       count++
@@ -748,7 +815,7 @@ export async function recordSessionRefund(
     if (isOffRoster(entry))
       throw new ServiceError('invalid', { player: 'Player not in this session.' })
     const { estimate } = await estimateFor(tx, session)
-    const amountDue = amountDuePerHead(estimate)
+    const amountDue = amountDueFor(amountDuePerHead(estimate), entryDiscount(entry))
     const payment = ledger.paymentOf(entry.id, amountDue)
     const amount = fullRefundAmount(receivedAmount(payment.mark, amountDue))
     if (amount <= 0) throw new ServiceError('conflict', { refund: REFUND_NOTHING_TO_REFUND_ERROR })

@@ -8,6 +8,7 @@ import { dispatch } from '../outbox/dispatch'
 import { autoFillCourts, autoFillNote } from '../queue-session/courtFill'
 import { realClearQueue } from '../real/match'
 import { isRealDataMode } from '../real/mode'
+import { queueOpen } from './beforeStart.rules'
 import { swappedPartnersText } from './liveMatch.rules'
 import {
   allPlayers,
@@ -33,9 +34,18 @@ export function requireLive(s: MockState, id: string) {
   if (session.state !== 'active') throw new MockError('permission', 'Start the session first.')
   return session
 }
+/**
+ * The Main Queue's waiting matches can change in Preparation (prepared matches, #1218) and during
+ * the session. Courts, Start match and everything else after a court is taken use `requireLive`.
+ */
+export function requireQueueOpen(s: MockState, id: string) {
+  const session = sessionIn(s, id)
+  if (!queueOpen(session)) throw new MockError('permission', 'Start the session first.')
+  return session
+}
 function change<T>(sessionId: string, fn: (s: MockState) => { data: T; text: string }) {
   return queueMutation({ area: 'Queue', sessionId }, (s) => {
-    requireLive(s, sessionId)
+    requireQueueOpen(s, sessionId)
     return fn(s)
   })
 }
@@ -208,6 +218,7 @@ export function autoQueue(input: { sessionId: string; n: 2 | 3 | 4 | 6 }) {
 export function regenerateQueue(sessionId: string) {
   return dispatch('queue.regenerate', sessionId, () =>
     change(sessionId, (s) => {
+      requireLive(s, sessionId)
       const ctx = matchContext(s, sessionId),
         replace = ctx.matches
           .filter(
@@ -285,7 +296,7 @@ export function clearQueue(sessionId: string) {
   }
   const snapshot = readMockState()
   requireSessionWrite(snapshot, sessionId)
-  requireLive(snapshot, sessionId)
+  requireQueueOpen(snapshot, sessionId)
   if (!snapshot.matches.some((match) => match.sessionId === sessionId && match.state === 'waiting'))
     return Promise.resolve({ data: 0, savedOffline: false, message: 'Queue is empty' })
   return change(sessionId, (s) => {

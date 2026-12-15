@@ -758,15 +758,19 @@ export async function stepDownIn(
   if (await tx.sessionWaitlistEntry.findUnique({ where: { id: waitlistId } }))
     return { name: entry.nameSnapshot, clubPlayerId: entry.clubPlayerId }
   if (isOffRoster(entry)) throw new ServiceError('not_found')
-  const busy = await tx.matchParticipation.findFirst({
-    where: {
-      sessionId,
-      sessionPlayerId: entry.id,
-      leftAt: null,
-      match: { state: { in: ['waiting', 'on_court', 'active'] }, removedAt: null },
-    },
-    select: { id: true },
-  })
+  // Before Start a prepared match never holds them back (#1218): it keeps its place and needs
+  // attention, and a refusal would tell the player about a match only the Queue Master may see.
+  const busy =
+    session.state === 'active' &&
+    (await tx.matchParticipation.findFirst({
+      where: {
+        sessionId,
+        sessionPlayerId: entry.id,
+        leftAt: null,
+        match: { state: { in: ['waiting', 'on_court', 'active'] }, removedAt: null },
+      },
+      select: { id: true },
+    }))
   if (busy) throw new ServiceError('conflict', { player: blocked(await shortNameOf(tx, entry)) })
   const now = new Date()
   await tx.sessionPlayer.update({

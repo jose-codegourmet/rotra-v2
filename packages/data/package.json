@@ -460,6 +460,7 @@
     "./fixtures/saved-player-stats": "./src/fixtures/savedPlayerStats.ts",
     "./queue-session/useUpdateCourt": "./src/queue-session/useUpdateCourt.ts",
     "./queue-session/useReorderCourts": "./src/queue-session/useReorderCourts.ts",
+    "./match/before-start": "./src/match/beforeStart.rules.ts",
     "./match/auto-queue-types": "./src/match/autoQueue.types.ts",
     "./match/auto-queue-rules": "./src/match/autoQueue.rules.ts",
     "./match/win-chance": "./src/match/winChance.rules.ts",

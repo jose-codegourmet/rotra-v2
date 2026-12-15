@@ -8,6 +8,7 @@ import {
 import { type QueueSession, sessionScoring } from '../queue-session/queueSession.types'
 import type { SessionPlayer } from '../session-roster/sessionRoster.types'
 import type { AutoQueueMode } from './autoQueue.types'
+import { beforeStart, generatorRoster, NOT_ENOUGH_FREE_PLAYERS } from './beforeStart.rules'
 import { activeMatchFor, allPlayers, courtNames, listNames, type MatchContext } from './match.rules'
 import type { Match, MatchLineup } from './match.types'
 
@@ -196,14 +197,18 @@ export function rankPlanAhead<P extends { id: string }>(
 /**
  * The empty text of a Generate matches tab with no eligible player, or null when someone can be
  * used. Plan Ahead: nobody present, or nobody free and no court finishing soon. Other tabs: nobody
- * free, pointing to Plan Ahead.
+ * free, pointing to Plan Ahead. Before Start (#1218): no confirmed player with a level.
  */
 export function autoQueueEmptyText(
   mode: AutoQueueMode,
-  session: Pick<QueueSession, 'id' | 'scoring'>,
+  session: Pick<QueueSession, 'id' | 'scoring' | 'state'>,
   ctx: Pick<MatchContext, 'roster' | 'matches'>,
   now = Date.now(),
 ): string | null {
+  if (beforeStart(session))
+    return generatorRoster(session, ctx.roster).some((p) => p.sessionId === session.id && p.present)
+      ? null
+      : NOT_ENOUGH_FREE_PLAYERS
   const present = ctx.roster.filter((p) => p.sessionId === session.id && p.present)
   if (mode === 'ahead') {
     if (planAheadPool(session, ctx, now).length) return null

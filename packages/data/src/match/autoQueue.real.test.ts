@@ -246,8 +246,16 @@ describe('Auto queue drafts › real mode', () => {
     )
   })
 
-  it('refuses drafts before the session starts', async () => {
+  it('drafts from the confirmed roster before Start, present or not, and refuses a closed session', async () => {
     server.state = 'prepared'
+    server.absent = [...PLAYERS]
+    const state = await generateAutoQueueDrafts({
+      sessionId: 's-prep',
+      mode: 'available',
+      count: 2,
+    })
+    expect(state.batches.available?.drafts).toHaveLength(2)
+    server.state = 'cancelled'
     await expect(
       generateAutoQueueDrafts({ sessionId: 's-prep', mode: 'available', count: 2 }),
     ).rejects.toMatchObject({ kind: 'permission', message: 'Start the session first.' })

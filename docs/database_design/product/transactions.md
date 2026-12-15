@@ -25,6 +25,8 @@ Before start, insert a new immutable assessment revision, update the roster's se
 
 Starting the session checks reservation/authorization, refuses if any roster entry lacks a level, and sets `level_locked_at` on every roster entry. Late entrants require a level and are locked on entry. A level change on a locked (active) entry goes through `setRosterLevel` only: it appends a new assessment and repoints the entry ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)); matches already queued or on court keep their teams. Generic profile writes cannot bypass this boundary.
 
+Start does not touch `matches`: prepared matches are already the session's waiting rows, so a repeated or concurrent Start finds the session active and adds nothing ([D-2026-12-15-04](../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218).
+
 ## 3. Start, substitute, or finish a match
 
 Start: lock session queue revision, verify the selected match is waiting and its participants are eligible, validate team sizes, acquire all player/court holds, record court usage, and mark active atomically. A conflicting hold rolls back the whole start.

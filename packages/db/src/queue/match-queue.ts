@@ -1,6 +1,7 @@
 import 'server-only'
 import { AUTO_QUEUE_MODES, autoQueueDraftConflict } from '@rotra/data/match/auto-queue-rules'
 import type { AutoQueueMode } from '@rotra/data/match/auto-queue-types'
+import { queueOpen } from '@rotra/data/match/before-start'
 import { allPlayers, completeLineup, matchStatus } from '@rotra/data/match/match.rules'
 import {
   balanceTeams,
@@ -36,6 +37,13 @@ import { derivedId, requireSessionAccess, type Tx } from './session-store'
 
 /** Operator-selected Auto queue batch sizes (Q-QUEUE). */
 export const AUTO_QUEUE_SIZES = [2, 3, 4, 6] as const
+
+/**
+ * Prepared matches (#1218, D-2026-12-15-04): the commands that only change waiting matches also run
+ * in Preparation, where the Queue Master lines up matches that Start session keeps. Regenerate and
+ * everything in match-control (courts, Start match, results) stay live only.
+ */
+const QUEUE_OPEN: { states: QueueSession['state'][] } = { states: ['prepared', 'active'] }
 
 /** Deterministic per command, so a recomputed suggestion for the same operation is the same. */
 function seededRng(seed: string) {
@@ -202,7 +210,8 @@ const addedAlready = async (tx: Tx, operationId: string) =>
 
 /**
  * Auto Queue after a match is added (Queueing › Auto Queue and Manual Queue): a free open court
- * gets the next eligible match in the same transaction. Never on a repeat or an offline replay.
+ * gets the next eligible match in the same transaction. Never on a repeat or an offline replay, and
+ * never before Start: a prepared match only waits.
  */
 function fillAfterAdd(
   tx: Tx,
@@ -221,7 +230,7 @@ export async function addManualMatch(
   options: AutoFillOptions = {},
 ) {
   let autoPlaced: AutoPlaced = []
-  const done = await matchCommand(context, sessionId, {}, async (tx, session) => {
+  const done = await matchCommand(context, sessionId, QUEUE_OPEN, async (tx, session) => {
     const repeat = await addedAlready(tx, input.operationId)
     const { roster } = await matchContext(tx, session)
     const row = await appendMatch(tx, session, new Set(roster.map((r) => r.id)), input.lineup, {
@@ -249,7 +258,7 @@ export async function makeMatch(
   options: AutoFillOptions = {},
 ) {
   let autoPlaced: AutoPlaced = []
-  const done = await matchCommand(context, sessionId, {}, async (tx, session) => {
+  const done = await matchCommand(context, sessionId, QUEUE_OPEN, async (tx, session) => {
     const repeat = await addedAlready(tx, input.operationId)
     const { ctx, roster } = await matchContext(tx, session)
     const plan = formatForSelection(input.selection.length, session)
@@ -297,8 +306,7 @@ export async function suggestMatch(context: ClubContext, sessionId: string, seed
   })
   if (!session) throw new ServiceError('not_found')
   await requireSessionAccess(context, session)
-  if (session.state !== 'active')
-    throw new ServiceError('invalid', { state: 'Start the session first.' })
+  if (!queueOpen(session)) throw new ServiceError('invalid', { state: 'Start the session first.' })
   return prisma.$transaction(async (tx) => {
     const { ctx } = await matchContext(tx, session)
     const result = generateMatches(
@@ -337,6 +345,7 @@ export async function addSuggestedMatch(
     context,
     sessionId,
     {
+      ...QUEUE_OPEN,
       expectedQueueRevision: input.expectedQueueRevision,
       expectedRevision: input.expectedRevision,
     },
@@ -374,7 +383,7 @@ export async function autoQueue(
   if (!(AUTO_QUEUE_SIZES as readonly number[]).includes(input.n))
     throw new ServiceError('invalid', { n: 'Choose 2, 3, 4 or 6 matches.' })
   let autoPlaced: AutoPlaced = []
-  const reply = await matchCommand(context, sessionId, {}, async (tx, session) => {
+  const reply = await matchCommand(context, sessionId, QUEUE_OPEN, async (tx, session) => {
     const done = await generationRows(tx, session.id, input.operationId)
     if (done.length) return done.map((row) => matchDto(row as MatchRow))
     if (session.queueRevision.toString() !== input.expectedQueueRevision)
@@ -448,7 +457,7 @@ export async function addAutoQueueDrafts(
   options: AutoFillOptions = {},
 ) {
   let autoPlaced: AutoPlaced = []
-  const reply = await matchCommand(context, sessionId, {}, async (tx, session) => {
+  const reply = await matchCommand(context, sessionId, QUEUE_OPEN, async (tx, session) => {
     const keys = await Promise.all(
       input.drafts.map((d) => derivedId(d.operationId, 'auto-queue-draft')),
     )
@@ -567,7 +576,7 @@ export async function moveMatch(
   return matchCommand(
     context,
     sessionId,
-    { expectedQueueRevision: input.expectedQueueRevision },
+    { ...QUEUE_OPEN, expectedQueueRevision: input.expectedQueueRevision },
     async (tx, session) => {
       const match = await waitingMatch(tx, session.id, input.matchId)
       const list = await tx.match.findMany({
@@ -600,7 +609,7 @@ export async function updateWaitingLineup(
   return matchCommand(
     context,
     sessionId,
-    { expectedQueueRevision: input.expectedQueueRevision },
+    { ...QUEUE_OPEN, expectedQueueRevision: input.expectedQueueRevision },
     async (tx, session) => {
       const match = await waitingMatch(tx, session.id, input.matchId)
       const { roster } = await matchContext(tx, session)
@@ -630,7 +639,7 @@ export async function removeWaitingMatch(
   return matchCommand(
     context,
     sessionId,
-    { expectedQueueRevision: input.expectedQueueRevision },
+    { ...QUEUE_OPEN, expectedQueueRevision: input.expectedQueueRevision },
     async (tx, session) => {
       const match = await loadMatch(tx, session.id, input.matchId)
       if (!match) throw new ServiceError('not_found')
@@ -652,7 +661,7 @@ export async function removeWaitingMatch(
  * nothing waiting and returns 0.
  */
 export async function clearQueue(context: ClubContext, sessionId: string) {
-  return matchCommand(context, sessionId, {}, async (tx, session) => {
+  return matchCommand(context, sessionId, QUEUE_OPEN, async (tx, session) => {
     const { count } = await tx.match.updateMany({
       where: { sessionId: session.id, state: 'waiting', removedAt: null },
       data: { removedAt: new Date(), queuePosition: null, revision: { increment: 1 } },

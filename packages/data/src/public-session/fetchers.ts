@@ -28,6 +28,7 @@ import {
 import { resolveMockProfileBanner } from '../profile-banner/fetchers'
 import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
 import {
+  type QueueSession,
   recordsGames,
   reservedSlotsOf,
   sessionLevelRestriction,
@@ -362,10 +363,16 @@ function matchPlayerOf(
   }
 }
 
-const waitingMatches = (state: MockState, sessionId: string) =>
-  state.matches
-    .filter((m) => m.sessionId === sessionId && m.state === 'waiting')
-    .sort((a, b) => a.queuePosition - b.queuePosition)
+/**
+ * The Main Queue a Player or visitor may know about: none before Start. Prepared matches are the
+ * Queue Master's only until then (#1218, D-2026-12-15-04), so every public read goes through here.
+ */
+const waitingMatches = (state: MockState, session: Pick<QueueSession, 'id' | 'state'>) =>
+  session.state === 'active' || session.state === 'finalizing'
+    ? state.matches
+        .filter((m) => m.sessionId === session.id && m.state === 'waiting')
+        .sort((a, b) => a.queuePosition - b.queuePosition)
+    : []
 
 /** Courts now: one entry per court, or per match on merged courts; no score, no running time. */
 function projectCourtsNow(
@@ -428,7 +435,7 @@ function projectQueue(
       id: r.id,
       gender: state.clubPlayers.find((c) => c.id === r.clubPlayerId)?.gender ?? null,
     }))
-  return waitingMatches(state, session.id).map((m, i) => ({
+  return waitingMatches(state, session).map((m, i) => ({
     matchNo: m.matchNo,
     position: i + 1,
     format: m.format,
@@ -764,7 +771,7 @@ export async function getMyNight(slug: string, playerId: string): Promise<MyNigh
         matches,
       ).find((r) => r.playerId === row.id)
     : undefined
-  const queued = row ? waitingMatches(state, session.id) : []
+  const queued = row ? waitingMatches(state, session) : []
   const queueIndex = row ? queued.findIndex((m) => [...m.teamA, ...m.teamB].includes(row.id)) : -1
   const queuedMatch = queued[queueIndex]
   const sessionCourts = state.courts.filter((c) => c.sessionId === session.id && !c.removedAt)
@@ -1059,15 +1066,12 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
       : null,
     fullRoster,
     participants: page.participants,
-    queue: state.matches
-      .filter((match) => match.sessionId === session.id && match.state === 'waiting')
-      .sort((a, b) => a.queuePosition - b.queuePosition)
-      .map((match) => ({
-        matchNo: match.matchNo,
-        format: match.format,
-        teamA: team(match.teamA),
-        teamB: team(match.teamB),
-      })),
+    queue: waitingMatches(state, session).map((match) => ({
+      matchNo: match.matchNo,
+      format: match.format,
+      teamA: team(match.teamA),
+      teamB: team(match.teamB),
+    })),
   }
 }
 

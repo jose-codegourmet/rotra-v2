@@ -1,6 +1,7 @@
 'use client'
 
 import { useClubPlayers } from '@rotra/data/club-player/useClubPlayers'
+import { beforeStart, plannedRoster } from '@rotra/data/match/before-start'
 import {
   activeMatchFor,
   countedGames,
@@ -15,6 +16,7 @@ import { useSessionMatches } from '@rotra/data/match/useSessionMatches'
 import { formRating, winChance } from '@rotra/data/match/win-chance'
 import type { QueueSession, SessionCourt } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
+import { levelLabel } from '@rotra/data/session-roster/sessionRoster.rules'
 import type { SessionPlayer } from '@rotra/data/session-roster/types'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { type PlayerPickerCandidate, PlayerPickerSheet } from '@rotra/ui/player-picker-sheet'
@@ -126,12 +128,15 @@ function OpenSuggestMatch({
   sessionId,
   session,
   courts,
-  roster,
+  roster: confirmed,
   matches,
   now,
   onBack,
   onAdded,
 }: OpenSuggestMatchProps) {
+  // Before Start every confirmed player can be picked, present or not (#1218).
+  const preparing = beforeStart(session)
+  const roster = plannedRoster(session, confirmed)
   const addSuggested = useAddSuggestedMatch()
   const winChanceDialog = useWinChanceDialog(roster, matches)
   const [suggestion, setSuggestion] = useState<Suggestion>(() => suggest(session, roster, matches))
@@ -270,7 +275,8 @@ function OpenSuggestMatch({
       name: fullName(id),
       level: p?.level ?? null,
       games: countedGames(id, matches),
-      restMinutes: p ? waitMinutes(p, matches, session.startedAt, now) : 0,
+      restMinutes: p && !preparing ? waitMinutes(p, matches, session.startedAt, now) : 0,
+      statusText: preparing ? (p?.level ? levelLabel(p.level) : 'No level') : undefined,
       shortName: p ? queueMasterName(p) : 'Player',
       nickname: p?.nicknameSnapshot ?? null,
       clubNickname: p?.clubNickname ?? null,
@@ -423,6 +429,7 @@ function OpenSuggestMatch({
           minimumGames={session.minimumGames}
           currentId={null}
           takenIds={inLineup}
+          beforeStart={preparing}
           onChoose={onChoose}
           onBack={() => setPicking(null)}
         />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useClubPlayers } from '@rotra/data/club-player/useClubPlayers'
+import { beforeStart, plannedRoster } from '@rotra/data/match/before-start'
 import {
   activeMatchFor,
   countedGames,
@@ -111,7 +112,8 @@ export function MatchLineup({ sessionId, now, request, onClose, onSaved }: Match
   }
 
   const players: PlayerPickerCandidate[] = pickerOrder(
-    roster.data.roster,
+    // Before Start every confirmed player can be picked, present or not (#1218).
+    plannedRoster(s, roster.data.roster),
     all,
     s.startedAt,
     now,
@@ -177,6 +179,7 @@ export function MatchLineup({ sessionId, now, request, onClose, onSaved }: Match
         onSubmit={onSubmit}
         isPending={addMatch.isPending || updateLineup.isPending}
         serverError={serverError}
+        beforeStart={beforeStart(s)}
         onCancel={close}
         winChanceOf={(l) => winChance(lineupOf(l), roster.data.roster, all)}
         onOpenWinChance={(l) => winChanceDialog.open(lineupOf(l))}

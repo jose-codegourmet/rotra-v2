@@ -28,6 +28,8 @@ export type ReplacePlayer = {
   games: number
   /** Minutes since their last game ended (or since arriving) */
   restMinutes?: number
+  /** Replaces "rest Nm" on the tile: their level before Start (#1218) */
+  statusText?: string
 }
 
 export type ReplacePlayerSheetProps = {

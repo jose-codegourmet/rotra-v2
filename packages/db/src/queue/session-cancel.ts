@@ -8,6 +8,7 @@ import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import { ServiceError } from '../service/errors'
 import { sessionDto } from './dto'
+import { dropUnstarted } from './finalization'
 import { closeSessionMatchRequests } from './match-request-store'
 import { lockSession, mapDatabaseError, requireSessionAccess } from './session-store'
 import { closePendingSlotTransfers } from './slot-transfers'
@@ -18,7 +19,8 @@ import { closePendingSlotTransfers } from './slot-transfers'
  * the pending join requests in the same transaction. Roster, waitlist and payment marks stay,
  * read-only. Cancelling records no refund itself: afterwards the cancelled record lists everyone
  * who paid with the amount to hand back, and the Queue Master records each manual refund
- * (`recordSessionRefund`, #1014, owner decision 2026-11-22). Pending slot transfers are cancelled
+ * (`recordSessionRefund`, #1014, owner decision 2026-11-22). Prepared matches never start, so they
+ * are removed from the queue (kept as removed drafts, #1218). Pending slot transfers are cancelled
  * here, which also ends their transfer links (a link works only while its transfer is pending,
  * #1012). The offline-start reservation is released, since the session
  * can never start. Repeat-safe: a retry on a session already cancelled returns it unchanged.
@@ -44,6 +46,7 @@ export async function cancelSession(
         data: { status: 'closed', decidedAt: now },
       })
       await closeSessionMatchRequests(tx, sessionId, now)
+      await dropUnstarted(tx, sessionId, now)
       // #1011: pending slot transfers are cancelled with the session; slots and payments stay.
       await closePendingSlotTransfers(tx, sessionId, 'cancelled', now)
       await tx.clubSessionReservation.deleteMany({ where: { clubId: context.clubId, sessionId } })

@@ -551,6 +551,10 @@ export function deleteSession(sessionId: string) {
     state.joinRequests = state.joinRequests.filter(other)
     state.paymentMarks = state.paymentMarks.filter(other)
     state.sessionHosts = (state.sessionHosts ?? []).filter(other)
+    // Prepared matches (#1218) and their drafts go with the session.
+    state.matches = state.matches.filter(other)
+    delete state.matchSequences[sessionId]
+    delete state.autoQueueDrafts[sessionId]
     delete state.costEstimates[sessionId]
     delete state.downloads[sessionId]
     delete state.downloadInfo[sessionId]
@@ -588,6 +592,8 @@ export async function cancelSession(input: { sessionId: string; reason?: string 
     s.cancelReason = cancelReasonOf(input.reason)
     // Pending join requests, drop-out notices and match requests close (kept, hidden).
     closeSessionRequests(state, s.id, now)
+    // Prepared matches never start, so they leave the queue with the session (#1218).
+    state.matches = state.matches.filter((m) => m.sessionId !== s.id || m.state !== 'waiting')
     return { data: structuredClone(s), text: `${s.title} cancelled` }
   })
 }

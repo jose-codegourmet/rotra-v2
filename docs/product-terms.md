@@ -1,6 +1,6 @@
 # Product terms — ROTRA v1
 
-**Last verified:** 2026-12-15 (Discount, D-2026-12-15-03, #1215); 2026-12-03 (Reserved slot, D-2026-12-03-01, #1216); 2026-11-27 (Win chance, Favored, Upset); 2026-11-25 (Almost done, Match making factors, Handicap · tonight; Top quarterly, Club leaderboard, Podium; D-2026-11-25-04); 2026-11-22 (Trusted host, Host; Refund and Reject and refund, #1014; Waiver and Slot history, #1013; Transfer link, #1012); 2026-11-18 (leaderboard terms; scoring mode, deuce and best of 3) · **Owner:** product owner · **Single source of vocabulary.** If a word here
+**Last verified:** 2026-12-15 (Discount, D-2026-12-15-03, #1215; Prepared match, D-2026-12-15-04, #1218); 2026-12-03 (Reserved slot, D-2026-12-03-01, #1216); 2026-11-27 (Win chance, Favored, Upset); 2026-11-25 (Almost done, Match making factors, Handicap · tonight; Top quarterly, Club leaderboard, Podium; D-2026-11-25-04); 2026-11-22 (Trusted host, Host; Refund and Reject and refund, #1014; Waiver and Slot history, #1013; Transfer link, #1012); 2026-11-18 (leaderboard terms; scoring mode, deuce and best of 3) · **Owner:** product owner · **Single source of vocabulary.** If a word here
 disagrees with a business, screen, or database doc, this file is wrong and must be fixed in the same PR.
 
 **Read this when** a task uses a domain word, or names a type, component, route, query key, enum value,
@@ -171,6 +171,7 @@ Rules: [Queueing](business_logic/product/queue/modules/queueing/README.md)
 | Make match | Operator picks players; ROTRA picks the format from the count and balances teams |
 | Suggest | ROTRA proposes one lineup with a reason, for approval |
 | Main Queue | Accepted shared waiting list used for dispatch |
+| Prepared match | A waiting match the Queue Master lines up in the Main Queue during Preparation, from the confirmed roster, present or not ([D-2026-12-15-04](mvp/decisions/2026-12-15.md#d-2026-12-15-04)). Start session keeps it in the Main Queue, in order; only the club account sees it before that. Not a Draft, and not a separate list |
 | Generate matches | Five alternative generation tabs holding drafts until explicitly transferred to the Main Queue. Formerly called Auto Queue; renamed 2026-11-06. Never "Generate Queues" (a session has one queue) |
 | Auto Queue · Manual Queue | The per-session court-fill switch on the Courts section (owner decision, November 6, 2026). **Manual Queue** (default): a free court proposes the next ready match and the operator taps **Put on court**. **Auto Queue**: ROTRA puts the next ready match On court by itself. Neither mode ever starts a match |
 | Put on court | Places a waiting match on a free court (two for 5v5). The match becomes On court; nothing starts |

@@ -1,6 +1,6 @@
 # Queue Tutorials: steps as a numbered guide, pictures cropped to the tapped control, lazy loading, skeletons and a picture viewer
 
-Status: IN MOCK APP
+Status: IN MOCK APP — PR #1240
 Date: 2026-12-04 (revised 2026-12-09: the zoom inset is gone; the picture itself is the part of the screen around the control. Revised 2026-12-10: plain Playwright captures at 3×, no Higgsfield art)
 App: queue
 Mockup: apps/mockup/queue-app/rotra-queue.html › Q-TUTORIAL step list (`tutorialStep`, `setupTutorialArt`, `SHEETS.tutorialPic`)

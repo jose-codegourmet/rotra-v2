@@ -8,6 +8,9 @@
  *   never reach this rule.
  * - Collected is actual received cash only. A waived amount (`waivedMinor`, recorded by an approved
  *   slot transfer, #1013) lowers what is owed but is never collected or returned.
+ * - A discounted player (#1215, D-2026-12-15-03) is listed under their status with no amounts, and
+ *   their money is left out of the totals: the text goes to the group chat. Callers pass their row
+ *   through `amountlessShareRow`; the public read does it on the server.
  */
 import { formatPeso } from '@rotra/schema/money'
 import { paymentStatus } from './sessionPayment.rules'
@@ -24,6 +27,11 @@ export type PaymentShareRow = {
   waivedMinor?: number
   /** The slot came to this person by an approved slot transfer (#1013): Paid with no fee set */
   viaTransfer?: boolean
+  /**
+   * The status alone, with no amounts (`amountlessShareRow`): the line is only the name and the
+   * person's money is in no total. Missing: the status comes from the amounts.
+   */
+  status?: PaymentShareGroup
 }
 
 export type PaymentShareEntry = {
@@ -36,6 +44,8 @@ export type PaymentShareEntry = {
   /** Received above the amount due, to return outside ROTRA */
   overMinor: number
   waivedMinor: number
+  /** Listed by name only: no amounts on the line or in the totals */
+  amountless?: boolean
 }
 
 export type PaymentShareTotals = {
@@ -61,6 +71,16 @@ export function paymentShareEntry(
   row: PaymentShareRow,
   amountDue: number | null,
 ): PaymentShareEntry {
+  if (row.status)
+    return {
+      name: row.name,
+      group: row.status,
+      receivedMinor: 0,
+      balanceMinor: null,
+      overMinor: 0,
+      waivedMinor: 0,
+      amountless: true,
+    }
   const received = Math.max(row.receivedMinor ?? 0, 0)
   const waived = Math.max(row.waivedMinor ?? 0, 0)
   const base = { name: row.name, receivedMinor: received, waivedMinor: waived }
@@ -83,6 +103,19 @@ export function paymentShareEntry(
     balanceMinor: 0,
     overMinor: status.kind === 'reimburse' ? status.toReturn : 0,
   }
+}
+
+/**
+ * A row that says only Paid, Partial or Unpaid (#1215): the status against the person's **own**
+ * amount due (`amountDueFor`), with every amount, the waiver and the transfer flag taken out. Nothing
+ * on the row can be worked back to a discount.
+ */
+export function amountlessShareRow(row: PaymentShareRow, ownAmountDue: number | null) {
+  return {
+    name: row.name,
+    receivedMinor: null,
+    status: paymentShareEntry(row, ownAmountDue).group,
+  } satisfies PaymentShareRow
 }
 
 /** The people in each group, in the order given (callers pass them sorted by name). */
@@ -112,6 +145,7 @@ export function paymentShareTotals(
 }
 
 function lineOf(index: number, entry: PaymentShareEntry, group: PaymentShareGroup) {
+  if (entry.amountless) return `${index + 1}. ${entry.name}`
   const parts = [`${index + 1}. ${entry.name}`]
   if (group === 'unpaid') {
     if (entry.balanceMinor !== null) parts.push(`balance ${formatPeso(entry.balanceMinor)}`)
@@ -135,7 +169,7 @@ export type PaymentShareInput = {
 /**
  * The share text and its parts. Each shown status has a header with its count, then a numbered
  * list (an empty status reads "None"). The last line totals the shown people: collected cash and
- * the balance still owed.
+ * the balance still owed, without the people listed by name only.
  */
 export function buildPaymentShare({ heading, amountDue, rows, filter }: PaymentShareInput) {
   const groups = groupPaymentShare(rows, amountDue)

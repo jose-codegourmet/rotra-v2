@@ -60,6 +60,11 @@ model SessionPlayer {
   handicapSpots    String[]             @default([]) @map("handicap_spots")
   /// Plays free (D-2026-11-27-01): owes nothing and leaves the break-even head count. Session only.
   isFree           Boolean              @default(false) @map("is_free")
+  /// This player's discount for this session (D-2026-12-15-03, #1215); both null means none (CHECK in
+  /// SQL). Private to the Queue Master's reads: never selected by a public or player read.
+  discountType     PlayerDiscountType?  @map("discount_type")
+  /// fixed: integer centavos, whole pesos; percent: 1 to 100.
+  discountValue    Int?                 @map("discount_value")
   createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
   revision         BigInt               @default(1)
@@ -122,6 +127,14 @@ model SessionWaitlistEntry {
 
   @@unique([sessionId, clubPlayerId])
   @@map("session_waitlist")
+}
+
+/// How a player's discount is worked out (#1215).
+enum PlayerDiscountType {
+  fixed
+  percent
+
+  @@map("player_discount_type")
 }
 
 enum StatedBand {

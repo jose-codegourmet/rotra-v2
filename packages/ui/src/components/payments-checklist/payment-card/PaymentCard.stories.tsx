@@ -1,5 +1,6 @@
 import {
   allPaymentPlayers,
+  discountedPaymentPlayers,
   mixedPaymentPlayers,
   transferredPaymentPlayer,
   unpaidPaymentPlayers,
@@ -39,3 +40,8 @@ export const ViaTransfer: Story = { args: { player: transferredPaymentPlayer } }
 export const ViaTransferLight: Story = { ...ViaTransfer, globals: { theme: 'light' } }
 export const Free: Story = { args: { player: { ...unpaidPaymentPlayers[0]!, free: true } } }
 export const FreeLight: Story = { ...Free, globals: { theme: 'light' } }
+/** #1215: ₱50 off ₱700; the fee is struck through beside the player's own amount due. */
+export const FixedDiscount: Story = { args: { player: discountedPaymentPlayers[0]! } }
+export const FixedDiscountLight: Story = { ...FixedDiscount, globals: { theme: 'light' } }
+export const PercentDiscount: Story = { args: { player: discountedPaymentPlayers[1]! } }
+export const PercentDiscountLight: Story = { ...PercentDiscount, globals: { theme: 'light' } }

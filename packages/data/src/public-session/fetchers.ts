@@ -48,6 +48,7 @@ import {
 import { sessionCostIn } from '../session-cost/fetchers'
 import { amountDuePerHead } from '../session-cost/sessionCost.rules'
 import { shownSessionHostRows } from '../session-host/sessionHost.history'
+import { amountlessShareRow, type PaymentShareRow } from '../session-payment/paymentShare.rules'
 import { receivedAmount } from '../session-payment/sessionPayment.rules'
 import { submitJoinRequest } from '../session-roster/mutations'
 import { slotPaymentsIn } from '../slot-transfer/slotPayments'
@@ -1077,12 +1078,7 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
  */
 export async function getPublicPaymentStatus(slug: string): Promise<{
   amountDue: number | null
-  rows: {
-    name: string
-    receivedMinor: number | null
-    waivedMinor?: number
-    viaTransfer?: boolean
-  }[]
+  rows: PaymentShareRow[]
 } | null> {
   if (isRealDataMode()) return realGetPublicPaymentStatus(slug)
   await delay()
@@ -1097,13 +1093,16 @@ export async function getPublicPaymentStatus(slug: string): Promise<{
     .map((p) => ({ p, payment: ledger.paymentOf(p.id) }))
     // D-2026-11-27-01: free players owe nothing, so the share leaves them out.
     .filter(({ p, payment }) => !(p.isFree && !payment.mark))
-    .map(({ p, payment }) => {
-      return {
+    .map(({ p, payment }): PaymentShareRow => {
+      const due = ledger.dueOf(p.id)
+      const row = {
         name: maskPublicName(p.nameSnapshot),
-        receivedMinor: payment.mark ? receivedAmount(payment.mark, amountDue) : null,
+        receivedMinor: payment.mark ? receivedAmount(payment.mark, due) : null,
         waivedMinor: payment.mark?.waivedMinor ?? 0,
         viaTransfer: payment.chain.length > 0,
       }
+      // #1215: a discounted player's row is the status only, so no amount leaves this read.
+      return p.discount ? amountlessShareRow(row, due) : row
     })
     .sort((a, b) => a.name.localeCompare(b.name))
   return { amountDue, rows }

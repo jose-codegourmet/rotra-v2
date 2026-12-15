@@ -6,6 +6,7 @@ import {
   sessionMinutes,
   slotCapacity,
 } from '@rotra/data/queue-session/queueSession.rules'
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { ClubContext } from '../auth/account-context'
 import type { Prisma, QueueSession } from '../generated/prisma/client'
 import { notifySpotConfirmed } from '../player/notification-events'
@@ -137,6 +138,19 @@ export async function rosterNamesOf(tx: Tx, clubPlayerIds: string[]) {
 
 export async function rosterNamesFor(tx: Tx, clubPlayerId: string) {
   return (await rosterNamesOf(tx, [clubPlayerId])).get(clubPlayerId) ?? null
+}
+
+/**
+ * A roster entry's discount (#1215, D-2026-12-15-03), or null. Only for `amountDueFor` and the Queue
+ * Master's Payments read; never put it in a public or player response.
+ */
+export function entryDiscount(entry: {
+  discountType: PlayerDiscount['type'] | null
+  discountValue: number | null
+}): PlayerDiscount | null {
+  return entry.discountType && entry.discountValue !== null
+    ? { type: entry.discountType, value: entry.discountValue }
+    : null
 }
 
 /** True when an entry read by id is off the live roster (released, or a no show). */

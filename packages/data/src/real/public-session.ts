@@ -39,6 +39,8 @@ export async function realGetPublicPaymentStatus(slug: string) {
           /** #1013: waived on a transferred slot (never cash); missing before #1013 */
           waivedMinor?: number
           viaTransfer?: boolean
+          /** The status alone: the server sent no amounts for this person (#1215) */
+          status?: 'paid' | 'partial' | 'unpaid'
         }[]
       } | null
     }>(`${base(slug)}/payment-status`)

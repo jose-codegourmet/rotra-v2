@@ -113,6 +113,8 @@ export function CancelledSessionRecord({ sessionId }: { sessionId: string }) {
           name: queueMasterName(r),
           receivedMinor: receivedOf(r.clubPlayerId),
           waivedMinor: p?.transfer?.waivedMinor ?? 0,
+          // #1215: the status compares with the player's own amount due.
+          amountDue: p?.amountDue,
           refund: p?.refund ? { amountMinor: p.refund.amount, refundedAt: p.refund.at } : null,
         }
       })

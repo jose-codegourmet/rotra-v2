@@ -35,6 +35,7 @@ import {
 import { useSessionCostEstimate } from '@rotra/data/session-cost/useSessionCostEstimate'
 import { hostPlacement } from '@rotra/data/session-host/rules'
 import { useSessionHosts } from '@rotra/data/session-host/useSessionHosts'
+import { useSessionPayments } from '@rotra/data/session-payment/useSessionPayments'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { useAddTrustedHost } from '@rotra/data/trusted-host/useAddTrustedHost'
 import { useTrustedHosts } from '@rotra/data/trusted-host/useTrustedHosts'
@@ -177,6 +178,11 @@ export function SessionSetup(props: SessionSetupProps) {
     router.push('/inventory?from=setup')
   }
   const roster = useSessionRoster(editing ?? '')
+  // #1215: the saved session's discounts count in what you'd collect while its fees are edited.
+  const payments = useSessionPayments(editing ?? '')
+  const discounts = payments.data?.players.flatMap((p) =>
+    !p.free && p.discount ? [p.discount] : [],
+  )
   const sessionHosts = useSessionHosts(editing ?? '')
   const isEdit = props.mode === 'edit'
   const returnToSettings = props.mode === 'edit' && props.returnToSettings
@@ -453,7 +459,8 @@ export function SessionSetup(props: SessionSetupProps) {
               entranceFee: v.entranceFeeMinor,
             })),
             clubDefaultEntranceFee: club.data?.defaultEntranceFeeMinor,
-            computeEstimate: estimateSessionCost,
+            computeEstimate: (values, context) =>
+              estimateSessionCost(values, { ...context, discounts }),
             onManageInventory: manageInventory,
           }}
           initialValues={initial}

@@ -185,6 +185,7 @@ const COMMAND_AREAS: Record<CommandName, OutboxCommand['area']> = {
   'payments.toggle': 'Payments',
   'payments.markAll': 'Payments',
   'payments.free': 'Payments',
+  'payments.discount': 'Payments',
 }
 
 export async function dispatch<R extends SaveOutcome & { data: unknown }>(

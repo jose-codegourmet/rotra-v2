@@ -1266,6 +1266,11 @@ select.input.dt-sel:disabled { opacity: .45; cursor: not-allowed; }
 /* Free player (owner request, November 27, 2026): a dashed card, no switch, nothing due. */
 .pay-card.free { border-style: dashed; background: transparent; }
 .pay-card.free .pay-name, .pay-card.free .avatar { opacity: .75; }
+/* Per-player discount (#1215): a neutral chip beside the status, and the session fee struck through beside the amount due. */
+.pay-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.deuce-row.disc { flex-direction: column; align-items: stretch; }
+.deuce-row.disc .seg button { min-height: 44px; }
+.deuce-row.disc .disc-amt { max-width: 240px; flex-wrap: nowrap; }
 .pay-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; flex: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--r-sm); }
 .pay-body:disabled { cursor: not-allowed; }
 .pay-st svg { width: 13px; height: 13px; }
@@ -2688,6 +2693,8 @@ function seedSessions() {
         // #1012: p14 made a transfer link for a friend with no ROTRA account; nobody has claimed it, so it is not in Requests yet.
         // Open /queue/s/s-tonight?transfer=Rotra-demo-transfer-link-for-tonight-0001xy to see the claim card.
         { id: 't-seed-link', pid: 'p14', to: null, link: 'Rotra-demo-transfer-link-for-tonight-0001xy', at: Date.now() - 8 * 60000, status: 'pending' }],
+      // #1215: Bea (registered) has ₱50 off and Lia (a guest) 20% off tonight's ₱900. Only the Queue Master's screens say so.
+      discounts: { p2: { type: 'fixed', value: 50 }, p8: { type: 'percent', value: 20 } },
       matches: [], seq: 0, published: null,
       finance: { courtFee: 350, entryFee: 60, custom: true, payFee: 900, shuttles: [{ itemId: 'inv1', tubes: 4 }, { itemId: 'inv2', tubes: 2 }] },
     },
@@ -3222,7 +3229,7 @@ function syncLabel() {
 const AREA = {
   pickHost: 'Session', confirmHostTrust: 'Session', removeSessionHost: 'Session',
   confirmReq: 'Roster', declineReq: 'Roster', keepDropOut: 'Roster', removeDropOut: 'Roster', approveTransfer: 'Roster', rejectTransfer: 'Roster', confirmRejectRefund: 'Payments', confirmSessionRefund: 'Payments', addMatchReq: 'Queue', declineMatchReq: 'Queue',
-  togglePaid: 'Payments', toggleFree: 'Payments', markAllPaid: 'Payments', savePayAmount: 'Payments', togglePresent: 'Roster', allPresent: 'Roster', allAbsent: 'Roster', giveSlot: 'Roster', fillSlots: 'Roster', removeWait: 'Roster', confirmReleaseReserved: 'Roster', confirmAdd: 'Roster', confirmNew: 'Roster', stepDown: 'Roster', pubStepDown: 'Roster', overfillYes: 'Roster', overfillWait: 'Roster', setLevel: 'Roster', saveEditPlayer: 'Roster', picChar: 'Roster', picRemove: 'Roster', picUsePrev: 'Roster', confirmDeletePlayer: 'Roster',
+  togglePaid: 'Payments', toggleFree: 'Payments', discType: 'Payments', saveDiscount: 'Payments', markAllPaid: 'Payments', savePayAmount: 'Payments', togglePresent: 'Roster', allPresent: 'Roster', allAbsent: 'Roster', giveSlot: 'Roster', fillSlots: 'Roster', removeWait: 'Roster', confirmReleaseReserved: 'Roster', confirmAdd: 'Roster', confirmNew: 'Roster', stepDown: 'Roster', pubStepDown: 'Roster', overfillYes: 'Roster', overfillWait: 'Roster', setLevel: 'Roster', saveEditPlayer: 'Roster', picChar: 'Roster', picRemove: 'Roster', picUsePrev: 'Roster', confirmDeletePlayer: 'Roster',
   confirmSetGames: 'Roster', saveEditLive: 'Roster', confirmStart: 'Session', confirmCancelSession: 'Session', confirmDeleteSession: 'Session', saveSetup: 'Session setup', confirmDone: 'Session done', confirmPublish: 'Published results',
   makeMatch: 'Queue', saveEditor: 'Queue', addSuggest: 'Queue', autoCommit: 'Queue', confirmRegen: 'Queue', move: 'Queue', moveTo: 'Queue', swapSides: 'Queue', removeWaiting: 'Queue',
   confirmDispatch: 'Matches and results', placeOnCourt: 'Matches and results', startOnCourt: 'Matches and results', pauseMatch: 'Matches and results', sendBack: 'Queue', confirmSwap: 'Queue', confirmReplace: 'Matches and results', confirmMove: 'Matches and results', setCourtFill: 'Courts and time', confirmResult: 'Matches and results', pickNextMatch: 'Matches and results', skipNextMatch: 'Matches and results', confirmSub: 'Matches and results', confirmInvalid: 'Matches and results',
@@ -4016,7 +4023,7 @@ function seedInventory() {
   ];
 }
 const peso = (v) => `₱${Math.round(v || 0).toLocaleString()}`;
-function financeCalc(f, courtsN, durMins, players, free = 0) {
+function financeCalc(f, courtsN, durMins, players, free = 0, discounts = []) {
   const hours = durMins / 60;
   const court = (+f.courtFee || 0) * courtsN * hours;
   const lines = (f.shuttles || []).map((x) => { const it = S.inventory.find((i) => i.id === x.itemId); return it ? { it, tubes: +x.tubes || 0, cost: (+x.tubes || 0) * it.cost } : null; }).filter(Boolean);
@@ -4029,7 +4036,9 @@ function financeCalc(f, courtsN, durMins, players, free = 0) {
   const payers = Math.max(1, n - Math.min(free || 0, n - 1));
   const share = Math.ceil(total / payers);
   // Players pay the full amount per head: the break-even share by default, or a custom amount the club sets.
-  const custom = !!f.custom, perHead = custom ? (+f.payFee || 0) : share, collect = perHead * payers;
+  const custom = !!f.custom, perHead = custom ? (+f.payFee || 0) : share;
+  // #1215: the club absorbs each discount, so it comes off what you'd collect, never off the share or the head count.
+  const collect = perHead * payers - discounts.reduce((t, x) => t + perHead - dueWith(perHead, x), 0);
   return { hours, court, shuttle, entryFee, entry, total, share, custom, perHead, collect, diff: collect - total, lines, n };
 }
 function resultText(c) {
@@ -4065,8 +4074,10 @@ function venueFeeHint(d) {
     ? `<span class="hint">Filled in from ${esc(poss(v.name))} saved rate. Changing it here only affects this session.</span>`
     : `<span class="hint">${esc(poss(v.name))} saved rate is ${peso(v.courtFee)}. <button class="btn xs ghost" data-act="useVenueFee">Use it</button></span>`;
 }
+// Editing a saved session: its players' discounts (#1215) count in what you'd collect. A new session has none.
+const draftDiscounts = (d) => { const s = d.id && S.sessions.find((x) => x.id === d.id); return s ? discountsOf(s) : []; };
 function financePanel(d, durMins, nPlayers, e) {
-  const c = financeCalc(d, d.courts.length, durMins, nPlayers);
+  const c = financeCalc(d, d.courts.length, durMins, nPlayers, 0, draftDiscounts(d));
   const shuttleItems = S.inventory.filter((i) => i.category === 'Shuttlecocks');
   return `<p class="small muted">All optional. These are estimates to help you set a fair fee. ROTRA doesn't collect money. You can tick who has paid on the session's Payments list.</p>
     <div class="fgrid">
@@ -4718,8 +4729,7 @@ function viewHistory() {
 // #1014 (owner decision 2026-11-22, #1015): after a cancellation the record lists everyone who paid (Paid or Partial) with the whole cash
 // to hand back, never a waiver. The QM refunds outside ROTRA and records each refund (one per player, append-only).
 function refundRows(s) {
-  const due = duePerHead(s);
-  return s.roster.map((r) => { const h = slotPay(s, r.pid), rf = refundOf(s, r.pid), cash = slotCash(s, r.pid) + (rf ? rf.amount : 0);
+  return s.roster.map((r) => { const due = dueOf(s, r.pid), h = slotPay(s, r.pid), rf = refundOf(s, r.pid), cash = slotCash(s, r.pid) + (rf ? rf.amount : 0);
     const st = payStatus(cash > 0 ? { amount: cash, waived: h ? h.waived : 0 } : null, due);
     return { pid: r.pid, name: P(r.pid).name, cash, rf, partial: st.kind === 'partial' }; })
     .filter((x) => x.cash > 0).sort((a, b) => a.name.localeCompare(b.name));
@@ -4814,6 +4824,14 @@ function duePerHead(s) {
 // Free players (owner request, November 27, 2026): roster players the Queue Master marked free, kept on the session as { pid: true }.
 const isFree = (s, pid) => !!(s.free && s.free[pid]);
 function freeCountOf(s) { return s.roster.filter((r) => isFree(s, r.pid)).length; }
+// #1215 (D-2026-12-15-03): one player's discount for this session, kept as { pid: { type: 'fixed' | 'percent', value } }. The Queue
+// Master's screens only. A percentage rounds the amount due UP to a whole peso; it is never below ₱0 and never above the fee.
+// Every reader of one player's amount due goes through dueOf; Free wins over a discount, which is kept with no effect.
+const discountOf = (s, pid) => (s.discounts || {})[pid] || null;
+const dueWith = (fee, x) => fee == null || !x ? fee : x.type === 'percent' ? Math.min(fee, Math.ceil(fee * (100 - x.value) / 100)) : Math.max(0, fee - x.value);
+const dueOf = (s, pid) => dueWith(duePerHead(s), discountOf(s, pid));
+const discountsOf = (s) => s.roster.filter((r) => !isFree(s, r.pid) && discountOf(s, r.pid)).map((r) => discountOf(s, r.pid));
+const discountLabel = (x) => (x.type === 'percent' ? `${x.value}% off` : `${peso(x.value)} off`);
 // #479: a payment keeps the amount received; status compares it with today's amount due. #1013: a slot transfer's waiver counts
 // toward Paid but is never cash, so only cash above the amount due is "to return".
 function payStatus(paid, due) {
@@ -4845,20 +4863,20 @@ const payFrozen = (s, pid) => { const m = (s.payments || {})[pid]; return !!m &&
 const refundOf = (s, pid) => (s.refunds || []).find((x) => x.pid === pid) || null;
 // What a roster player shows and totals: { amount (cash kept: own + carried − refunded), waived, refunded, at, chain } or null.
 function slotPay(s, pid) {
-  const due = duePerHead(s), own = payFrozen(s, pid) ? null : (s.payments || {})[pid], chain = transferChainOf(s, pid), last = chain[chain.length - 1];
+  const due = dueOf(s, pid), own = payFrozen(s, pid) ? null : (s.payments || {})[pid], chain = transferChainOf(s, pid), last = chain[chain.length - 1];
   const rf = refundOf(s, pid), back = rf ? rf.amount : 0, net = (got) => Math.max(got - back, 0);
   if (!last) return own ? { amount: back ? net(own.amount == null ? due || 0 : own.amount) : own.amount, waived: 0, refunded: back, at: own.at, chain } : null;
   const x = last.pay || { paid: 0, prior: 0, waived: 0 }, ownGot = own ? (own.amount == null ? due || 0 : own.amount) : 0;
   return { amount: net(ownGot + x.paid), waived: x.prior + x.waived, refunded: back, at: own ? Math.max(own.at, last.decidedAt) : last.decidedAt, chain };
 }
 // The whole cash the slot holds now (never a waiver): what a full refund hands back.
-const slotCash = (s, pid) => { const h = slotPay(s, pid), due = duePerHead(s); return h ? (h.amount == null ? due || 0 : h.amount) : 0; };
+const slotCash = (s, pid) => { const h = slotPay(s, pid), due = dueOf(s, pid); return h ? (h.amount == null ? due || 0 : h.amount) : 0; };
 // #1014 FIFO: the first waitlisted person with a level takes a freed slot, while one is open.
 const firstWaiter = (s) => (openSlots(s) > 0 ? waitOf(s).find((w) => w.level != null) : null) || null;
 // What Approve will record, shown before approving: the slot's cash, earlier waivers, and the new waiver (what it still owes).
 // An unpaid slot transfers the same way: the whole amount due is waived (assumption, D-2026-11-22-05).
 function transferPay(s, t) {
-  const due = duePerHead(s), h = slotPay(s, t.pid), got = h ? (h.amount == null ? due || 0 : h.amount) : 0, prior = h ? h.waived : 0;
+  const due = dueOf(s, t.pid), h = slotPay(s, t.pid), got = h ? (h.amount == null ? due || 0 : h.amount) : 0, prior = h ? h.waived : 0;
   return { due, paid: got, prior, waived: due == null ? 0 : Math.max(due - got - prior, 0) };
 }
 const transferPayText = (x) => x.due == null ? 'No fee set: nothing to waive.' : x.waived ? `${peso(x.paid)} paid · ${peso(x.waived)} will be waived.` : `${peso(x.paid)} paid · fully paid, nothing to waive.`;
@@ -4872,12 +4890,15 @@ const payChip = (st) => st.kind === 'paid' ? '<span class="chip ok">Paid</span>'
 // Payments area and the public session page. Confirmed players and guests only (no waitlist). Collected is cash received: a waived
 // amount (slot transfers, a later ticket) lowers the balance but is never collected.
 function payShareGroups(s, masked) {
-  const due = duePerHead(s), pay = s.payments || {};
   const g = { paid: [], partial: [], unpaid: [], free: [] };
-  s.roster.filter((r) => !(isFree(s, r.pid) && !slotPay(s, r.pid))).map((r) => { const h = slotPay(s, r.pid); return { name: masked ? maskName(P(r.pid).name) : P(r.pid).name, got: h ? (h.amount == null ? due || 0 : h.amount) : 0, waived: h ? h.waived : 0, moved: !!(h && h.chain.length) }; })
+  s.roster.filter((r) => !(isFree(s, r.pid) && !slotPay(s, r.pid))).map((r) => { const h = slotPay(s, r.pid), due = dueOf(s, r.pid); return { name: masked ? maskName(P(r.pid).name) : P(r.pid).name, due, hide: !!discountOf(s, r.pid), got: h ? (h.amount == null ? due || 0 : h.amount) : 0, waived: h ? h.waived : 0, moved: !!(h && h.chain.length) }; })
     .sort((a, b) => a.name.localeCompare(b.name)).forEach((x) => {
+      const due = x.due;
       const st = payStatus(x.got > 0 || x.waived > 0 ? { amount: x.got, waived: x.waived } : null, due);
       const grp = due == null ? (x.got > 0 || x.moved ? 'paid' : 'unpaid') : st.kind === 'partial' ? 'partial' : st.kind === 'unpaid' ? 'unpaid' : 'paid';
+      // #1215: the text goes to the group chat and the public page, so a discounted player is a name under their status, with no
+      // amounts, and their money is left out of the totals.
+      if (x.hide) { g[grp].push({ name: x.name, hide: true, got: 0, waived: 0, bal: null, over: 0 }); return; }
       g[grp].push({ ...x, bal: due == null ? null : st.kind === 'partial' ? st.left : st.kind === 'unpaid' ? due : 0, over: st.kind === 'reimburse' ? st.back : 0 });
     });
   return g;
@@ -4885,23 +4906,40 @@ function payShareGroups(s, masked) {
 function payShareText(s, filter, masked) {
   const due = duePerHead(s), g = payShareGroups(s, masked), shown = filter === 'all' ? ['paid', 'partial', 'unpaid'] : [filter];
   const label = { paid: 'PAID', partial: 'PARTIAL', unpaid: 'UNPAID' };
-  const line = (x, i, grp) => [`${i + 1}. ${x.name}`, ...(grp === 'unpaid' ? [] : [`paid ${peso(x.got)}`]), ...(x.bal == null ? [] : [`balance ${peso(x.bal)}`]), ...(x.over ? [`${peso(x.over)} to return`] : []), ...(x.waived ? [`${peso(x.waived)} waived`] : [])].join(' · ');
+  const line = (x, i, grp) => x.hide ? `${i + 1}. ${x.name}` : [`${i + 1}. ${x.name}`, ...(grp === 'unpaid' ? [] : [`paid ${peso(x.got)}`]), ...(x.bal == null ? [] : [`balance ${peso(x.bal)}`]), ...(x.over ? [`${peso(x.over)} to return`] : []), ...(x.waived ? [`${peso(x.waived)} waived`] : [])].join(' · ');
   const people = shown.flatMap((k) => g[k]);
   const collected = people.reduce((t, x) => t + x.got, 0), balance = due == null ? null : people.reduce((t, x) => t + (x.bal || 0), 0);
   return [`Payment status · ${s.title} · ${fmtDate(s.start)}`, due == null ? 'No fee set for this session.' : `${peso(due)} per player`,
     ...shown.flatMap((k) => ['', `${label[k]} (${g[k].length})`, ...(g[k].length ? g[k].map((x, i) => line(x, i, k)) : ['None'])]),
     '', balance == null ? `Collected: ${peso(collected)}` : `Collected: ${peso(collected)} · Balance: ${peso(balance)}`].join('\n');
 }
+// #1215: the Discount row of Payment from <name>, under Plays free. None removes the discount at once; Amount and Percent are saved
+// with Apply discount, apart from the payment's own Save, so giving a discount never records cash.
+const readDiscount = (x, fee) => {
+  if (x.type === 'none') return { ok: true, value: null };
+  const raw = String(x.v ?? '').trim().replace(/,/g, ''), n = /^\d+$/.test(raw) ? +raw : NaN;
+  if (x.type === 'percent') return n >= 0 && n <= 100 ? { ok: true, value: n ? { type: 'percent', value: n } : null } : { ok: false, err: 'Enter a whole number from 1 to 100.' };
+  return n > 0 && n <= fee ? { ok: true, value: { type: 'fixed', value: n } } : { ok: false, err: `Enter whole pesos, more than 0 and up to ${peso(fee)}.` };
+};
+function discountRow(s, pid, fee) {
+  const saved = discountOf(s, pid), x = S.ui.disc || { type: 'none', v: '' }, off = !fee && !saved, raw = String(x.v ?? '').trim();
+  const read = fee && x.type !== 'none' ? readDiscount(x, fee) : null, val = read && read.ok ? read.value : null;
+  return `<div class="deuce-row disc"><div class="main"><b>Discount</b><span class="small muted">For this session only. Nobody else sees it, and the other players' fees stay the same.${isFree(s, pid) ? ' Plays free is on, so it has no effect now.' : ''}</span></div>
+    <div class="seg" role="group" aria-label="Discount">${[['none', 'None'], ['fixed', 'Amount'], ['percent', 'Percent']].map(([k, l]) => `<button aria-pressed="${x.type === k}" data-act="discType" data-k="${k}" ${off || (!fee && k !== 'none') ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+    ${!fee ? '<span class="small muted">No fee for this session, so there is nothing to discount.</span>' : x.type === 'none' ? '' : `<div class="row disc-amt">${x.type === 'fixed' ? '<b aria-hidden="true">₱</b>' : ''}<input id="pay-disc" class="input${raw && !read.ok ? ' bad' : ''}" inputmode="numeric" placeholder="0" aria-label="${x.type === 'fixed' ? 'Discount in pesos' : 'Discount in percent'}" data-bind="ui.disc.v" data-rerender value="${esc(raw)}">${x.type === 'percent' ? '<b aria-hidden="true">%</b>' : ''}</div>
+    ${raw && !read.ok ? `<span class="err">${read.err}</span>` : val ? `<span class="small tnum">${peso(fee)} − ${val.type === 'percent' ? `${val.value}%` : peso(val.value)} = <b>${peso(dueWith(fee, val))} to pay</b></span>` : ''}
+    <div><button class="btn" data-act="saveDiscount" ${raw && read.ok ? '' : 'disabled'}>Apply discount</button></div>`}</div>`;
+}
 function paymentsPanel(s) {
   const due = duePerHead(s);
-  const all = s.roster.map((r) => { const paid = slotPay(s, r.pid), free = isFree(s, r.pid) && !paid; return { r, p: P(r.pid), paid, free, st: free ? { kind: 'free' } : payStatus(paid, due), moved: !!(paid && paid.chain.length) }; }).sort((a, b) => (!!a.free - !!b.free) || (!!a.paid - !!b.paid) || a.p.name.localeCompare(b.p.name));
+  const all = s.roster.map((r) => { const paid = slotPay(s, r.pid), free = isFree(s, r.pid) && !paid, owes = dueOf(s, r.pid); return { r, p: P(r.pid), paid, free, owes, disc: free ? null : discountOf(s, r.pid), st: free ? { kind: 'free' } : payStatus(paid, owes), moved: !!(paid && paid.chain.length) }; }).sort((a, b) => (!!a.free - !!b.free) || (!!a.paid - !!b.paid) || a.p.name.localeCompare(b.p.name));
   const payersAll = all.filter((x) => !x.free), freeN = all.length - payersAll.length;
-  const got = (x) => (x.paid ? (x.paid.amount == null ? due || 0 : x.paid.amount) : 0);
+  const got = (x) => (x.paid ? (x.paid.amount == null ? x.owes || 0 : x.paid.amount) : 0);
   const waived = all.reduce((t, x) => t + (x.paid ? x.paid.waived || 0 : 0), 0), refunded = all.reduce((t, x) => t + (x.paid ? x.paid.refunded || 0 : 0), 0);
   const paidN = all.filter((x) => payCovered(x.st)).length, partialN = all.filter((x) => x.st.kind === 'partial').length;
   const collected = all.reduce((t, x) => t + got(x), 0);
-  const stillDue = due != null ? payersAll.reduce((t, x) => t + Math.max(due - got(x) - (x.paid ? x.paid.waived || 0 : 0), 0), 0) : null;
-  const toReturn = due != null ? payersAll.reduce((t, x) => t + (x.paid ? Math.max(got(x) - due, 0) : 0), 0) : 0;
+  const stillDue = due != null ? payersAll.reduce((t, x) => t + Math.max(x.owes - got(x) - (x.paid ? x.paid.waived || 0 : 0), 0), 0) : null;
+  const toReturn = due != null ? payersAll.reduce((t, x) => t + (x.paid ? Math.max(got(x) - x.owes, 0) : 0), 0) : 0;
   const cost = s.finance ? financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || 1).total : null;
   const f = S.ui.payF || 'all';
   const rows = all.filter((x) => f === 'all' || (f === 'free' ? x.free : f === 'paid' ? payCovered(x.st) : !x.free && !payCovered(x.st)));
@@ -4915,19 +4953,19 @@ function paymentsPanel(s) {
       <div class="card"><span class="label">Against costs</span><b class="big tnum" style="color:${cost == null ? 'inherit' : collected >= cost ? 'var(--accent)' : 'var(--warn)'}">${cost == null ? '—' : collected >= cost ? `+${peso(collected - cost)}` : `−${peso(cost - collected)}`}</b>${cost != null ? `<span class="small muted">of ${peso(cost)} cost</span>` : ''}</div>
     </div>
     <div class="seg" role="group" aria-label="Show">${[['all', `Everyone · ${all.length}`], ['unpaid', `Not paid · ${payersAll.length - paidN}`], ['paid', `Paid · ${paidN}`], ['free', `Free · ${freeN}`]].map(([k, l]) => `<button aria-pressed="${f === k}" data-act="payFilter" data-k="${k}">${l}</button>`).join('')}</div>
-    ${rows.length ? `<div class="pay-grid">${rows.map(({ r, p, paid, st, moved, free }) => `<div class="pay-card ${payCovered(st) ? 'paid' : st.kind === 'partial' ? 'partial' : free ? 'free' : ''}">
+    ${rows.length ? `<div class="pay-grid">${rows.map(({ r, p, paid, st, moved, free, owes, disc }) => `<div class="pay-card ${payCovered(st) ? 'paid' : st.kind === 'partial' ? 'partial' : free ? 'free' : ''}">
       <div class="pay-top">${faceBtn(p)}${free ? '' : sw(!!paid, 'togglePaid', `data-pid="${r.pid}"${moved ? ' disabled title="Paid through a slot transfer"' : ''}`, `${p.name} paid`)}</div>
-      ${moved ? `<button class="pay-body" data-act="slotHistory" data-pid="${r.pid}" aria-label="${esc(`Slot history for ${p.name}`)}" aria-haspopup="dialog"><b class="pay-name">${esc(p.name)}</b>${payChip(st)}
-      <span class="pay-st">${peso(got({ paid }))} received · via transfer</span>${paid.waived ? `<span class="pay-st">${peso(paid.waived)} waived</span>` : ''}</button>`
-      : `<button class="pay-body" data-act="payAmount" data-sid="${s.id}" data-pid="${r.pid}" aria-label="${esc(`Payment from ${p.name}`)}"><b class="pay-name">${esc(p.name)}</b>${payChip(st)}
-      <span class="pay-st">${free ? 'Not counted in the split' : paid ? `${peso(got({ paid }))} received · ${fmtWhen(paid.at, { lower: true })}` : due != null ? `${peso(due)} due` : ''}</span></button>`}</div>`).join('')}</div>`
+      ${moved ? `<button class="pay-body" data-act="slotHistory" data-pid="${r.pid}" aria-label="${esc(`Slot history for ${p.name}`)}" aria-haspopup="dialog"><b class="pay-name">${esc(p.name)}</b>${disc ? `<span class="pay-chips">${payChip(st)}<span class="chip">${discountLabel(disc)}</span></span>` : payChip(st)}
+      <span class="pay-st">${peso(got({ paid, owes }))} received · via transfer</span>${paid.waived ? `<span class="pay-st">${peso(paid.waived)} waived</span>` : ''}</button>`
+      : `<button class="pay-body" data-act="payAmount" data-sid="${s.id}" data-pid="${r.pid}" aria-label="${esc(`Payment from ${p.name}${disc ? `, ${discountLabel(disc)}` : ''}`)}"><b class="pay-name">${esc(p.name)}</b>${disc ? `<span class="pay-chips">${payChip(st)}<span class="chip">${discountLabel(disc)}</span></span>` : payChip(st)}
+      <span class="pay-st">${free ? 'Not counted in the split' : paid ? `${peso(got({ paid, owes }))} received · ${fmtWhen(paid.at, { lower: true })}` : due != null ? `${disc ? `<s>${peso(due)}</s> ` : ''}${peso(owes)} due` : ''}</span></button>`}</div>`).join('')}</div>`
       : `<p class="small muted">${f === 'unpaid' ? 'Everyone has paid.' : f === 'paid' ? 'Nobody has paid yet.' : f === 'free' ? 'Nobody plays free. Tap a card, then Plays free.' : 'No players yet.'}</p>`}
   </section>`;
 }
 function histFinancePane(s) {
   if (!s.finance) return `<div><h2>Financials</h2></div><div class="card empty">No cost estimate was saved for this session.</div>${s.status === 'invalid' ? '' : paymentsPanel(s)}`;
   const n = playerCountOf(s);
-  const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), n, freeCountOf(s));
+  const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), n, freeCountOf(s), discountsOf(s));
   return `<div><h2>Financials</h2><p class="small muted">The estimate saved for this session, for ${n} players. ROTRA doesn't collect money; tick who has paid in Payments below.</p></div>
     <div class="grid2">
       <section class="card stack"><h3>Costs</h3><dl class="kv">
@@ -5436,7 +5474,7 @@ function viewSetup() {
           <dt>Scoring</dt><dd>${(SCORING[d.scoring] || SCORING['31']).label} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Record games</dt><dd>${d.recorded !== false && (d.courts.length >= RANKED_MIN_COURTS || (d.id && (S.sessions.find((x) => x.id === d.id) || {}).status !== 'prepared')) ? 'On' : 'Off · not ranked'} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
           <dt>Minimum</dt><dd>${d.minAuto ? est.low : esc(d.minimum)} games per player ${d.minAuto ? '(calculated)' : ''} <button class="btn xs ghost" data-act="wizGo" data-k="1">Edit</button></dd>
-          <dt>Costs</dt><dd>${(() => { const c = financeCalc(d, d.courts.length, durMins, nPlayers); return `${peso(c.total)} total · players pay ${peso(c.perHead)}${c.custom ? ' (custom)' : ' (break-even)'} · ${resultText(c)}`; })()}</dd>
+          <dt>Costs</dt><dd>${(() => { const c = financeCalc(d, d.courts.length, durMins, nPlayers, 0, draftDiscounts(d)); return `${peso(c.total)} total · players pay ${peso(c.perHead)}${c.custom ? ' (custom)' : ' (break-even)'} · ${resultText(c)}`; })()}</dd>
         </dl></div>`,
   ];
   return `<main class="wrap narrow">
@@ -5775,7 +5813,7 @@ function prepOverview(s) {
         <dt>Record games</dt><dd>${recordedOf(s) ? 'On' : 'Off · not ranked'}${live ? ' · <span class="small muted">Fixed after start</span>' : ''}</dd>
         <dt>Minimum</dt><dd>${s.minimum} completed games per player<br><span class="small muted">${live ? `Fixed after start · ${s.minAuto !== false ? 'Calculated before start' : 'Set by you'}.` : s.minAuto !== false ? `Calculated: ${playerCountOf(s)} players on ${est.usable} court${est.usable > 1 ? 's' : ''} for ${fmtDur(s.start, s.end)} gives about ${est.low}–${est.high} games each. Updates as the roster changes.` : `Set by you. The estimate suggests ${est.low}–${est.high}.`}</span></dd>
         <dt>Roster</dt><dd>${s.roster.length} confirmed · ${present} present</dd>
-        ${s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected, freeCountOf(s)); return `<dt>Costs</dt><dd>${peso(c.total)} estimated · ${peso(c.share)} a player to break even<br><span class="small muted">Players pay ${peso(c.perHead)}${c.custom ? ' (custom amount)' : ' (break-even)'}</span> · ${resultText(c)}</dd>`; })() : ''}${live && s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
+        ${s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected, freeCountOf(s), discountsOf(s)); return `<dt>Costs</dt><dd>${peso(c.total)} estimated · ${peso(c.share)} a player to break even<br><span class="small muted">Players pay ${peso(c.perHead)}${c.custom ? ' (custom amount)' : ' (break-even)'}</span> · ${resultText(c)}</dd>`; })() : ''}${live && s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
       ${live ? `<div class="row acts"><button class="btn sm" data-act="openAdjust">Courts and time</button><button class="btn sm" data-act="openAdd">Add player</button><button class="btn sm${reqCount(s) ? ' attn' : ''}" data-act="openRequests">Match requests · ${reqCount(s)}</button><button class="btn sm" data-act="openPayments">Payments</button></div>` : ''}</section>
       ${!live ? `<section class="card stack"><div class="between"><h2>This device</h2>${chip(dl[0], dl[1])}</div>
         <p class="small muted">Download the session so this device can keep running it if the venue's internet drops. A download on one device doesn't prepare any other device.</p>
@@ -5839,7 +5877,7 @@ function liveSettings(s, est, present, allLink) {
   const rules = `<section class="card ls-card" aria-labelledby="ls-rules-h"><div class="between"><h3 id="ls-rules-h">Game rules</h3>${fixed}</div>
       <div class="ls-stats"><div class="ls-stat"><b class="tnum">${s.minimum}</b><span>Minimum games each · ${s.minAuto !== false ? 'calculated' : 'set by you'}</span></div><div class="ls-stat"><b>${recordedOf(s) ? 'On' : 'Off'}</b><span>Record games${recordedOf(s) ? '' : ' · not ranked'}</span></div></div>
       <div class="ls-rows">${row('Formats', fmtFormats(s))}${row('Mode', MODES[s.mode].label, MODES[s.mode].text)}${row('Scoring', scoringDef(s).label, scoringDef(s).text)}</div></section>`;
-  const money = s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected);
+  const money = s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected, freeCountOf(s), discountsOf(s));
     return `<section class="card ls-card" aria-labelledby="ls-money-h"><div class="between"><h3 id="ls-money-h">Costs</h3></div>
       <div class="ls-stats"><div class="ls-stat"><b class="tnum">${peso(c.perHead)}</b><span>Each player pays${c.custom ? ' (custom)' : ''}</span></div><div class="ls-stat"><b class="tnum">${peso(c.total)}</b><span>Estimated total</span></div></div>
       <div class="ls-rows">${row('Break-even share', peso(c.share))}${row('Result', resultText(c))}</div>
@@ -5867,7 +5905,7 @@ function prepSettings(s) {
   const rules = `<section class="card ls-card" aria-labelledby="ps-rules-h">${head('ps-rules-h', 'Game rules', 1)}
       <div class="ls-stats"><div class="ls-stat"><b class="tnum">${s.minimum}</b><span>Minimum games each · ${s.minAuto !== false ? `calculated (${est.low}–${est.high})` : 'set by you'}</span></div><div class="ls-stat"><b>${recordedOf(s) ? 'On' : 'Off'}</b><span>Record games${recordedOf(s) ? '' : ' · not ranked'}</span></div></div>
       <div class="ls-rows">${row('Formats', fmtFormats(s))}${row('Mode', MODES[s.mode].label, MODES[s.mode].text)}${row('Scoring', scoringDef(s).label, scoringDef(s).text)}${row('Match requests', reqOn.length ? reqOn.join(', ') : 'Off')}</div></section>`;
-  const money = s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected);
+  const money = s.finance ? (() => { const c = financeCalc(s.finance, s.courts.length, Math.round((s.end - s.start) / 60000), s.roster.length || s.expected, freeCountOf(s), discountsOf(s));
     return `<section class="card ls-card" aria-labelledby="ps-money-h">${head('ps-money-h', 'Costs', 2)}
       <div class="ls-stats"><div class="ls-stat"><b class="tnum">${peso(c.perHead)}</b><span>Each player pays${c.custom ? ' (custom)' : ''}</span></div><div class="ls-stat"><b class="tnum">${peso(c.total)}</b><span>Estimated total</span></div></div>
       <div class="ls-rows">${row('Break-even share', peso(c.share))}${row('Result', resultText(c))}</div></section>`; })() : '';
@@ -7582,7 +7620,7 @@ const SHEETS = {
   },
   // #479: the amount received from one player; the switch stays the quick paid toggle.
   payAmount() {
-    const sh = S.ui.sheet, s = S.sessions.find((x) => x.id === sh.sid), due = duePerHead(s), hasCash = !!(s.payments || {})[sh.pid];
+    const sh = S.ui.sheet, s = S.sessions.find((x) => x.id === sh.sid), fee = duePerHead(s), due = dueOf(s, sh.pid), hasCash = !!(s.payments || {})[sh.pid];
     const raw = String(S.ui.payAmt ?? '').trim(), ok = /^\d+$/.test(raw), v = ok ? +raw : null;
     const preview = ok ? payChip(payStatus(v > 0 ? { amount: v } : null, due)) : '';
     return sheetShell(`Payment from ${esc(nm(sh.pid))}`, `<p class="small muted">${due != null ? `Amount due: ${peso(due)}` : 'No fee set for this session.'}</p>
@@ -7591,6 +7629,7 @@ const SHEETS = {
       <div class="row" style="gap:8px">${due != null ? `<button class="btn sm" data-act="payFull">Full ${peso(due)}</button>` : ''}<button class="btn sm" data-act="payClear">Clear</button></div>
       ${preview ? `<p class="small muted">Status: ${preview}</p>` : ''}
       <div class="deuce-row"><div class="main"><b>Plays free</b><span class="small muted">Owes nothing and is not counted when the break-even share is worked out.${hasCash ? ' Turning this on clears the amount received.' : ''}</span></div>${sw(isFree(s, sh.pid), 'toggleFree', `data-pid="${sh.pid}"`, `${nm(sh.pid)} plays free`)}</div>
+      ${discountRow(s, sh.pid, fee)}
       <p class="small muted">ROTRA only records it; money is collected outside the app.</p>`,
       '<button class="btn" data-act="payAmountCancel">Cancel</button><button class="btn primary" data-act="savePayAmount">Save</button>');
   },
@@ -7607,7 +7646,7 @@ const SHEETS = {
   // #1013 Slot history: how the slot reached this player, oldest first. Each approved transfer: who gave it to whom, what the giver
   // paid themselves (the first is the original payer), what was waived, when and by whom it was approved. Read-only and append-only.
   slotHistory() {
-    const sh = S.ui.sheet, s = cur(), h = slotPay(s, sh.pid), due = duePerHead(s);
+    const sh = S.ui.sheet, s = cur(), h = slotPay(s, sh.pid), due = dueOf(s, sh.pid);
     if (!h || !h.chain.length) return sheetShell('Slot history', '<p class="small muted">This player holds their own slot.</p>', '<button class="btn" data-act="closeSlotHistory">Close</button>');
     let before = 0;
     const steps = h.chain.map((t) => { const x = t.pay || { paid: 0, waived: 0 }, own = Math.max(x.paid - before, 0); before = x.paid;
@@ -9366,6 +9405,8 @@ const ACT = {
     (s.dropOuts || []).forEach((x) => { if (x.pid === t.pid && x.status === 'open') { x.status = 'closed'; x.closedAt = Date.now(); } });
     // #1013: the money snapshot is taken before the slot changes hands; no payment is written or changed.
     t.pay = transferPay(s, t);
+    // #1215: the slot's discount goes with it, so the recipient owes what the slot owed and stays Paid in Full.
+    if (s.discounts) { const x = s.discounts[t.pid]; delete s.discounts[t.pid]; if (x) s.discounts[t.to] = x; else delete s.discounts[t.to]; }
     t.status = 'approved'; t.decidedAt = Date.now(); t.level = +lv; t.fromWaitlist = !!wl; t.err = '';
     commit(`${sender}'s slot now belongs to ${to.name}${t.pay.waived ? ` · ${peso(t.pay.waived)} waived` : ''}`); render();
   },
@@ -9862,7 +9903,7 @@ const ACT = {
     S.ui.paymentError = null;
     const before = paymentPending.get(d.pid) || { sid: s.id, pid: d.pid, before: s.payments[d.pid] };
     if (s.payments[d.pid]) delete s.payments[d.pid];
-    else s.payments[d.pid] = { at: Date.now(), amount: duePerHead(s) || 0 };
+    else s.payments[d.pid] = { at: Date.now(), amount: dueOf(s, d.pid) || 0 };
     if (!!s.payments[d.pid] === !!before.before) {
       if (before.before) s.payments[d.pid] = before.before;
       paymentPending.delete(d.pid);
@@ -9872,12 +9913,13 @@ const ACT = {
   slotHistory: (d) => openSheet({ type: 'slotHistory', pid: d.pid, back: S.ui.sheet && S.ui.sheet.type === 'payments' ? S.ui.sheet : null }),
   closeSlotHistory: () => { S.ui.sheet = S.ui.sheet && S.ui.sheet.back; render(); },
   payAmount: (d) => {
-    const s = S.sessions.find((x) => x.id === d.sid) || cur(), paid = (s.payments || {})[d.pid], due = duePerHead(s);
+    const s = S.sessions.find((x) => x.id === d.sid) || cur(), paid = (s.payments || {})[d.pid], due = dueOf(s, d.pid), disc = discountOf(s, d.pid);
     if (transferChainOf(s, d.pid).length) { ACT.slotHistory(d); return; }
     S.ui.payAmt = String(paid ? (paid.amount == null ? due ?? '' : paid.amount) : due ?? '');
+    S.ui.disc = { type: disc ? disc.type : 'none', v: disc ? String(disc.value) : '' };
     openSheet({ type: 'payAmount', sid: s.id, pid: d.pid, back: S.ui.sheet && S.ui.sheet.type === 'payments' ? S.ui.sheet : null });
   },
-  payFull: () => { const sh = S.ui.sheet; S.ui.payAmt = String(duePerHead(S.sessions.find((x) => x.id === sh.sid)) ?? ''); render(); },
+  payFull: () => { const sh = S.ui.sheet; S.ui.payAmt = String(dueOf(S.sessions.find((x) => x.id === sh.sid), sh.pid) ?? ''); render(); },
   payClear: () => { S.ui.payAmt = '0'; render(); },
   payAmountCancel: () => { S.ui.sheet = S.ui.sheet && S.ui.sheet.back; render(); },
   savePayAmount: () => {
@@ -9904,6 +9946,26 @@ const ACT = {
     if (on && slotPay(s, d.pid)) { toast('This slot was paid on a transfer, so it cannot be set free.'); return; }
     if (on) s.free[d.pid] = true; else delete s.free[d.pid];
     commit(on ? `${nm(d.pid)} plays free` : `${nm(d.pid)} pays again`); render();
+  },
+  // #1215: one player's discount for this session. It never touches a recorded amount; status and totals follow the new amount due.
+  discType: (d) => {
+    const sh = S.ui.sheet, s = S.sessions.find((x) => x.id === sh.sid);
+    S.ui.disc = { type: d.k, v: '' };
+    if (d.k === 'none' && discountOf(s, sh.pid)) { ACT.saveDiscount(); return; }
+    render();
+  },
+  saveDiscount: () => {
+    const sh = S.ui.sheet, s = S.sessions.find((x) => x.id === sh.sid), fee = duePerHead(s), read = readDiscount(S.ui.disc, fee || 0);
+    if (!read.ok) return;
+    flushPayments();
+    if (['invalid', 'finalizing', 'cancelled'].includes(s.status)) { toast('Payments are not available for this session.'); return; }
+    const h = slotPay(s, sh.pid);
+    if (h && (h.chain.length || h.refunded)) { toast('This slot was paid on a transfer, so its discount can’t be changed.'); return; }
+    s.discounts = s.discounts || {};
+    if (read.value) s.discounts[sh.pid] = read.value; else { delete s.discounts[sh.pid]; S.ui.disc = { type: 'none', v: '' }; }
+    const paid = (s.payments || {})[sh.pid];
+    if (!paid) S.ui.payAmt = isFree(s, sh.pid) ? '' : String(dueOf(s, sh.pid) ?? '');
+    commit(read.value ? `${nm(sh.pid)}: ${discountLabel(read.value)}` : `${nm(sh.pid)}: discount removed`); render();
   },
   markAllPaid: () => {
     flushPayments();

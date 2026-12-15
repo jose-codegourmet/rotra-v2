@@ -5,6 +5,10 @@ import type { PaymentStatus } from '@rotra/data/session-payment/rules'
 import { formatPeso, moneyField } from '@rotra/schema/money'
 import { Button } from '@rotra/ui/button'
 import { Field } from '@rotra/ui/field'
+import {
+  PlayerDiscountForm,
+  type PlayerDiscountFormProps,
+} from '@rotra/ui/forms/player-discount-form'
 import { PaymentStatusChip } from '@rotra/ui/payments-checklist/payment-status-chip'
 import { Switch } from '@rotra/ui/switch'
 import { TextInput } from '@rotra/ui/text-input'
@@ -18,7 +22,7 @@ import {
 } from './PaymentAmountForm.schema'
 
 export type PaymentAmountFormProps = {
-  /** Today's amount due per player in centavos; null with no fee set */
+  /** Today's amount due from this player in centavos, less any discount; null with no fee set */
   amountDue: number | null
   /** paymentAmountInputFrom(received, amountDue): the amount received so far, else the amount due */
   defaultValues?: PaymentAmountFormInput
@@ -39,6 +43,11 @@ export type PaymentAmountFormProps = {
    * clears the amount received (payments are a guide only). The container saves it.
    */
   free?: { checked: boolean; hasCash: boolean; onChange: (next: boolean) => void; name: string }
+  /**
+   * The Discount row under Plays free (#1215), shown when given. Its own form: the container saves
+   * it apart from the amount received.
+   */
+  discount?: Omit<PlayerDiscountFormProps, 'isPending' | 'playsFree'>
 }
 
 /**
@@ -55,6 +64,7 @@ export function PaymentAmountForm({
   isPending = false,
   serverError,
   free,
+  discount,
 }: PaymentAmountFormProps) {
   const formId = useId()
   const form = useForm<PaymentAmountFormInput, unknown, PaymentAmountFormValues>({
@@ -125,6 +135,9 @@ export function PaymentAmountForm({
             disabled={isPending}
           />
         </div>
+      ) : null}
+      {discount ? (
+        <PlayerDiscountForm {...discount} playsFree={free?.checked} isPending={isPending} />
       ) : null}
       <p className="m-0 text-xs text-fg2">
         ROTRA only records it; money is collected outside the app.

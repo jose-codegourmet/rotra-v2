@@ -128,8 +128,13 @@ export function approveSlotTransfer(input: ApproveSlotTransferInput) {
     const slot = playerSlot(s, session, recipientPlayerId)
     if (slot.roster) fail(transferRecipientConfirmedError(name), 'conflict')
     // #1013: the slot's money, taken before the slot changes hands. Collected cash never changes.
-    const amountDue = amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null)
-    const ledger = slotPaymentsIn(s, session.id, amountDue)
+    // #1215: the slot owes the sender's own amount due, so a discount lowers the waiver.
+    const ledger = slotPaymentsIn(
+      s,
+      session.id,
+      amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null),
+    )
+    const amountDue = ledger.dueOf(row.id)
     const payment = transferSnapshot(amountDue, holdingOf(ledger.paymentOf(row.id), amountDue))
     if (
       input.expectedWaiverMinor !== undefined &&
@@ -154,6 +159,8 @@ export function approveSlotTransfer(input: ApproveSlotTransferInput) {
     const taken = s.roster.find(
       (r) => r.sessionId === session.id && r.clubPlayerId === waiting.clubPlayerId,
     )
+    // #1215: the slot's discount goes with it, so the recipient stays Paid in Full and owes ₱0.
+    if (taken) taken.discount = row.discount ?? null
     for (const r of s.joinRequests)
       if (
         r.sessionId === session.id &&
@@ -208,8 +215,12 @@ export function rejectAndRefundSlotTransfer(input: RejectAndRefundSlotTransferIn
     if (!row) fail(TRANSFER_SENDER_GONE_ERROR, 'conflict')
     // A transfer link nobody has claimed (#1012) is not in Requests; the sender cancels it instead.
     if (!t.recipientPlayerId) fail(TRANSFER_NOT_FOUND_ERROR, 'conflict')
-    const amountDue = amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null)
-    const ledger = slotPaymentsIn(s, session.id, amountDue)
+    const ledger = slotPaymentsIn(
+      s,
+      session.id,
+      amountDuePerHead(sessionCostIn(s, session.id)?.estimate ?? null),
+    )
+    const amountDue = ledger.dueOf(row.id)
     const amount = fullRefundAmount(holdingOf(ledger.paymentOf(row.id), amountDue)?.cashMinor ?? 0)
     if (amount <= 0) fail(REFUND_NOTHING_PAID_ERROR, 'conflict')
     if (input.expectedRefundMinor !== undefined && input.expectedRefundMinor !== amount)

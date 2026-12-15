@@ -2,6 +2,7 @@ import {
   realMarkAllPaid,
   realSetPaymentAmount,
   realSetPaymentMarks,
+  realSetPlayerDiscount,
   realSetPlayerFree,
   realTogglePaid,
 } from '../real/financials'
@@ -136,6 +137,7 @@ export const COMMANDS = {
   'payments.toggle': bySession(realTogglePaid),
   'payments.markAll': bySessionId(realMarkAllPaid),
   'payments.free': bySession(realSetPlayerFree),
+  'payments.discount': bySession(realSetPlayerDiscount),
 } satisfies Record<string, CommandDefinition>
 
 export type CommandName = keyof typeof COMMANDS

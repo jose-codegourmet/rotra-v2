@@ -1,5 +1,6 @@
 import {
   allPaymentPlayers,
+  discountedPaymentPlayers,
   mixedPaymentPlayers,
   mixedPaymentTotalsFixture,
   paymentPlayers,
@@ -135,3 +136,17 @@ export const FreePlayers: Story = {
   },
 }
 export const FreePlayersLight: Story = { ...FreePlayers, globals: { theme: 'light' } }
+/** #1215: ₱50 off and 20% off ₱700; still due is ₱190 less, the fee per player stays. */
+export const Discounts: Story = {
+  args: {
+    players: discountedPaymentPlayers,
+    totals: {
+      ...paymentTotalsFixture,
+      paid: 0,
+      collected: 0,
+      stillDue: 1241000,
+      againstCosts: -887000,
+    },
+  },
+}
+export const DiscountsLight: Story = { ...Discounts, globals: { theme: 'light' } }

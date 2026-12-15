@@ -1389,7 +1389,9 @@ textarea.tpl { font-family: var(--mono); font-size: 13px; line-height: 1.55; min
 .sp-stats[data-overflow="no"] .sp-stats-controls { display: none; }
 .sp-stats-viewport { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .sp-stats-track { display: flex; gap: 12px; }
-.sp-stat { flex: 0 0 224px; min-width: 0; padding: 16px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); scroll-snap-align: start; }
+.sp-stat { flex: 0 0 224px; min-width: 0; scroll-snap-align: start; }
+.sp-stat-btn { display: block; width: 100%; height: 100%; padding: 16px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sp-stat-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-subtle); }
 .sp-stat-label { font-size: 13px; font-weight: 600; color: var(--fg2); }
 .sp-stat-value { display: block; margin-top: 8px; font-size: 32px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sp-tools-wrap { container: sptools / inline-size; }
@@ -5055,7 +5057,7 @@ const SP_FILTERS = {
   sort: ['Sort', [['az', 'Name A–Z'], ['za', 'Name Z–A'], ['new', 'Newest added'], ['old', 'Oldest added'], ['level', 'Level, high to low']]],
   band: ['Skill level', [['all', 'All levels'], ['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['none', 'No level yet']]],
   city: ['Registered in', null],
-  added: ['Added', [['any', 'Any time'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['older', 'More than 3 months ago']]],
+  added: ['Added', [['any', 'Any time'], ['week', 'This week'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['older', 'More than 3 months ago']]],
   status: ['Account', [['all', 'Everyone'], ['registered', 'Registered'], ['unclaimed', 'Unclaimed'], ['details', 'Details required'], ['guest', 'Guest']]],
   live: ['Right now', [['all', 'Anyone'], ['playing', 'Playing now'], ['waiting', 'At the session, not playing'], ['session', 'In the live session']]],
 };
@@ -5069,9 +5071,19 @@ function liveState(pid) {
   if (m) return { kind: 'playing', text: `Playing · ${m.courts.map((c) => courtLabel(s, c)).join(' + ')}` };
   return r.present ? { kind: 'waiting', text: 'At the session' } : { kind: 'away', text: 'Not here yet' };
 }
+// Monday 00:00 Asia/Manila: the New players this week count and the Added "This week" filter share it.
+const weekStartMs = (now = Date.now()) => { const local = new Date(now + 8 * 3600e3); return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - (local.getUTCDay() + 6) % 7) - 8 * 3600e3; };
+// What each statistics card applies (clears the search and every other filter first).
+const SP_CARD_FILTERS = { 0: {}, 1: { status: 'registered' }, 2: { band: 'beginner' }, 3: { band: 'intermediate' }, 4: { band: 'advanced' }, 5: { added: 'week' } };
+const SP_DEFAULTS = { band: 'all', city: 'all', added: 'any', status: 'all', live: 'all' };
+// The selected card is derived from the controls: the one whose filter is the only one set, with no search.
+function spActiveCard() {
+  const f = { ...SP_DEFAULTS, ...(S.ui.spf || {}) };
+  if (S.ui.search.trim()) return -1;
+  return Object.keys(SP_CARD_FILTERS).findIndex((i) => Object.keys(SP_DEFAULTS).every((k) => f[k] === (SP_CARD_FILTERS[i][k] ?? SP_DEFAULTS[k])));
+}
 function savedPlayerStats() {
-  const now = Date.now(), local = new Date(now + 8 * 3600e3);
-  const monday = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - (local.getUTCDay() + 6) % 7) - 8 * 3600e3;
+  const now = Date.now(), monday = weekStartMs(now), activeCard = spActiveCard();
   const cards = [
     ['Total players', saved().length],
     ['Total registered', saved().filter((p) => p.identity === 'registered').length],
@@ -5086,7 +5098,7 @@ function savedPlayerStats() {
       <button class="btn sm" data-act="spStatsScroll" data-d="1" aria-label="Next statistics" aria-controls="sp-stats-viewport">→</button>
     </div></div>
     <div class="sp-stats-wrap"><div class="sp-stats-viewport" id="sp-stats-viewport" tabindex="0" role="group" aria-label="Statistics cards. Use left and right arrow keys."><div class="sp-stats-track">
-      ${cards.map(([label, value], i) => `<div class="sp-stat" role="group" aria-roledescription="slide" aria-label="${i + 1} of 6: ${label}"><span class="sp-stat-label">${label}</span><strong class="sp-stat-value">${value}</strong></div>`).join('')}
+      ${cards.map(([label, value], i) => `<div class="sp-stat" role="group" aria-roledescription="slide" aria-label="${i + 1} of 6: ${label}"><button type="button" class="sp-stat-btn" data-act="spCard" data-k="${i}" aria-pressed="${i === activeCard}"><span class="sp-stat-label">${label}</span><strong class="sp-stat-value">${value}</strong></button></div>`).join('')}
     </div></div></div>
   </section>`;
 }
@@ -5123,7 +5135,7 @@ function viewPlayers() {
   const q = S.ui.search.trim().toLowerCase();
   const day = 864e5, now = Date.now();
   const age = (p) => now - addedAt(p);
-  const addedOk = { any: () => true, 7: (p) => age(p) <= 7 * day, 30: (p) => age(p) <= 30 * day, 90: (p) => age(p) <= 90 * day, older: (p) => age(p) > 90 * day };
+  const addedOk = { any: () => true, week: (p) => addedAt(p) >= weekStartMs() && addedAt(p) <= now, 7: (p) => age(p) <= 7 * day, 30: (p) => age(p) <= 30 * day, 90: (p) => age(p) <= 90 * day, older: (p) => age(p) > 90 * day };
   const cities = [...new Set(saved().map(regCity).filter(Boolean))].sort();
   const { sort: _sort, ...filters } = SP_FILTERS;
   const opts = { ...filters, city: ['Registered in', [['all', 'Anywhere'], ...cities.map((c) => [c, c]), ['none', 'Not registered yet']]] };
@@ -9511,6 +9523,7 @@ const ACT = {
   },
   useVenueFee: () => { const d = S.ui.draft; const v = S.venues.find((x) => x.id === d.venueId); if (v && v.courtFee != null) { d.courtFee = v.courtFee; render(); } },
   spStatsScroll: (d) => scrollSavedPlayerStats(Number(d.d)),
+  spCard: (el) => { const i = Number(el.dataset.k); S.ui.search = ''; S.ui.spf = spActiveCard() === i && i !== 0 ? {} : { ...SP_CARD_FILTERS[i] }; render(); },
   spClear: () => { S.ui.spf = {}; S.ui.search = ''; render(); },
   spJump: (d) => { const id = d.k === '#' ? 'num' : d.k; const sec = document.getElementById(`sp-${id}`); if (sec) { sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const h = document.getElementById(`sp-h-${id}`); if (h) h.focus({ preventScroll: true }); } },
   pubProfile: (d) => openSheet({ type: 'pubProfile', id: d.id }),

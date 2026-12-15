@@ -13,13 +13,22 @@ export function savedPlayerWeekStart(now: number): number {
   )
 }
 
+/** Added this week (Monday 00:00 Asia/Manila up to now): the New players this week count and the Added "This week" filter. */
+export function addedThisWeek(addedAt: number | undefined, now: number): boolean {
+  return (
+    addedAt !== undefined &&
+    Number.isFinite(addedAt) &&
+    addedAt >= savedPlayerWeekStart(now) &&
+    addedAt <= now
+  )
+}
+
 /** Count saved records, not names or session appearances. Filters never enter this calculation. */
 export function deriveSavedPlayerStats(
   players: readonly Omit<ClubPlayer, 'picture'>[],
   clubId: string,
   now: number,
 ): SavedPlayerStats {
-  const weekStart = savedPlayerWeekStart(now)
   const stats: SavedPlayerStats = {
     totalPlayers: 0,
     totalRegistered: 0,
@@ -35,14 +44,7 @@ export function deriveSavedPlayerStats(
     if (player.playingLevel?.startsWith('beginner_')) stats.totalBeginners++
     if (player.playingLevel?.startsWith('intermediate_')) stats.totalIntermediates++
     if (player.playingLevel?.startsWith('advanced_')) stats.totalAdvanced++
-    if (
-      player.addedAt !== undefined &&
-      Number.isFinite(player.addedAt) &&
-      player.addedAt >= weekStart &&
-      player.addedAt <= now
-    ) {
-      stats.newPlayersThisWeek++
-    }
+    if (addedThisWeek(player.addedAt, now)) stats.newPlayersThisWeek++
   }
   return stats
 }

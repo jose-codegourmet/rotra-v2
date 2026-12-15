@@ -24,6 +24,13 @@ Do not add a mandatory court FK to a waiting match. An `on_court` match **has** 
 
 A participant already playing makes a waiting match temporarily ineligible, not automatically broken. Availability/removal problems can mark Needs attention. Healthy manual matches survive regeneration; `on_court` and active matches always survive (Regenerate counts them as untouched). Removing unused automatic drafts must retain enough operation identity to make replay idempotent.
 
+**Prepared matches** ([D-2026-12-15-04](../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), December 15, 2026, #1218) are ordinary `waiting` rows of a `prepared` session: no new state, column, table or migration.
+
+- Add, suggest, generate, reorder, edit, remove and clear run in a `prepared` or `active` session. Regenerate, placing on a court and everything after it need `active`, and Auto Queue places nothing before Start.
+- Start session changes only the session, so the rows keep their `match_no`, `queue_position` and lineup, and a retried or concurrent Start cannot add them twice.
+- Cancel session sets `removed_at` on them. Rows are never deleted.
+- Every public or Player read of waiting matches requires the session to be `active` or `finalizing`.
+
 Queue position is advisory: any ready waiting match may be placed regardless of position, so the place command validates eligibility, not "is first in queue". **Send back to queue** gives the match the first `queue_position` (top of the queue). Regenerate gives each rebuilt match the `queue_position` of a match it replaces, so rebuilt work stays where the old work was.
 
 Standard formats that are off for the session (`allow_singles`/`allow_doubles` false) are rejected for new or edited matches by command validation. Fun formats are always accepted for manual matches and never produced by generation.

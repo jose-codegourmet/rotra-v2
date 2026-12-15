@@ -58,6 +58,11 @@ export type PlayerPickerLineupProps = {
   takenIds?: string[]
   /** Opening filter; Available now by default */
   initialFilter?: PlayerPickerFilter
+  /**
+   * The session is still in Preparation (prepared matches, #1218): every confirmed player is listed
+   * with their level, with no Show filter, rest time or note about players on a court.
+   */
+  beforeStart?: boolean
   onChoose: (playerId: string) => void
   /** "Back to lineup": closes without choosing; focus returns to the slot that opened the picker */
   onBack: () => void
@@ -179,6 +184,7 @@ function LineupPicker({
   currentId = null,
   takenIds = [],
   initialFilter = 'available',
+  beforeStart = false,
   onChoose,
   onBack,
 }: PlayerPickerLineupProps) {
@@ -187,7 +193,7 @@ function LineupPicker({
   const q = query.trim().toLowerCase()
   const list = players.filter(
     (p) =>
-      matchesFilter(p, filter) &&
+      (beforeStart || matchesFilter(p, filter)) &&
       (!q || p.name.toLowerCase().includes(q) || p.nickname?.toLowerCase().includes(q)),
   )
 
@@ -207,12 +213,14 @@ function LineupPicker({
           autoFocus
         />
       </Field>
-      <SegmentedControl
-        aria-label="Show"
-        options={FILTERS}
-        value={filter}
-        onChange={(value) => setFilter(value as PlayerPickerFilter)}
-      />
+      {beforeStart ? null : (
+        <SegmentedControl
+          aria-label="Show"
+          options={FILTERS}
+          value={filter}
+          onChange={(value) => setFilter(value as PlayerPickerFilter)}
+        />
+      )}
       {list.length ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,128px),1fr))] gap-2.5">
           {list.map((p) => {
@@ -227,7 +235,13 @@ function LineupPicker({
                 level={p.level}
                 games={p.games}
                 minimumGames={minimumGames}
-                status={taken ? { kind: 'note', text: 'Already in this match' } : statusOf(p)}
+                status={
+                  taken
+                    ? { kind: 'note', text: 'Already in this match' }
+                    : beforeStart
+                      ? { kind: 'note', text: levelLabel(p.level) }
+                      : statusOf(p)
+                }
                 pressed={p.id === currentId}
                 disabled={taken}
                 onClick={() => onChoose(p.id)}
@@ -237,15 +251,17 @@ function LineupPicker({
         </div>
       ) : (
         <EmptyState>
-          {filter === 'available'
+          {filter === 'available' && !beforeStart
             ? 'No one is free right now. Try All present.'
             : 'No player matches.'}
         </EmptyState>
       )}
-      <p className="m-0 text-[13px] text-fg2">
-        Fewest games first. A player who is playing now can go into a later match, but it can't
-        start until they're free.
-      </p>
+      {beforeStart ? null : (
+        <p className="m-0 text-[13px] text-fg2">
+          Fewest games first. A player who is playing now can go into a later match, but it can't
+          start until they're free.
+        </p>
+      )}
     </Sheet>
   )
 }

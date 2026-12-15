@@ -710,8 +710,14 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
     }
     const byId = new Map(roster.map((entry) => [entry.id, entry]))
     // Only waiting lineups. No presence, court holds, games, scores, contacts or operator notes.
+    // None before Start: prepared matches are the Queue Master's only (#1218, D-2026-12-15-04).
     const matches = await tx.match.findMany({
-      where: { sessionId: session.id, state: 'waiting', removedAt: null },
+      where: {
+        sessionId: session.id,
+        state: 'waiting',
+        removedAt: null,
+        session: { state: { in: ['active', 'finalizing'] } },
+      },
       orderBy: [{ queuePosition: 'asc' }, { matchNo: 'asc' }],
       select: {
         matchNo: true,
@@ -956,11 +962,13 @@ export async function readMyNight(context: PlayerContext, slug: string) {
     const result = row
       ? computeStandings(ctx.roster, ctx.matches).find((r) => r.playerId === row.id)
       : undefined
-    const queued = row
-      ? ctx.matches
-          .filter((m) => m.state === 'waiting')
-          .sort((a, b) => a.queuePosition - b.queuePosition)
-      : []
+    // Before Start the player learns nothing about prepared matches (#1218, D-2026-12-15-04).
+    const queued =
+      row && isLive
+        ? ctx.matches
+            .filter((m) => m.state === 'waiting')
+            .sort((a, b) => a.queuePosition - b.queuePosition)
+        : []
     const queueIndex = row ? queued.findIndex((m) => [...m.teamA, ...m.teamB].includes(row.id)) : -1
     const queuedMatch = queued[queueIndex]
     const held =

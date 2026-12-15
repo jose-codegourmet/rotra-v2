@@ -33,6 +33,9 @@ export const ReplacePair: Story = {
   args: { pairs: fixture.pairs, defaultSelection: { a: first?.id, b: third?.id } },
 }
 export const TooFewPresent: Story = { args: { players: fixture.players.slice(0, 1) } }
+/** In Preparation (#1218): the list is the confirmed players. */
+export const BeforeStart: Story = { args: { beforeStart: true } }
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }
 /** More than 24 present: Previous / Next and "Page 1 of 2". */
 export const Paginated: Story = { args: { players: fixture.manyPlayers } }
 export const Phone: Story = {

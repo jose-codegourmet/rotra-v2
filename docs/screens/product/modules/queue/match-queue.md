@@ -1,6 +1,6 @@
 # Shared match queue and generation
 
-**Last verified:** 2026-11-11 for Bagging mode in Q-AUTO ([D-2026-11-11-11](../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
+**Last verified:** 2026-12-15 for [before Start](#before-start-prepared-matches) (#1218); 2026-11-11 for Bagging mode in Q-AUTO ([D-2026-11-11-11](../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
 
 > **Name change, November 6, 2026.** The draft generator was formerly called Auto Queue; renamed **Generate matches** on 2026-11-06 ([log](../../../../mockup-changes/2026-11-06-queue-on-court-and-sub-credit.md)). **Auto Queue** now names the court-fill switch on [Q-COURTS](session-console.md#q-courts--court-cards). The screen ID `Q-AUTO` and code names (`AutoQueueWorkspace`, `AutoQueueMode`, `AutoQueueCount`) are unchanged until the real-app ticket.
 
@@ -57,6 +57,16 @@ Empty: “No waiting matches. Use Generate matches to make a few, or add one you
 Reordering works by pointer drag (mouse and touch) on the ⠿ handle, or from the keyboard: with the handle focused, ←/↑ move the match one place earlier and →/↓ one place later, keeping focus on the handle (label “Reorder match N: drag, or use the arrow keys”). Toasts: “Queue order changed”, “Match N moved to #P”. Removing: “Waiting match N removed” — no game is recorded.
 
 Protected cards still show attention problems; protection only affects regeneration.
+
+### Before Start: prepared matches
+
+[D-2026-12-15-04](../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218 ([log](../../../../mockup-changes/2026-12-15-queue-prepared-matches.md)). Preparation's **Main Queue** tab shows this screen and its sheets with these differences:
+
+- Context line: “These matches wait in the Main Queue when you start the session.”
+- Cards have no **Put on court** and no status line, except **Needs attention** for an incomplete lineup or someone no longer on the roster. The help leaves out “Any card marked ready…”.
+- Q-MANUAL and Q-PICK-PLAYER list every confirmed player with their level; no Show filter, no “Not present”, no “Playing”.
+- Q-SUGGEST and Q-AUTO draw on the confirmed roster, present or not, without players already in a prepared match or without a level. Q-AUTO has no **Plan Ahead** tab; Available Players reads “Matches from the confirmed roster, present or not.” and, when too few are left, “Not enough free players.” The bagging list is titled “Confirmed players”.
+- D-CLEAR-QUEUE's muted line is only “You can add or generate matches again afterwards.”
 
 ## Q-MANUAL — Add match / Edit lineup
 

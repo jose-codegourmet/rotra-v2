@@ -1,11 +1,11 @@
 'use client'
 
 import { useClubPlayers } from '@rotra/data/club-player/useClubPlayers'
+import { beforeStart, queueCardStatus } from '@rotra/data/match/before-start'
 import {
   courtOpen,
   gamesPlayedFor,
   type MatchContext,
-  matchStatus,
   queueMasterName,
   waitingMatches,
 } from '@rotra/data/match/match.rules'
@@ -65,7 +65,9 @@ const errorMessage = (error: unknown) =>
  * "NAME's games" through usePlayerGames) and the ready highlight.
  * Reorder (drag or arrow keys on ⠿) calls useMoveMatch; Remove × calls useRemoveWaitingMatch at
  * once with its toast (no dialog, per dialogs.md); switching sides on a card calls useSwapPlayers,
- * after which the card shows the lock; pictures open the profile. The sheets behind Add match,
+ * after which the card shows the lock; pictures open the profile.
+ * In Preparation (#1218) the same view holds the prepared matches: the line under the header says they
+ * wait for Start, a healthy card has no status and nothing can go on a court. The sheets behind Add match,
  * Edit and Suggest are Queue › Match editing and Queue generation: they
  * arrive through the optional callbacks.
  */
@@ -133,9 +135,12 @@ export function QueueView({
     now,
   }
   const waiting = waitingMatches(ctx.matches)
+  const preparing = beforeStart(s)
   // Start anyway in the Start match sheet can open one of these courts early.
   const canOpenCourt = s.state === 'active' && s.courts.some((c) => !courtOpen(c, now))
-  const attention = waiting.filter((m) => matchStatus(m, ctx).kind === 'needs-attention').length
+  const attention = waiting.filter(
+    (m) => queueCardStatus(m, s, ctx).kind === 'needs-attention',
+  ).length
 
   const byId = (id: string) => ctx.roster.find((p) => p.id === id)
   const player = (id: string): MatchCardPlayer => {
@@ -187,14 +192,14 @@ export function QueueView({
     categoryPrefix: matchCategoryFor(m, ctx.roster),
     origin: m.origin,
     manualProtected: m.manualProtected,
-    status: matchStatus(m, ctx),
+    status: queueCardStatus(m, s, ctx),
     teamA: m.teamA.map(player),
     teamB: m.teamB.map(player),
     winChance: winChance(m, ctx.roster, ctx.matches),
     onOpenWinChance: () => winChanceDialog.open((all) => all.find((x) => x.id === m.id)),
     onSelectPlayer: openProfile,
     onOpenGames: playerGames.open,
-    onStart: onStartMatch ? () => onStartMatch(m.id) : undefined,
+    onStart: onStartMatch && !preparing ? () => onStartMatch(m.id) : undefined,
     canOpenCourt,
     onEdit: onEditMatch ? () => onEditMatch(m.id) : undefined,
     onRemove: () => onRemove(m),
@@ -239,8 +244,9 @@ export function QueueView({
         </Notice>
       ) : null}
       <p className="text-[13px] text-fg2">
-        One waiting list for every court. {MODE_LABELS[s.sessionMode]} mode guides suggestions; you
-        can override any of it.
+        {preparing
+          ? 'These matches wait in the Main Queue when you start the session.'
+          : `One waiting list for every court. ${MODE_LABELS[s.sessionMode]} mode guides suggestions; you can override any of it.`}
       </p>
       <QueueSearchField
         value={search}
@@ -248,7 +254,13 @@ export function QueueView({
         matchCount={queueSearchHitCount(waiting, ctx.roster, search)}
       />
       {waiting.length ? (
-        <QueueGrid matches={cards} searchText={search} onMove={onMove} onSwapSides={onSwapSides} />
+        <QueueGrid
+          matches={cards}
+          searchText={search}
+          beforeStart={preparing}
+          onMove={onMove}
+          onSwapSides={onSwapSides}
+        />
       ) : (
         <Card padding="none">
           <EmptyState>
@@ -264,7 +276,7 @@ export function QueueView({
         }}
         title="Clear the queue?"
         consequence={`${waiting.length} waiting match${waiting.length === 1 ? '' : 'es'} will be removed from the Main Queue.`}
-        note="Matches already on a court and finished matches are not affected. You can add or generate matches again afterwards."
+        note={`${preparing ? '' : 'Matches already on a court and finished matches are not affected. '}You can add or generate matches again afterwards.`}
         backLabel="Keep queue"
         confirmLabel="Clear queue"
         destructive

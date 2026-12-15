@@ -8,6 +8,7 @@ import type {
   BaggingPair,
   BaggingSettings,
 } from './autoQueue.types'
+import { generatorRoster, plannedRoster } from './beforeStart.rules'
 import {
   activeMatchFor,
   allPlayers,
@@ -283,7 +284,8 @@ export function generateAutoQueueMatches({
   // Plan Ahead (D-2026-11-23-09): free players plus players whose court is Finishing soon, Could end
   // any time or Running long; courts still mid-game or Getting ready are left out.
   const scoring = sessionScoring(session)
-  const pool = ctx.roster.filter(
+  // Before Start (#1218) every confirmed player with a level counts, present or not.
+  const pool = generatorRoster(session, ctx.roster).filter(
     (p) =>
       p.sessionId === session.id &&
       p.present &&
@@ -503,8 +505,10 @@ export function autoQueueDraftConflict(
     (draft.format === 'doubles' && !session.allowDoubles)
   )
     return `${draft.format === 'singles' ? 'Singles' : 'Doubles'} is off for this session.`
+  // Before Start a confirmed player doesn't have to be present yet; someone off the roster still fails.
+  const roster = plannedRoster(session, ctx.roster)
   for (const id of allPlayers(draft)) {
-    const player = ctx.roster.find((p) => p.id === id && p.sessionId === session.id)
+    const player = roster.find((p) => p.id === id && p.sessionId === session.id)
     if (!player || !player.present)
       return `${player ? queueMasterName(player) : 'A player'} is not present. Restore presence or regenerate the draft.`
     if (draft.mode !== 'ahead' && activeMatchFor(id, ctx.matches))

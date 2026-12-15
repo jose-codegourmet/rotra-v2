@@ -146,6 +146,7 @@ session nobody is confirmed in.
   the Queue Master records each manual refund (#1014, owner decision November 22, 2026;
   [Financials › Manual full refunds](../financials/README.md#manual-full-refunds-1014)). Payment marks can no
   longer change; payment and refund records both stay in the history.
+- **What it removes.** [Prepared matches](../queueing/README.md#prepared-matches) leave the Main Queue; no game is recorded.
 - **What it cancels.** Pending slot transfers are cancelled, so their transfer links stop working (#1011, #1012).
 - **What it closes.** Pending join requests close; the public page shows **Cancelled** and the reason, and no
   join form. The session no longer counts toward venue or time clashes, and is not offered for download.
@@ -167,6 +168,8 @@ Start session is blocked when any of these is true:
 An empty roster or no present players does not block the start.
 
 Starting needs every roster player to have a level and starts no match. During play the Queue Master can still change a level from the live Edit player sheet ([D-2026-12-14-01](../../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). The console opens on the Session view.
+
+**Prepared matches carry over at Start** ([D-2026-12-15-04](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218): matches lined up in Preparation stay in the Main Queue, in order and once. One with a player who isn't present, or who left the roster, shows Needs attention there ([Queueing › Prepared matches](../queueing/README.md#prepared-matches)).
 
 **Reserved slots are released at Start** ([D-2026-12-03-01](../../../../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216): every reserved slot still unassigned becomes an open slot in the same transaction, and the front of the waitlist fills the freed slots (first come, first served, D-2026-11-23-06); the Start toast adds “· N reserved slots released, M filled from the waitlist”. A live session has no reserved slots.
 

@@ -8,7 +8,7 @@ Every dialog names the target session/player/match, shows the actual selected va
 
 ## D-START-SESSION — Start session
 
-Title **Start session?** Show session, court count, formats, mode, minimum, roster “N confirmed · M present”. Copy: **“Every player has a level now. You can still change a player's level during play from Edit player.”** ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01); was “Every player's level locks now. …”) Offline adds “Starting needs an internet connection.” and Start session is disabled. Primary **Start session**; secondary Back. Eligibility/license/other-active-session checks still apply; a dialog does not bypass them. Started late or on another day than planned (November 6, 2026): first “This session was planned for 6:00–9:00 PM yesterday. Set a new end time to start.” and a required **New end**, pre-filled with now + the planned length rounded up to 15 minutes; Start session is disabled until it is after now ([Q-START](modules/queue/session-setup.md#q-start--start-review)).
+Title **Start session?** Show session, court count, formats, mode, minimum, roster “N confirmed · M present” and, when there are any, Main Queue “N prepared matches” ([D-2026-12-15-04](../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218). Copy: **“Every player has a level now. You can still change a player's level during play from Edit player.”** ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01); was “Every player's level locks now. …”) Offline adds “Starting needs an internet connection.” and Start session is disabled. Primary **Start session**; secondary Back. Eligibility/license/other-active-session checks still apply; a dialog does not bypass them. Started late or on another day than planned (November 6, 2026): first “This session was planned for 6:00–9:00 PM yesterday. Set a new end time to start.” and a required **New end**, pre-filled with now + the planned length rounded up to 15 minutes; Start session is disabled until it is after now ([Q-START](modules/queue/session-setup.md#q-start--start-review)).
 
 ## D-BACK-TO-PREP — Undo Start
 
@@ -126,7 +126,7 @@ Owner decisions, December 3, 2026 ([D-2026-12-03-01](../../mvp/decisions/2026-12
 
 ## D-CLEAR-QUEUE — Remove every waiting match
 
-Owner request, November 9, 2026. Title **Clear the queue?** Copy: “N waiting matches will be removed from the Main Queue.” · muted “Matches already on a court and finished matches are not affected. You can add or generate matches again afterwards.” Secondary **Keep queue**; destructive **Clear queue** (solid red). Confirming removes every waiting match (manual and automatic), records no game, and toasts “Queue cleared · N waiting matches removed”.
+Owner request, November 9, 2026. Title **Clear the queue?** Copy: “N waiting matches will be removed from the Main Queue.” · muted “Matches already on a court and finished matches are not affected. You can add or generate matches again afterwards.” (before Start only the second sentence, #1218) Secondary **Keep queue**; destructive **Clear queue** (solid red). Confirming removes every waiting match (manual and automatic), records no game, and toasts “Queue cleared · N waiting matches removed”.
 
 ## D-MAKE-MATCH — Confirm a match from picked players
 

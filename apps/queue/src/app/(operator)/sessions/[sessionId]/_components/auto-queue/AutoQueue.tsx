@@ -6,6 +6,7 @@ import {
   autoQueueDraftConflict,
   toggleBaggingGame,
 } from '@rotra/data/match/auto-queue-rules'
+import { beforeStart, plannedRoster } from '@rotra/data/match/before-start'
 import { gamesPlayedFor, queueMasterName } from '@rotra/data/match/match.rules'
 import { matchCategoryFor } from '@rotra/data/match/matchCategory.rules'
 import { autoQueueEmptyText, draftWaitStatus } from '@rotra/data/match/plan-ahead-rules'
@@ -100,6 +101,8 @@ export function AutoQueue({ sessionId, now, onAddedToMainQueue }: AutoQueueProps
   if (!s || !state || !roster.data || !matches.data || !exemptionList.data)
     return <Skeleton className="h-56 rounded-lg" />
   const ctx = { roster: roster.data.roster, matches: matches.data, courts: s.courts, now }
+  // Before Start every confirmed player can be paired or left out, present or not (#1218).
+  const choices = plannedRoster(s, ctx.roster)
   const scoring = sessionScoring(s)
   const batches: AutoQueueWorkspaceProps['batches'] = {}
   for (const current of AUTO_QUEUE_MODES) {
@@ -183,7 +186,7 @@ export function AutoQueue({ sessionId, now, onAddedToMainQueue }: AutoQueueProps
   const bagging: AutoQueueBaggingProps | undefined = s.allowDoubles
     ? {
         enabled: state.bagging.enabled,
-        players: ctx.roster.filter((p) => p.present).map((p) => face(p, p.id)),
+        players: choices.filter((p) => p.present).map((p) => face(p, p.id)),
         pairs: state.bagging.pairs.map((pair) => ({
           id: pair.id,
           a: face(rosterPlayer(pair.a), pair.a),
@@ -218,7 +221,7 @@ export function AutoQueue({ sessionId, now, onAddedToMainQueue }: AutoQueueProps
       }
     : undefined
   const exemption: AutoQueueExemptionProps = {
-    players: ctx.roster.map((p) => ({
+    players: choices.map((p) => ({
       id: p.id,
       name: p.nameSnapshot,
       shortName: queueMasterName(p),
@@ -305,6 +308,7 @@ export function AutoQueue({ sessionId, now, onAddedToMainQueue }: AutoQueueProps
         }}
         onAddToMainQueue={onTransfer}
         bagging={bagging}
+        beforeStart={beforeStart(s)}
         exemption={exemption}
         onOpenGames={playerGames.open}
         onOpenWinChance={(draftId) => {

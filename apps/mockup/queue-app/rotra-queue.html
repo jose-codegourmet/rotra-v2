@@ -2663,6 +2663,10 @@ const DIRECTORY = [
 ];
 
 function todayAt(h, m) { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); }
+const seedPrepared = () => [
+  { id: 'm-prep-1', seq: 1, format: 'doubles', teamA: ['p1', 'p4'], teamB: ['p2', 'p3'], status: 'waiting', origin: 'auto', protected: false, courts: [], subs: [], pos: 1 },
+  { id: 'm-prep-2', seq: 2, format: 'doubles', teamA: ['p1', 'p11'], teamB: ['p5', 'p12'], status: 'waiting', origin: 'manual', protected: true, courts: [], subs: [], pos: 2 },
+];
 function seedSessions() {
   const roster = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14'];
   const levels = { p8: 10, p12: 12 };
@@ -2695,7 +2699,8 @@ function seedSessions() {
         { id: 't-seed-link', pid: 'p14', to: null, link: 'Rotra-demo-transfer-link-for-tonight-0001xy', at: Date.now() - 8 * 60000, status: 'pending' }],
       // #1215: Bea (registered) has ₱50 off and Lia (a guest) 20% off tonight's ₱900. Only the Queue Master's screens say so.
       discounts: { p2: { type: 'fixed', value: 50 }, p8: { type: 'percent', value: 20 } },
-      matches: [], seq: 0, published: null,
+      // #1218: two prepared matches. Migs (p1) is in both, by hand; p11 and p12 are not here yet.
+      matches: seedPrepared(), seq: 2, prepQ: 1, published: null,
       finance: { courtFee: 350, entryFee: 60, custom: true, payFee: 900, shuttles: [{ itemId: 'inv1', tubes: 4 }, { itemId: 'inv2', tubes: 2 }] },
     },
   ];
@@ -2952,6 +2957,13 @@ const listNames = (ids) => { const n = ids.map(short); return n.length <= 1 ? n.
 const R = (s, pid) => s.roster.find((r) => r.pid === pid);
 const all = (m) => m.teamA.concat(m.teamB);
 const waiting = (s) => s.matches.filter((m) => m.status === 'waiting').sort((a, b) => a.pos - b.pos);
+// Prepared matches (#1218, D-2026-12-15-04): before Start the Queue Master lines up waiting matches in the Main Queue. They are the
+// same rows as the live queue, so Start session keeps them in order. Nobody has to be present yet: any confirmed player can be
+// picked by hand, and Generate matches and Suggest use every confirmed player with a level who is not in a prepared match.
+// Only the Queue Master sees them until Start: the public page, My night and the Player app show nothing about them.
+const isPrep = (s) => s.status === 'prepared';
+const hereFor = (s, r) => isPrep(s) || r.present;
+const drawFrom = (s, r) => (isPrep(s) ? r.level != null : r.present);
 // Match steps: waiting (in the queue) → oncourt (On court, getting ready, not started) → active (Playing) → done / invalid.
 const active = (s) => s.matches.filter((m) => m.status === 'active');
 const activeOf = (s, pid) => active(s).find((m) => all(m).includes(pid));
@@ -3180,8 +3192,10 @@ function addCourtPreview(s, sh, preview, now) {
 function blockOf(s, m) {
   const [a, b] = FORMATS[m.format];
   if (m.teamA.length !== a || m.teamB.length !== b) return { kind: 'attention', text: 'Lineup is incomplete' };
-  const absent = all(m).filter((p) => !R(s, p) || !R(s, p).present);
+  const absent = all(m).filter((p) => !R(s, p) || !hereFor(s, R(s, p)));
   if (absent.length) return { kind: 'attention', text: `${listNames(absent)} ${absent.length > 1 ? 'are' : 'is'} not present` };
+  // Before Start no court or busy player counts yet: a prepared match has no status line.
+  if (isPrep(s)) return { kind: 'prepared', text: '' };
   const busy = all(m).filter((p) => busyOf(s, p, m));
   if (busy.length) return { kind: 'blocked', text: `${listNames(busy)} ${busy.length > 1 ? 'are' : 'is'} ${busyText(s, busyOf(s, busy[0], m))}` };
   if (m.status === 'oncourt') return null;
@@ -3269,7 +3283,7 @@ function flushPresence() {
   }
   const on = changes.filter((x) => R(session, x.pid)?.present).length, off = changes.length - on;
   const away = new Set(changes.filter((x) => !R(session, x.pid)?.present).map((x) => x.pid));
-  const affected = waiting(session).filter((m) => all(m).some((pid) => away.has(pid))).length;
+  const affected = isPrep(session) ? 0 : waiting(session).filter((m) => all(m).some((pid) => away.has(pid))).length; // before Start nobody needs to be present yet (#1218)
   const msg = on && off ? `${on} player${on === 1 ? '' : 's'} marked present, ${off} away` : `${changes.length} player${changes.length === 1 ? '' : 's'} marked ${on ? 'present' : 'away'}`;
   const previousAct = curAct; curAct = 'togglePresent'; commit(msg + (affected ? ` · ${affected} waiting match${affected === 1 ? ' needs' : 'es need'} attention` : '')); curAct = previousAct; render();
 }
@@ -6027,6 +6041,10 @@ function rosterPanel(s, live, missing) {
         : '<div class="empty">No players yet. Add players from your saved list or as new guests.</div>'}
     </section>`;
 }
+// #1218: the Main Queue before Start. Generate Queue opens in the same tab, with a way back to the queue.
+function prepQueue(s) {
+  return S.ui.prepGen ? `<div><button class="btn sm ghost" data-act="prepGen" data-v="">${I.back} Main Queue</button></div>${autoWorkspace(s)}` : queuePane(s);
+}
 function viewPrepare() {
   const s = cur();
   if (!s || !['prepared', 'active'].includes(s.status)) { S.screen = s ? 'history' : 'home'; return s ? viewHistory() : viewHome(); }
@@ -6044,12 +6062,12 @@ function viewPrepare() {
       <div class="row acts">${live ? `<button class="btn sm" data-act="go" data-to="console" aria-label="Back to live session">${I.back} <span class="lbl-long">Back to live session</span><span class="lbl-short">Live session</span></button>` : ''}<button class="btn sm" data-act="openShare" aria-haspopup="dialog">${I.share} Share</button></div></div>
     ${live ? notice('', 'Preparation values are read-only during play. Mode, formats and the minimum are fixed after start; change a player\'s level from Edit player in the live Players view. Use the live controls in Overview to manage courts, time, arrivals, requests and payments.') : reqCount(s) ? requestsPanel(s) : ''}
     ${(() => {
-      const tab = ['overview', 'roster', 'waitlist', 'payments', ...(live ? [] : ['settings'])].includes(S.ui.prepTab) ? S.ui.prepTab : 'overview';
+      const tab = ['overview', 'roster', 'waitlist', 'payments', ...(live ? [] : ['queue', 'settings'])].includes(S.ui.prepTab) ? S.ui.prepTab : 'overview';
       const paidN = s.roster.filter((r) => slotPay(s, r.pid)).length;
-      const tabs = [['overview', 'Overview', null], ['roster', 'Roster and levels', `${s.roster.length}/${capacityOf(s)}`], ['waitlist', 'Waitlist', (s.waitlist || []).length], ['payments', 'Payments', `${paidN}/${s.roster.length} paid`], ...(live ? [] : [['settings', 'Settings', null]])];
+      const tabs = [['overview', 'Overview', null], ['roster', 'Roster and levels', `${s.roster.length}/${capacityOf(s)}`], ['waitlist', 'Waitlist', (s.waitlist || []).length], ['payments', 'Payments', `${paidN}/${s.roster.length} paid`], ...(live ? [] : [['queue', 'Main Queue', waiting(s).length], ['settings', 'Settings', null]])];
       return `${tabMenu('dd-prep', live ? 'Session settings section' : 'Preparation section', tabs, tab)}
       <div class="tabs has-dd" role="tablist" aria-label="${live ? 'Session settings' : 'Preparation'}">${tabs.map(([k, l, n]) => `<button role="tab" id="ptb-${k}" aria-selected="${tab === k}" aria-controls="prep-panel" data-act="prepTab" data-k="${k}">${l}${n != null ? ` <span class="chip">${n}</span>` : ''}</button>`).join('')}</div>
-      <div id="prep-panel" role="tabpanel" aria-labelledby="ptb-${tab}" class="stack">${tab === 'overview' ? prepOverview(s) : tab === 'waitlist' ? waitlistPanel(s) : tab === 'payments' ? paymentsPanel(s) : tab === 'settings' ? prepSettings(s) : rosterPanel(s, live, missing)}</div>`;
+      <div id="prep-panel" role="tabpanel" aria-labelledby="ptb-${tab}" class="stack">${tab === 'overview' ? prepOverview(s) : tab === 'waitlist' ? waitlistPanel(s) : tab === 'payments' ? paymentsPanel(s) : tab === 'queue' ? prepQueue(s) : tab === 'settings' ? prepSettings(s) : rosterPanel(s, live, missing)}</div>`;
     })()}
   </main>
   ${!live ? `<div class="footer-bar ${cantStart ? 'dock-note' : 'dock-dup'}"><div class="in">
@@ -6281,10 +6299,10 @@ function queuePane(s) {
   const list = waiting(s);
   const qSlide = S.ui.qView !== 'grid';
   const att = attention(s).length;
-  return `<div class="between"><h2>Main Queue</h2><div class="row acts"><button class="btn sm" data-act="openEditor">Add match</button><button class="btn sm" data-act="openSuggest">Suggest</button><button class="btn sm" data-act="pane" data-k="generate">Generate Queue</button><button class="btn sm danger fill" data-act="openClearQueue" ${list.length ? '' : 'disabled'}>Clear queue</button></div></div>
+  return `<div class="between"><h2>Main Queue</h2><div class="row acts"><button class="btn sm" data-act="openEditor">Add match</button><button class="btn sm" data-act="openSuggest">Suggest</button><button class="btn sm" ${isPrep(s) ? 'data-act="prepGen" data-v="1"' : 'data-act="pane" data-k="generate"'}>Generate Queue</button><button class="btn sm danger fill" data-act="openClearQueue" ${list.length ? '' : 'disabled'}>Clear queue</button></div></div>
     ${att ? notice('warn', `${att} waiting match${att > 1 ? 'es need' : ' needs'} attention. Edit the lineup to swap the player.`) : ''}
-    <p class="small muted">One waiting list for every court. ${MODES[s.mode].label} mode guides suggestions; you can override any of it.</p>
-    ${list.length ? `<p class="small muted">${qSlide ? 'Order runs left to right. Swipe or scroll sideways, or use the arrows, to see more. Switch to grid mode to see them all.' : 'Order runs in a snake: left to right, then back right to left on the next row.'} Drag a card by ⠿ to reorder (arrow keys work on the handle too). Drag a player onto someone on the other team to switch sides. Any card marked ready can go on a court now, whatever its place.</p>
+    <p class="small muted">${isPrep(s) ? 'These matches wait in the Main Queue when you start the session.' : `One waiting list for every court. ${MODES[s.mode].label} mode guides suggestions; you can override any of it.`}</p>
+    ${list.length ? `<p class="small muted">${qSlide ? 'Order runs left to right. Swipe or scroll sideways, or use the arrows, to see more. Switch to grid mode to see them all.' : 'Order runs in a snake: left to right, then back right to left on the next row.'} Drag a card by ⠿ to reorder (arrow keys work on the handle too). Drag a player onto someone on the other team to switch sides.${isPrep(s) ? '' : ' Any card marked ready can go on a court now, whatever its place.'}</p>
     ${(() => { const q = (S.ui.qSearch || '').trim().toLowerCase(); const n = q ? list.filter((m) => all(m).some((pid) => { const pp = P(pid); return pp && `${pp.name} ${pp.nick || ''} ${clubNickOf(pp)}`.toLowerCase().includes(q); })).length : 0; return `<label class="field"><span class="sr-only">Find a player in the queue</span><input class="input" id="queue-search" type="search" data-bind="ui.qSearch" data-rerender placeholder="Find a player in the queue" autocomplete="off" value="${esc(S.ui.qSearch || '')}">${q ? `<span class="small ${n ? '' : 'muted'}" aria-live="polite">${n ? `${n} queued match${n === 1 ? '' : 'es'} with ${esc(S.ui.qSearch.trim())}` : 'Not in any queued match'}</span>` : ''}</label>`; })()}
     <div class="qs-bar"><span class="small muted">${list.length} waiting</span><div class="row" style="gap:8px">${qSlide ? `<div class="qs-nav"><button type="button" class="btn sm icon-btn" data-act="qsStep" data-d="-1" aria-label="Previous matches" title="Previous">${I.q_prev}</button><button type="button" class="btn sm icon-btn" data-act="qsStep" data-d="1" aria-label="Next matches" title="Next">${I.q_next}</button></div>` : ''}
       <div class="qview" role="group" aria-label="Main Queue view"><button type="button" aria-pressed="${qSlide}" data-act="qView" data-v="slide" aria-label="Slide mode" title="Slide mode">${I.q_slide}</button><button type="button" aria-pressed="${!qSlide}" data-act="qView" data-v="grid" aria-label="Grid mode" title="Grid mode">${I.q_grid}</button></div></div></div>
@@ -6307,22 +6325,25 @@ const AUTO_DESCRIPTIONS = {
   catchup: 'Helps players who are behind reach a number of games you choose.'
 };
 function autoWorkspace(s) {
-  const a = autoState(s), tab = a.tab, batch = a.batches[tab] || { cards: [] };
+  const a = autoState(s);
+  // Before Start there are no courts, so Plan Ahead (players whose court is finishing soon) is not offered.
+  if (isPrep(s) && a.tab === 'ahead') a.tab = 'available';
+  const tab = a.tab, batch = a.batches[tab] || { cards: [] };
   const stale = batch.fingerprint && batch.fingerprint !== queueFingerprint(s);
   const validTarget = Number.isSafeInteger(+a.target) && +a.target > 0;
   const generationHint = !a.count ? 'Choose how many matches first.' : tab === 'catchup' && !validTarget ? (a.target === '' ? 'Choose a game target first.' : 'Enter a whole number of games, 1 or more.') : '';
   const draftsHint = !batch.cards.length ? 'Generate matches in this tab first to replace or remove drafts, or add them to the Main Queue.' : '';
   const selectionHint = !a.selected.length ? 'Select one or more drafts first to add a selection to the Main Queue.' : '';
   const disabled = (reason, id) => reason ? `disabled title="${esc(reason)}" aria-describedby="${id}"` : '';
-  const eligible = s.roster.some((r) => r.present && (tab === 'ahead' ? aheadOk(s, r.pid) : !busyOf(s, r.pid)));
-  const empty = !eligible ? (tab === 'ahead' ? (s.roster.some((r) => r.present) ? 'No one is free and no court is finishing soon. Try again in a few minutes.' : 'No present players. Mark arrivals present in Players.') : 'No one is free to play right now. Try Plan Ahead to include players whose court is finishing soon.') : tab === 'catchup' && !validTarget ? 'Choose a game target, then Generate.' : !a.count ? 'Choose how many matches, then Generate.' : 'Generate matches to see suggestions here.';
+  const eligible = s.roster.some((r) => drawFrom(s, r) && (tab === 'ahead' ? aheadOk(s, r.pid) : !busyOf(s, r.pid)));
+  const empty = !eligible ? (isPrep(s) ? 'Not enough free players.' : tab === 'ahead' ? (s.roster.some((r) => r.present) ? 'No one is free and no court is finishing soon. Try again in a few minutes.' : 'No present players. Mark arrivals present in Players.') : 'No one is free to play right now. Try Plan Ahead to include players whose court is finishing soon.') : tab === 'catchup' && !validTarget ? 'Choose a game target, then Generate.' : !a.count ? 'Choose how many matches, then Generate.' : 'Generate matches to see suggestions here.';
   return `<div class="between"><h2>Generate Queue</h2>${s.doubles ? `<label class="row" style="gap:8px;flex-wrap:nowrap"><span class="small"><b>Bagging mode</b></span>${sw(baggingOn(s), 'toggleBagging', '', 'Bagging mode')}</label>` : ''}</div>
     <p class="small muted">Drafts are suggestions. Nothing joins the Main Queue until you add it.</p>
     <div class="gq-cols">
     <aside class="gq-side stack" aria-label="Who Generate Queue uses">${baggingOn(s) ? baggingCard(s) : ''}${exemptCard(s)}</aside>
     <section class="gq-main card stack" aria-label="Generate matches">
-    <div class="seg" role="group" aria-label="Generation strategy">${Object.entries(AUTO_MODES).map(([k, label]) => `<button id="auto-tab-${k}" data-act="autoTab" data-k="${k}" aria-pressed="${tab === k}">${label}</button>`).join('')}</div>
-    <p class="small muted">${AUTO_DESCRIPTIONS[tab]}</p>
+    <div class="seg" role="group" aria-label="Generation strategy">${Object.entries(AUTO_MODES).filter(([k]) => !(isPrep(s) && k === 'ahead')).map(([k, label]) => `<button id="auto-tab-${k}" data-act="autoTab" data-k="${k}" aria-pressed="${tab === k}">${label}</button>`).join('')}</div>
+    <p class="small muted">${isPrep(s) && tab === 'available' ? 'Matches from the confirmed roster, present or not.' : AUTO_DESCRIPTIONS[tab]}</p>
     <div class="field"><span>How many matches?</span><div class="row">${[2,3,4,6].map((n) => `<button id="auto-count-${n}" class="btn sm" data-act="autoCount" data-n="${n}" aria-pressed="${a.count === n}">${n}</button>`).join('')}</div></div>
     ${tab === 'catchup' ? `<label class="field"><span>Games each player should reach</span><input id="auto-target" aria-label="Games each player should reach" class="input${a.target !== '' && !validTarget ? ' bad' : ''}" style="max-width:320px" type="number" min="1" step="1" placeholder="e.g. ${s.minimum}" data-bind="ui.autoDraft.target" data-rerender value="${esc(String(a.target))}" aria-describedby="auto-target-hint${a.target !== '' && !validTarget ? ' auto-target-error' : ''}" ${a.target !== '' && !validTarget ? 'aria-invalid="true"' : ''}><span class="hint" id="auto-target-hint">Players below this number get matches first. Games already played and games already planned in the Main Queue both count. Earlier drafts in this batch count too. Example: with 3, a player who has played 1 and is queued for 1 needs 1 more match. This is separate from the session minimum (Min ${s.minimum} game${s.minimum === 1 ? '' : 's'}).</span>${a.target !== '' && !validTarget ? '<span class="err" id="auto-target-error" aria-live="polite">Enter a whole number of games, 1 or more.</span>' : ''}</label>` : ''}
     ${generationHint ? `<p class="small muted" id="auto-generate-hint">${generationHint}</p>` : ''}
@@ -6437,7 +6458,7 @@ function wcChip(s, m) {
 
 function draftTile(s, m, batch, selected) {
   const pick = selected.indexOf(m.draftId) + 1;
-  const attention = all(m).some((p) => !R(s, p) || !R(s, p).present);
+  const attention = all(m).some((p) => !R(s, p) || !hereFor(s, R(s, p)));
   const playing = all(m).some((p) => busyOf(s, p));
   // The draft waits for the busy match that finishes last among its players (expected finish, finishOf).
   const busyMs = [...new Set(all(m).map((p) => busyOf(s, p)).filter(Boolean))];
@@ -6617,7 +6638,7 @@ function freshPick(sorted, size, must, key, clash) {
 function generateDrafts(s, tab, count, target, fixed) {
   // D-2026-11-13-07: players already in a waiting match in the Main Queue are never available to Generate matches.
   // Owner artifact comment, November 19, 2026: players on the exemption list are left out of generated matches.
-  const pool = s.roster.filter((r) => r.present && !exemptOf(s).includes(r.pid) && (tab === 'ahead' ? aheadOk(s, r.pid) : !busyOf(s, r.pid))).map((r) => r.pid);
+  const pool = s.roster.filter((r) => drawFrom(s, r) && !exemptOf(s).includes(r.pid) && (tab === 'ahead' ? aheadOk(s, r.pid) : !busyOf(s, r.pid))).map((r) => r.pid);
   const players = pool.filter((p) => !queuedCount(s, p));
   const inQueue = pool.length - players.length;
   const formats = [...(s.doubles ? ['doubles'] : []), ...(s.singles ? ['singles'] : [])];
@@ -6713,7 +6734,7 @@ function queueCard(s, m, i, n, cols, compact = false) {
   const flow = i === n - 1 ? '' : (k === cols - 1 ? '↓' : row % 2 === 0 ? '→' : '←');
   const status = !b ? `<span class="status-line ok">${I.check} Ready to start</span>`
     : b.kind === 'attention' ? `<span class="status-line warn">${I.alert} ${esc(b.text)}</span>`
-    : `<span class="status-line muted">${I.info} ${esc(b.text)}</span>`;
+    : b.kind === 'prepared' ? '' : `<span class="status-line muted">${I.info} ${esc(b.text)}</span>`;
   // Under each name: how long the player has waited since their last game (or since arriving). Under 10 min plain,
   // 10–15 min warning, 16 min or more error. Busy or absent players show why instead of a timer.
   const wait = (p) => (s.status === 'active' ? statusPill(s, p, m) : '');
@@ -6730,7 +6751,7 @@ function queueCard(s, m, i, n, cols, compact = false) {
     ${compact ? `<div class="qt-vs">${faces(m.teamA, 'teamA')}<div class="vs">VS</div>${faces(m.teamB, 'teamB')}</div>` : `${faces(m.teamA, 'teamA')}<div class="vs">VS</div>${faces(m.teamB, 'teamB')}`}
     ${status}
     <div class="row qt-actions">
-      <button class="btn xs ${!b ? 'primary' : ''}" data-act="openDispatch" data-id="${m.id}" ${b && !(b.kind === 'courts' && s.status === 'active' && s.courts.some((c) => !courtOpen(s, c))) ? 'disabled' : ''}>Put on court</button>
+      ${isPrep(s) ? '' : `<button class="btn xs ${!b ? 'primary' : ''}" data-act="openDispatch" data-id="${m.id}" ${b && !(b.kind === 'courts' && s.status === 'active' && s.courts.some((c) => !courtOpen(s, c))) ? 'disabled' : ''}>Put on court</button>`}
       <button class="btn xs" data-act="openEditor" data-id="${m.id}">Edit</button>
       <span class="grow"></span>
       <button class="btn xs ghost icon-btn" data-act="removeWaiting" data-id="${m.id}" aria-label="Remove waiting match ${i + 1}" title="Remove">${I.x}</button>
@@ -7339,7 +7360,7 @@ function playerTile(s, pid, { attrs = '', pressed = false, disabled = false, not
   // Owner artifact comment, November 26, 2026: "add the skill border plus games count, remove the skill label". Same face as the
   // Replace dialog: the level ring and the games badge on the picture; the level stays in the accessible name only.
   const g = gamesOf(s, pid);
-  return `<button class="ptile pt-ring lv-${r ? rvBand(r) : 'none'} ${a ? 'busy' : ''} ${r.present ? '' : 'away'} ${!a && r.present && !note ? 'fresh' : ''}" ${attrs} aria-pressed="${pressed}" ${disabled ? 'disabled' : ''} aria-label="${esc(p.name)}, ${esc(lvLabel(r.level))}, ${g} of ${s.minimum} games, ${esc(status)}">
+  return `<button class="ptile pt-ring lv-${r ? rvBand(r) : 'none'} ${a ? 'busy' : ''} ${hereFor(s, r) ? '' : 'away'} ${!a && r.present && !note ? 'fresh' : ''}" ${attrs} aria-pressed="${pressed}" ${disabled ? 'disabled' : ''} aria-label="${esc(p.name)}, ${esc(lvLabel(r.level))}, ${g} of ${s.minimum} games, ${esc(status)}">
     <span class="sp-face pt-face">${avatar(p, 'xl')}<span class="pf-g tnum" aria-hidden="true">${g}</span></span>${nameStack(p)}<span class="pt-st">${esc(status)}</span></button>`;
 }
 // Owner artifact comment, November 13, 2026: Replace and Substitute use a big dialog — who's coming out (the match's players), then
@@ -7353,13 +7374,13 @@ const spBack = (html, m) => spLift(html).replace('class="scrim" data-act="closeS
 function swapPicker(s, m, sh, outLabel, extra = '', actions = '', title = '', swapRow = false) {
   const lineup = new Set(all(m));
   const tile = (pid, k, pressed, disabled, note) => { const p = P(pid), r = R(s, pid), a = busyOf(s, pid), mins = restInfo(s, pid).mins;
-    const st = note || (a ? (a.status === 'oncourt' ? 'On court' : 'Playing') : r && !r.present ? 'Away' : `rest ${mins}m`);
+    const st = note || (isPrep(s) ? lvLabel(r ? r.level : null) : a ? (a.status === 'oncourt' ? 'On court' : 'Playing') : r && !r.present ? 'Away' : `rest ${mins}m`);
     // Owner, November 25, 2026: the picture carries the level ring and the games badge, like the Main Queue faces (so the line
     // under the name drops "0/5 ·"), and a free
     // player's rest takes the wait colours: warning from 10 min, error from 16 (the text always says the time).
-    const resting = !note && !a && r && r.present, tone = resting ? (mins >= 16 ? ' bad' : mins >= 10 ? ' warn' : '') : '';
-    return `<button type="button" class="ptile sm lv-${r ? rvBand(r) : 'none'}${a ? ' busy' : ''}${r && r.present ? '' : ' away'}" data-act="sheetSet" data-k="${k}" data-v="${pid}" aria-pressed="${pressed}" ${disabled ? 'disabled' : ''} aria-label="${esc(p.name)}, ${esc(lvLabel(r ? r.level : null))}, ${gamesOf(s, pid)} of ${s.minimum} games, ${esc(st)}"><span class="pf-face sp-face">${avatar(p)}<span class="pf-g tnum" aria-hidden="true">${gamesOf(s, pid)}</span></span>${nameStack(p)}<span class="pt-meta"><span class="sp-rest${tone}">${esc(st)}</span></span></button>`; };
-  const free = s.roster.filter((r) => r.present && !lineup.has(r.pid) && !busyOf(s, r.pid)).sort((a, b) => gamesOf(s, a.pid) - gamesOf(s, b.pid) || restInfo(s, b.pid).mins - restInfo(s, a.pid).mins);
+    const resting = !note && !a && r && r.present && !isPrep(s), tone = resting ? (mins >= 16 ? ' bad' : mins >= 10 ? ' warn' : '') : '';
+    return `<button type="button" class="ptile sm lv-${r ? rvBand(r) : 'none'}${a ? ' busy' : ''}${r && hereFor(s, r) ? '' : ' away'}" data-act="sheetSet" data-k="${k}" data-v="${pid}" aria-pressed="${pressed}" ${disabled ? 'disabled' : ''} aria-label="${esc(p.name)}, ${esc(lvLabel(r ? r.level : null))}, ${gamesOf(s, pid)} of ${s.minimum} games, ${esc(st)}"><span class="pf-face sp-face">${avatar(p)}<span class="pf-g tnum" aria-hidden="true">${gamesOf(s, pid)}</span></span>${nameStack(p)}<span class="pt-meta"><span class="sp-rest${tone}">${esc(st)}</span></span></button>`; };
+  const free = s.roster.filter((r) => hereFor(s, r) && !lineup.has(r.pid) && !busyOf(s, r.pid)).sort((a, b) => gamesOf(s, a.pid) - gamesOf(s, b.pid) || restInfo(s, b.pid).mins - restInfo(s, a.pid).mins);
   const q = (sh.q || '').trim().toLowerCase();
   // Artifact comment, same day: filter All players by skill level and sort by longest wait or fewest games.
   const band = sh.band || 'all', sort = sh.sort || 'wait', flip = !!sh.flip;
@@ -7396,7 +7417,7 @@ function pickerSheet(s, sh) {
   const pk = sh.picking, t = sh.type === 'suggest' ? sh.lineup : sh;
   const current = t[pk.team][pk.i];
   const others = t.teamA.concat(t.teamB).filter((p, idx) => p && p !== current);
-  const f = sh.pf || 'avail';
+  const prep = isPrep(s), f = prep ? 'all' : sh.pf || 'avail'; // before Start anyone confirmed can be picked, so there is no Show filter
   const q = (sh.pq || '').trim().toLowerCase();
   let list = s.roster.filter((r) => !q || nm(r.pid).toLowerCase().includes(q) || short(r.pid).toLowerCase().includes(q));
   if (f === 'avail') list = list.filter((r) => r.present && !busyOf(s, r.pid));
@@ -7405,10 +7426,10 @@ function pickerSheet(s, sh) {
   const title = `Choose Team ${pk.team === 'teamA' ? 'A' : 'B'} · player ${pk.i + 1}`;
   return sheetShell(title, `
     <label class="field"><span>Search players</span><input class="input" id="pick-q" data-bind="ui.sheet.pq" data-rerender value="${esc(sh.pq || '')}" placeholder="Name or nickname" data-autofocus></label>
-    <div class="seg" role="group" aria-label="Show">${[['avail', 'Available now'], ['present', 'All present'], ['all', 'Everyone']].map(([k, l]) => `<button aria-pressed="${f === k}" data-act="sheetSet" data-k="pf" data-v="${k}">${l}</button>`).join('')}</div>
-    ${list.length ? `<div class="pick-grid">${list.map((r) => playerTile(s, r.pid, { attrs: `data-act="choosePick" data-id="${r.pid}"`, pressed: r.pid === current, disabled: others.includes(r.pid), note: others.includes(r.pid) ? 'Already in this match' : '' })).join('')}</div>`
+    ${prep ? '' : `<div class="seg" role="group" aria-label="Show">${[['avail', 'Available now'], ['present', 'All present'], ['all', 'Everyone']].map(([k, l]) => `<button aria-pressed="${f === k}" data-act="sheetSet" data-k="pf" data-v="${k}">${l}</button>`).join('')}</div>`}
+    ${list.length ? `<div class="pick-grid">${list.map((r) => playerTile(s, r.pid, { attrs: `data-act="choosePick" data-id="${r.pid}"`, pressed: r.pid === current, disabled: others.includes(r.pid), note: others.includes(r.pid) ? 'Already in this match' : prep ? lvLabel(r.level) : '' })).join('')}</div>`
       : `<div class="empty">${f === 'avail' ? 'No one is free right now. Try All present.' : 'No player matches.'}</div>`}
-    <p class="small muted">Fewest games first. A player who is playing now can go into a later match, but it can't start until they're free.</p>`,
+    ${prep ? '' : `<p class="small muted">Fewest games first. A player who is playing now can go into a later match, but it can't start until they're free.</p>`}`,
     '<button class="btn" data-act="pickBack">Back to lineup</button>', true);
 }
 
@@ -7846,7 +7867,7 @@ const SHEETS = {
       .sort((a, b) => (sel.includes(b.pid) ? 1 : 0) - (sel.includes(a.pid) ? 1 : 0) || nm(a.pid).localeCompare(nm(b.pid)));
     const bands = [['all', 'All levels'], ...LEVEL_GROUPS.map((g) => [g.toLowerCase(), g])];
     const tile = (r) => { const on = sel.includes(r.pid), g = gamesOf(s, r.pid);
-      return `<button type="button" class="ptile sm ex-tile${on ? ' on' : ''}" data-act="exToggle" data-pid="${r.pid}" aria-pressed="${on}" aria-label="${esc(nm(r.pid))}, ${esc(lvLabel(r.level))}, ${g} games${on ? ', exempt' : ''}">${on ? `<span class="ex-check" aria-hidden="true">${I.check}</span>` : ''}${ringAvatar(s, r.pid)}<span class="pt-name">${esc(short(r.pid))}</span><span class="pt-meta">${g} games${r.present ? '' : ' · away'}</span></button>`; };
+      return `<button type="button" class="ptile sm ex-tile${on ? ' on' : ''}" data-act="exToggle" data-pid="${r.pid}" aria-pressed="${on}" aria-label="${esc(nm(r.pid))}, ${esc(lvLabel(r.level))}, ${g} games${on ? ', exempt' : ''}">${on ? `<span class="ex-check" aria-hidden="true">${I.check}</span>` : ''}${ringAvatar(s, r.pid)}<span class="pt-name">${esc(short(r.pid))}</span><span class="pt-meta">${g} games${hereFor(s, r) ? '' : ' · away'}</span></button>`; };
     return sheetShell('Exemption list', `<p class="small muted">Tap players to leave them out of Generate Queue. Tap again to include them.</p>
       <input class="input" id="ex-q" type="search" placeholder="Search players by name" data-bind="ui.sheet.q" data-rerender value="${esc(sh.q || '')}" aria-label="Search players" data-autofocus>
       <div class="between"><div class="seg sp-band" role="group" aria-label="Skill level">${bands.map(([k, l]) => `<button type="button" aria-pressed="${band === k}" data-act="sheetSet" data-k="band" data-v="${k}">${l}</button>`).join('')}</div>
@@ -8009,18 +8030,18 @@ const SHEETS = {
   // #739 (proposed): add a bagging pair. A player can be in one pair; picking one who is already paired offers to replace that pair.
   bagAdd(sh) {
     // Owner comment, November 11, 2026: a wide dialog; the two picks on top as slots, the GAMES row, then a paginated grid of present players.
-    const s = cur(), pairs = s.bagging.pairs || [], here = s.roster.filter((r) => r.present).map((r) => r.pid);
+    const s = cur(), pairs = s.bagging.pairs || [], prep = isPrep(s), here = s.roster.filter((r) => hereFor(s, r)).map((r) => r.pid);
     const pages = Math.max(1, Math.ceil(here.length / BAG_PAGE)), page = Math.min(Math.max(0, sh.page || 0), pages - 1), shown = here.slice(page * BAG_PAGE, (page + 1) * BAG_PAGE);
     const tile = (pid) => { const r = R(s, pid), p = P(pid), n = sh.a === pid ? 1 : sh.b === pid ? 2 : 0; return `<button type="button" class="pcard pub bag-p lv-${rvBand(r)}${n ? ' on' : ''}" data-act="bagTap" data-pid="${pid}" aria-pressed="${!!n}" aria-label="${esc(p.name)}, ${esc(lvLabel(r.level))}${n ? `, picked ${n === 1 ? 'first' : 'second'}` : ''}"><span class="bag-av">${avatar(p)}${n ? `<i class="bag-n" aria-hidden="true">${n}</i>` : ''}</span><b>${esc(short(pid))}</b></button>`; };
     const slot = (pid, n) => (pid ? `<button type="button" class="bag-slot on lv-${rvBand(R(s, pid))}" data-act="bagTap" data-pid="${pid}" aria-label="Selection ${n}: ${esc(P(pid).name)}. Tap to clear">${avatar(P(pid))}<span class="main"><b>${esc(P(pid).name)}</b></span><span class="bag-x" aria-hidden="true">${I.x}</span></button>` : `<div class="bag-slot" aria-label="Selection ${n}: empty"><span class="avatar" aria-hidden="true">${n}</span><span class="main"><b class="muted">Selection ${n}</b><span class="small muted">${n === 1 ? 'Tap a player below' : 'Then their partner'}</span></span></div>`);
     const sel = [sh.a, sh.b].filter(Boolean);
     const clash = sel.map((pid) => { const pr = pairs.find((x) => x.a === pid || x.b === pid); return pr ? `${esc(short(pid))} is already paired with ${esc(short(pr.a === pid ? pr.b : pr.a))}. Adding this pair replaces it.` : ''; }).filter(Boolean);
-    return sheetShell('Add bagging pair', `${here.length < 2 ? notice('', 'Mark at least two players present first.') : ''}
+    return sheetShell('Add bagging pair', `${here.length < 2 && !prep ? notice('', 'Mark at least two players present first.') : ''}
       <div class="bag-slots">${slot(sh.a, 1)}${slot(sh.b, 2)}</div>
       <div class="field"><span>Games · the ones they play together, or ALL</span>${bagSeg(s, sh.pattern || 'all', (v) => `data-act="bagPatToggle" data-v="${v}"`, 'Games')}</div>
       <hr class="bag-rule">
-      <div class="between"><span class="label">Present players · ${here.length}</span>${pages > 1 ? `<div class="row" style="gap:6px"><button type="button" class="btn xs" data-act="bagPage" data-v="${page - 1}" ${page === 0 ? 'disabled' : ''}>${I.back} Previous</button><span class="small muted" aria-live="polite">Page ${page + 1} of ${pages}</span><button type="button" class="btn xs" data-act="bagPage" data-v="${page + 1}" ${page >= pages - 1 ? 'disabled' : ''}>Next</button></div>` : ''}</div>
-      <div class="pgrid pub bag-grid" role="group" aria-label="Present players, page ${page + 1} of ${pages}">${shown.map(tile).join('')}</div>
+      <div class="between"><span class="label">${prep ? 'Confirmed' : 'Present'} players · ${here.length}</span>${pages > 1 ? `<div class="row" style="gap:6px"><button type="button" class="btn xs" data-act="bagPage" data-v="${page - 1}" ${page === 0 ? 'disabled' : ''}>${I.back} Previous</button><span class="small muted" aria-live="polite">Page ${page + 1} of ${pages}</span><button type="button" class="btn xs" data-act="bagPage" data-v="${page + 1}" ${page >= pages - 1 ? 'disabled' : ''}>Next</button></div>` : ''}</div>
+      <div class="pgrid pub bag-grid" role="group" aria-label="${prep ? 'Confirmed' : 'Present'} players, page ${page + 1} of ${pages}">${shown.map(tile).join('')}</div>
       <hr class="bag-rule">
       ${clash.map((t) => notice('warn', t)).join('')}`,
       `<button class="btn" data-act="closeSheet" data-autofocus>Cancel</button><button class="btn primary" data-act="bagSave" ${sh.a && sh.b ? '' : 'disabled'}>${clash.length ? 'Replace pair' : 'Add pair'}</button>`, true, 'bag-sheet');
@@ -8433,7 +8454,7 @@ const SHEETS = {
     const early = late && s.start > now;
     const endPicker = late ? `${notice('warn', `This session was planned for ${plannedFor(s)}. ${early ? 'Starting now moves its start to now. ' : ''}Set a new end time to start.`)}
       ${dtPicker({ k: 'sheet.endAt', label: 'New end', id: 'st-end', value: sh.endAt, days: daysBetween(now, now + 864e5), base: dayStart(now), ok: (t) => t > now && t <= now + 864e5, set: (t) => { sh.endAt = t; }, autofocus: true })}` : '';
-    return sheetShell('Start session?', `${endPicker}<dl class="kv"><dt>Session</dt><dd>${esc(s.title)}</dd><dt>Courts</dt><dd>${s.courts.length}</dd><dt>Formats</dt><dd>${fmtFormats(s)}</dd><dt>Mode</dt><dd>${MODES[s.mode].label}</dd><dt>Levels</dt><dd>${restrictText(s)}</dd><dt>Scoring</dt><dd>${scoringDef(s).label}</dd><dt>Record games</dt><dd>${recordedOf(s) ? 'On' : 'Off · not ranked'}</dd><dt>Minimum</dt><dd>${s.minimum} games</dd><dt>Roster</dt><dd>${s.roster.length} confirmed · ${s.roster.filter((r) => r.present).length} present${(s.waitlist || []).length ? ` · ${s.waitlist.length} on the waitlist` : ''}</dd></dl>
+    return sheetShell('Start session?', `${endPicker}<dl class="kv"><dt>Session</dt><dd>${esc(s.title)}</dd><dt>Courts</dt><dd>${s.courts.length}</dd><dt>Formats</dt><dd>${fmtFormats(s)}</dd><dt>Mode</dt><dd>${MODES[s.mode].label}</dd><dt>Levels</dt><dd>${restrictText(s)}</dd><dt>Scoring</dt><dd>${scoringDef(s).label}</dd><dt>Record games</dt><dd>${recordedOf(s) ? 'On' : 'Off · not ranked'}</dd><dt>Minimum</dt><dd>${s.minimum} games</dd><dt>Roster</dt><dd>${s.roster.length} confirmed · ${s.roster.filter((r) => r.present).length} present${(s.waitlist || []).length ? ` · ${s.waitlist.length} on the waitlist` : ''}</dd>${waiting(s).length ? `<dt>Main Queue</dt><dd>${waiting(s).length} prepared match${waiting(s).length === 1 ? '' : 'es'}</dd>` : ''}</dl>
       ${notice('', "Every player has a level now. You can still change a player's level during play from Edit player.")}
       ${!S.online ? notice('warn', 'Starting needs an internet connection.') : ''}`,
       `<button class="btn" data-act="closeSheet">Back</button><button class="btn primary" data-act="confirmStart" ${!S.online || (late && !(sh.endAt > now)) ? 'disabled' : ''}>Start session</button>`);
@@ -8635,7 +8656,7 @@ const SHEETS = {
   clearQueue() {
     const n = waiting(cur()).length;
     return sheetShell('Clear the queue?', `<p>${n} waiting match${n === 1 ? '' : 'es'} will be removed from the Main Queue.</p>
-      <p class="small muted">Matches already on a court and finished matches are not affected. You can add or generate matches again afterwards.</p>`,
+      <p class="small muted">${isPrep(cur()) ? '' : 'Matches already on a court and finished matches are not affected. '}You can add or generate matches again afterwards.</p>`,
       '<button class="btn" data-act="closeSheet">Keep queue</button><button class="btn danger fill" data-act="confirmClearQueue">Clear queue</button>');
   },
   // #1011 Transfer my slot: the full RTR ID of another registered ROTRA player, Find, check the name, then Send transfer request.
@@ -8715,7 +8736,7 @@ const SHEETS = {
       const label = `Team ${team === 'teamA' ? 'A' : 'B'} player ${i + 1}`;
       if (!v) return `<div class="slot-row"><button class="slot-btn empty${sh.err ? ' bad' : ''}" id="slot-${team}-${i}" data-act="pickSlot" data-swap="ed" data-team="${team}" data-i="${i}" aria-label="Choose ${label}">+ Choose player</button></div>`;
       const p = P(v), r = R(s, v), a = busyOf(s, v);
-      return `<div class="slot-row"><button class="slot-btn${sh.err && dup.includes(v) ? ' bad' : ''}" id="slot-${team}-${i}" data-act="pickSlot" data-swap="ed" data-team="${team}" data-i="${i}" data-pid="${v}" title="${SWAP_TIP}" aria-label="${label}: ${esc(p.name)}. Change. Left or right arrow switches sides">${avatar(p)}<span class="main"><b>${esc(p.name)}</b><span class="small muted">${esc(lvLabel(r.level))} · ${gamesOf(s, v)}/${s.minimum}${!r.present ? ' · not present' : a ? (a.status === 'oncourt' ? ' · on court' : ' · playing now') : ''}</span></span><span class="small muted">Change</span></button>
+      return `<div class="slot-row"><button class="slot-btn${sh.err && dup.includes(v) ? ' bad' : ''}" id="slot-${team}-${i}" data-act="pickSlot" data-swap="ed" data-team="${team}" data-i="${i}" data-pid="${v}" title="${SWAP_TIP}" aria-label="${label}: ${esc(p.name)}. Change. Left or right arrow switches sides">${avatar(p)}<span class="main"><b>${esc(p.name)}</b><span class="small muted">${esc(lvLabel(r ? r.level : null))} · ${gamesOf(s, v)}/${s.minimum}${!r || !hereFor(s, r) ? ' · not present' : a ? (a.status === 'oncourt' ? ' · on court' : ' · playing now') : ''}</span></span><span class="small muted">Change</span></button>
         <button class="btn xs ghost icon-btn" data-act="clearSlot" data-team="${team}" data-i="${i}" aria-label="Clear ${label}">${I.x}</button></div>`;
     };
     // Win chance beside each team (D-WIN-CHANCE); live as the lineup changes, none while a team is empty.
@@ -8725,7 +8746,7 @@ const SHEETS = {
       ${FUN.includes(sh.format) ? `<span class="hint">Counts toward session games and the minimum; excluded from long-term player performance.${sh.format === '5v5' ? ' 5v5 occupies two courts.' : ''}</span>` : ''}</div>
       <div class="slots"><div class="slot-col"><div class="between" style="flex-wrap:nowrap"><span class="label">Team A</span>${wcPair(s, wcLine, 'A')}</div>${Array.from({ length: na }, (_, i) => slotSel('teamA', i)).join('')}</div><div class="slot-col"><div class="between" style="flex-wrap:nowrap"><span class="label">Team B</span>${wcPair(s, wcLine, 'B')}</div>${Array.from({ length: nb }, (_, i) => slotSel('teamB', i)).join('')}</div></div>
       ${sh.err ? `<span class="err">${esc(sh.err)}</span>` : ''}
-      <p class="small muted">Drag a player onto a slot on the other team to switch sides. A player who's playing now can go into a later match. That match can't start until they're free. Saving doesn't take a court.</p>`,
+      <p class="small muted">Drag a player onto a slot on the other team to switch sides.${isPrep(s) ? '' : " A player who's playing now can go into a later match. That match can't start until they're free. Saving doesn't take a court."}</p>`,
       `<button class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" data-act="saveEditor">${sh.id ? 'Save lineup' : 'Add to queue'}</button>`, true);
   },
   // D-WIN-CHANCE (owner, November 27, 2026: "win rates should be clickable with explanation in a dialog"). Opened from any win chance
@@ -8976,7 +8997,8 @@ function splitTeams(s, pick, fmt, lvOf) {
 }
 // Suggest (one match) passes the form rating behind Win chance as lvOf (owner, November 27, 2026); Main Queue regeneration keeps the assigned level.
 function generate(s, n, lvOf) {
-  const present = s.roster.filter((r) => r.present).map((r) => r.pid);
+  // Before Start (#1218): every confirmed player with a level who is not in a prepared match yet, present or not.
+  const present = s.roster.filter((r) => drawFrom(s, r) && !(isPrep(s) && queuedCount(s, r.pid))).map((r) => r.pid);
   const fmts = [...(s.doubles ? ['doubles'] : []), ...(s.singles ? ['singles'] : [])];
   if (!fmts.length) return { error: 'Singles and doubles are both off for this session, so there is nothing to generate. Add a fun game manually instead.' };
   const load = {};
@@ -8986,6 +9008,7 @@ function generate(s, n, lvOf) {
     const fmt = fmts.length === 2 ? (present.length >= 4 && i % 3 !== 2 ? 'doubles' : 'singles') : fmts[0];
     const size = fmt === 'doubles' ? 4 : 2;
     if (present.length < size) {
+      if (!out.length && isPrep(s)) return { error: 'Not enough free players.' };
       if (!out.length) return { error: `Only ${present.length} player${present.length === 1 ? ' is' : 's are'} present. ${fmt === 'doubles' ? 'Doubles' : 'Singles'} needs ${size}. Mark arrivals present in Players.` };
       break;
     }
@@ -9029,7 +9052,8 @@ function needsOverfill(s, name, act, data, add) {
 // #735: a player steps down to the back of the waitlist (strict first come, first served, D-2026-11-23-06). Blocked while they are in any unfinished match.
 function stepDownToWait(s, pid, self) {
   const r = R(s, pid); if (!r) return false;
-  if (s.matches.some((m) => !['done', 'invalid'].includes(m.status) && all(m).includes(pid))) {
+  // Before Start a prepared match never holds anyone back (#1218): it stays in place and needs attention instead.
+  if (!isPrep(s) && s.matches.some((m) => !['done', 'invalid'].includes(m.status) && all(m).includes(pid))) {
     toast(self ? "You're in a match. Ask the Queue Master to finish or remove it first." : `Finish or remove ${short(pid)}'s match first.`); return false;
   }
   s.roster = s.roster.filter((x) => x.pid !== pid);
@@ -9079,6 +9103,7 @@ function go(to, id) {
   if (id) S.currentId = id;
   S.ui.sheet = null; S.ui.guest = false; S.ui.navOpen = false; S.ui.setOpen = false;
   if (to === 'results') S.ui.slide = 0;
+  S.ui.prepGen = false;
   if (to === 'prepare' && cur()?.status === 'active') S.ui.prepTab = 'overview';
   if (to === 'public') { S.ui.pubTab = 'auto'; S.ui.pubPubOverride = null; }
   S.screen = to;
@@ -9467,6 +9492,7 @@ const ACT = {
   confirmCancelSession: () => {
     const s = cur(), reason = ((S.ui.sheet || {}).reason || '').trim();
     if (!s || s.status !== 'prepared') { closeSheet(); return; }
+    s.matches = s.matches.filter((m) => m.status !== 'waiting'); // prepared matches end with the session (#1218)
     s.status = 'cancelled'; s.cancelledAt = Date.now(); s.cancelReason = reason || null;
     // Join requests close with the session; the record keeps them as closed.
     (s.requests || []).forEach((r) => { if (r.status === 'pending') r.status = 'closed'; });
@@ -10164,7 +10190,8 @@ const ACT = {
   setCourtView: (d) => { S.ui.courtView = d.k; try { localStorage.setItem('rotra.courtView', d.k); } catch (e) { /* private mode */ } render(); },
   pane: (d) => { S.ui.pane = d.k; S.ui.cvOpen = false; render(); },
   toggleConsoleViews: () => { S.ui.cvOpen = !S.ui.cvOpen; render(); },
-  prepTab: (d) => { S.ui.prepTab = d.k; render(); const b = document.getElementById(`ptb-${d.k}`); if (b) b.focus(); },
+  prepGen: (d) => { S.ui.prepGen = !!d.v; render(); window.scrollTo(0, 0); },
+  prepTab: (d) => { S.ui.prepTab = d.k; S.ui.prepGen = false; render(); const b = document.getElementById(`ptb-${d.k}`); if (b) b.focus(); },
   rvSet: (d) => { S.ui.rv = { ...(S.ui.rv || {}), [d.k]: d.v }; render(); },
   plSet: (d) => { S.ui.pl = { ...(S.ui.pl || {}), [d.k]: d.v }; render(); },
   // Tapping the active sort flips its direction; another sort starts in its first direction.
@@ -10426,7 +10453,7 @@ const ACT = {
   autoBuild: (keep) => { const s = cur(), a = autoState(s), old = a.batches[a.tab] || { cards: [] }; const fixed = keep ? old.cards.filter((m) => a.selected.includes(m.draftId)) : []; const r = generateDrafts(s, a.tab, Math.max(0, a.count-fixed.length), a.target, fixed); if (r.error) { a.error = r.error; render(); return; } const removed = old.cards.filter((m) => !fixed.includes(m)).map((m) => m.draftId); a.selected = a.selected.filter((id) => !removed.includes(id)); a.batches[a.tab] = { cards: [...fixed, ...r.matches.map((m) => ({ ...m, draftId: `d${a.next++}`, strategy: a.tab }))], fingerprint: fixed.length && old.fingerprint !== queueFingerprint(s) ? old.fingerprint : queueFingerprint(s), stop: r.stop }; a.error = ''; render(); },
   autoAddTab: () => { const a = autoState(cur()); openSheet({ type: 'autoReview', ids: (a.batches[a.tab]?.cards || []).map((m) => m.draftId) }); },
   autoReview: () => openSheet({ type: 'autoReview', ids: autoState(cur()).selected.slice() }),
-  autoCommit: () => { const s = cur(), a = autoState(s), cards = Object.values(a.batches).flatMap((b) => b.cards); const ids = S.ui.sheet.ids, selected = ids.map((id) => cards.find((m) => m.draftId === id)).filter(Boolean); if (!selected.length || selected.length !== ids.length || new Set(ids).size !== ids.length) { S.ui.sheet.error = 'Drafts changed. Review them again.'; render(); return; } const invalid = selected.find((m) => !FORMATS[m.format] || (m.format === 'singles' && !s.singles) || (m.format === 'doubles' && !s.doubles) || m.teamA.length !== FORMATS[m.format][0] || m.teamB.length !== FORMATS[m.format][1] || all(m).some((p) => !R(s,p) || !R(s,p).present || (m.strategy !== 'ahead' && busyOf(s,p))) || new Set(all(m)).size !== all(m).length); if (invalid) { S.ui.sheet.error = 'A selected draft needs attention: check player presence, playing dependencies and lineups, then regenerate.'; render(); return; } selected.forEach((m) => addMatch(s,m,'auto',false)); Object.values(a.batches).forEach((b) => { b.cards = b.cards.filter((m) => !ids.includes(m.draftId)); }); a.selected = a.selected.filter((id) => !ids.includes(id)); S.ui.sheet = null; S.ui.pane = 'queue'; commit(`${selected.length} drafts added to Main Queue${autoNote(s, autoFill(s))}`); render(); },
+  autoCommit: () => { const s = cur(), a = autoState(s), cards = Object.values(a.batches).flatMap((b) => b.cards); const ids = S.ui.sheet.ids, selected = ids.map((id) => cards.find((m) => m.draftId === id)).filter(Boolean); if (!selected.length || selected.length !== ids.length || new Set(ids).size !== ids.length) { S.ui.sheet.error = 'Drafts changed. Review them again.'; render(); return; } const invalid = selected.find((m) => !FORMATS[m.format] || (m.format === 'singles' && !s.singles) || (m.format === 'doubles' && !s.doubles) || m.teamA.length !== FORMATS[m.format][0] || m.teamB.length !== FORMATS[m.format][1] || all(m).some((p) => !R(s,p) || !hereFor(s, R(s,p)) || (m.strategy !== 'ahead' && busyOf(s,p))) || new Set(all(m)).size !== all(m).length); if (invalid) { S.ui.sheet.error = 'A selected draft needs attention: check player presence, playing dependencies and lineups, then regenerate.'; render(); return; } selected.forEach((m) => addMatch(s,m,'auto',false)); Object.values(a.batches).forEach((b) => { b.cards = b.cards.filter((m) => !ids.includes(m.draftId)); }); a.selected = a.selected.filter((id) => !ids.includes(id)); S.ui.sheet = null; S.ui.pane = 'queue'; S.ui.prepGen = false; commit(`${selected.length} drafts added to Main Queue${autoNote(s, autoFill(s))}`); render(); },
   openAuto: () => { S.ui.pane = 'generate'; render(); },
   openRegen: () => openSheet({ type: 'regen' }),
   confirmRegen: () => {
@@ -11176,7 +11203,7 @@ function applyPrototypeRoute(url) {
   if (!screen) return false;
   S.screen = screen; S.ui.sheet = null; S.ui.navOpen = false; S.ui.setOpen = false;
   if (screen !== 'public') S.ui.guest = false;
-  S.ui.prepTab = ['roster', 'waitlist', 'payments', 'settings'].includes(tab) ? tab : 'overview';
+  S.ui.prepTab = ['roster', 'waitlist', 'payments', 'queue', 'settings'].includes(tab) ? tab : 'overview';
   S.ui.pane = ['queue', 'generate', 'roster', 'board', 'history', 'settings'].includes(tab) ? tab : 'live';
   S.ui.histTab = HIST_TABS.some(([key]) => key === tab) ? tab : 'results';
   S.ui.slide = ['1', '2'].includes(tab) ? Number(tab) : 0;
@@ -11308,6 +11335,8 @@ function autoFillOpened() {
 setInterval(() => { if (S.screen === 'console' && !S.ui.sheet && !drag && !pdrag && !lsDrag &&!(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { autoFillOpened(); render(); } }, 30000);
 // Saved prototypes from before the mixed queue: give the Full house demo its mixed queue once.
 if ((S.sessions || []).filter((x) => x.demo === 'full' && x.status === 'active' && x.mixedQ !== 2).map((x) => mixQueue(x)).some(Boolean)) save();
+// Saved prototypes from before prepared matches (#1218): give Sunday Night Queue its two prepared matches once.
+{ const x = (S.sessions || []).find((y) => y.id === 's-tonight' && y.status === 'prepared' && !y.prepQ); if (x) { x.prepQ = 1; if (!x.matches.length) { x.matches = seedPrepared(); x.seq = Math.max(x.seq || 0, 2); } save(); } }
 prototypeRouter = window.mountPrototypeRouter?.({ read: prototypePath, apply: applyPrototypeRoute, render, home: '/queue' });
 if (!prototypeRouter) render();
 // ---------- Pull to refresh (mockup change 2026-11-12; D-2026-11-09-04: "pull down or tap Refresh, at most once every 10 seconds") ----------

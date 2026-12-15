@@ -538,7 +538,8 @@ export type StepDownInput = { sessionId: string; rosterId: string; operationId?:
  * come, first served by waitlist time, D-2026-11-23-06), before and
  * after Start. Their level rides on the waitlist entry and their paid mark (kept per club player)
  * stays, so both come back with a slot. Refused while they are in any waiting, On court or Playing
- * match. The mock leaderboard is built from the roster, so a stepped-down player's finished games
+ * match. Before Start a prepared match never holds them back: it keeps its place and needs attention
+ * (#1218), and the refusal would tell the player about a match only the Queue Master may see. The mock leaderboard is built from the roster, so a stepped-down player's finished games
  * leave tonight's mock standings (the real app keeps them on the record).
  */
 export function stepDownChange(s: MockState, input: StepDownInput, blocked?: string) {
@@ -546,6 +547,7 @@ export function stepDownChange(s: MockState, input: StepDownInput, blocked?: str
   if (session.state !== 'prepared' && session.state !== 'active') fail('This session is closed.')
   const p = row(s, input.rosterId, input.sessionId)
   if (
+    session.state === 'active' &&
     inUnfinishedMatch(
       p.id,
       s.matches.filter((m) => m.sessionId === input.sessionId),
@@ -625,14 +627,16 @@ export async function setPresence(input: {
       const p = row(s, input.rosterId, input.sessionId)
       p.present = input.present
       p.presentChangedAt = Date.now()
-      const n = input.present
-        ? 0
-        : s.matches.filter(
-            (m) =>
-              m.sessionId === input.sessionId &&
-              m.state === 'waiting' &&
-              [...m.teamA, ...m.teamB].includes(p.id),
-          ).length
+      // Before Start a prepared match doesn't need anyone present yet (#1218).
+      const n =
+        input.present || sessionIn(s, input.sessionId).state === 'prepared'
+          ? 0
+          : s.matches.filter(
+              (m) =>
+                m.sessionId === input.sessionId &&
+                m.state === 'waiting' &&
+                [...m.teamA, ...m.teamB].includes(p.id),
+            ).length
       return {
         data: null,
         text: `${nameIn(s, p)} is ${input.present ? '' : 'not '}present${n ? ` · ${n} waiting match${n === 1 ? ' needs' : 'es need'} attention` : ''}`,
@@ -661,12 +665,16 @@ export function setPresenceMany(input: {
         if (wanted) present++
         else away.add(id)
       }
-      const n = s.matches.filter(
-        (m) =>
-          m.sessionId === input.sessionId &&
-          m.state === 'waiting' &&
-          [...m.teamA, ...m.teamB].some((id) => away.has(id)),
-      ).length
+      // Before Start a prepared match doesn't need anyone present yet (#1218).
+      const n =
+        sessionIn(s, input.sessionId).state === 'prepared'
+          ? 0
+          : s.matches.filter(
+              (m) =>
+                m.sessionId === input.sessionId &&
+                m.state === 'waiting' &&
+                [...m.teamA, ...m.teamB].some((id) => away.has(id)),
+            ).length
       const absent = changes.size - present
       closeStaleMatchRequests(s, input.sessionId)
       const text =

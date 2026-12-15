@@ -18,7 +18,7 @@ export type BaggingPairSelection = { a?: string | null; b?: string | null; games
 export type BaggingPairSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Every present roster player, in roster order */
+  /** Every present roster player (before Start every confirmed one), in roster order */
   players: BaggingPlayer[]
   /** The pairs already listed, for the replace notice */
   pairs: BaggingPairView[]
@@ -26,6 +26,8 @@ export type BaggingPairSheetProps = {
   /** Add pair / Replace pair; the caller removes any pair either player was in */
   onAdd: (pair: { a: string; b: string; games: BaggingGames }) => void | Promise<void>
   isPending?: boolean
+  /** The session is still in Preparation (#1218): the list is the confirmed players, present or not */
+  beforeStart?: boolean
   /** The picks the sheet opens with (stories); normally empty */
   defaultSelection?: BaggingPairSelection
 }
@@ -52,6 +54,7 @@ export function BaggingPairSheet({
   minimumGames,
   onAdd,
   isPending = false,
+  beforeStart = false,
   defaultSelection,
 }: BaggingPairSheetProps) {
   const [a, setA] = useState<string | null>(defaultSelection?.a ?? null)
@@ -169,7 +172,7 @@ export function BaggingPairSheet({
         </>
       }
     >
-      {players.length < 2 ? (
+      {players.length < 2 && !beforeStart ? (
         <Notice tone="info">Mark at least two players present first.</Notice>
       ) : null}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -191,7 +194,7 @@ export function BaggingPairSheet({
       <hr className="m-0 border-0 border-t border-border" />
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="text-[13px] font-semibold text-fg2">
-          Present players · {players.length}
+          {beforeStart ? 'Confirmed' : 'Present'} players · {players.length}
         </span>
         {pageCount > 1 ? (
           <div className="flex items-center gap-1.5">
@@ -217,7 +220,7 @@ export function BaggingPairSheet({
       </div>
       <fieldset className="m-0 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-x-1.5 gap-y-2.5 border-0 p-0">
         <legend className="sr-only">
-          Present players, page {current + 1} of {pageCount}
+          {beforeStart ? 'Confirmed' : 'Present'} players, page {current + 1} of {pageCount}
         </legend>
         {shown.map((player) => {
           const n = a === player.id ? 1 : b === player.id ? 2 : 0

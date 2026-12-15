@@ -65,6 +65,8 @@ export type MatchLineupFormProps = {
    * filled slot ids, only while both teams are non-empty and every slot is filled. Null shows no chip.
    */
   winChanceOf?: (lineup: SlotLineup) => WinChance | null
+  /** The session is still in Preparation (#1218): nothing about presence, play or courts is shown */
+  beforeStart?: boolean
   /** Makes the chips buttons that open WinChanceDialog for the lineup as filled now */
   onOpenWinChance?: (lineup: SlotLineup) => void
 }
@@ -101,6 +103,7 @@ export function MatchLineupForm({
   onPickSlot,
   defaultValues,
   winChanceOf,
+  beforeStart = false,
   onOpenWinChance,
 }: MatchLineupFormProps) {
   const formId = useId()
@@ -191,7 +194,13 @@ export function MatchLineupForm({
         </SwappablePlayer>
       )
     }
-    const note = !player.present ? ' · not present' : player.playingOn ? ' · playing now' : ''
+    const note = beforeStart
+      ? ''
+      : !player.present
+        ? ' · not present'
+        : player.playingOn
+          ? ' · playing now'
+          : ''
     return (
       <div key={index} className="flex items-center gap-1.5">
         <SwappablePlayer team={team} index={index} className="flex-1 items-center">
@@ -333,9 +342,10 @@ export function MatchLineupForm({
             {slotsError}
           </span>
           <p className="m-0 text-[13px] text-fg2">
-            Drag a player onto a slot on the other team to switch sides. A player who's playing now
-            can go into a later match. That match can't start until they're free. Saving doesn't
-            take a court.
+            Drag a player onto a slot on the other team to switch sides.
+            {beforeStart
+              ? ''
+              : " A player who's playing now can go into a later match. That match can't start until they're free. Saving doesn't take a court."}
           </p>
         </form>
       </FormProvider>
@@ -351,6 +361,7 @@ export function MatchLineupForm({
           minimumGames={minimumGames}
           currentId={current}
           takenIds={taken}
+          beforeStart={beforeStart}
           onChoose={(id) => {
             setSlot(picking.team, picking.index, id)
             setPicking(null)

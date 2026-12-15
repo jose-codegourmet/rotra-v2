@@ -1,6 +1,6 @@
 # Queue generation and dispatch
 
-**Last verified:** 2026-11-27 for Win chance and Even game ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02)); 2026-11-25 for Match making factors and Almost done in Plan Ahead ([D-2026-11-25-01](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), [D-2026-11-25-02](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-02); mockup only); 2026-11-11 for Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11), #739); 2026-11-06 for the rest.
+**Last verified:** 2026-12-15 for [Prepared matches](#prepared-matches) (#1218); 2026-11-27 for Win chance and Even game ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02)); 2026-11-25 for Match making factors and Almost done in Plan Ahead ([D-2026-11-25-01](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), [D-2026-11-25-02](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-02); mockup only); 2026-11-11 for Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11), #739); 2026-11-06 for the rest.
 
 **Status:** Confirmed v1 target rules. Updated October 26, 2026 to match the [ROTRA Queue prototype](../../../../../../apps/mockup/queue-app/rotra-queue.html). Updated November 6, 2026 for the owner's On court step and the Auto Queue / Manual Queue court switch ([log](../../../../../mockup-changes/2026-11-06-queue-on-court-and-sub-credit.md)).
 
@@ -57,6 +57,19 @@ There is **one queue for the session**, not one per court.
 
 A player may appear in multiple waiting matches but can never be in two On court or Playing matches at once.
 
+## Prepared matches
+
+**Owner decision, December 15, 2026 ([D-2026-12-15-04](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218; [log](../../../../../mockup-changes/2026-12-15-queue-prepared-matches.md)).** While a session is in Preparation, the Queue Master can line up matches in its Main Queue, in Preparation's **Main Queue** tab. A prepared match is an ordinary waiting match; there is no separate list and no extra session state.
+
+- **Same actions as live:** Add match, Suggest, Generate matches, edit, switch sides, reorder, remove, Clear queue. Regenerate and Plan Ahead are not offered.
+- **Who can be picked:** every player on the confirmed roster, marked present or not; nobody from the waitlist. By hand, a player may be in more than one prepared match.
+- **Suggest and Generate matches** use the whole confirmed roster, present or not. They leave out players already in a prepared match and players without a level. When too few are left: "Not enough free players."
+- **No courts before Start:** nothing can be put on a court or started, and Auto Queue places nothing.
+- **At Start session** the matches are already in the Main Queue, in the same order, each one once. Nothing is added, dropped or changed, so starting again after a lost reply adds nothing twice.
+- **The live checks begin at Start.** A prepared match with someone who isn't present, withdrew or was moved to the waitlist is still in the queue and shows **Needs attention** until the Queue Master fixes it. Before Start only an incomplete lineup or someone no longer on the roster needs attention.
+- **Private until Start:** prepared matches, and anything counted from them, show only to the club account. The session page, My night and the match page show nothing of them.
+- **Cancel session** removes them. **Back to preparation** removes waiting matches, as before.
+
 ## Pairing presets
 
 The club selects one preset for the session and displays it for transparency. These are default styles, not restrictions on operator judgment.
@@ -69,7 +82,7 @@ The club selects one preset for the session and displays it for transparency. Th
 
 An easy game means the player's **team is favored to win**, whether because of partner strength or weaker opponents. Percentages are flexible goals, not guaranteed quotas.
 
-Balanced teams matter, but reaching the minimum-game target takes priority over mode preferences. A bagging pair ([below](#bagging-mode-and-bagging-pairs)) overrides fairness and level balance for its games when Bagging mode is on. Automatic generation uses present players and the enabled singles/doubles formats; only Plan Ahead initially includes players currently playing. Fun formats are never generated.
+Balanced teams matter, but reaching the minimum-game target takes priority over mode preferences. A bagging pair ([below](#bagging-mode-and-bagging-pairs)) overrides fairness and level balance for its games when Bagging mode is on. Automatic generation uses present players (before Start, the [confirmed roster](#prepared-matches)) and the enabled singles/doubles formats; only Plan Ahead initially includes players currently playing. Fun formats are never generated.
 
 ### Match making factors
 

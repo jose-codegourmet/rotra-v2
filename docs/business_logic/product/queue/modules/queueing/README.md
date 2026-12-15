@@ -180,7 +180,8 @@ Selections persist across tabs in selection order. Review that order before addi
 **Auto Queue skips:**
 
 - 5v5 matches (always placed by hand, on two courts);
-- courts that are not open yet.
+- courts that are not open yet;
+- a match with a player who is on court at another club right now ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)): it stays in the queue and the next ready match goes on.
 
 The operator can still place those by hand. A court whose booking has ended **is** filled: its end time is a reminder, not a stop.
 

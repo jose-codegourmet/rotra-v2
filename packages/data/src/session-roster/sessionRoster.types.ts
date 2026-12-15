@@ -213,6 +213,8 @@ type AddPlacementFlags = {
   allowOutsideLevels?: boolean
   /** Use a reserved slot (D-2026-12-03-01): every ordinary slot taken, a reserved slot left; omitted otherwise */
   useReservedSlot?: boolean
+  /** Add anyway for a player already in another session at this time (D-2026-11-29-02); omitted otherwise */
+  allowOtherSession?: boolean
 }
 /**
  * One change of the roster burst batch (#718): the Queue Master's adds, removes and join-request
@@ -265,6 +267,8 @@ export type RosterBatchOperation =
       level: PlayingLevel
       /** Confirm again after the level restriction warning (D-2026-11-19-12) */
       allowOutsideLevels?: boolean
+      /** Add anyway: the player asked another session at this time first (D-2026-11-29-02) */
+      allowOtherSession?: boolean
     }
   | { op: 'declineRequest'; operationId: string; requestId: string }
 /** What one operation of the batch ended as: the saved roster row or waitlist entry, if any. */

@@ -18,6 +18,7 @@ import { featureFlags } from '../fixtures/featureFlags'
 import { createFinancialFixtures } from '../fixtures/financials'
 import { inventoryItems } from '../fixtures/inventory'
 import { seedLeaderboardHistory } from '../fixtures/leaderboardHistory'
+import { seedOtherClubSession } from '../fixtures/otherClubSession'
 import { claimLinks, playerAccounts } from '../fixtures/playerAccounts'
 import { playerAwardHistory } from '../fixtures/playerAwardHistory'
 import { createPlayerNotificationFixtures } from '../fixtures/playerNotifications'
@@ -347,6 +348,7 @@ function seedState(): MockState {
   seedAdminPlayerManagement(state)
   seedLeaderboardHistory(state)
   seedUnclaimedPlayers(state, now)
+  seedOtherClubSession(state, now)
   keepCourtOrder(state)
   return state
 }

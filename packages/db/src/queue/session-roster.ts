@@ -4,6 +4,11 @@ import { sessionWeekday } from '@rotra/data/player/rules'
 import { handicapSpotsOf, isHandicapSpot } from '@rotra/data/session-roster/handicap'
 import { levelRestrictionBlockFor } from '@rotra/data/session-roster/levelRestriction.rules'
 import {
+  earlierHolds,
+  otherSessionOf,
+  otherSessionWarning,
+} from '@rotra/data/session-roster/oneSession.rules'
+import {
   normalizeSocialLink,
   SOCIAL_LINK_ERROR,
   socialLinkAlreadySaved,
@@ -26,6 +31,7 @@ import { ownDetailsJson, readOwnDetails } from './club-player-own-details'
 import { joinRequestDto, levelRestrictionDto, rosterEntryDto, waitlistDto } from './dto'
 import { countedGamesByEntry } from './finalization'
 import { closeStaleMatchRequests } from './match-request-store'
+import { holdTargetOf, playerHoldsIn } from './player-holds'
 import {
   assessEntry,
   capacityOf,
@@ -104,6 +110,13 @@ export type AddPlacement = {
    * skips the level bands and the reserved count drops by one in the same transaction.
    */
   useReservedSlot?: boolean
+  /**
+   * One session at a time (D-2026-11-29-02): Add anyway for a player who already has a place or a
+   * pending request in another session at this time. Without it the add is refused as a warning
+   * (`otherSession`), which says only whether the other session is another club's or this club's.
+   * Checked for a slot, a reserved slot and the waitlist alike. A guest is never checked.
+   */
+  allowOtherSession?: boolean
 }
 
 /**
@@ -155,7 +168,11 @@ export async function levelRestrictionBlockIn(
  * an operation that already placed the player is never re-checked. "Open" means an ordinary open
  * slot (D-2026-12-03-01): slots − live roster − reserved slots; `useReservedSlot` takes a reserved
  * slot instead (prepared only, one must be left), skipping the band check and never over budget.
- * Repeat-safe on `operationId`.
+ *
+ * One session at a time (D-2026-11-29-02): a player held in another session at this time is refused
+ * with the warning unless `allowOtherSession`; `heldBefore` (a join request's time) leaves out every
+ * hold that began later, because the earliest request holds the player. Both warnings that apply
+ * are sent together. Repeat-safe on `operationId`.
  */
 async function place(
   tx: Tx,
@@ -169,6 +186,8 @@ async function place(
   allowOverfill = false,
   allowOutsideLevels = false,
   useReservedSlot = false,
+  allowOtherSession = false,
+  heldBefore: Date | null = null,
 ) {
   const waitlistId = await derivedId(operationId, 'waitlist')
   // A retry of the same operation returns what it already did.
@@ -198,6 +217,35 @@ async function place(
       player: 'This player is already on the roster or waitlist.',
     })
 
+  const reserved = !toWaitlist && useReservedSlot
+  const rosterCount = (await liveRoster(tx, session.id)).length
+  const capacity = await capacityOf(tx, session)
+  // Every ordinary slot taken: the reserved slots still held do not count as open.
+  const ordinaryFull = rosterCount + (await reservedSlotsHeld(tx, session.id)) >= capacity
+  const waits = toWaitlist || (ordinaryFull && !allowOverfill && !reserved)
+  const otherSession = allowOtherSession
+    ? null
+    : otherSessionOf(
+        earlierHolds(
+          await playerHoldsIn(tx, clubPlayer, holdTargetOf(session), new Date()),
+          heldBefore?.getTime(),
+        ),
+        session.clubId,
+      )
+  // A reserved slot ignores the bands (D-2026-12-03-01); the waitlist is never checked.
+  const levelBlock =
+    waits || reserved || allowOutsideLevels
+      ? null
+      : await levelRestrictionBlockIn(tx, session, skillLevelId)
+  // Refused: the transaction rolls back, so nothing of this add or confirm is kept.
+  if (otherSession || levelBlock)
+    throw new ServiceError('forbidden', {
+      ...(otherSession
+        ? { otherSession: otherSessionWarning(clubPlayer.displayName, otherSession) }
+        : {}),
+      ...(levelBlock ? { levelRestriction: levelBlock } : {}),
+    })
+
   const waiter = await tx.sessionWaitlistEntry.create({
     data: {
       id: waitlistId,
@@ -208,23 +256,13 @@ async function place(
       addedAt,
     },
   })
-  const reserved = !toWaitlist && useReservedSlot
-  const rosterCount = (await liveRoster(tx, session.id)).length
-  const capacity = await capacityOf(tx, session)
-  // Every ordinary slot taken: the reserved slots still held do not count as open.
-  const ordinaryFull = rosterCount + (await reservedSlotsHeld(tx, session.id)) >= capacity
-  if (toWaitlist || (ordinaryFull && !allowOverfill && !reserved)) {
+  if (waits) {
     const position = await waitlistPosition(tx, session.id, waiter.id)
     await notifyWaitlistPlace(tx, session, clubPlayer.playerId, waiter.id, position)
     return { rosterEntry: null, waitlist: waitlistDto(waiter, position) }
   }
-  // A reserved slot ignores the bands (D-2026-12-03-01); refused when none is left.
+  // Refused when no reserved slot is left.
   if (reserved) await takeReservedSlot(tx, session)
-  else if (!allowOutsideLevels) {
-    const blocked = await levelRestrictionBlockIn(tx, session, skillLevelId)
-    // Refused: the transaction rolls back, so nothing of this add or confirm is kept.
-    if (blocked) throw new ServiceError('forbidden', { levelRestriction: blocked })
-  }
   // Over budget only when the roster itself is at the slot budget (Add anyway, #735).
   const entry = await promoteWaiter(
     tx,
@@ -259,7 +297,8 @@ export function placeClubMember(
   toWaitlist: boolean,
 ) {
   // No level restriction check here (D-2026-11-19-12): the Player's own join ran it before this
-  // call, and a host is the Queue Master's own pick.
+  // call, and a host is the Queue Master's own pick. The same goes for one session at a time
+  // (D-2026-11-29-02): the Player's own refusal belongs to the join itself.
   return place(
     tx,
     context,
@@ -269,6 +308,8 @@ export function placeClubMember(
     operationId,
     now,
     toWaitlist,
+    false,
+    true,
     false,
     true,
   )
@@ -318,6 +359,7 @@ async function addSavedPlayerIn(
     input.allowOverfill,
     input.allowOutsideLevels,
     input.useReservedSlot,
+    input.allowOtherSession,
   )
 }
 
@@ -587,6 +629,7 @@ async function addDirectoryPlayerIn(
     input.allowOverfill,
     input.allowOutsideLevels,
     input.useReservedSlot,
+    input.allowOtherSession,
   )
 }
 
@@ -640,6 +683,7 @@ async function addNewPlayerIn(
     input.allowOverfill,
     input.allowOutsideLevels,
     input.useReservedSlot,
+    input.allowOtherSession,
   )
   // What the email did, for the toast ("unclaimed · RTR-…"); null for a guest.
   return { ...placed, emailWords: words }
@@ -804,7 +848,7 @@ export async function stepDownIn(
 }
 
 /** The short name the roster toasts use: the club nickname, else the first word of the name. */
-async function shortNameOf(tx: Tx, entry: { clubPlayerId: string; nameSnapshot: string }) {
+export async function shortNameOf(tx: Tx, entry: { clubPlayerId: string; nameSnapshot: string }) {
   // queueMasterName: the club nickname, else the nickname, else the first name (D-2026-11-18-03).
   const names = await rosterNamesFor(tx, entry.clubPlayerId)
   return (
@@ -1146,6 +1190,8 @@ export async function confirmJoinRequest(
     deviceId?: string | null
     /** Confirm again after the level restriction warning (D-2026-11-19-12) */
     allowOutsideLevels?: boolean
+    /** Add anyway after the one-session warning (D-2026-11-29-02): the player asked elsewhere first */
+    allowOtherSession?: boolean
   },
 ) {
   levelIdFor(input.level)
@@ -1170,6 +1216,8 @@ async function confirmJoinRequestIn(
     deviceId?: string | null
     /** Confirm again after the level restriction warning (D-2026-11-19-12) */
     allowOutsideLevels?: boolean
+    /** Add anyway after the one-session warning (D-2026-11-29-02): the player asked elsewhere first */
+    allowOtherSession?: boolean
   },
 ) {
   const skillLevelId = levelIdFor(input.level)
@@ -1264,6 +1312,10 @@ async function confirmJoinRequestIn(
     current.placement === 'waitlist',
     false,
     input.allowOutsideLevels,
+    false,
+    input.allowOtherSession,
+    // The player asked here at this time: only a session they asked for earlier holds them.
+    current.requestedAt,
   )
   const decided = await tx.sessionJoinRequest.update({
     where: { id: current.id },
@@ -1430,6 +1482,7 @@ export type RosterBatchOperation =
       requestId: string
       level: string
       allowOutsideLevels?: boolean
+      allowOtherSession?: boolean
     }
   | { op: 'declineRequest'; operationId: string; requestId: string }
 

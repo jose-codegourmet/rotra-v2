@@ -50,6 +50,7 @@ import {
 } from '../real/session-live'
 import { type HandicapSpot, handicapSpotsOf, isHandicapSpot } from './handicap.rules'
 import { levelRestrictionBlockFor } from './levelRestriction.rules'
+import { requireNoOtherSession } from './playerHolds'
 import { rankPlayerSearch, type SearchablePerson } from './playerSearch.rules'
 import {
   inUnfinishedMatch,
@@ -129,12 +130,21 @@ export type RosterAddPlacement = {
    * bands are not checked. Ignored when an ordinary slot is open or no reserved slot is left.
    */
   useReservedSlot?: boolean
+  /**
+   * One session at a time (D-2026-11-29-02): **Add anyway** for a player already in another session
+   * at this time. Without it the add is refused with the warning, for a slot and the waitlist alike.
+   */
+  allowOtherSession?: boolean
 }
-/** A join request confirmed with the level the Queue Master chose; `allowOutsideLevels` as above. */
+/**
+ * A join request confirmed with the level the Queue Master chose; the two flags as above. Only a
+ * session the player asked for earlier warns.
+ */
 export type ConfirmRequestInput = {
   requestId: string
   level: PlayingLevel
   allowOutsideLevels?: boolean
+  allowOtherSession?: boolean
 }
 /**
  * Level restrictions on slots (D-2026-11-19-12) for the Queue Master's add and confirm: refused
@@ -230,6 +240,7 @@ export function addSavedPlayerChange(s: MockState, input: AddSavedPlayerInput) {
   const p = s.clubPlayers.find((p) => p.id === input.clubPlayerId && p.clubId === DEMO_CLUB_ID)
   if (!p || (p.playerId && s.adminPlayerRecords[p.playerId]?.archivedAt))
     fail('Player not available.')
+  requireNoOtherSession(s, input.sessionId, p, input)
   requireLevelAllowed(s, input.sessionId, input.level, input)
   const data = place(
       s,
@@ -406,8 +417,9 @@ export type AddDirectoryPlayerInput = RosterAddPlacement & {
   level: PlayingLevel
 }
 export function addDirectoryPlayerChange(s: MockState, input: AddDirectoryPlayerInput) {
-  requireLevelAllowed(s, input.sessionId, input.level, input)
   const p = clubPlayerForProfile(s, input.playerId, undefined, 'added', input.name).player
+  requireNoOtherSession(s, input.sessionId, p, input)
+  requireLevelAllowed(s, input.sessionId, input.level, input)
   const data = place(
     s,
     input.sessionId,
@@ -447,18 +459,19 @@ export type AddNewPlayerInput = RosterAddPlacement & {
   level: PlayingLevel
 }
 export function addNewPlayerChange(s: MockState, input: AddNewPlayerInput) {
+  const { player: p, how } = createClubPlayer(s, { ...input, id: input.clubPlayerId })
+  requireNoOtherSession(s, input.sessionId, p, input)
   requireLevelAllowed(s, input.sessionId, input.level, input)
-  const { player: p, how } = createClubPlayer(s, { ...input, id: input.clubPlayerId }),
-    data = place(
-      s,
-      input.sessionId,
-      p,
-      input.level,
-      Date.now(),
-      input.toWaitlist,
-      input.allowOverfill,
-      input.useReservedSlot,
-    )
+  const data = place(
+    s,
+    input.sessionId,
+    p,
+    input.level,
+    Date.now(),
+    input.toWaitlist,
+    input.allowOverfill,
+    input.useReservedSlot,
+  )
   return {
     data,
     text: data.waitlistPosition

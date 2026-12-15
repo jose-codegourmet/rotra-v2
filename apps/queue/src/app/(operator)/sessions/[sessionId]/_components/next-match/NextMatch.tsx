@@ -15,6 +15,7 @@ import { MockError } from '@rotra/data/mock/errors'
 import { courtFillModeOf } from '@rotra/data/queue-session/courtFill'
 import { useFillOpenedCourts } from '@rotra/data/queue-session/useFillOpenedCourts'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
+import { playingElsewhereText } from '@rotra/data/session-roster/otherSessionCheck'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { type NextMatchCandidate, NextMatchSheet } from '@rotra/ui/next-match-sheet'
 import { profilePictureSrc } from '@rotra/ui/profile-picture'
@@ -130,7 +131,7 @@ export function NextMatch({ sessionId, request, onClose }: NextMatchProps) {
         },
         onError: (failure) => {
           if (failure instanceof MockError && failure.kind === 'conflict') {
-            setError(NOT_READY)
+            setError(playingElsewhereText(failure) ?? NOT_READY)
             refresh()
             return
           }

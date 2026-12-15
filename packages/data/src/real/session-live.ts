@@ -523,6 +523,8 @@ export async function realConfirmJoinRequest(input: {
   level: PlayingLevel
   /** Confirm again after the level restriction warning (D-2026-11-19-12) */
   allowOutsideLevels?: boolean
+  /** Add anyway: the player asked another session at this time first (D-2026-11-29-02) */
+  allowOtherSession?: boolean
 }) {
   const placed = await realRequest<WirePlaced>(
     `/api/join-requests/${encodeURIComponent(input.requestId)}/confirm`,
@@ -532,6 +534,7 @@ export async function realConfirmJoinRequest(input: {
         operationId: crypto.randomUUID(),
         level: input.level,
         ...(input.allowOutsideLevels ? { allowOutsideLevels: true } : {}),
+        ...(input.allowOtherSession ? { allowOtherSession: true } : {}),
       },
     },
   )

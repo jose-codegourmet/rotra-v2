@@ -12,14 +12,16 @@ import { cookies } from 'next/headers'
 
 /**
  * Add anyway / Add to waitlist on a full roster (#735), the Queue Master's second press after the
- * level restriction warning (`allowOutsideLevels`, D-2026-11-19-12) and Use a reserved slot
- * (`useReservedSlot`, D-2026-12-03-01); only `true` counts.
+ * level restriction warning (`allowOutsideLevels`, D-2026-11-19-12), Use a reserved slot
+ * (`useReservedSlot`, D-2026-12-03-01) and Add anyway for a player already in another session at
+ * this time (`allowOtherSession`, D-2026-11-29-02); only `true` counts.
  */
 const placementOf = (body: Record<string, unknown>) => ({
   allowOverfill: body.allowOverfill === true,
   toWaitlist: body.toWaitlist === true,
   allowOutsideLevels: body.allowOutsideLevels === true,
   useReservedSlot: body.useReservedSlot === true,
+  allowOtherSession: body.allowOtherSession === true,
 })
 
 /** One wire operation, shaped like the single-op routes read theirs; anything else is `invalid`. */
@@ -76,6 +78,7 @@ function operationOf(raw: unknown): RosterBatchOperation {
         requestId: text(body.requestId),
         level: text(body.level),
         allowOutsideLevels: body.allowOutsideLevels === true,
+        allowOtherSession: body.allowOtherSession === true,
       }
     case 'declineRequest':
       return { op: 'declineRequest', operationId, requestId: text(body.requestId) }

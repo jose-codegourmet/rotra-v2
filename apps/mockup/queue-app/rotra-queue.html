@@ -2662,6 +2662,20 @@ const DIRECTORY = [
   { id: 'g6', name: 'Jun Bautista', pic: { kind: 'char', seed: 5 }, identity: 'unclaimed', rtr: 'RTR-PH-CEB-111926-0141', email: '', social: { facebook: 'https://facebook.com/jun.bautista' }, sugg: null, rank: '' },
 ];
 
+// #1222 (D-2026-11-29-02): a player is in one session at a time, across all clubs. Demo holds at another club, all of today so every
+// example session overlaps: Jun (a saved player), Trish (find her with Player Information) and Paolo, who asked another club first.
+// The Queue Master is told only that the player is in another club's session: never which club, or whether they asked, wait or play.
+const HELD_ELSEWHERE = { 'RTR-PH-CEB-101426-0066': 30, 'RTR-PH-DVO-041926-0038': 90, 'RTR-PH-MNL-020326-0112': 40 }; // RTR ID → minutes since the hold began
+const ELSEWHERE_NOTE = 'You can still add them. They can play at only one club at a time.';
+// `before` (a join request's time): only a hold that began earlier counts, because the first request holds the player.
+function heldElsewhere(s, rtr, before) {
+  const mins = rtr ? HELD_ELSEWHERE[rtr] : null;
+  if (mins == null || !(s.start < todayAt(24, 0) && todayAt(0, 0) < s.end)) return false;
+  return before == null || Date.now() - mins * 6e4 < before;
+}
+// The match step: Prototype controls › Player playing at another club picks who (S.busyElsewhere, a player ID).
+const playingElsewhere = (m) => (S.busyElsewhere && all(m).includes(S.busyElsewhere) ? `${short(S.busyElsewhere)} is playing at another club right now.` : '');
+
 function todayAt(h, m) { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); }
 const seedPrepared = () => [
   { id: 'm-prep-1', seq: 1, format: 'doubles', teamA: ['p1', 'p4'], teamB: ['p2', 'p3'], status: 'waiting', origin: 'auto', protected: false, courts: [], subs: [], pos: 1 },
@@ -3212,7 +3226,7 @@ function autoFill(s, { except = null, only = null } = {}) {
   s.courts.forEach((c) => {
     if (only && !only.includes(c.id)) return;
     if (!courtOpen(s, c) || courtMatches(s).some((m) => m.courts.includes(c.id))) return;
-    const next = waiting(s).find((m) => m.id !== except && courtsNeeded(m) === 1 && !blockOf(s, m));
+    const next = waiting(s).find((m) => m.id !== except && courtsNeeded(m) === 1 && !blockOf(s, m) && !playingElsewhere(m)); // #1222: skipped, the next ready match goes on
     if (!next) return;
     placeMatch(next, [c.id]); placed.push(next);
   });
@@ -7599,6 +7613,7 @@ const SHEETS = {
       <p class="small muted">Fake data for a fictional club. Your changes stay in this browser.</p>
       <div class="li" style="padding:0"><div class="main"><h3>Simulate offline</h3><p class="small muted">See how the app behaves when the venue's internet drops.</p></div>${sw(!S.online, 'toggleOnline', '', 'Simulate offline')}</div>
       <div class="li" style="padding:0"><div class="main"><h3>Simulate expired license</h3><p class="small muted">Shows the license gate on the home screen.</p></div>${sw(S.licenseExpired, 'toggleLicense', '', 'Simulate expired license')}</div>
+      ${(() => { const s = liveSession(), m = s && waiting(s)[0], on = S.busyElsewhere; return s && (on || m) ? `<div class="li" style="padding:0"><div class="main"><h3>Player playing at another club</h3><p class="small muted">${on ? `${esc(nm(on))} is on court at another club. Put a match with them on court to see the message.` : `Puts ${esc(nm(all(m)[0]))}, from the first waiting match, on court at another club.`}</p></div>${sw(!!on, 'toggleElsewhere', '', 'Player playing at another club')}</div>` : ''; })()}
       ${S.club.nameRequest ? `<div class="li" style="padding:0"><div class="main"><h3>Approve name change</h3><p class="small muted">Act as the platform owner approving “${esc(S.club.nameRequest.name)}” in Admin.</p></div><button class="btn sm" data-act="approveNameRequest">Approve</button></div>` : ''}
       ${(() => { const s = S.sessions.find((x) => x.status === 'active') || S.sessions.filter((x) => x.status === 'prepared').sort((a, b) => a.start - b.start)[0]; return s ? `<div class="li" style="padding:0"><div class="main"><h3>Guest join request</h3><p class="small muted">Open ${esc(s.title)}'s link as a guest, or drop in a sample request.</p></div><div class="row"><button class="btn sm" data-act="openGuest" data-id="${s.id}">Open as guest</button><button class="btn sm" data-act="fakeReq" data-id="${s.id}">Add sample</button></div></div>` : ''; })()}
       ${(() => {
@@ -8053,11 +8068,17 @@ const SHEETS = {
       `<button class="btn" data-act="closeSheet" data-autofocus>Keep reserved</button><button class="btn primary" data-act="confirmReleaseReserved">Release</button>`);
   },
   // #735 (proposed): the Queue Master adds past a full roster. Asked once; the count then shows 25/24.
+  // #1222: the same dialog warns that the player is in another club's session at this time, alone or with the full roster and the
+  // level restriction, so one Add anyway confirms everything it shows.
   overfill(sh) {
+    const other = sh.other ? `${esc(sh.name)} is already in another club's session at this time.` : '';
+    const level = sh.lvl ? notice('warn', esc(sh.lvl)) : '';
+    if (!sh.full) return sheetShell(`Add ${esc(sh.name)} anyway?`, `<p>${other}</p><p class="muted">${ELSEWHERE_NOTE}</p>${level}`,
+      '<button class="btn" data-act="overfillCancel" data-autofocus>Cancel</button><button class="btn primary" data-act="overfillYes">Add anyway</button>');
     const s = cur(), n = s.roster.length, cap = capacityOf(s), mins = Math.round((s.end - s.start) / 60000);
     const a = estimateGames(s.courts.length, mins, n, perGameOf(s)).low, b = estimateGames(s.courts.length, mins, n + 1, perGameOf(s)).low;
     return sheetShell(`Add ${esc(sh.name)} anyway?`, `<p>The roster is full (${n}/${cap}). Add ${esc(sh.name)} anyway?</p>
-      <p class="muted">${a > b ? `Expected games drop from ${a} to ${b}.` : `Expected games stay at ${a}.`}</p>`,
+      <p class="muted">${a > b ? `Expected games drop from ${a} to ${b}.` : `Expected games stay at ${a}.`}</p>${other ? notice('warn', `<b>${other}</b> ${ELSEWHERE_NOTE}`) : ''}${level}`,
       `<button class="btn" data-act="overfillCancel" data-autofocus>Cancel</button>${sh.add ? '<button class="btn" data-act="overfillWait">Add to waitlist</button>' : ''}<button class="btn primary" data-act="overfillYes">Add anyway</button>`);
   },
   // #731 (proposed): a signed-in registered player opens a participant's profile from the session page's Participants tab.
@@ -9046,7 +9067,16 @@ const usesReservedSlot = (s) => s.status !== 'active' && !openSlots(s) && reserv
 function needsOverfill(s, name, act, data, add) {
   if (overOk) { overOk = false; return false; }
   if (s.roster.length < capacityOf(s)) return false;
-  S.ui.sheet = { type: 'overfill', name, act, data, add, back: S.ui.sheet };
+  S.ui.sheet = { type: 'overfill', full: true, name, act, data, add, back: S.ui.sheet };
+  render(); return true;
+}
+// #1222: asked once before adding a player who is in another club's session at this time. `full` and `lvl` are the other warnings that
+// apply now, shown in the same dialog.
+let elseOk = false;
+function needsElsewhere(s, { rtr, before, ...ask }) {
+  if (elseOk) { elseOk = false; return false; }
+  if (!heldElsewhere(s, rtr, before)) return false;
+  S.ui.sheet = { type: 'overfill', other: true, ...ask, back: S.ui.sheet };
   render(); return true;
 }
 // #735: a player steps down to the back of the waitlist (strict first come, first served, D-2026-11-23-06). Blocked while they are in any unfinished match.
@@ -9397,6 +9427,7 @@ const ACT = {
     save(); render(); toast(`${name} sent a join request to ${s.title}`);
   },
   // Prototype › Demo scenarios: rebuild the chosen live example and make it the only live session.
+  toggleElsewhere: () => { const s = liveSession(), m = s && waiting(s)[0]; S.busyElsewhere = S.busyElsewhere || !m ? null : all(m)[0]; save(); render(); },
   demoScenario: (d) => {
     const other = S.sessions.find((x) => x.status === 'active' && !isDemoLive(x));
     if (other || (d.k !== 'none' && !LIVE_SCENARIOS[d.k])) { render(); return; }
@@ -9505,7 +9536,10 @@ const ACT = {
     const s = cur(), r = (s.requests || []).find((x) => x.id === d.id);
     const lv = r.level ?? (r.band !== 'unsure' ? bandMid(r.band) : null);
     if (lv == null) { r.err = 'Choose a level for this club before confirming.'; render(); const f = document.getElementById(`req-lv-${r.id}`); if (f) f.focus(); return; }
-    { const blk = wantOf(r) === 'waitlist' ? '' : restrictBlock(s, +lv); if (blk && !r.over) { r.over = true; r.err = `${blk} Press Confirm again to add ${r.name} anyway.`; render(); return; } r.over = false; }
+    { const blk = wantOf(r) === 'waitlist' ? '' : restrictBlock(s, +lv); if (blk && !r.over) { r.over = true; r.err = `${blk} Press Confirm again to add ${r.name} anyway.`; render(); return; }
+      // #1222: only a hold that began before this request warns; a waitlisted player's slot request is never checked (they hold a place here).
+      if (wantOf(r) !== 'fromWaitlist' && needsElsewhere(s, { rtr: r.account, before: r.at, name: r.name, act: 'confirmReq', data: d })) return;
+      r.over = false; }
     const pid = r.pid || `p${Date.now()}`, want = wantOf(r);
     // #706: a waitlisted player's slot request. Before start it never overfills: full again means they stay waitlisted.
     // During play the Queue Master may admit above the budget, as with Admit player on the waitlist.
@@ -10046,9 +10080,9 @@ const ACT = {
   bagRemove: (d) => { const s = cur(); const pr = s.bagging.pairs.find((x) => x.id === d.id); s.bagging.pairs = s.bagging.pairs.filter((x) => x.id !== d.id); save(); render(); if (pr) toast(`Pair removed · ${short(pr.a)} and ${short(pr.b)}`); },
   stepDown: (d) => { const s = cur(); if (stepDownToWait(s, d.pid, false)) { render(); toast(`${nm(d.pid)} moved to the waitlist`); } },
   pubStepDown: () => { const s = cur(), v = pubViewer(); if (!v) return; if (stepDownToWait(s, v.id, true)) { if (!S.online) S.pending += 1; save(); render(); toast('You moved to the waitlist'); } },
-  overfillCancel: () => { const b = S.ui.sheet.back; S.ui.sheet = b || null; render(); },
-  overfillWait: () => { const sh = S.ui.sheet, b = sh.back; b.toWait = true; S.ui.sheet = b; ACT[sh.act](sh.data); },
-  overfillYes: () => { const sh = S.ui.sheet; S.ui.sheet = sh.back || null; overOk = true; ACT[sh.act](sh.data); overOk = false; },
+  overfillCancel: () => { const b = S.ui.sheet.back; if (b) b.toWait = false; S.ui.sheet = b || null; render(); },
+  overfillWait: () => { const sh = S.ui.sheet, b = sh.back; b.toWait = true; S.ui.sheet = b; elseOk = !!sh.other; ACT[sh.act](sh.data); elseOk = false; },
+  overfillYes: () => { const sh = S.ui.sheet; S.ui.sheet = sh.back || null; overOk = !!sh.full; elseOk = !!sh.other; if (sh.lvl && sh.back) sh.back.over = true; ACT[sh.act](sh.data); overOk = false; elseOk = false; },
   removeRoster: (d) => { const s = cur(); s.roster = s.roster.filter((r) => r.pid !== d.pid); save(); render(); toast(`${nm(d.pid)} removed from the roster`); },
   openAdd: () => openSheet({ type: 'add', tab: 'saved', q: '' }),
   addClearFilters: () => { S.ui.sheet.who = 'all'; S.ui.sheet.lvl = 'all'; render(); },
@@ -10096,6 +10130,7 @@ const ACT = {
     if (sh.level == null || sh.level === '') { sh.err = 'Choose a level for this club before adding.'; render(); return; }
     // D-2026-12-03-01: every ordinary slot taken and reserved slots left: the add takes a reserved slot, which ignores the bands.
     const useRsv = !sh.toWait && usesReservedSlot(s);
+    if (needsElsewhere(s, { rtr: dir ? dir.rtr : P(sh.pick.id).rtr, name: dir ? dirName : nm(sh.pick.id), act: 'confirmAdd', add: true, full: !sh.toWait && !useRsv && s.roster.length >= capacityOf(s), lvl: sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level) })) return;
     { const blk = sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${dir ? dirName : nm(sh.pick.id)} anyway.`; render(); return; } sh.over = false; }
     if (!sh.toWait && !useRsv && needsOverfill(s, dir ? dirName : nm(sh.pick.id), 'confirmAdd', undefined, true)) return;
     let pid = sh.pick.id;
@@ -10135,6 +10170,9 @@ const ACT = {
     const s = cur();
     if (sh.level == null || sh.level === '') { sh.err = 'Choose a level for this club.'; render(); return; }
     const useRsv = !sh.toWait && usesReservedSlot(s);
+    // An email or social link another club saved is the same person (one RTR ID); a guest has none and is never checked.
+    const known = DIRECTORY.find((x) => (social ? Object.values(x.social || {}).some((l) => socialKey(l)?.key === socialKey(social)?.key) : email && x.email === email.toLowerCase()));
+    if (needsElsewhere(s, { rtr: known && known.rtr, name, act: 'confirmNew', add: true, full: !sh.toWait && !useRsv && s.roster.length >= capacityOf(s), lvl: sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level) })) return;
     { const blk = sh.toWait || useRsv ? '' : restrictBlock(s, +sh.level); if (blk && !sh.over) { sh.over = true; sh.err = `${blk} Press it again to add ${name} anyway.`; render(); return; } sh.over = false; }
     if (!sh.toWait && !useRsv && needsOverfill(s, name, 'confirmNew', undefined, true)) return;
     const pid = np.id, how = email || social ? ` · ${keys(np)}` : ' as a guest';
@@ -10232,6 +10270,7 @@ const ACT = {
   confirmDispatch: () => {
     const s = cur(), sh = S.ui.sheet, m = s.matches.find((x) => x.id === sh.id);
     if (!m || m.status !== 'waiting' || blockOf(s, m) || sh.courts.length !== courtsNeeded(m) || sh.courts.some((c) => !freeCourts(s).some((f) => f.id === c))) { toast('Something changed. Review the match again.'); render(); return; }
+    { const t = playingElsewhere(m); if (t) { toast(t); render(); return; } }
     placeMatch(m, sh.courts);
     S.ui.sheet = null; commit(`Match ${m.seq} on ${courtsOf(s, m)} · getting ready`); render();
   },
@@ -10239,6 +10278,7 @@ const ACT = {
   placeOnCourt: (d) => {
     const s = cur(), m = s.matches.find((x) => x.id === d.id);
     if (!m || m.status !== 'waiting' || courtsNeeded(m) !== 1 || blockOf(s, m) || !freeCourts(s).some((c) => c.id === d.court)) { S.ui.sheet = null; toast('Something changed. Review the match again.'); render(); return; }
+    { const t = playingElsewhere(m); if (t) { toast(t); render(); return; } }
     placeMatch(m, [d.court]);
     S.ui.sheet = null; commit(`Match ${m.seq} on ${courtsOf(s, m)} · getting ready`); render();
   },
@@ -10292,6 +10332,7 @@ const ACT = {
     const s = cur(), sh = S.ui.sheet, m = s.matches.find((x) => x.id === sh.id), n = swapCandidate(s, m);
     if (!n || n.id !== sh.with) { toast('Something changed. Review the match again.'); render(); return; }
     const where = courtsOf(s, m), pos = n.pos;
+    { const t = playingElsewhere(n); if (t) { toast(t); render(); return; } }
     placeMatch(n, m.courts);
     m.status = 'waiting'; m.courts = []; delete m.placedAt; m.pos = pos;
     S.ui.sheet = null;
@@ -10319,6 +10360,7 @@ const ACT = {
       commit(`Match ${m.seq}: ${short(sh.out)} and ${short(sh.in)} swapped places`); render(); return;
     }
     if (!m || !['oncourt', 'active'].includes(m.status) || !all(m).includes(sh.out) || all(m).includes(sh.in) || !r || !r.present || busyOf(s, sh.in)) { toast('Something changed. Review the match again.'); render(); return; }
+    if (sh.in === S.busyElsewhere) { toast(playingElsewhere({ teamA: [sh.in], teamB: [] })); render(); return; }
     const team = m.teamA.includes(sh.out) ? 'teamA' : 'teamB';
     m[team] = m[team].map((p) => (p === sh.out ? sh.in : p));
     m.protected = true;
@@ -10373,6 +10415,7 @@ const ACT = {
     const s = cur(), sh = S.ui.sheet, m = s.matches.find((x) => x.id === d.id);
     if (!sh || sh.type !== 'nextMatch') return;
     if (!m || m.status !== 'waiting' || courtsNeeded(m) !== 1 || blockOf(s, m) || !freeCourts(s).some((c) => c.id === sh.court)) { sh.err = 'That match is not ready any more. Pick again.'; render(); return; }
+    { const t = playingElsewhere(m); if (t) { sh.err = t; render(); return; } }
     placeMatch(m, [sh.court]);
     S.ui.sheet = null; commit(`Match ${m.seq} on ${courtsOf(s, m)} · getting ready`); render();
   },
@@ -10381,6 +10424,7 @@ const ACT = {
   confirmSub: () => {
     const s = cur(), sh = S.ui.sheet, m = s.matches.find((x) => x.id === sh.id);
     if (!m || m.status !== 'active') { closeSheet(); return; }
+    if (sh.in === S.busyElsewhere) { toast(playingElsewhere({ teamA: [sh.in], teamB: [] })); render(); return; }
     const team = m.teamA.includes(sh.out) ? 'teamA' : 'teamB', slot = m[team].indexOf(sh.out);
     const credit = ['in', 'out'].includes(sh.credit) ? sh.credit : 'none';
     m[team] = m[team].map((p) => (p === sh.out ? sh.in : p));

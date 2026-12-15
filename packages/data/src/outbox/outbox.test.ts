@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MockError } from '../mock/errors'
 import {
+  acceptOtherSession,
   aliasArgs,
   commandKey,
   createdIdsOf,
@@ -96,6 +97,28 @@ describe('Outbox › learning and rewriting ids', () => {
       courtIds: ['c1'],
       nested: { ids: ['m-server'] },
     })
+  })
+
+  it('lets a replayed add or accept through when the player is in another session (D-2026-11-29-02)', () => {
+    expect(acceptOtherSession('roster.addSaved', { clubPlayerId: 'p1' })).toEqual({
+      clubPlayerId: 'p1',
+      allowOtherSession: true,
+    })
+    expect(
+      acceptOtherSession('roster.batch', {
+        sessionId: 's1',
+        operations: [{ op: 'add' }, { op: 'acceptRequest' }, { op: 'remove' }],
+      }),
+    ).toEqual({
+      sessionId: 's1',
+      operations: [
+        { op: 'add', allowOtherSession: true },
+        { op: 'acceptRequest', allowOtherSession: true },
+        { op: 'remove' },
+      ],
+    })
+    expect(acceptOtherSession('match.place', { matchId: 'm1' })).toEqual({ matchId: 'm1' })
+    expect(acceptOtherSession('roster.fillOpenSlots', 's1')).toBe('s1')
   })
 
   it('never guesses from ids it did not create or shapes that differ', () => {

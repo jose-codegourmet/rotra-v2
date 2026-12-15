@@ -227,3 +227,43 @@ The Queue app SHALL have a Tutorials section for the Queue Master, built to the 
 - THEN the prototype's tutorials block is regenerated from the Markdown
 - AND `packages/data/src/tutorial/generate.ts` regenerates the checked-in `generated.ts` the app reads, and `make check` fails on a stale module or a missing step picture
 - AND `apps/e2e/src/scripts/tutorials-capture.ts` regenerates the raw step captures (375 and 1280, dark) from the mock-mode Queue app, which are then passed through Higgsfield and saved as WebP.
+
+### Requirement: A player can have a discount for one session
+
+#### Scenario: Apply a discount
+- GIVEN a session with a fee and a player who pays it
+- WHEN the Queue Master opens the payment, picks Amount or Percent and taps Apply discount
+- THEN the player owes the fee less the discount, rounded up to a whole peso, and the other players' fees stay the same
+- AND no cash is recorded.
+
+#### Scenario: Discounts stay private
+- GIVEN a session where a player has a discount
+- WHEN the payment status is shared publicly
+- THEN it shows each player's status only, without amounts.
+
+### Requirement: Matches can be prepared before Start
+
+#### Scenario: Prepare and start
+- GIVEN a session in Preparation
+- WHEN the Queue Master adds, suggests or generates matches on the Main Queue tab
+- THEN they wait in order, are not shown on the public page, and stay in the Main Queue after Start
+- AND a match that is not valid at Start waits as Needs attention.
+
+#### Scenario: Reusing players
+- GIVEN a player already in a prepared match
+- WHEN the Queue Master adds a match by hand, THEN that player can be picked again
+- AND Suggest and Generate Queue leave that player out.
+
+### Requirement: The Queue Master is warned about an overlapping session
+
+#### Scenario: Add anyway
+- GIVEN a registered or unclaimed player on another club's roster at an overlapping time
+- WHEN the Queue Master adds them
+- THEN a dialog says they are already in another club's session, without naming the club, and offers Cancel or Add anyway.
+
+### Requirement: Saved-player cards filter the list
+
+#### Scenario: Tap a card
+- GIVEN the Saved players page
+- WHEN the Queue Master taps a summary card
+- THEN the list and the filters show those players, and the card is marked as selected.

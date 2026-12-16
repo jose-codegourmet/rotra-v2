@@ -146,6 +146,20 @@ case('level_entry_of_another_session', req('POST', L(S[1], SP(2)), {'operationId
 case('level_malformed_entry_id', req('POST', L(S[1], 'q'), {'operationId': op(1), 'level': 'advanced_low'}, **MALFORMED))
 case('level_unknown_session', req('POST', L('a3000000-0000-4000-8000-0000000000ff', SP(1)), {'operationId': op(1), 'level': 'advanced_low'}))
 case('level_lapsed_club_prepared', req('POST', L(S[7], SP(1)), {'operationId': op(1), 'level': 'advanced_low'}, who=LAPSED))
+# During play (D-2026-12-14-01): a level outside the restriction, or into a full band, is refused unless allowOutsideLevels (only true
+# counts); a retry of an applied operation is not checked again; the entry itself is left out of its band's count (excludeEntryId).
+# The live night's roster is Hal (intermediate_low), Ivy (intermediate_mid) and Jo (intermediate_high).
+LIVE = lambda level, n=1, **kw: {'operationId': op(n), 'level': level, **kw}
+case('level_live_outside_levels_refused', req('POST', L(S[3], SP(4)), LIVE('advanced_low')), scenario='s3_beginners')
+case('level_live_outside_levels_allowed', req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels=True)), scenario='s3_beginners')
+case('level_live_allow_outside_levels_must_be_true', req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels='true')), scenario='s3_beginners')
+case('level_live_inside_the_restriction', req('POST', L(S[3], SP(4)), LIVE('beginner_low')), scenario='s3_beginners')
+case('level_live_retry_is_not_checked_again', [req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels=True), snapshot=True), req('POST', L(S[3], SP(4)), LIVE('advanced_low'))], scenario='s3_beginners')
+case('level_live_own_entry_left_out_of_its_band', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid')), scenario='s3_per_level_three_intermediate')
+case('level_live_into_a_full_band_refused', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid')), scenario='s3_per_level_two_intermediate')
+case('level_live_into_a_full_band_allowed', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid', allowOutsideLevels=True)), scenario='s3_per_level_two_intermediate')
+case('level_live_band_without_slots_refused', req('POST', L(S[3], SP(4)), LIVE('advanced_low')), scenario='s3_per_level_three_intermediate')
+case('level_prepared_restriction_not_checked', req('POST', L(S[1], SP(1)), LIVE('advanced_low')), scenario='s1_beginners')
 
 # ---------------------------------------------------------------- POST and DELETE /roster/{rosterId}/no-show
 N = lambda s, r: roster_path(s, r, 'no-show')
@@ -398,6 +412,10 @@ SCENARIOS.update({
     # One court of two: Hal (intermediate) takes the one intermediate slot; there is one beginner slot and none for advanced.
     's1_per_level': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = '{S[1]}'"],
     's1_per_level_hal_released': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = '{S[1]}'", RELEASE(SP(1))],
+    's3_beginners': [f"UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = '{S[3]}'"],
+    # The live night's three intermediates fill a band of three, or over-fill a band of two; it has no advanced slots.
+    's3_per_level_three_intermediate': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 3, advanced_slots = 0 WHERE id = '{S[3]}'"],
+    's3_per_level_two_intermediate': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 2, intermediate_slots = 2, advanced_slots = 0 WHERE id = '{S[3]}'"],
     's1_beginners_intermediate_two_free': [f"UPDATE queue_sessions SET level_restriction = 'beginners_intermediate' WHERE id = '{S[1]}'", RELEASE(SP(1))],
     'ivy_in_a_waiting_match': match_sql(1, S[3], [SP(5), SP(4)]),
     'ivy_played_a_game': match_sql(1, S[3], [SP(5), SP(4)], state='completed', decided=True),

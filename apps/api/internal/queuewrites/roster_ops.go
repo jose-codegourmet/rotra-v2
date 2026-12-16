@@ -12,6 +12,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/levelrestriction"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -102,7 +103,10 @@ func (t *txn) entryOfSession(rosterText string) (sqlcgen.SessionPlayer, error) {
 	return e, err
 }
 
-// setRosterLevel is POST roster/{rosterId}/level: a prepared entry's level changes by appending a new assessment.
+// setRosterLevel is POST roster/{rosterId}/level: an entry's level changes by appending a new assessment, before Start or during play
+// from Edit player (D-2026-12-14-01). A released or no show entry is not on the roster (not found). During play a level outside the
+// session's restriction, or into a full band (the entry itself not counted), is refused with the reason unless allowOutsideLevels is
+// true; a retry of an operation that already applied is never checked again. level_locked_at stays as it is.
 func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -112,15 +116,38 @@ func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Resul
 	if err != nil {
 		return writes.Result{}, err
 	}
+	allowOutsideLevels, _ := body.Bool("allowOutsideLevels")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
-		if err := requireState(t.sess, "Levels are locked after the session starts.", sqlcgen.QueueSessionStatePrepared); err != nil {
+		if err := requireState(t.sess, "This session is closed.", sqlcgen.QueueSessionStatePrepared, sqlcgen.QueueSessionStateActive); err != nil {
 			return nil, err
 		}
 		entry, err := t.liveEntry(r.PathValue("rosterId"))
 		if err != nil {
 			return nil, err
 		}
-		if _, err := t.assessEntry(entry, level.Int16, body.Text("operationId")); err != nil {
+		op, err := opUUID(body.Text("operationId"))
+		if err != nil {
+			return nil, err
+		}
+		_, err = t.q.GetClubAssessmentByOperation(t.ctx, op)
+		applied := err == nil
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+		if !applied && t.sess.State == sqlcgen.QueueSessionStateActive && !allowOutsideLevels {
+			reason, blocked, err := t.levelBlockExcept(level, entry.ID)
+			if err != nil {
+				return nil, err
+			}
+			if blocked {
+				return nil, writes.Fail(httpapi.ErrForbidden, map[string]string{"levelRestriction": reason})
+			}
+		}
+		// assessEntry with duringPlay: the lock check reads only level_locked_at, so a copy without it skips that check; the row's
+		// level_locked_at itself is not written.
+		duringPlay := entry
+		duringPlay.LevelLockedAt = pgtype.Timestamptz{}
+		if _, err := t.assessEntry(duringPlay, level.Int16, body.Text("operationId")); err != nil {
 			return nil, err
 		}
 		updated, err := t.q.GetSessionPlayer(t.ctx, entry.ID)
@@ -130,6 +157,27 @@ func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Resul
 		return t.rosterEntryOf(updated, entry.ClubPlayerID)
 	})
 	return writes.Result{Body: out}, err
+}
+
+// levelBlockExcept is levelRestrictionBlockIn with excludeEntryId: levelBlock, leaving one entry out of the roster count, so a live
+// entry changing its own level (D-2026-12-14-01) does not take a second slot in its band.
+func (t *txn) levelBlockExcept(level pgtype.Int2, excludeEntryID pgtype.UUID) (string, bool, error) {
+	restriction := levelrestriction.Of(t.sess.LevelRestriction, t.sess.BeginnerSlots, t.sess.IntermediateSlots, t.sess.AdvancedSlots)
+	if !restriction.Restricted() || !level.Valid {
+		return "", false, nil
+	}
+	rows, err := t.q.ListQueueLiveRoster(t.ctx, t.sess.ID)
+	if err != nil {
+		return "", false, err
+	}
+	roster := make([]*string, 0, len(rows))
+	for _, e := range rows {
+		if e.ID != excludeEntryID {
+			roster = append(roster, levelCode(e.SkillLevelID))
+		}
+	}
+	reason, blocked := levelrestriction.Block(restriction, levelCode(level), roster)
+	return reason, blocked, nil
 }
 
 // shortName is the short name the roster toasts use: the club nickname, else the nickname, else the first word of the name

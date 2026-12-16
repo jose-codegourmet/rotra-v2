@@ -529,8 +529,9 @@ type HistoryAudience = { viewerId?: string | null; maskNames?: boolean }
  * guest or unclaimed record (no profile with an RTR ID) has no player ID and shows the picture the
  * club set for it (D-2026-11-09-12), else initials, as on the session page; their name shows as it
  * always has on game rows. Everyone else's name and link follow the viewer (`projectPlayerName`,
- * D-2026-12-15-01): a visitor gets no player ID for a Private or Always private player. The picture
- * always stays. An unclaimed player is public until they register.
+ * D-2026-12-15-01): a visitor gets no player ID for a Private or Always private player, and (B-54)
+ * nobody but the player gets one for an Always private player. The picture always stays. An
+ * unclaimed player is public until they register.
  */
 type CourtEntry = {
   nameSnapshot: string
@@ -552,10 +553,19 @@ function courtPlayer(
   if (!player?.idAllocation)
     return { name: entry.nameSnapshot, picture: entry.clubPlayer.avatarRef ?? null, playerId: null }
   const person = { playerId: player.id, name: entry.nameSnapshot }
-  return {
-    ...(maskNames ? projectPlayerName(person, effectiveVisibility(player), viewerId) : person),
-    picture: player.avatarRef ?? null,
-  }
+  const picture = player.avatarRef ?? null
+  if (!maskNames) return { ...person, picture }
+  const visibility = effectiveVisibility(player)
+  // The one masking rule (B-54): a face masked for this viewer has no player ID that opens the
+  // profile, signed in or not; `opensProfile: false` tells it apart from a guest.
+  if (isMasked(visibility, viewerId, player.id))
+    return {
+      name: projectPlayerName(person, visibility, viewerId).name,
+      playerId: null,
+      opensProfile: false,
+      picture,
+    }
+  return { ...projectPlayerName(person, visibility, viewerId), picture }
 }
 
 /**

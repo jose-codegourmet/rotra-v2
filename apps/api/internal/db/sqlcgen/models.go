@@ -1307,6 +1307,48 @@ func (ns NullPlayerContactSyncStatus) Value() (driver.Value, error) {
 	return string(ns.PlayerContactSyncStatus), nil
 }
 
+type PlayerDiscountType string
+
+const (
+	PlayerDiscountTypeFixed   PlayerDiscountType = "fixed"
+	PlayerDiscountTypePercent PlayerDiscountType = "percent"
+)
+
+func (e *PlayerDiscountType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PlayerDiscountType(s)
+	case string:
+		*e = PlayerDiscountType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PlayerDiscountType: %T", src)
+	}
+	return nil
+}
+
+type NullPlayerDiscountType struct {
+	PlayerDiscountType PlayerDiscountType
+	Valid              bool // Valid is true if PlayerDiscountType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPlayerDiscountType) Scan(value interface{}) error {
+	if value == nil {
+		ns.PlayerDiscountType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PlayerDiscountType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPlayerDiscountType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PlayerDiscountType), nil
+}
+
 type PlayerGender string
 
 const (
@@ -2588,6 +2630,8 @@ type ClubPlayer struct {
 	AvatarPreviousRef    pgtype.Text
 	SavedLevelAt         pgtype.Timestamptz
 	SavedSkillLevelID    pgtype.Int2
+	Gender               NullPlayerGender
+	ArchivedAt           pgtype.Timestamptz
 }
 
 type ClubPlayerClaimLink struct {
@@ -2837,6 +2881,7 @@ type Player struct {
 	VerificationOverrideBy pgtype.UUID
 	VerificationOverrideAt pgtype.Timestamptz
 	Gender                 NullPlayerGender
+	ArchivedAt             pgtype.Timestamptz
 }
 
 type PlayerAccount struct {
@@ -3110,6 +3155,7 @@ type QueueSession struct {
 	AdvancedSlots             pgtype.Int4
 	PlannedStartBeforeStartAt pgtype.Timestamptz
 	PlannedEndBeforeStartAt   pgtype.Timestamptz
+	ReservedSlots             int32
 }
 
 type RankingPolicyVersion struct {
@@ -3340,6 +3386,8 @@ type SessionPlayer struct {
 	LeftAt           pgtype.Timestamptz
 	HandicapSpots    []string
 	IsFree           bool
+	DiscountType     NullPlayerDiscountType
+	DiscountValue    pgtype.Int4
 }
 
 type SessionPublication struct {
@@ -3457,6 +3505,7 @@ type SharedPlayerEntry struct {
 	UpdatedAt       pgtype.Timestamptz
 	Revision        int64
 	SocialKey       pgtype.Text
+	ArchivedAt      pgtype.Timestamptz
 }
 
 type SkillLevel struct {

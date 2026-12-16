@@ -371,7 +371,7 @@ func (t *txn) assignOneHost(player sqlcgen.GetQueueHostPlayerRow, operationID st
 		return result, err
 	}
 	if hasLevel {
-		placed, err := t.place(clubPlayer, pgtype.Int2{Int16: level, Valid: true}, placeID, at, false, false, true, false)
+		placed, err := t.place(clubPlayer, pgtype.Int2{Int16: level, Valid: true}, placeID, at, false, false, true, false, true, nil)
 		if err != nil {
 			return result, err
 		}

@@ -24555,5 +24555,1960 @@
       "admin_audit_events": [],
       "admin_audit_events (removed)": []
     }
+  },
+  "os_add_saved_held_by_another_clubs_session": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_held_by_another_clubs_session_add_anyway": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "aef71737-cc82-8cff-98a3-e741557e799b",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "aef71737-cc82-8cff-98a3-e741557e799b",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000902"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "aef71737-cc82-8cff-98a3-e741557e799b",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000902",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000902",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_held_add_anyway_only_true_counts": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_held_by_a_waitlist_place": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_held_by_a_pending_request": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_to_the_waitlist_held": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_released_place_does_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "a4e2be7a-67dd-827f-9361-cb4c3e6be0af",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a4e2be7a-67dd-827f-9361-cb4c3e6be0af",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000908"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "a4e2be7a-67dd-827f-9361-cb4c3e6be0af",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000908",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000908",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_no_show_does_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "fffc04c0-9d69-86db-8684-778d1bc3cefd",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "fffc04c0-9d69-86db-8684-778d1bc3cefd",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000909"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "fffc04c0-9d69-86db-8684-778d1bc3cefd",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000909",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000909",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_cancelled_session_does_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "aeef06d8-3f27-82a6-9208-910cddbf2dc0",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "aeef06d8-3f27-82a6-9208-910cddbf2dc0",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000910"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "aeef06d8-3f27-82a6-9208-910cddbf2dc0",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000910",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000910",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_completed_session_does_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "645078d1-f2ec-8a36-b355-8de5d6653ddb",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "645078d1-f2ec-8a36-b355-8de5d6653ddb",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000911"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "645078d1-f2ec-8a36-b355-8de5d6653ddb",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000911",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000911",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_touching_times_do_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "e2c14543-9f59-81b4-85ee-06ce6b227b10",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "e2c14543-9f59-81b4-85ee-06ce6b227b10",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000912"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "e2c14543-9f59-81b4-85ee-06ce6b227b10",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000912",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000912",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_live_session_ended_before_now_does_not_hold": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "1e135e70-ee8f-8631-804e-1bc47f377473",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": true,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": "2026-11-19T04:00:00.000Z",
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "1e135e70-ee8f-8631-804e-1bc47f377473",
+          "present": true,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T04:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000913"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "12",
+          "session_player_id": "1e135e70-ee8f-8631-804e-1bc47f377473",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000913",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Thu · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Live Now",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000913",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_live_session_held_until_after_now": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_held_and_outside_the_level_restriction": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time.",
+              "levelRestriction": "This session is for beginners only."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_unclaimed_held_through_the_shared_entry": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Una Alonzo is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_directory_held": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_directory_held_add_anyway": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "d469d625-b8c4-846e-a5ee-bc3b95e7fc95",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "d469d625-b8c4-846e-a5ee-bc3b95e7fc95",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000918"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "d469d625-b8c4-846e-a5ee-bc3b95e7fc95",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000918",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000918",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_new_with_the_email_of_a_held_unclaimed_player": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Eve Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_new_with_the_email_of_a_held_unclaimed_player_add_anyway": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "c7e46914-2b13-80d6-b511-c3f332d2894b",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "63f86a26-5f5f-8295-889b-f09d0148e0a1",
+            "nameSnapshot": "Eve Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null,
+          "emailWords": "already on ROTRA · RTR-PH-CEB-102926-0009"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "c7e46914-2b13-80d6-b511-c3f332d2894b",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Eve Santos",
+          "club_player_id": "63f86a26-5f5f-8295-889b-f09d0148e0a1",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000920"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "63f86a26-5f5f-8295-889b-f09d0148e0a1",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "c7e46914-2b13-80d6-b511-c3f332d2894b",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000920",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [
+        {
+          "id": "63f86a26-5f5f-8295-889b-f09d0148e0a1",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "nickname": null,
+          "revision": "2",
+          "player_id": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "display_name": "Eve Santos",
+          "shared_entry_rtr_id": "RTR-PH-CEB-102926-0009",
+          "linked_to_club_player_id": null
+        }
+      ],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_add_saved_retry_after_add_anyway_is_not_checked_again": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "ace26377-223a-8cfc-b8ce-bcd95a1f48a0",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      },
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "ace26377-223a-8cfc-b8ce-bcd95a1f48a0",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          },
+          "waitlist": null
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "7",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "ace26377-223a-8cfc-b8ce-bcd95a1f48a0",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000921"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "ace26377-223a-8cfc-b8ce-bcd95a1f48a0",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000921",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000921",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_give_slot_to_a_player_held_elsewhere": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "rosterEntry": {
+            "id": "6517ac53-5db0-8dcb-a67f-c6979b0ae9e9",
+            "sessionId": "a3000000-0000-4000-8000-000000000001",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "nameSnapshot": "Ben Santos",
+            "nicknameSnapshot": null,
+            "clubNickname": null,
+            "present": false,
+            "presentChangedAt": "2026-11-19T04:00:00.000Z",
+            "level": "intermediate_low",
+            "levelLockedAt": null,
+            "confirmedAt": "2026-11-19T04:00:00.000Z",
+            "gamesAdjustment": 0,
+            "handicapSpots": [],
+            "selfCheckedInAt": null,
+            "leftAt": null,
+            "revision": "2"
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "6517ac53-5db0-8dcb-a67f-c6979b0ae9e9",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000922"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "6517ac53-5db0-8dcb-a67f-c6979b0ae9e9",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000922",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [
+        {
+          "id": "a3300000-0000-4000-8000-000000000902",
+          "added_at": "2026-11-18T00:00:00+00:00",
+          "revision": "1",
+          "created_at": "2026-11-18T00:00:00+00:00",
+          "demoted_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-18T00:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "demoted_confirmed_at": null
+        }
+      ],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000922",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
   }
 }

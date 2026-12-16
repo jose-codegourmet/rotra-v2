@@ -240,32 +240,6 @@ func (q *Queries) InsertActiveCourtHold(ctx context.Context, arg InsertActiveCou
 	return err
 }
 
-const insertActivePlayerHold = `-- name: InsertActivePlayerHold :exec
-INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, held_at)
-VALUES ($1, $2, $3, $4, $5, $6)
-`
-
-type InsertActivePlayerHoldParams struct {
-	SessionPlayerID pgtype.UUID
-	ClubID          pgtype.UUID
-	SessionID       pgtype.UUID
-	MatchID         pgtype.UUID
-	PlayerID        pgtype.UUID
-	Now             pgtype.Timestamptz
-}
-
-func (q *Queries) InsertActivePlayerHold(ctx context.Context, arg InsertActivePlayerHoldParams) error {
-	_, err := q.db.Exec(ctx, insertActivePlayerHold,
-		arg.SessionPlayerID,
-		arg.ClubID,
-		arg.SessionID,
-		arg.MatchID,
-		arg.PlayerID,
-		arg.Now,
-	)
-	return err
-}
-
 const insertMatchCourtUsage = `-- name: InsertMatchCourtUsage :exec
 INSERT INTO match_court_usage (id, club_id, session_id, match_id, court_id, acquired_at, acquire_operation_id)
 VALUES ($1, $2, $3, $4, $5, $6, $7)

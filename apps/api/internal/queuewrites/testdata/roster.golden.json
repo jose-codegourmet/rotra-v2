@@ -29862,5 +29862,1128 @@
       "admin_audit_events": [],
       "admin_audit_events (removed)": []
     }
+  },
+  "os_batch_add_saved_held_refuses_the_whole_batch": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_add_saved_held_add_anyway": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "operationId": "b9000000-0000-4000-8000-000000000942",
+              "op": "add",
+              "rosterEntry": {
+                "id": "e514f7c9-6bfb-8741-aa4f-72a4a5524c2c",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+                "nameSnapshot": "Ben Santos",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2"
+              },
+              "waitlist": null,
+              "request": null
+            }
+          ],
+          "roster": {
+            "capacity": 2,
+            "roster": [
+              {
+                "id": "a7000000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+                "nameSnapshot": "Hal Guest",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-15T01:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-15T01:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              },
+              {
+                "id": "e514f7c9-6bfb-8741-aa4f-72a4a5524c2c",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+                "nameSnapshot": "Ben Santos",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              }
+            ],
+            "noShows": [],
+            "waitlist": [],
+            "joinRequests": [
+              {
+                "id": "a3400000-0000-4000-8000-000000000003",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Waiting Wade",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "advanced",
+                "placement": "waitlist",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:00:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000002",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Ann Reyes",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "unsure",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:05:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": "d4000000-0000-4000-8000-000000000001",
+                "picture": null,
+                "pictureName": "Ann Reyes"
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Walk In Wendy",
+                "nickname": "Wen",
+                "phoneE164": "+639175550801",
+                "statedBand": "beginner",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:10:00.123Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "e514f7c9-6bfb-8741-aa4f-72a4a5524c2c",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ben Santos",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000002",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000942"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "e514f7c9-6bfb-8741-aa4f-72a4a5524c2c",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000942",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000002",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000002/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "source_id": "b9000000-0000-4000-8000-000000000942",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_add_directory_held": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ben Santos is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_add_new_held_add_anyway": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "operationId": "b9000000-0000-4000-8000-000000000944",
+              "op": "add",
+              "rosterEntry": {
+                "id": "83dc6a46-28f4-8c68-afec-aca9dc43ef7e",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "0161f5f4-db4d-8be0-9082-b118e85c042e",
+                "nameSnapshot": "Eve Santos",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2"
+              },
+              "waitlist": null,
+              "emailWords": "already on ROTRA · RTR-PH-CEB-102926-0009",
+              "request": null
+            }
+          ],
+          "roster": {
+            "capacity": 2,
+            "roster": [
+              {
+                "id": "a7000000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+                "nameSnapshot": "Hal Guest",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-15T01:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-15T01:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              },
+              {
+                "id": "83dc6a46-28f4-8c68-afec-aca9dc43ef7e",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "0161f5f4-db4d-8be0-9082-b118e85c042e",
+                "nameSnapshot": "Eve Santos",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              }
+            ],
+            "noShows": [],
+            "waitlist": [],
+            "joinRequests": [
+              {
+                "id": "a3400000-0000-4000-8000-000000000003",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Waiting Wade",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "advanced",
+                "placement": "waitlist",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:00:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000002",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Ann Reyes",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "unsure",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:05:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": "d4000000-0000-4000-8000-000000000001",
+                "picture": null,
+                "pictureName": "Ann Reyes"
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Walk In Wendy",
+                "nickname": "Wen",
+                "phoneE164": "+639175550801",
+                "statedBand": "beginner",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:10:00.123Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "83dc6a46-28f4-8c68-afec-aca9dc43ef7e",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Eve Santos",
+          "club_player_id": "0161f5f4-db4d-8be0-9082-b118e85c042e",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000944"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "0161f5f4-db4d-8be0-9082-b118e85c042e",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "83dc6a46-28f4-8c68-afec-aca9dc43ef7e",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000944",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [
+        {
+          "id": "0161f5f4-db4d-8be0-9082-b118e85c042e",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "nickname": null,
+          "revision": "2",
+          "player_id": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "display_name": "Eve Santos",
+          "shared_entry_rtr_id": "RTR-PH-CEB-102926-0009",
+          "linked_to_club_player_id": null
+        }
+      ],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_accept_request_held_since_before_it": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "otherSession": "Ann Reyes is already in another club's session at this time."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_accept_request_held_since_before_it_add_anyway": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "operationId": "b9000000-0000-4000-8000-000000000946",
+              "op": "acceptRequest",
+              "request": {
+                "id": "a3400000-0000-4000-8000-000000000002",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Ann Reyes",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "unsure",
+                "placement": "slot",
+                "status": "confirmed",
+                "requestedAt": "2026-11-19T02:05:00.000Z",
+                "decidedAt": "2026-11-19T04:00:00.000Z",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "playerId": "d4000000-0000-4000-8000-000000000001",
+                "picture": null,
+                "pictureName": "Ann Reyes"
+              },
+              "rosterEntry": {
+                "id": "44d0a665-a0da-8a40-bf6c-a1a40a867280",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "nameSnapshot": "Ann Reyes",
+                "nicknameSnapshot": "Ace",
+                "clubNickname": "Annie",
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2"
+              },
+              "waitlist": null
+            }
+          ],
+          "roster": {
+            "capacity": 2,
+            "roster": [
+              {
+                "id": "a7000000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+                "nameSnapshot": "Hal Guest",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-15T01:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-15T01:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              },
+              {
+                "id": "44d0a665-a0da-8a40-bf6c-a1a40a867280",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "nameSnapshot": "Ann Reyes",
+                "nicknameSnapshot": "Ace",
+                "clubNickname": "Annie",
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              }
+            ],
+            "noShows": [],
+            "waitlist": [],
+            "joinRequests": [
+              {
+                "id": "a3400000-0000-4000-8000-000000000003",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Waiting Wade",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "advanced",
+                "placement": "waitlist",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:00:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Walk In Wendy",
+                "nickname": "Wen",
+                "phoneE164": "+639175550801",
+                "statedBand": "beginner",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:10:00.123Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "44d0a665-a0da-8a40-bf6c-a1a40a867280",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ann Reyes",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000001",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000946"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "44d0a665-a0da-8a40-bf6c-a1a40a867280",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000946",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000001",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [
+        {
+          "id": "a3400000-0000-4000-8000-000000000002",
+          "name": "Ann Reyes",
+          "status": "confirmed",
+          "nickname": null,
+          "revision": "4",
+          "placement": "slot",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "phone_e164": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T02:05:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "decided_by_device_id": null
+        }
+      ],
+      "session_join_requests (removed)": [
+        {
+          "id": "a3400000-0000-4000-8000-000000000002",
+          "name": "Ann Reyes",
+          "status": "pending",
+          "nickname": null,
+          "revision": "3",
+          "placement": "slot",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "decided_at": null,
+          "phone_e164": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T02:05:00+00:00",
+          "requested_at": "2026-11-19T02:05:00+00:00",
+          "club_player_id": null,
+          "decided_by_device_id": null
+        }
+      ],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000001/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "source_id": "b9000000-0000-4000-8000-000000000946",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "os_batch_accept_request_held_only_since_after_it": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "operationId": "b9000000-0000-4000-8000-000000000947",
+              "op": "acceptRequest",
+              "request": {
+                "id": "a3400000-0000-4000-8000-000000000002",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Ann Reyes",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "unsure",
+                "placement": "slot",
+                "status": "confirmed",
+                "requestedAt": "2026-11-19T02:05:00.000Z",
+                "decidedAt": "2026-11-19T04:00:00.000Z",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "playerId": "d4000000-0000-4000-8000-000000000001",
+                "picture": null,
+                "pictureName": "Ann Reyes"
+              },
+              "rosterEntry": {
+                "id": "9b378aaa-a5b7-83e5-a5de-6340e640fe29",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "nameSnapshot": "Ann Reyes",
+                "nicknameSnapshot": "Ace",
+                "clubNickname": "Annie",
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2"
+              },
+              "waitlist": null
+            }
+          ],
+          "roster": {
+            "capacity": 2,
+            "roster": [
+              {
+                "id": "a7000000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+                "nameSnapshot": "Hal Guest",
+                "nicknameSnapshot": null,
+                "clubNickname": null,
+                "present": false,
+                "presentChangedAt": "2026-11-15T01:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-15T01:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              },
+              {
+                "id": "9b378aaa-a5b7-83e5-a5de-6340e640fe29",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+                "nameSnapshot": "Ann Reyes",
+                "nicknameSnapshot": "Ace",
+                "clubNickname": "Annie",
+                "present": false,
+                "presentChangedAt": "2026-11-19T04:00:00.000Z",
+                "level": "intermediate_low",
+                "levelLockedAt": null,
+                "confirmedAt": "2026-11-19T04:00:00.000Z",
+                "gamesAdjustment": 0,
+                "handicapSpots": [],
+                "selfCheckedInAt": null,
+                "leftAt": null,
+                "revision": "2",
+                "hasPlayedAtClubBefore": false
+              }
+            ],
+            "noShows": [],
+            "waitlist": [],
+            "joinRequests": [
+              {
+                "id": "a3400000-0000-4000-8000-000000000003",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Waiting Wade",
+                "nickname": null,
+                "phoneE164": null,
+                "statedBand": "advanced",
+                "placement": "waitlist",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:00:00.000Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              },
+              {
+                "id": "a3400000-0000-4000-8000-000000000001",
+                "sessionId": "a3000000-0000-4000-8000-000000000001",
+                "name": "Walk In Wendy",
+                "nickname": "Wen",
+                "phoneE164": "+639175550801",
+                "statedBand": "beginner",
+                "placement": "slot",
+                "status": "pending",
+                "requestedAt": "2026-11-19T02:10:00.123Z",
+                "decidedAt": null,
+                "clubPlayerId": null,
+                "playerId": null,
+                "picture": null,
+                "pictureName": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 20,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "9b378aaa-a5b7-83e5-a5de-6340e640fe29",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ann Reyes",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "player_id_at_entry": "d4000000-0000-4000-8000-000000000001",
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "b9000000-0000-4000-8000-000000000947"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "skill_level_id": 3,
+          "accepted_revision": "5",
+          "session_player_id": "9b378aaa-a5b7-83e5-a5de-6340e640fe29",
+          "source_operation_id": "b9000000-0000-4000-8000-000000000947",
+          "player_id_at_assessment": "d4000000-0000-4000-8000-000000000001",
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [
+        {
+          "id": "a3400000-0000-4000-8000-000000000002",
+          "name": "Ann Reyes",
+          "status": "confirmed",
+          "nickname": null,
+          "revision": "4",
+          "placement": "slot",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "phone_e164": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T02:05:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "decided_by_device_id": null
+        }
+      ],
+      "session_join_requests (removed)": [
+        {
+          "id": "a3400000-0000-4000-8000-000000000002",
+          "name": "Ann Reyes",
+          "status": "pending",
+          "nickname": null,
+          "revision": "3",
+          "placement": "slot",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "decided_at": null,
+          "phone_e164": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T02:05:00+00:00",
+          "requested_at": "2026-11-19T02:05:00+00:00",
+          "club_player_id": null,
+          "decided_by_device_id": null
+        }
+      ],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [
+        {
+          "body": "Smash Club confirmed your spot. Fri · 9:00 AM–1:00 PM.",
+          "kind": "session",
+          "title": "You're in Prep Open",
+          "target": "/players/d4000000-0000-4000-8000-000000000001/sessions",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "source_id": "b9000000-0000-4000-8000-000000000947",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_assessment"
+        }
+      ],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
   }
 }

@@ -3,6 +3,7 @@
 // Postgres. The harness is capture-writes-base.mjs; the Go side is apps/api/internal/writetest. Groups so far:
 //   roster     POST /api/sessions/{sessionId}/roster/batch   (the offline contract: ordered replay, repeat-safe on operationId)
 //   rosterops  the single roster operations (add, remove, level, no show, move to waitlist, games, presence, waitlist)
+//   othersession  POST /api/sessions/{sessionId}/roster/other-session (one session at a time; cases from gen-writes-queue-onesession-cases.py)
 //   club       the club's writes (invite link, venues, settings, saved players: add, delete, move, club nickname, registration link)
 //   prep       session preparation and courts (create, edit, join switches, start, delete, the court commands); run with TZ=UTC
 //   match      match control and the queue of waiting matches (place, start, send back, move, swap, replace, substitute, result, invalid, add, edit, remove, reorder, Auto queue, Regenerate)
@@ -66,6 +67,11 @@ test('roster', async () => {
 
 test('rosterops', async () => {
   await captureWrites({ db: capture.db, testdata, name: 'rosterops', apiDir })
+})
+
+// One session at a time (D-2026-11-29-02): the warning asked before an add or a confirm, POST /api/sessions/{id}/roster/other-session.
+test('othersession', async () => {
+  await captureWrites({ db: capture.db, testdata, name: 'othersession', apiDir })
 })
 
 // Run this group with TZ=UTC (the servers' zone): the clash texts and the dates of a repeating series read the zone.

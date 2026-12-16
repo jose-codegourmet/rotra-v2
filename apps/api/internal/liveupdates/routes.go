@@ -93,6 +93,7 @@ var routes = map[string]Route{
 	"club POST /api/sessions/{sessionId}/match-requests/{requestId}/decline":   kind(KindRequests),
 	"club POST /api/sessions/{sessionId}/roster":                               kind(KindRoster),
 	"club POST /api/sessions/{sessionId}/roster/batch":                         kind(KindRoster),
+	"club POST /api/sessions/{sessionId}/roster/other-session":                 skip("asks whether a player is already in another session at this time; reads only"),
 	"club PATCH /api/sessions/{sessionId}/roster/games":                        kind(KindRoster),
 	"club PATCH /api/sessions/{sessionId}/roster/handicap":                     kind(KindRoster),
 	"club DELETE /api/sessions/{sessionId}/roster/{rosterId}":                  kind(KindRoster),

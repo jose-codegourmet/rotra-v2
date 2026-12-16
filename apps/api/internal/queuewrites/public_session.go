@@ -199,6 +199,28 @@ func (t *txn) ownEntryOf(player pgtype.UUID) (sqlcgen.GetOwnLiveEntryOfPlayerRow
 	return e, err
 }
 
+// requireNotHeld is requireNotHeld: one session at a time (D-2026-11-29-02, #1223) declines the Player's own join while another unfinished
+// session holds them at an overlapping time. The earliest hold words the refusal; it names the other club because it is the Player's own
+// data, and gives that session's slug for Open that session unless its page was removed by retention.
+func (t *txn) requireNotHeld(player pgtype.UUID) error {
+	holds, err := t.playerHoldsIn(holdIdentity{playerID: player}, holdTargetOf(t.sess), t.s.at())
+	if err != nil || len(holds) == 0 {
+		return err
+	}
+	held := holds[0]
+	slug := ""
+	if id, err := parseRowID(held.sessionID); err == nil {
+		page, err := t.q.GetHeldSessionPage(t.ctx, id)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if err == nil && page.PublicationState != "deleted" {
+			slug = page.PublicSlug
+		}
+	}
+	return writes.Fail(httpapi.ErrConflict, heldJoinFields(held, slug))
+}
+
 // joinAnswer is what a join answers: the request made (null when a club member was placed right away) and the toast.
 type joinAnswer struct {
 	RequestID    *string `json:"requestId"`
@@ -230,7 +252,10 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 	player := playerOf(p)
 	requestID := randomID()
 	var joined *joinAnswer
-	_, err = s.inPageSession(r, ps, false, func(t *txn) (any, error) {
+	// lockPlayerJoins (#1223): one join at a time per Player, for the rest of the transaction, so two joins sent at the same instant to two
+	// sessions can't both pass the one-session check. Lock order: this lock, then the session row.
+	lockJoins := func(ctx context.Context, q *sqlcgen.Queries) error { return q.LockPlayerJoins(ctx, player.String()) }
+	_, err = s.lockedSessionAfter(r.Context(), ps.club, ps.id.String(), false, lockJoins, func(t *txn) (any, error) {
 		cur := t.sess
 		switch {
 		case cur.State == sqlcgen.QueueSessionStateCancelled:
@@ -268,6 +293,9 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 			if blocked {
 				return nil, writes.Fail(httpapi.ErrForbidden, map[string]string{"request": reason})
 			}
+			if err := t.requireNotHeld(player); err != nil {
+				return nil, err
+			}
 		}
 		full, err := t.slotsFull()
 		if err != nil {
@@ -284,7 +312,7 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 			if standing.InSession {
 				return nil, conflict("request", "You're already in this session.")
 			}
-			placed, err := t.place(*member, memberLevel, requestID.String(), t.stamp(), placement == "waitlist" || full, false, true, false)
+			placed, err := t.place(*member, memberLevel, requestID.String(), t.stamp(), placement == "waitlist" || full, false, true, false, true, nil)
 			if err != nil {
 				return nil, err
 			}

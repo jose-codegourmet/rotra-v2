@@ -145,6 +145,42 @@
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000063', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', (SELECT player_id FROM club_players WHERE id = 'c6000000-0000-4000-8000-000000000004'), 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO session_match_requests (id, club_id, session_id, session_player_id, format, status, requested_at, created_at, updated_at, revision) VALUES ('a3700000-0000-4000-8000-000000000050', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000063', 'singles', 'open', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO session_match_request_spots (request_id, club_id, session_id, side, slot_no, session_player_id) VALUES ('a3700000-0000-4000-8000-000000000050', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'opponent', 0, NULL)"
+  ],
+  "os_ben_member_on_s9": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000060', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000004', 'c6000000-0000-4000-8000-000000000004', (SELECT player_id FROM club_players WHERE id = 'c6000000-0000-4000-8000-000000000004'), 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, received_at, accepted_revision, actor_club_id) VALUES ('a0300000-0000-4000-8000-000000000201', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000004', 'a3000000-0000-4000-8000-000000000004', 'a7000000-0000-4000-8000-000000000060', 4, 'a0300000-0000-4000-8000-000000000301', TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-12 00:00:00+00', 1, 'c9000000-0000-4000-8000-000000000001')",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_gil_asked_s9": [
+   "INSERT INTO session_join_requests (id, club_id, session_id, name, nickname, phone_e164, stated_band, placement, status, requested_at, decided_at, club_player_id, player_id, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'Gil Gomez', NULL, NULL, 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-18 10:00:00+00', NULL, NULL, 'd4000000-0000-4000-8000-000000000006', TIMESTAMPTZ '2026-11-18 10:00:00+00', TIMESTAMPTZ '2026-11-18 10:00:00+00', 1)"
+  ],
+  "os_gil_asked_s9_and_s7": [
+   "INSERT INTO session_join_requests (id, club_id, session_id, name, nickname, phone_e164, stated_band, placement, status, requested_at, decided_at, club_player_id, player_id, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'Gil Gomez', NULL, NULL, 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-18 12:00:00+00', NULL, NULL, 'd4000000-0000-4000-8000-000000000006', TIMESTAMPTZ '2026-11-18 12:00:00+00', TIMESTAMPTZ '2026-11-18 12:00:00+00', 1)",
+   "INSERT INTO session_join_requests (id, club_id, session_id, name, nickname, phone_e164, stated_band, placement, status, requested_at, decided_at, club_player_id, player_id, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000002', 'a3000000-0000-4000-8000-000000000007', 'Gil Gomez', NULL, NULL, 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-18 11:00:00+00', NULL, NULL, 'd4000000-0000-4000-8000-000000000006', TIMESTAMPTZ '2026-11-18 11:00:00+00', TIMESTAMPTZ '2026-11-18 11:00:00+00', 1)"
+  ],
+  "os_gil_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000910', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_gil_on_s9_cancelled": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000910', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET state = 'cancelled', cancelled_at = TIMESTAMPTZ '2026-11-19 02:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_gil_on_s9_page_removed": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000910', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "INSERT INTO session_publications (id, club_id, session_id, public_key, state, details_projection, participants_projection, deleted_at, last_synced_at, created_at, updated_at) VALUES ('a3900000-0000-4000-8000-000000000909', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'goneGoneGoneGone09', 'deleted', '{}', '[]', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "os_gil_on_s9_touching": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000910', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-20 05:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-20 09:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_gil_waitlisted_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000910', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000910', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00')"
   ]
  },
  "snapshot": [
@@ -2417,6 +2453,229 @@
      }
     }
    ]
+  },
+  {
+   "name": "os_join_declined_while_in_another_clubs_session",
+   "scenario": "os_gil_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_declined_while_waitlisted_in_another_clubs_session",
+   "scenario": "os_gil_waitlisted_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_declined_while_asking_another_clubs_session",
+   "scenario": "os_gil_asked_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_declined_without_a_link_when_that_page_was_removed",
+   "scenario": "os_gil_on_s9_page_removed",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_declined_names_the_earliest_hold",
+   "scenario": "os_gil_asked_s9_and_s7",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_be_waitlisted_declined_too",
+   "scenario": "os_gil_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {
+      "placement": "waitlist"
+     },
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_allowed_when_nothing_overlaps",
+   "scenario": "os_gil_on_s9_touching",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     },
+     "redact": [
+      "requestId"
+     ]
+    }
+   ],
+   "redact": {
+    "session_join_requests": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "supersedes_operation_id",
+     "session_player_id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "os_join_allowed_when_the_other_session_is_cancelled",
+   "scenario": "os_gil_on_s9_cancelled",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000006",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     },
+     "redact": [
+      "requestId"
+     ]
+    }
+   ],
+   "redact": {
+    "session_join_requests": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "supersedes_operation_id",
+     "session_player_id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "os_join_as_a_member_declined_while_in_another_clubs_session",
+   "scenario": "os_ben_member_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/public-sessions/prep-open/join",
+     "who": "f4000000-0000-4000-8000-000000000002",
+     "body": {},
+     "headers": {
+      "Origin": "http://localhost:9000"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_join_two_overlapping_sessions_at_once",
+   "scenario": "base",
+   "steps": [
+    {
+     "parallel": [
+      {
+       "method": "POST",
+       "path": "/api/public-sessions/prep-open/join",
+       "who": "f4000000-0000-4000-8000-000000000006",
+       "body": {},
+       "headers": {
+        "Origin": "http://localhost:9000"
+       }
+      },
+      {
+       "method": "POST",
+       "path": "/api/public-sessions/other-prepared/join",
+       "who": "f4000000-0000-4000-8000-000000000006",
+       "body": {},
+       "headers": {
+        "Origin": "http://localhost:9000"
+       }
+      }
+     ],
+     "redact": [
+      "requestId",
+      "error.fields.heldJoin",
+      "error.fields.heldJoinSlug"
+     ],
+     "redactOptional": true
+    }
+   ],
+   "redact": {
+    "session_join_requests": [
+     "id",
+     "session_id"
+    ]
+   }
   }
  ]
 }

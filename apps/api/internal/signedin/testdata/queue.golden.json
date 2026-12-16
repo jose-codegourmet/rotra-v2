@@ -4134,8 +4134,32 @@
     "body": {
       "player": null,
       "savedName": null,
-      "matches": [],
-      "players": []
+      "matches": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
     }
   },
   "lookup-club1-name-spaces": {
@@ -4282,6 +4306,986 @@
           "ownNameRequired": true
         }
       ]
+    }
+  },
+  "lookup-club1-search-first-letter": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "fullName": "Gina Claimed No Contact",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0013",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "fullName": "Gina Claimed No Contact",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0013",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-middle-of-a-name": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-nickname-exact": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-nickname-and-name-start": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-whole-name-first": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-two-words": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-two-words-any-order": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-unaccented-query-accented-name": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-search-accented-query": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-search-rtr-id-part": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-registered-and-unclaimed": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-second-clubs-nickname": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000041",
+          "fullName": "Ana Belen",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-120126-0141",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-words-split-across-two-clubs-records": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-search-hidden-player": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-search-archived-people": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-search-upper-case-nickname": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-every-word-somewhere": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        }
+      ]
+    }
+  },
+  "lookup-club1-search-one-word-matches-nothing": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club3-search-first-letter": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000001",
+          "fullName": "Alice Reyes",
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "identity": "registered",
+          "picture": "https://example.test/alice.png",
+          "suggestion": "intermediate_mid",
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000007",
+          "fullName": "Una Alonzo",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0007",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000002",
+          "fullName": "Bob Santos",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0002",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": "beginner_high",
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000003",
+          "fullName": "Carla Dizon",
+          "nickname": "CD",
+          "rtrId": "RTR-PH-CEB-102926-0003",
+          "identity": "registered",
+          "picture": "character:a",
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000012",
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "fullName": "Gina Claimed No Contact",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0013",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000001",
+          "fullName": "Alice Reyes",
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "identity": "registered",
+          "picture": "https://example.test/alice.png",
+          "suggestion": "intermediate_mid",
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000041",
+          "fullName": "Andrea Cruz",
+          "nickname": "Andy",
+          "rtrId": "RTR-PH-CEB-120126-0041",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000043",
+          "fullName": "Marco Andrade",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-120126-0043",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000007",
+          "fullName": "Una Alonzo",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0007",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000002",
+          "fullName": "Bob Santos",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0002",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": "beginner_high",
+          "phoneHidden": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000003",
+          "fullName": "Carla Dizon",
+          "nickname": "CD",
+          "rtrId": "RTR-PH-CEB-102926-0003",
+          "identity": "registered",
+          "picture": "character:a",
+          "suggestion": null,
+          "phoneHidden": true
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000012",
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "fullName": "Gina Claimed No Contact",
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0013",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000044",
+          "fullName": "José Dela Rosa",
+          "nickname": "Pepe",
+          "rtrId": "RTR-PH-CEB-120126-0044",
+          "identity": "registered",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
+    }
+  },
+  "lookup-club3-search-saved-elsewhere-only": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ],
+      "players": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "fullName": "Uri Beltran",
+          "nickname": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "identity": "unclaimed",
+          "picture": null,
+          "suggestion": null,
+          "phoneHidden": false,
+          "ownNameRequired": true
+        }
+      ]
+    }
+  },
+  "lookup-club2-search-saved-unclaimed-left-out": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
     }
   },
   "lookup-club1-no-q": {
@@ -9441,6 +10445,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9450,6 +10455,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9459,6 +10465,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -9474,6 +10481,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -9489,6 +10497,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -9504,6 +10513,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -9573,6 +10583,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9582,6 +10593,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9591,6 +10603,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9600,6 +10613,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 20000,
@@ -9615,6 +10629,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 0,
@@ -9701,6 +10716,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9753,6 +10769,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9762,6 +10779,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9771,6 +10789,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9921,6 +10940,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9930,6 +10950,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -9939,6 +10960,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -9954,6 +10976,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -9969,6 +10992,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -9984,6 +11008,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -10039,6 +11064,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -10048,6 +11074,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -10057,6 +11084,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -10072,6 +11100,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -10087,6 +11116,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -10102,6 +11132,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -12338,6 +13369,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12347,6 +13379,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12356,6 +13389,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -12371,6 +13405,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -12386,6 +13421,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -12401,6 +13437,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -12502,6 +13539,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12511,6 +13549,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12520,6 +13559,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -12535,6 +13575,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -12550,6 +13591,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -12565,6 +13607,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -12666,6 +13709,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12675,6 +13719,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12684,6 +13729,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -12699,6 +13745,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -12714,6 +13761,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -12729,6 +13777,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -12770,6 +13819,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "alice reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12779,6 +13829,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12788,6 +13839,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12797,6 +13849,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Álvaro",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12806,6 +13859,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -12815,6 +13869,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -13049,6 +14104,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -13058,6 +14114,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -13067,6 +14124,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -13082,6 +14140,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -13097,6 +14156,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -13112,6 +14172,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -20476,6 +21537,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20485,6 +21547,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20494,6 +21557,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -20509,6 +21573,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -20524,6 +21589,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -20539,6 +21605,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -20641,6 +21708,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20650,6 +21718,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20659,6 +21728,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -20674,6 +21744,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -20689,6 +21760,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -20704,6 +21776,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -20806,6 +21879,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20815,6 +21889,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20824,6 +21899,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -20839,6 +21915,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -20854,6 +21931,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -20869,6 +21947,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -20971,6 +22050,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20980,6 +22060,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -20989,6 +22070,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21004,6 +22086,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -21019,6 +22102,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21034,6 +22118,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21076,6 +22161,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21085,6 +22171,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21094,6 +22181,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21109,6 +22197,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -21124,6 +22213,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21139,6 +22229,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21221,6 +22312,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21230,6 +22322,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21239,6 +22332,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": true,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21338,6 +22432,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21347,6 +22442,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21356,6 +22452,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21371,6 +22468,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21386,6 +22484,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21398,6 +22497,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000031",
             "name": "Gina Claimed No Contact",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -21517,6 +22617,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21526,6 +22627,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21535,6 +22637,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21550,6 +22653,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21565,6 +22669,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21577,6 +22682,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000031",
             "name": "Gina Claimed No Contact",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 50000,
@@ -21636,6 +22742,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21645,6 +22752,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21654,6 +22762,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21669,6 +22778,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -21684,6 +22794,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21696,6 +22807,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000031",
             "name": "Gina Claimed No Contact",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 0,
@@ -21755,6 +22867,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21764,6 +22877,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21773,6 +22887,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21788,6 +22903,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21803,6 +22919,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21815,6 +22932,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000032",
             "name": "Frank No Id",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -21885,6 +23003,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
             "name": "No Phone Ned",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21894,6 +23013,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -21903,6 +23023,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 83400,
@@ -21918,6 +23039,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
             "name": "Carla Dizon",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 90000,
@@ -21933,6 +23055,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
             "name": "Cory Only",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": null,
               "at": "2026-11-19T02:03:00.000Z"
@@ -21945,6 +23068,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000031",
             "name": "Gina Claimed No Contact",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 40000,
@@ -22064,6 +23188,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -22073,6 +23198,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 0,
@@ -22094,6 +23220,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 30000,
@@ -22178,6 +23305,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -22187,6 +23315,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 0,
@@ -22208,6 +23337,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 0,
@@ -22258,6 +23388,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
             "name": "Una Alonzo",
             "free": false,
+            "discount": null,
             "paid": null,
             "transfer": null,
             "refund": null
@@ -22267,6 +23398,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
             "name": "Alice Reyes",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 70000,
@@ -22282,6 +23414,7 @@
             "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
             "name": "Bob Santos",
             "free": false,
+            "discount": null,
             "paid": {
               "amount": {
                 "amountMinor": 30000,
@@ -22627,6 +23760,1337 @@
         "joinRequests": 0,
         "dropOuts": 0,
         "transfers": 0,
+        "match": 0
+      },
+      "match": []
+    }
+  },
+  "payments-club1-s1-discounts": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 83400
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 83400,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 3,
+          "partial": 1,
+          "total": 6,
+          "collected": 296800,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 64300,
+          "toReimburse": 16600,
+          "againstCosts": -203200,
+          "cost": 500000
+        }
+      }
+    }
+  },
+  "cost-club1-s1-discounts-break-even-shows-a-loss": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": 25000,
+          "entranceFeePerHead": 5000,
+          "paymentMode": "break_even",
+          "customFeePerHead": null,
+          "shuttles": [
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+              "tubes": 2
+            },
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+              "tubes": 1
+            }
+          ]
+        },
+        "estimate": {
+          "players": 6,
+          "payers": 6,
+          "court": 200000,
+          "shuttle": 270000,
+          "entrance": 30000,
+          "entranceFeePerHead": 5000,
+          "total": 500000,
+          "breakEven": 83400,
+          "perHead": 83400,
+          "isCustom": false,
+          "collect": 344500,
+          "result": {
+            "kind": "loss",
+            "amount": 155500
+          }
+        },
+        "revision": "3",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": [
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+            "tubes": 2,
+            "name": "Yonex AS50"
+          },
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+            "tubes": 1,
+            "name": "RSL Grade 3"
+          }
+        ]
+      }
+    }
+  },
+  "payments-club1-s1-discounts-custom": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 83400
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 100000,
+        "dueBasis": "custom",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 1,
+          "partial": 3,
+          "total": 6,
+          "collected": 313400,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 118200,
+          "toReimburse": 0,
+          "againstCosts": -186600,
+          "cost": 500000
+        }
+      }
+    }
+  },
+  "cost-club1-s1-discounts-custom": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": 25000,
+          "entranceFeePerHead": 5000,
+          "paymentMode": "custom",
+          "customFeePerHead": 100000,
+          "shuttles": [
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+              "tubes": 2
+            },
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+              "tubes": 1
+            }
+          ]
+        },
+        "estimate": {
+          "players": 6,
+          "payers": 6,
+          "court": 200000,
+          "shuttle": 270000,
+          "entrance": 30000,
+          "entranceFeePerHead": 5000,
+          "total": 500000,
+          "breakEven": 83400,
+          "perHead": 100000,
+          "isCustom": true,
+          "collect": 431600,
+          "result": {
+            "kind": "loss",
+            "amount": 68400
+          }
+        },
+        "revision": "3",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": [
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+            "tubes": 2,
+            "name": "Yonex AS50"
+          },
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+            "tubes": 1,
+            "name": "RSL Grade 3"
+          }
+        ]
+      }
+    }
+  },
+  "cost-club1-s1-discount-custom-still-a-profit": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": 25000,
+          "entranceFeePerHead": 5000,
+          "paymentMode": "custom",
+          "customFeePerHead": 100000,
+          "shuttles": [
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+              "tubes": 2
+            },
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+              "tubes": 1
+            }
+          ]
+        },
+        "estimate": {
+          "players": 6,
+          "payers": 6,
+          "court": 200000,
+          "shuttle": 270000,
+          "entrance": 30000,
+          "entranceFeePerHead": 5000,
+          "total": 500000,
+          "breakEven": 83400,
+          "perHead": 100000,
+          "isCustom": true,
+          "collect": 599900,
+          "result": {
+            "kind": "profit",
+            "amount": 99900
+          }
+        },
+        "revision": "3",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": [
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+            "tubes": 2,
+            "name": "Yonex AS50"
+          },
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+            "tubes": 1,
+            "name": "RSL Grade 3"
+          }
+        ]
+      }
+    }
+  },
+  "payments-club1-s1-discount-on-a-free-player": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": true,
+            "discount": {
+              "type": "fixed",
+              "value": 83400
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": true,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 125000,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 1,
+          "partial": 3,
+          "total": 4,
+          "collected": 338400,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 89100,
+          "toReimburse": 0,
+          "againstCosts": -161600,
+          "cost": 500000,
+          "free": 2
+        }
+      }
+    }
+  },
+  "cost-club1-s1-discount-on-a-free-player": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": 25000,
+          "entranceFeePerHead": 5000,
+          "paymentMode": "break_even",
+          "customFeePerHead": null,
+          "shuttles": [
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+              "tubes": 2
+            },
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+              "tubes": 1
+            }
+          ]
+        },
+        "estimate": {
+          "players": 6,
+          "payers": 4,
+          "court": 200000,
+          "shuttle": 270000,
+          "entrance": 30000,
+          "entranceFeePerHead": 5000,
+          "total": 500000,
+          "breakEven": 125000,
+          "perHead": 125000,
+          "isCustom": false,
+          "collect": 427500,
+          "result": {
+            "kind": "loss",
+            "amount": 72500
+          }
+        },
+        "revision": "3",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": [
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+            "tubes": 2,
+            "name": "Yonex AS50"
+          },
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+            "tubes": 1,
+            "name": "RSL Grade 3"
+          }
+        ]
+      }
+    }
+  },
+  "payments-club1-s1-discount-above-a-lower-fee": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 83400
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 56700,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 4,
+          "partial": 0,
+          "total": 6,
+          "collected": 270100,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 42600,
+          "toReimburse": 81600,
+          "againstCosts": -69900,
+          "cost": 340000
+        }
+      }
+    }
+  },
+  "cost-club1-s1-discount-above-a-lower-fee": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": 5000,
+          "entranceFeePerHead": 5000,
+          "paymentMode": "break_even",
+          "customFeePerHead": null,
+          "shuttles": [
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+              "tubes": 2
+            },
+            {
+              "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+              "tubes": 1
+            }
+          ]
+        },
+        "estimate": {
+          "players": 6,
+          "payers": 6,
+          "court": 40000,
+          "shuttle": 270000,
+          "entrance": 30000,
+          "entranceFeePerHead": 5000,
+          "total": 340000,
+          "breakEven": 56700,
+          "perHead": 56700,
+          "isCustom": false,
+          "collect": 231100,
+          "result": {
+            "kind": "loss",
+            "amount": 108900
+          }
+        },
+        "revision": "3",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": [
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000001",
+            "tubes": 2,
+            "name": "Yonex AS50"
+          },
+          {
+            "inventoryItemId": "a0200000-0000-4000-8000-000000000002",
+            "tubes": 1,
+            "name": "RSL Grade 3"
+          }
+        ]
+      }
+    }
+  },
+  "payments-club1-s1-discount-no-estimate": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 83400
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": null,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": null,
+        "totals": {
+          "paid": 4,
+          "partial": 0,
+          "total": 6,
+          "collected": 213400,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": null,
+          "toReimburse": 0,
+          "againstCosts": null,
+          "cost": null
+        }
+      }
+    }
+  },
+  "payments-club1-s1-discount-legacy-mark": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": null,
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000012",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:01:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 25
+            },
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:40:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 83400,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 4,
+          "partial": 1,
+          "total": 6,
+          "collected": 359400,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 126800,
+          "toReimburse": 6600,
+          "againstCosts": -140600,
+          "cost": 500000
+        }
+      }
+    }
+  },
+  "payments-club1-s1-discount-carried-by-a-transfer": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000018",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000024",
+            "name": "No Phone Ned",
+            "free": false,
+            "discount": null,
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000015",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": null,
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000011",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 83400,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000013",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+            "name": "Carla Dizon",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 90000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:02:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000014",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000021",
+            "name": "Cory Only",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": null,
+              "at": "2026-11-19T02:03:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000090",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000031",
+            "name": "Gina Claimed No Contact",
+            "free": false,
+            "discount": {
+              "type": "fixed",
+              "value": 10000
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 40000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T02:20:00.000Z"
+            },
+            "transfer": {
+              "waivedMinor": 43400,
+              "steps": [
+                {
+                  "transferId": "a3d00000-0000-4000-8000-000000000001",
+                  "fromName": "Bob Santos",
+                  "toName": "Gina Claimed No Contact",
+                  "viaLink": false,
+                  "paidByGiverMinor": 40000,
+                  "slotPaidMinor": 40000,
+                  "waivedMinor": 43400,
+                  "amountDueMinor": 83400,
+                  "approvedAt": "2026-11-19T02:20:00.000Z"
+                }
+              ]
+            },
+            "refund": null
+          }
+        ],
+        "amountDue": 83400,
+        "dueBasis": "break_even",
+        "entranceFeeIncluded": 5000,
+        "totals": {
+          "paid": 4,
+          "partial": 0,
+          "total": 6,
+          "collected": 296800,
+          "waived": 43400,
+          "refunded": 0,
+          "stillDue": 166800,
+          "toReimburse": 6600,
+          "againstCosts": -203200,
+          "cost": 500000
+        }
+      }
+    }
+  },
+  "payments-club1-s9-discount-cancelled": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "payments": {
+        "players": [
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000023",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000011",
+            "name": "Una Alonzo",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": null,
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000021",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+            "name": "Alice Reyes",
+            "free": false,
+            "discount": {
+              "type": "percent",
+              "value": 50
+            },
+            "paid": {
+              "amount": {
+                "amountMinor": 70000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T01:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          },
+          {
+            "sessionPlayerId": "a7000000-0000-4000-8000-000000000022",
+            "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+            "name": "Bob Santos",
+            "free": false,
+            "discount": null,
+            "paid": {
+              "amount": {
+                "amountMinor": 30000,
+                "currency": "PHP"
+              },
+              "at": "2026-11-19T01:00:00.000Z"
+            },
+            "transfer": null,
+            "refund": null
+          }
+        ],
+        "amountDue": 12000,
+        "dueBasis": "custom",
+        "entranceFeeIncluded": 0,
+        "totals": {
+          "paid": 2,
+          "partial": 0,
+          "total": 3,
+          "collected": 100000,
+          "waived": 0,
+          "refunded": 0,
+          "stillDue": 6000,
+          "toReimburse": 82000,
+          "againstCosts": 100000,
+          "cost": 0
+        }
+      }
+    }
+  },
+  "cost-club1-s9-discount-cancelled": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "cost": {
+        "input": {
+          "courtFeePerCourtHour": null,
+          "entranceFeePerHead": null,
+          "paymentMode": "custom",
+          "customFeePerHead": 12000,
+          "shuttles": []
+        },
+        "estimate": {
+          "players": 3,
+          "payers": 3,
+          "court": 0,
+          "shuttle": 0,
+          "entrance": 0,
+          "entranceFeePerHead": 0,
+          "total": 0,
+          "breakEven": 0,
+          "perHead": 12000,
+          "isCustom": true,
+          "collect": 24000,
+          "result": {
+            "kind": "no_costs",
+            "amount": 24000
+          }
+        },
+        "revision": "1",
+        "courts": 2,
+        "durationMinutes": 240,
+        "shuttleLines": []
+      }
+    }
+  },
+  "requests-club1-s9-transfer-pending-discounted-sender": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "sessionId": "a3000000-0000-4000-8000-000000000009",
+      "minimum": 5,
+      "join": [],
+      "dropOuts": [
+        {
+          "id": "a3600000-0000-4000-8000-000000000001",
+          "sessionId": "a3000000-0000-4000-8000-000000000009",
+          "pid": "a7000000-0000-4000-8000-000000000021",
+          "playerId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-18T12:00:00.000Z",
+          "status": "open",
+          "decision": null,
+          "closedAt": null,
+          "name": "Alice Reyes",
+          "nickname": "Ace"
+        }
+      ],
+      "transfers": [
+        {
+          "id": "a3d00000-0000-4000-8000-000000000001",
+          "sessionId": "a3000000-0000-4000-8000-000000000009",
+          "pid": "a7000000-0000-4000-8000-000000000021",
+          "senderName": "Alice Reyes",
+          "senderNickname": null,
+          "recipientPlayerId": "d4000000-0000-4000-8000-000000000007",
+          "recipientName": "Gina Claimed No Contact",
+          "recipientRtrId": "RTR-PH-CEB-102926-0013",
+          "recipientWaitlistPosition": null,
+          "suggestedLevel": null,
+          "viaLink": false,
+          "payment": {
+            "amountDueMinor": 9000,
+            "paidMinor": 30000,
+            "priorWaivedMinor": 0,
+            "waivedMinor": 0
+          },
+          "at": "2026-11-19T02:00:00.000Z"
+        }
+      ],
+      "selfCheckIn": {},
+      "counts": {
+        "total": 2,
+        "join": 2,
+        "joinRequests": 0,
+        "dropOuts": 1,
+        "transfers": 1,
         "match": 0
       },
       "match": []

@@ -115,6 +115,7 @@ var routes = map[string]Route{
 	"club POST /api/sessions/{sessionId}/payments/mark-all":                    kind(KindPayments),
 	"club POST /api/sessions/{sessionId}/payments/free":                        kind(KindPayments),
 	"club POST /api/sessions/{sessionId}/payments/refunds":                     kind(KindPayments),
+	"club POST /api/sessions/{sessionId}/payments/discount":                    kind(KindPayments),
 	// A rejected slot transfer changes the Requests list; Reject and refund also frees the sender's slot (the roster and waitlist).
 	"club POST /api/sessions/{sessionId}/requests/transfers/{transferId}/reject":  kind(KindRequests),
 	"club POST /api/sessions/{sessionId}/requests/transfers/{transferId}/refund":  kind(KindRoster),

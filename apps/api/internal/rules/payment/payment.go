@@ -24,6 +24,49 @@ type Mark struct {
 	Amount   *int64
 	Waived   int64
 	Refunded int64
+	// OwnDue marks Due as this player's own amount due (amountDueFor, #1215); without it the totals use the session's.
+	OwnDue bool
+	Due    *int64
+}
+
+// DiscountLockedError is DISCOUNT_PAYMENT_LOCKED_ERROR (#1215): the same guard as Plays free; the slot's discount is part of that history.
+const DiscountLockedError = "This slot was paid on a transfer, so its discount can’t be changed."
+
+// Discount is PlayerDiscount (D-2026-12-15-03, #1215): Type is "fixed" (Value in centavos, whole pesos) or "percent" (Value 1 to 100).
+type Discount struct {
+	Type  string `json:"type"`
+	Value int64  `json:"value"`
+}
+
+// AmountDueFor is amountDueFor: one player's amount due, the session fee per player less their discount. fixed: the fee minus the
+// discount, never below 0; percent: fee × (100 − p) / 100 rounded up to a whole peso, never above the fee. No fee set (nil) stays nil.
+func AmountDueFor(fee *int64, d *Discount) *int64 {
+	if fee == nil || d == nil {
+		return fee
+	}
+	v := amountDueFor(*fee, *d)
+	return &v
+}
+
+func amountDueFor(fee int64, d Discount) int64 {
+	if d.Type == "fixed" {
+		return max(fee-d.Value, 0)
+	}
+	scaled := fee * (100 - d.Value)
+	rest := scaled % 10_000
+	pesos := (scaled - rest) / 10_000
+	if rest > 0 {
+		pesos++
+	}
+	return min(pesos*100, fee)
+}
+
+// DiscountOff is discountOff: what the club absorbs for one player, the fee minus their amount due.
+func DiscountOff(fee int64, d *Discount) int64 {
+	if d == nil {
+		return 0
+	}
+	return fee - amountDueFor(fee, *d)
 }
 
 // Received is receivedAmount: what a mark counts as received. A mark with no amount counts as the current amount due (0 with no
@@ -96,9 +139,19 @@ type Totals struct {
 // player owes at the current fee after cash and waivers (the whole amount for an unmarked one), to reimburse is the cash received above
 // it, and against costs is collected minus the total cost. free is the free players the caller left out.
 func ComputeTotals(marks []Mark, total int64, due, cost *int64, free int64) Totals {
+	return computeTotals(marks, total, due, cost, free, 0)
+}
+
+// computeTotals is paymentTotals with unmarkedOff (#1215): a mark with its own amount due is compared with that, and unmarkedOff (the
+// discounts of the players with no mark) comes off still due.
+func computeTotals(marks []Mark, total int64, sessionDue, cost *int64, free, unmarkedOff int64) Totals {
 	var paid, partial, collected, owed, waived, refunded, toReimburse int64
 	for i := range marks {
 		m := &marks[i]
+		due := sessionDue
+		if m.OwnDue {
+			due = m.Due
+		}
 		status := StatusOf(m, due)
 		received := Received(m, due)
 		markWaived := max(m.Waived, 0)
@@ -117,8 +170,8 @@ func ComputeTotals(marks []Mark, total int64, due, cost *int64, free int64) Tota
 		}
 	}
 	t := Totals{Paid: paid, Partial: partial, Total: total, Collected: collected, Waived: waived, Refunded: refunded, ToReimburse: toReimburse, Cost: cost, Free: free}
-	if due != nil {
-		v := (total-int64(len(marks)))**due + owed
+	if sessionDue != nil {
+		v := (total-int64(len(marks)))**sessionDue - unmarkedOff + owed
 		t.StillDue = &v
 	}
 	if cost != nil {
@@ -126,4 +179,31 @@ func ComputeTotals(marks []Mark, total int64, due, cost *int64, free int64) Tota
 		t.AgainstCosts = &v
 	}
 	return t
+}
+
+// RosterEntry is one live roster entry for RosterTotals: its mark (nil for none), whether it plays free and its discount (nil for none).
+type RosterEntry struct {
+	Mark     *Mark
+	Free     bool
+	Discount *Discount
+}
+
+// RosterTotals is rosterPaymentTotals: the totals from the roster itself, so free players (D-2026-11-27-01) and discounts (#1215) count
+// the same everywhere. free counts only while nothing is recorded, and Free wins over a discount. due is the session fee per player.
+func RosterTotals(entries []RosterEntry, due, cost *int64) Totals {
+	var free, unmarkedOff int64
+	var marks []Mark
+	for _, e := range entries {
+		if e.Free && e.Mark == nil {
+			free++
+		}
+		if e.Mark != nil {
+			m := *e.Mark
+			m.OwnDue, m.Due = true, AmountDueFor(due, e.Discount)
+			marks = append(marks, m)
+		} else if !e.Free && due != nil {
+			unmarkedOff += DiscountOff(*due, e.Discount)
+		}
+	}
+	return computeTotals(marks, int64(len(entries))-free, due, cost, free, unmarkedOff)
 }

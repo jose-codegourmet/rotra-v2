@@ -49,15 +49,19 @@ APPROVED = [("INSERT INTO session_slot_transfers (id, club_id, session_id, sende
 REFUND = [("INSERT INTO session_payment_refunds (id, club_id, session_id, session_player_id, reason, amount_minor, refunded_at) VALUES "
            f"('{uid('e8', 1)}', '{CLUB1}', '{SESS1}', '{SP(2)}', 'session_cancelled', 40000, TIMESTAMPTZ '2026-11-01 13:00:00+00')")]
 
-reset = list(SESS['reset']) + [
+FREE_RESET = "UPDATE session_players SET is_free = false WHERE id::text LIKE 'e5000000-%'"
+# The public session's reset gained the plays-free line after this file was written; it stays in this file's own place below.
+reset = [stmt for stmt in SESS['reset'] if stmt != FREE_RESET] + [
     "DELETE FROM session_payment_refunds WHERE session_id::text LIKE 'e4000000-%'",
     "DELETE FROM session_slot_transfers WHERE session_id::text LIKE 'e4000000-%'",
     "DELETE FROM session_payment_marks WHERE session_id::text LIKE 'e4000000-%'",
     "DELETE FROM session_players WHERE id = '%s'" % SP(90),
-    "UPDATE session_players SET is_free = false WHERE id::text LIKE 'e5000000-%'",
+    FREE_RESET,
     # internal/rules/collate does not order an emoji the way ICU does (its documented limit), so no case reads one: the emoji guest is renamed
     "UPDATE session_players SET name_snapshot = 'Smile Lee' WHERE id = '%s'" % SP(6),
     "UPDATE session_players SET released_at = NULL, release_reason = NULL WHERE session_id = '%s' AND id NOT IN ('%s', '%s', '%s')" % (SESS1, SP(15), SP(16), SP(17)),
+    # #1215: the discounts
+    "UPDATE session_players SET discount_type = NULL, discount_value = NULL WHERE id::text LIKE 'e5000000-%'",
 ]
 scen = {'base': []}
 cases = []
@@ -98,6 +102,18 @@ case('unknown_slug_is_not_found', 'no-such-session')
 case('uppercase_slug_is_not_found', 'OPEN-NIGHT')
 case('slug_too_short_is_not_found', 'abc')
 case('slug_with_a_quote_is_not_found', 'x%27%3B%20DROP')
+# #1215 (D-2026-12-15-03): a discounted person is listed under their status alone (against their own amount due), with no amounts, so
+# nothing on the line can be worked back to the discount. Marks: Alice ₱900, Ben ₱400, entry 3 ₱1,200, entry 4 a legacy mark (no amount).
+DISC = lambda n, kind, value: [f"UPDATE session_players SET discount_type = '{kind}', discount_value = {value} WHERE id = '{SP(n)}'"]
+DISCOUNTS = sql(DISC(1, 'fixed', 10000), DISC(2, 'percent', 50), DISC(EID(4), 'percent', 25), DISC(EID(5), 'fixed', 90000), DISC(EID(7), 'percent', 10))
+case('open_night_discounted_people_are_listed_by_status_only', 'open-night', EST_CUSTOM, MARKS, DISCOUNTS)
+case('open_night_discounted_people_on_a_break_even_fee', 'open-night', EST_EVEN, MARKS, DISCOUNTS)
+case('open_night_discounted_people_with_no_fee_set', 'open-night', MARKS, DISCOUNTS)
+case('open_night_a_partial_payment_that_covers_the_discounted_amount_is_paid', 'open-night', EST_CUSTOM, MARKS, DISC(2, 'fixed', 50000))
+case('open_night_a_discounted_free_player_is_left_out', 'open-night', EST_CUSTOM, MARKS, DISCOUNTS, FREE(EID(5), EID(7)))
+case('open_night_a_discounted_slot_that_came_by_transfer', 'open-night', EST_CUSTOM, mark(SESS1, CLUB1, SP(1), 50000, 1), RELEASE_ALICE, NEW_ENTRY, APPROVED,
+     DISC(90, 'percent', 50))
+case('open_night_a_discounted_refunded_player', 'open-night', EST_CUSTOM, MARKS, REFUND, DISC(2, 'percent', 50))
 
 json.dump({'reset': reset, 'scenarios': scen, 'cases': cases}, open(f"{OUT}/paymentstatus.cases.json", 'w'), indent=1, ensure_ascii=False)
 open(f"{OUT}/paymentstatus.cases.json", 'a').write('\n')

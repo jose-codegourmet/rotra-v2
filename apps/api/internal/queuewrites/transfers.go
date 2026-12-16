@@ -11,6 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/slotledger"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/slotmoney"
@@ -123,10 +124,12 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 			return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"transfer": slotledger.TransferSenderGone})
 		}
 		// The slot's whole cash, read the same way as Approve's snapshot (#1013).
-		due, err := t.amountDue()
+		fee, err := t.amountDue()
 		if err != nil {
 			return nil, err
 		}
+		// #1215: the slot owes the sender's own amount due, with their discount.
+		due := payment.AmountDueFor(fee, entryDiscount(sender.DiscountType, sender.DiscountValue))
 		ledger, err := slotmoney.Load(t.ctx, t.q, t.sess.ID)
 		if err != nil {
 			return nil, err

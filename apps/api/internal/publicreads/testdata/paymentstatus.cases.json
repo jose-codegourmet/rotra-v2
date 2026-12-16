@@ -23,7 +23,8 @@
   "DELETE FROM session_players WHERE id = 'e5000000-0000-4000-8000-00000000005a'",
   "UPDATE session_players SET is_free = false WHERE id::text LIKE 'e5000000-%'",
   "UPDATE session_players SET name_snapshot = 'Smile Lee' WHERE id = 'e5000000-0000-4000-8000-000000000006'",
-  "UPDATE session_players SET released_at = NULL, release_reason = NULL WHERE session_id = 'e4000000-0000-4000-8000-000000000001' AND id NOT IN ('e5000000-0000-4000-8000-00000000000f', 'e5000000-0000-4000-8000-000000000010', 'e5000000-0000-4000-8000-000000000011')"
+  "UPDATE session_players SET released_at = NULL, release_reason = NULL WHERE session_id = 'e4000000-0000-4000-8000-000000000001' AND id NOT IN ('e5000000-0000-4000-8000-00000000000f', 'e5000000-0000-4000-8000-000000000010', 'e5000000-0000-4000-8000-000000000011')",
+  "UPDATE session_players SET discount_type = NULL, discount_value = NULL WHERE id::text LIKE 'e5000000-%'"
  ],
  "scenarios": {
   "base": [],
@@ -152,7 +153,80 @@
   "unknown_slug_is_not_found": [],
   "uppercase_slug_is_not_found": [],
   "slug_too_short_is_not_found": [],
-  "slug_with_a_quote_is_not_found": []
+  "slug_with_a_quote_is_not_found": [],
+  "open_night_discounted_people_are_listed_by_status_only": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'custom', 90000, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'e5000000-0000-4000-8000-000000000001'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-000000000002'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'e5000000-0000-4000-8000-000000000040'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 90000 WHERE id = 'e5000000-0000-4000-8000-000000000005'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 10 WHERE id = 'e5000000-0000-4000-8000-000000000007'"
+  ],
+  "open_night_discounted_people_on_a_break_even_fee": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'break_even', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'e5000000-0000-4000-8000-000000000001'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-000000000002'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'e5000000-0000-4000-8000-000000000040'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 90000 WHERE id = 'e5000000-0000-4000-8000-000000000005'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 10 WHERE id = 'e5000000-0000-4000-8000-000000000007'"
+  ],
+  "open_night_discounted_people_with_no_fee_set": [
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'e5000000-0000-4000-8000-000000000001'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-000000000002'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'e5000000-0000-4000-8000-000000000040'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 90000 WHERE id = 'e5000000-0000-4000-8000-000000000005'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 10 WHERE id = 'e5000000-0000-4000-8000-000000000007'"
+  ],
+  "open_night_a_partial_payment_that_covers_the_discounted_amount_is_paid": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'custom', 90000, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 50000 WHERE id = 'e5000000-0000-4000-8000-000000000002'"
+  ],
+  "open_night_a_discounted_free_player_is_left_out": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'custom', 90000, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'e5000000-0000-4000-8000-000000000001'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-000000000002'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'e5000000-0000-4000-8000-000000000040'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 90000 WHERE id = 'e5000000-0000-4000-8000-000000000005'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 10 WHERE id = 'e5000000-0000-4000-8000-000000000007'",
+   "UPDATE session_players SET is_free = true WHERE id IN ('e5000000-0000-4000-8000-000000000005', 'e5000000-0000-4000-8000-000000000007')"
+  ],
+  "open_night_a_discounted_slot_that_came_by_transfer": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'custom', 90000, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-01 12:00:00+00', release_reason = 'transferred' WHERE id = 'e5000000-0000-4000-8000-000000000001'",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present_changed_at, skill_level_id, confirmed_at, joined_at, updated_at) VALUES ('e5000000-0000-4000-8000-00000000005a', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000013', NULL, 'Vic Visitor', TIMESTAMPTZ '2026-11-01 00:00:00+00', 3, TIMESTAMPTZ '2026-11-01 10:00:01+00', TIMESTAMPTZ '2026-11-01 10:00:01+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, status, requested_at, decided_at, recipient_club_player_id, recipient_session_player_id, recipient_was_waitlisted, amount_due_minor, amount_paid_minor, prior_waived_minor, waived_minor, currency) VALUES ('e0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000006', 'approved', TIMESTAMPTZ '2026-11-01 11:30:00+00', TIMESTAMPTZ '2026-11-01 12:00:00+00', 'e3000000-0000-4000-8000-000000000013', 'e5000000-0000-4000-8000-00000000005a', false, 90000, 50000, 0, 40000, 'PHP')",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-00000000005a'"
+  ],
+  "open_night_a_discounted_refunded_player": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, updated_at) VALUES ('e4000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 30000, 5000, 'custom', 90000, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 40000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000041', 'e1000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000040', 'e1000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 11:00:00+00', 'b0000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_refunds (id, club_id, session_id, session_player_id, reason, amount_minor, refunded_at) VALUES ('e8000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002', 'session_cancelled', 40000, TIMESTAMPTZ '2026-11-01 13:00:00+00')",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'e5000000-0000-4000-8000-000000000002'"
+  ]
  },
  "cases": [
   {
@@ -299,6 +373,41 @@
    "name": "slug_with_a_quote_is_not_found",
    "scenario": "slug_with_a_quote_is_not_found",
    "path": "/api/public-sessions/x%27%3B%20DROP/payment-status"
+  },
+  {
+   "name": "open_night_discounted_people_are_listed_by_status_only",
+   "scenario": "open_night_discounted_people_are_listed_by_status_only",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_discounted_people_on_a_break_even_fee",
+   "scenario": "open_night_discounted_people_on_a_break_even_fee",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_discounted_people_with_no_fee_set",
+   "scenario": "open_night_discounted_people_with_no_fee_set",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_a_partial_payment_that_covers_the_discounted_amount_is_paid",
+   "scenario": "open_night_a_partial_payment_that_covers_the_discounted_amount_is_paid",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_a_discounted_free_player_is_left_out",
+   "scenario": "open_night_a_discounted_free_player_is_left_out",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_a_discounted_slot_that_came_by_transfer",
+   "scenario": "open_night_a_discounted_slot_that_came_by_transfer",
+   "path": "/api/public-sessions/open-night/payment-status"
+  },
+  {
+   "name": "open_night_a_discounted_refunded_player",
+   "scenario": "open_night_a_discounted_refunded_player",
+   "path": "/api/public-sessions/open-night/payment-status"
   }
  ]
 }

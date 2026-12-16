@@ -9,6 +9,7 @@
 //   transfers  plays free, Record refund, Reject and Reject and refund of a slot transfer, payments on a slot with a history; run with TZ=UTC
 //   approve    Approve of a slot transfer (task 5.5); run with TZ=UTC
 //   slottransfer  the Player's seven slot-transfer routes (app player, task 5.5)
+//   discount   one player's discount on payments and the discounted amount due in the other money writes; run with TZ=UTC
 //   money      inventory, the payment switches and the cost estimate saved beside a session (Create session, Edit preparation); run with TZ=UTC
 //   visitor    the Queue visitor routes: join-request and my-request (the receipt cookie); visitor-nosecret is the same with no secret set
 //   finalize   Session done and its projection jobs (result snapshot, player history, player rank), POST and GET
@@ -149,6 +150,11 @@ test('slottransfer', async () => {
   } finally {
     delete process.env.ROTRA_CAPTURE_ORIGIN
   }
+})
+
+// One player's discount on payments (#1215): the discount route and the discounted amount due in the other money writes. Run with TZ=UTC too.
+test('discount', async () => {
+  await captureWrites({ db: capture.db, testdata, name: 'discount', apiDir })
 })
 
 test('money', async () => {

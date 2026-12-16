@@ -38,6 +38,7 @@ func (s *server) registerRosterOps(rt *signedin.Router) {
 	rt.Handle("DELETE "+base+"/waitlist/{waitlistId}", store.AudienceClub, s.club(s.removeFromWaitlist))
 	rt.Handle("POST "+base+"/waitlist/{waitlistId}/slot", store.AudienceClub, s.club(s.giveSlot))
 	rt.Handle("POST "+base+"/waitlist/fill", store.AudienceClub, s.club(s.fillOpenSlots))
+	rt.Handle("POST "+base+"/reserved-slots/release", store.AudienceClub, s.club(s.releaseReservedSlots))
 }
 
 // newPlaced is what adding a new player answers: the placement and what the email did (emailWords, null for a guest).
@@ -530,14 +531,16 @@ func (s *server) removeFromWaitlist(r *http.Request, club pgtype.UUID) (writes.R
 	return writes.Result{Body: map[string]any{"removed": nil}}, err
 }
 
-// giveSlot is POST waitlist/{waitlistId}/slot: one waitlisted player gets a slot, even over budget (the operator's choice).
-// A retry answers the entry the first try made, without the names.
+// giveSlot is POST waitlist/{waitlistId}/slot: one waitlisted player gets a slot, even over budget (the operator's choice), or a reserved
+// slot (`useReservedSlot: true`, D-2026-12-03-01: prepared only, one must be left). A retry answers the entry the first try made, without the
+// names.
 func (s *server) giveSlot(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
 		return writes.Result{}, err
 	}
 	operationID := body.Text("operationId")
+	useReserved, _ := body.Bool("useReservedSlot")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
 		op, err := opUUID(operationID)
 		if err != nil {
@@ -558,15 +561,24 @@ func (s *server) giveSlot(r *http.Request, club pgtype.UUID) (writes.Result, err
 		if err != nil {
 			return nil, err
 		}
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
+		// Give a reserved slot (D-2026-12-03-01): prepared only, one must be left; the entry is never over budget.
+		over := false
+		if useReserved {
+			if err := t.takeReservedSlot(); err != nil {
+				return nil, err
+			}
+		} else {
+			live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+			if err != nil {
+				return nil, err
+			}
+			capacity, err := t.capacityOf()
+			if err != nil {
+				return nil, err
+			}
+			over = int64(live) >= capacity
 		}
-		capacity, err := t.capacityOf()
-		if err != nil {
-			return nil, err
-		}
-		promoted, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, operationID, int64(live) >= capacity)
+		promoted, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, operationID, over)
 		if err != nil {
 			return nil, err
 		}
@@ -584,33 +596,14 @@ func (s *server) fillOpenSlots(r *http.Request, club pgtype.UUID) (writes.Result
 	}
 	operationID := body.Text("operationId")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+		// The ordinary open slots only: reserved slots stay held (D-2026-12-03-01).
+		open, err := t.ordinaryOpenOf()
 		if err != nil {
 			return nil, err
 		}
-		capacity, err := t.capacityOf()
+		moved, err := t.fillFromWaitlist(open, operationID)
 		if err != nil {
 			return nil, err
-		}
-		open := capacity - int64(live)
-		rows, err := t.q.ListQueueWaitlist(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
-		}
-		moved := 0
-		for _, w := range signedin.OrderedWaitlist(rows) {
-			if open <= 0 {
-				break
-			}
-			if !w.SkillLevelID.Valid {
-				continue
-			}
-			op := derivedID(operationID, w.ID.String()).String()
-			if _, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, op, false); err != nil {
-				return nil, err
-			}
-			open--
-			moved++
 		}
 		return map[string]any{"moved": moved}, nil
 	})

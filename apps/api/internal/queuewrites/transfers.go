@@ -159,11 +159,8 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 		if err := t.q.CloseEntryDropOutNotices(t.ctx, sqlcgen.CloseEntryDropOutNoticesParams{Now: now, SessionPlayerID: sender.ID}); err != nil {
 			return nil, err
 		}
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
-		}
-		capacity, err := t.capacityOf()
+		// The ordinary open slots only (D-2026-12-03-01): reserved slots stay held.
+		open, err := t.ordinaryOpenOf()
 		if err != nil {
 			return nil, err
 		}
@@ -173,7 +170,7 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 		}
 		ordered := signedin.OrderedWaitlist(rows)
 		var promoted *string
-		if i := slotledger.FirstEligible(ordered, capacity-int64(live), func(w sqlcgen.ListQueueWaitlistRow) bool { return w.SkillLevelID.Valid }); i >= 0 {
+		if i := slotledger.FirstEligible(ordered, open, func(w sqlcgen.ListQueueWaitlistRow) bool { return w.SkillLevelID.Valid }); i >= 0 {
 			w := ordered[i]
 			entry, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, derivedID(transfer.ID.String(), "promote").String(), false)
 			if err != nil {

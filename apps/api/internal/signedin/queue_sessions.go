@@ -71,7 +71,9 @@ type queueSessionDTO struct {
 	RecordGames          bool            `json:"recordGames"`
 	// LevelRestriction is Restrictions (D-2026-11-19-12): which levels may take a slot; all by default.
 	LevelRestriction levelrestriction.Wire `json:"levelRestriction"`
-	Revision         string                `json:"revision"`
+	// ReservedSlots is the reserved slots still unassigned (D-2026-12-03-01); 0 once the session has started.
+	ReservedSlots int32  `json:"reservedSlots"`
+	Revision      string `json:"revision"`
 	// PlannedBeforeStart is the planned window the session had when it started (Back to preparation puts it back); null before Start.
 	PlannedBeforeStart *PlannedWindow `json:"plannedBeforeStart"`
 }
@@ -88,6 +90,7 @@ func sessionDTOOf(r sqlcgen.ListQueueSessionsRow) queueSessionDTO {
 		AlwaysRequireRequest: r.AlwaysRequireRequest, CourtFillMode: string(r.CourtFillMode), RequestFormats: requestFormatsRecord(r.RequestFormats),
 		RecordGames: r.RecordGames, Revision: httpapi.ToDecimalString(r.Revision),
 		LevelRestriction: levelrestriction.Of(r.LevelRestriction, r.BeginnerSlots, r.IntermediateSlots, r.AdvancedSlots),
+		ReservedSlots:    r.ReservedSlots,
 	}
 	if r.ExpectedPlayers.Valid {
 		v := r.ExpectedPlayers.Int32

@@ -2141,7 +2141,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "ce4f50e828",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -8318,10 +8318,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8346,7 +8347,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -8518,6 +8519,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8714,6 +8716,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8910,6 +8913,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9106,6 +9110,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9344,10 +9349,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9386,7 +9392,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -9554,10 +9560,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 0,
@@ -9582,7 +9589,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-full",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -9937,10 +9944,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9965,7 +9973,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -10562,10 +10570,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -10590,7 +10599,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -10811,6 +10820,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -11016,10 +11026,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -11044,7 +11055,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -11416,6 +11427,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -11638,6 +11650,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 0,
@@ -11774,7 +11787,7 @@
       ],
       "session_players": [
         {
-          "id": "9c2ee23e-fcd5-86d1-a22f-b881b57af7d8",
+          "id": "081575ed-b23d-8aa0-aae1-fcfde0b8e615",
           "present": false,
           "revision": "2",
           "joined_at": "2026-11-19T04:00:00+00:00",
@@ -11793,7 +11806,7 @@
           "games_adjustment": 0,
           "player_id_at_entry": "d4000000-0000-4000-8000-000000000001",
           "present_changed_at": "2026-11-19T04:00:00+00:00",
-          "assessment_operation_id": "6fdd4120-a52a-8158-b966-01165eded4f7"
+          "assessment_operation_id": "5f90e9ab-c924-8abe-891b-b24a194714e7"
         }
       ],
       "session_players (removed)": [],
@@ -11806,8 +11819,8 @@
           "club_player_id": "c6000000-0000-4000-8000-000000000003",
           "skill_level_id": 3,
           "accepted_revision": "9007199254740994",
-          "session_player_id": "9c2ee23e-fcd5-86d1-a22f-b881b57af7d8",
-          "source_operation_id": "6fdd4120-a52a-8158-b966-01165eded4f7",
+          "session_player_id": "081575ed-b23d-8aa0-aae1-fcfde0b8e615",
+          "source_operation_id": "5f90e9ab-c924-8abe-891b-b24a194714e7",
           "player_id_at_assessment": "d4000000-0000-4000-8000-000000000001",
           "supersedes_operation_id": null
         }
@@ -11846,7 +11859,7 @@
           "target": "/players/d4000000-0000-4000-8000-000000000001/sessions",
           "read_at": null,
           "player_id": "d4000000-0000-4000-8000-000000000001",
-          "source_id": "6fdd4120-a52a-8158-b966-01165eded4f7",
+          "source_id": "5f90e9ab-c924-8abe-891b-b24a194714e7",
           "created_at": "2026-11-19T04:00:00+00:00",
           "source_type": "club_assessment"
         }
@@ -11909,6 +11922,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 0,
@@ -12114,10 +12128,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 2,
@@ -12142,7 +12157,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-full",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -12451,10 +12466,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 2,
@@ -12479,7 +12495,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-full",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -12788,10 +12804,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 2,
@@ -12830,7 +12847,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-full",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -13139,10 +13156,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -13195,10 +13213,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "7"
           },
           "movedToWaitlist": 0,
@@ -13223,7 +13242,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -13508,6 +13527,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -13715,10 +13735,11 @@
                   "fun_4v4": false,
                   "fun_5v5": false
                 },
-                "recordGames": true,
+                "recordGames": false,
                 "levelRestriction": {
                   "kind": "all"
                 },
+                "reservedSlots": 0,
                 "revision": "6"
               },
               "movedToWaitlist": 0,
@@ -13759,7 +13780,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -13930,6 +13951,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -14093,6 +14115,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "21"
         }
       }
@@ -14256,6 +14279,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -14419,6 +14443,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -14582,6 +14607,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       },
@@ -14633,6 +14659,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "7"
         }
       }
@@ -14796,6 +14823,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -14959,6 +14987,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -15214,6 +15243,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "2"
         }
       }
@@ -15702,8 +15732,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -16264,8 +16297,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -16581,8 +16617,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -16898,8 +16937,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -17215,8 +17257,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -17630,8 +17675,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -17947,8 +17995,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -18264,8 +18315,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -18581,8 +18635,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -19186,8 +19243,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       },
       {
@@ -19241,8 +19301,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 0
+          "joinRequestsClosed": 0,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         },
         "db": {
           "queue_sessions": [
@@ -19813,8 +19876,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "12",
-          "joinRequestsClosed": 0
+          "joinRequestsClosed": 0,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -20181,8 +20247,11 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "6",
-              "joinRequestsClosed": 0
+              "joinRequestsClosed": 0,
+              "reservedReleased": 0,
+              "waitlistFilled": 0
             }
           },
           {
@@ -20236,8 +20305,11 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "6",
-              "joinRequestsClosed": 3
+              "joinRequestsClosed": 3,
+              "reservedReleased": 0,
+              "waitlistFilled": 0
             }
           }
         ]
@@ -20555,8 +20627,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "2",
-          "joinRequestsClosed": 1
+          "joinRequestsClosed": 1,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],
@@ -29971,6 +30046,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13",
           "matchesRemoved": 0
         }
@@ -30567,6 +30643,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "5",
           "matchesRemoved": 0
         }
@@ -30700,6 +30777,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13",
           "matchesRemoved": 0
         }
@@ -30752,6 +30830,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13",
           "matchesRemoved": 0
         },
@@ -31416,6 +31495,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13",
           "matchesRemoved": 0
         }
@@ -31807,8 +31887,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       },
       {
@@ -31859,6 +31942,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "7",
           "matchesRemoved": 0
         },
@@ -32434,8 +32518,11 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       },
       {
@@ -32486,6 +32573,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "7",
           "matchesRemoved": 0
         },
@@ -33244,6 +33332,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "13",
               "matchesRemoved": 0
             }
@@ -33296,6 +33385,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "13",
               "matchesRemoved": 0
             }
@@ -35537,10 +35627,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "beginners"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -35565,7 +35656,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -35733,7 +35824,7 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "per-level",
               "slots": {
@@ -35742,6 +35833,7 @@
                 "advanced": 0
               }
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -35766,7 +35858,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -36090,6 +36182,7 @@
                 "advanced": 0
               }
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -36295,10 +36388,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "beginners"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -36323,7 +36417,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -36491,10 +36585,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "beginners"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -36519,7 +36614,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -36687,10 +36782,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -36715,7 +36811,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -36883,10 +36979,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "beginners"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -36911,7 +37008,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -37139,8 +37236,11 @@
               "advanced": 0
             }
           },
+          "reservedSlots": 0,
           "revision": "6",
-          "joinRequestsClosed": 3
+          "joinRequestsClosed": 3,
+          "reservedReleased": 0,
+          "waitlistFilled": 0
         }
       }
     ],

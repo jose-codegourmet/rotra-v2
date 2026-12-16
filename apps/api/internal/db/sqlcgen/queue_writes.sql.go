@@ -411,7 +411,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE id = $1
 `
 
@@ -457,6 +457,7 @@ type GetQueueSessionRow struct {
 	BeginnerSlots             pgtype.Int4
 	IntermediateSlots         pgtype.Int4
 	AdvancedSlots             pgtype.Int4
+	ReservedSlots             int32
 }
 
 // The session as it is now, with the columns of LockQueueSession (a write reads its session again after it changed it).
@@ -505,6 +506,7 @@ func (q *Queries) GetQueueSession(ctx context.Context, id pgtype.UUID) (GetQueue
 		&i.BeginnerSlots,
 		&i.IntermediateSlots,
 		&i.AdvancedSlots,
+		&i.ReservedSlots,
 	)
 	return i, err
 }
@@ -1001,7 +1003,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE club_id = $1 AND id = $2 FOR UPDATE
 `
 
@@ -1052,6 +1054,7 @@ type LockQueueSessionRow struct {
 	BeginnerSlots             pgtype.Int4
 	IntermediateSlots         pgtype.Int4
 	AdvancedSlots             pgtype.Int4
+	ReservedSlots             int32
 }
 
 // Queue writes (go-writes-queue): the session lock and the roster commands of packages/db/src/queue/session-roster.ts and
@@ -1104,6 +1107,7 @@ func (q *Queries) LockQueueSession(ctx context.Context, arg LockQueueSessionPara
 		&i.BeginnerSlots,
 		&i.IntermediateSlots,
 		&i.AdvancedSlots,
+		&i.ReservedSlots,
 	)
 	return i, err
 }

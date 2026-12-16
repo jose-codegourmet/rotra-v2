@@ -42,7 +42,9 @@ func placementOf(b writes.Body) addPlacement {
 	over, _ := b.Bool("allowOverfill")
 	wait, _ := b.Bool("toWaitlist")
 	outside, _ := b.Bool("allowOutsideLevels")
-	return addPlacement{allowOverfill: over, toWaitlist: wait, allowOutsideLevels: outside}
+	// Use a reserved slot (D-2026-12-03-01); only `true` counts.
+	reserved, _ := b.Bool("useReservedSlot")
+	return addPlacement{allowOverfill: over, toWaitlist: wait, allowOutsideLevels: outside, useReservedSlot: reserved}
 }
 
 // addSource is what an add names: a saved player, a Player Information profile, or a new player (the default).

@@ -43,7 +43,8 @@ func statusRequest(e *writetest.Env, t *testing.T, session string) writetest.Req
 }
 
 // assertFinalizedOnce is what holds however the requests interleave once the jobs have all run: one finalization, one set of facts, summaries and
-// snapshot, every job run exactly once, one rank row and one notification per player, and the session revision moved once.
+// snapshot, every job run exactly once, and the session revision moved once. The played scenario has 7 players, short of the 16 a ranked
+// session needs at Finish (D-2026-12-14-02), so Session done turns Record games off: no rank job, no rank row and no rank notification.
 func assertFinalizedOnce(t *testing.T, e *writetest.Env) {
 	t.Helper()
 	for sql, want := range map[string]int{
@@ -52,10 +53,10 @@ func assertFinalizedOnce(t *testing.T, e *writetest.Env) {
 		`SELECT count(*)::int FROM player_match_facts WHERE session_id = '` + liveSession + `'`:                                                11,
 		`SELECT count(*)::int FROM club_session_player_summaries WHERE session_id = '` + liveSession + `'`:                                     7,
 		`SELECT count(*)::int FROM session_result_snapshots WHERE session_id = '` + liveSession + `'`:                                          1,
-		`SELECT count(*)::int FROM projection_jobs WHERE source_finalization_id = '` + liveSession + `'`:                                       4,
-		`SELECT count(*)::int FROM projection_jobs WHERE source_finalization_id = '` + liveSession + `' AND status = 'done' AND attempts <= 1`: 4,
-		`SELECT count(*)::int FROM player_rank_current`:                                                                                        2,
-		`SELECT count(*)::int FROM player_notifications WHERE kind = 'rank'`:                                                                   2,
+		`SELECT count(*)::int FROM projection_jobs WHERE source_finalization_id = '` + liveSession + `'`:                                       3,
+		`SELECT count(*)::int FROM projection_jobs WHERE source_finalization_id = '` + liveSession + `' AND status = 'done' AND attempts <= 1`: 3,
+		`SELECT count(*)::int FROM player_rank_current`:                                                                                        0,
+		`SELECT count(*)::int FROM player_notifications WHERE kind = 'rank'`:                                                                   0,
 		`SELECT revision::int FROM queue_sessions WHERE id = '` + liveSession + `'`:                                                            13,
 	} {
 		if got := count(t, e, sql); got != want {

@@ -180,17 +180,14 @@ func invalid(field, text string) error {
 	return writes.Fail(httpapi.ErrInvalid, map[string]string{field: text})
 }
 
-// slotsFull is slotsFull: before the start, the live roster is at the slot budget. During play the Queue Master can admit more.
+// slotsFull is slotsFull: before the start, no ordinary open slot is left (D-2026-12-03-01: the reserved slots the Queue Master holds never
+// count as open). During play the Queue Master can admit more.
 func (t *txn) slotsFull() (bool, error) {
 	if t.sess.State == sqlcgen.QueueSessionStateActive {
 		return false, nil
 	}
-	count, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
-	if err != nil {
-		return false, err
-	}
-	capacity, err := t.capacityOf()
-	return int64(count) >= capacity, err
+	open, err := t.ordinaryOpenOf()
+	return open < 1, err
 }
 
 // ownEntryOf is ownEntry: the signed-in Player's live roster entry in the session.
@@ -287,7 +284,7 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 			if standing.InSession {
 				return nil, conflict("request", "You're already in this session.")
 			}
-			placed, err := t.place(*member, memberLevel, requestID.String(), t.stamp(), placement == "waitlist" || full, false, true)
+			placed, err := t.place(*member, memberLevel, requestID.String(), t.stamp(), placement == "waitlist" || full, false, true, false)
 			if err != nil {
 				return nil, err
 			}

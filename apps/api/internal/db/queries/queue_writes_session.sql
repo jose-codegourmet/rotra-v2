@@ -24,14 +24,15 @@ SELECT count(*)::int4 FROM queue_sessions WHERE club_id = @club_id AND series_id
 INSERT INTO queue_sessions (id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id, venue_name, venue_address,
                             session_mode, allow_singles, allow_doubles, minimum_games, minimum_is_calculated, players_per_court,
                             expected_players, request_formats, record_games, series_id, public_slug, source_command_id,
-                            level_restriction, beginner_slots, intermediate_slots, advanced_slots, created_at, updated_at)
+                            level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots, created_at, updated_at)
 VALUES (@id, @club_id, @title, @notes, @scheduled_start_at, @scheduled_end_at, @venue_id, @venue_name, @venue_address,
         @session_mode, @allow_singles, @allow_doubles, @minimum_games, @minimum_is_calculated, @players_per_court,
         @expected_players, CAST(@request_formats::text[] AS match_format[]), @record_games, @series_id, @public_slug, @source_command_id,
-        @level_restriction::level_restriction, @beginner_slots, @intermediate_slots, @advanced_slots, @now, @now);
+        @level_restriction::level_restriction, @beginner_slots, @intermediate_slots, @advanced_slots, @reserved_slots, @now, @now);
 
 -- name: UpdateQueueSessionPreparation :exec
--- updateQueueSession: Edit preparation. A request_formats or record_games that is null keeps the stored value.
+-- updateQueueSession: Edit preparation. A request_formats or record_games that is null keeps the stored value. reserved_slots is the
+-- clamped count validate answers (D-2026-12-03-01), always written.
 UPDATE queue_sessions
 SET title = @title, notes = @notes, venue_id = @venue_id, venue_name = @venue_name, venue_address = @venue_address,
     scheduled_start_at = @scheduled_start_at, scheduled_end_at = @scheduled_end_at, session_mode = @session_mode,
@@ -43,6 +44,7 @@ SET title = @title, notes = @notes, venue_id = @venue_id, venue_name = @venue_na
     beginner_slots = CASE WHEN @set_level_restriction::boolean THEN @beginner_slots ELSE beginner_slots END,
     intermediate_slots = CASE WHEN @set_level_restriction::boolean THEN @intermediate_slots ELSE intermediate_slots END,
     advanced_slots = CASE WHEN @set_level_restriction::boolean THEN @advanced_slots ELSE advanced_slots END,
+    reserved_slots = @reserved_slots,
     revision = revision + 1, updated_at = @now
 WHERE id = @id;
 
@@ -187,3 +189,17 @@ DELETE FROM queue_sessions WHERE id = @id;
 -- name: SetSessionCourtPosition :one
 -- Reorder courts: a court takes its new place, with a revision bump.
 UPDATE session_courts SET position = @position, revision = revision + 1, updated_at = @now WHERE id = @id RETURNING *;
+
+-- name: GetQueueSessionReservedSlots :one
+-- reservedSlotsHeld (D-2026-12-03-01): the reserved slots still unassigned, read from the row as it is now (a write in the same
+-- transaction may have changed them since the lock).
+SELECT reserved_slots FROM queue_sessions WHERE id = @id;
+
+-- name: SetQueueSessionReservedSlots :exec
+-- Release reserved slots and Start (D-2026-12-03-01): the reserved count as given. No revision bump of its own (the command's
+-- touchSession, or Start's own update, bumps it).
+UPDATE queue_sessions SET reserved_slots = @reserved_slots, updated_at = @now WHERE id = @id;
+
+-- name: TakeQueueSessionReservedSlot :exec
+-- takeReservedSlot (D-2026-12-03-01): Use a reserved slot / Give a reserved slot drops the reserved count by one.
+UPDATE queue_sessions SET reserved_slots = reserved_slots - 1, updated_at = @now WHERE id = @id;

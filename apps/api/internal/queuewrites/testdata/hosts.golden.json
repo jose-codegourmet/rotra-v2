@@ -7464,10 +7464,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -7560,10 +7561,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -7656,10 +7658,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -7755,10 +7758,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -7882,10 +7886,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8031,10 +8036,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8245,10 +8251,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -8407,10 +8414,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "9007199254740994"
           },
           "movedToWaitlist": 0,
@@ -8689,10 +8697,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9061,6 +9070,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9242,10 +9252,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -9301,10 +9312,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "7"
           },
           "movedToWaitlist": 0,

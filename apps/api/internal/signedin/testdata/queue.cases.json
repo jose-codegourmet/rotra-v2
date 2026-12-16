@@ -654,6 +654,18 @@
    "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000007', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
    "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 30000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'a3900000-0000-4000-8000-0000000000b1', 'c9000000-0000-4000-8000-000000000001')",
    "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000021'"
+  ],
+  "archived_people": [
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008')",
+   "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('c6000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000004')"
+  ],
+  "archived_people_with_links": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/uri.b' WHERE id = 'a6000000-0000-4000-8000-000000000008'",
+   "UPDATE shared_player_entries SET social_key = 'instagram.com/una_a' WHERE id = 'a6000000-0000-4000-8000-000000000007'",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008')",
+   "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('c6000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000004')"
   ]
  },
  "cases": [
@@ -4555,6 +4567,108 @@
    "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/requests",
    "who": "c7000000-0000-4000-8000-000000000001",
    "scenario": "money_transfers_pending_discounted_sender"
+  },
+  {
+   "name": "players-club1-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "players-club2-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000002",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "players-club3-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-bob-email-saved",
+   "path": "/api/players?q=bob%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-bob-rtr-saved",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0002",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-una-email-saved",
+   "path": "/api/players?q=una%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-email",
+   "path": "/api/players?q=uri%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-rtr",
+   "path": "/api/players?q=RTR-PH-MNL-103026-0008",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-name-uri",
+   "path": "/api/players?q=Uri",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-name-una",
+   "path": "/api/players?q=Una",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-alice-rtr",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0001",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-alice-email",
+   "path": "/api/players?q=alice%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-una-email",
+   "path": "/api/players?q=una%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-una-rtr",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0007",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-name-alice",
+   "path": "/api/players?q=Alice",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-link",
+   "path": "/api/players?q=facebook.com/uri.b",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people_with_links"
+  },
+  {
+   "name": "lookup-club1-archived-una-link-saved",
+   "path": "/api/players?q=instagram.com/una_a",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people_with_links"
   }
  ]
 }

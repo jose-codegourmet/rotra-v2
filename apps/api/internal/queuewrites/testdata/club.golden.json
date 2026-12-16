@@ -16470,5 +16470,864 @@
       "player_claim_links": [],
       "player_claim_links (removed)": []
     }
+  },
+  "archived_add_directory_registered_player": {
+    "steps": [
+      {
+        "status": 404,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_directory_already_saved_player": {
+    "steps": [
+      {
+        "status": 404,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_directory_deleted_record_is_not_restored": {
+    "steps": [
+      {
+        "status": 404,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_directory_unclaimed_person": {
+    "steps": [
+      {
+        "status": 404,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_directory_saved_unclaimed_person": {
+    "steps": [
+      {
+        "status": 404,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_registered_players_email": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "email": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_an_open_entrys_email": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "email": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_saved_entrys_email": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "email": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_link_of_an_open_entry": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_link_of_an_open_entry_and_an_email": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_saved_link": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "player": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_add_with_a_link_and_a_registered_players_email_makes_a_new_entry": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "clubPlayerId": "0e6455c4-e511-839f-8751-2cb77b9a66db",
+          "name": "Link Newbie",
+          "emailWords": "unclaimed · RTR-PH-CEB-111926-0001"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [
+        {
+          "id": "0e6455c4-e511-839f-8751-2cb77b9a66db",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "nickname": null,
+          "revision": "2",
+          "player_id": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "display_name": "Link Newbie",
+          "saved_level_at": null,
+          "shared_entry_rtr_id": "RTR-PH-CEB-111926-0001",
+          "saved_skill_level_id": null,
+          "linked_to_club_player_id": null
+        }
+      ],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [
+        {
+          "email": null,
+          "state": "pending",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "phone_e164": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "captured_at": "2026-11-19T04:00:00+00:00",
+          "preset_fields": {
+            "version": 1,
+            "socialLinks": {
+              "youtube": "",
+              "facebook": "https://facebook.com/link.newbie",
+              "linkedin": "",
+              "instagram": ""
+            },
+            "playingStyle": "",
+            "experienceMonths": null,
+            "experienceRecordedAt": null
+          },
+          "club_player_id": "0e6455c4-e511-839f-8751-2cb77b9a66db"
+        }
+      ],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [
+        {
+          "email": null,
+          "rtr_id": "RTR-PH-CEB-111926-0001",
+          "revision": "1",
+          "sequence": 1,
+          "city_code": "CEB",
+          "sync_date": "2026-11-19",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "retired_at": null,
+          "social_key": "facebook.com/link.newbie",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "allocated_at": "2026-11-19T04:00:00+00:00",
+          "country_code": "PH",
+          "creating_club_id": "c9000000-0000-4000-8000-000000000001",
+          "claimed_player_id": null
+        }
+      ],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [
+        {
+          "city_code": "CEB",
+          "sync_date": "2026-11-19",
+          "country_code": "PH",
+          "last_sequence": 1
+        }
+      ],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_move_into_the_saved_player_with_that_email": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "email": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
+  },
+  "archived_move_into_a_registered_player": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "email": "Player not available."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "clubs": [],
+      "clubs (removed)": [],
+      "club_venues": [],
+      "club_venues (removed)": [],
+      "club_name_change_requests": [],
+      "club_name_change_requests (removed)": [],
+      "club_player_claim_links": [],
+      "club_player_claim_links (removed)": [],
+      "player_claim_links": [],
+      "player_claim_links (removed)": []
+    }
   }
 }

@@ -78,6 +78,11 @@ LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_private_contacts pc ON pc.player_id = p.id
 LEFT JOIN player_id_allocations ida ON ida.player_id = p.id
 WHERE cp.club_id = @club_id AND cp.removed_at IS NULL
+  -- Admin Archive hides the person from Saved players (clubPlayerNotArchived); their history stays.
+  AND cp.archived_at IS NULL
+  AND ((cp.player_id IS NOT NULL AND p.archived_at IS NULL)
+    OR (cp.player_id IS NULL AND cp.shared_entry_id IS NULL)
+    OR (cp.player_id IS NULL AND se.id IS NOT NULL AND se.archived_at IS NULL))
 ORDER BY cp.display_name ASC, cp.id ASC;
 
 -- name: GetQueueClubPlayerEditable :one
@@ -121,12 +126,12 @@ WHERE m.state::text = ANY(@states::text[])
 -- Player lookup: the open shared entry for an RTR ID or an email, the registered player for either, and what this
 -- club already saved of them.
 -- name: GetOpenEntryByRtrID :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE rtr_id = @rtr_id AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1;
 
 -- name: GetOpenEntryByEmail :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE email = @email AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1;
 
@@ -162,7 +167,7 @@ SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = @player_id AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory;
+WHERE p.id = @player_id AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL;
 
 -- name: GetFirstRecordOfEntry :one
 -- firstRecordOf: the club record that saved an unclaimed person first (its name and picture are the ones Player lookup shows).

@@ -25095,5 +25095,351 @@
       },
       "match": []
     }
+  },
+  "players-club1-archived-people": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "players": [
+        {
+          "id": "c6000000-0000-4000-8000-000000000016",
+          "clubId": "c9000000-0000-4000-8000-000000000001",
+          "playerId": "a6000000-0000-4000-8000-000000000012",
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "unclaimed",
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": false,
+          "emailOnFile": true,
+          "detailsRequired": false,
+          "sessionsHere": 1,
+          "addedAt": "2026-10-30T05:00:00.000Z"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000005",
+          "clubId": "c9000000-0000-4000-8000-000000000001",
+          "playerId": "d4000000-0000-4000-8000-000000000005",
+          "fullName": "Erin Lim",
+          "nickname": "Er",
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "unclaimed",
+          "rtrId": null,
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": false,
+          "emailOnFile": false,
+          "detailsRequired": false,
+          "sessionsHere": 1,
+          "addedAt": "2026-02-03T00:00:00.000Z"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000025",
+          "clubId": "c9000000-0000-4000-8000-000000000001",
+          "playerId": null,
+          "fullName": "No Input Nia",
+          "nickname": null,
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "guest",
+          "rtrId": null,
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": false,
+          "emailOnFile": false,
+          "detailsRequired": false,
+          "sessionsHere": 0,
+          "addedAt": "2026-11-03T10:00:00.000Z"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000024",
+          "clubId": "c9000000-0000-4000-8000-000000000001",
+          "playerId": null,
+          "fullName": "No Phone Ned",
+          "nickname": null,
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "guest",
+          "rtrId": null,
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": false,
+          "emailOnFile": false,
+          "detailsRequired": false,
+          "sessionsHere": 1,
+          "addedAt": "2026-11-03T09:00:00.000Z"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000014",
+          "clubId": "c9000000-0000-4000-8000-000000000001",
+          "playerId": "a6000000-0000-4000-8000-000000000009",
+          "fullName": "Retired Person",
+          "nickname": null,
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "unclaimed",
+          "rtrId": "RTR-PH-CEB-102926-0009",
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": false,
+          "emailOnFile": false,
+          "detailsRequired": false,
+          "sessionsHere": 0,
+          "addedAt": "2026-10-30T04:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "players-club2-archived-people": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "players": []
+    }
+  },
+  "players-club3-archived-people": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "players": [
+        {
+          "id": "c6000000-0000-4000-8000-000000000022",
+          "clubId": "c9000000-0000-4000-8000-000000000003",
+          "playerId": null,
+          "fullName": "Dina Davao",
+          "nickname": null,
+          "clubNickname": null,
+          "picture": null,
+          "pictureName": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "identity": "unclaimed",
+          "rtrId": null,
+          "playingLevel": null,
+          "phoneHidden": false,
+          "hasPhone": true,
+          "emailOnFile": false,
+          "detailsRequired": true,
+          "sessionsHere": 0,
+          "addedAt": "2026-11-02T08:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "lookup-club1-archived-bob-email-saved": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": "Bob Santos",
+      "players": []
+    }
+  },
+  "lookup-club1-archived-bob-rtr-saved": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": "Bob Santos",
+      "players": []
+    }
+  },
+  "lookup-club1-archived-una-email-saved": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": "Una Alonzo",
+      "players": []
+    }
+  },
+  "lookup-club1-archived-uri-email": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club1-archived-uri-rtr": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club1-archived-name-uri": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-archived-name-una": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club3-archived-alice-rtr": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club3-archived-alice-email": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club3-archived-una-email": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club3-archived-una-rtr": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club3-archived-name-alice": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "matches": [],
+      "players": []
+    }
+  },
+  "lookup-club1-archived-uri-link": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": null,
+      "players": []
+    }
+  },
+  "lookup-club1-archived-una-link-saved": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "player": null,
+      "savedName": "Una Alonzo",
+      "players": []
+    }
   }
 }

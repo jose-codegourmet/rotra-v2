@@ -19,10 +19,15 @@
   "DELETE FROM matches WHERE id::text LIKE 'a9%'",
   "DELETE FROM player_id_allocations WHERE player_id::text LIKE 'd9%'",
   "DELETE FROM players WHERE id::text LIKE 'd9%'",
-  "DELETE FROM projection_jobs WHERE id::text LIKE 'b9%'"
+  "DELETE FROM projection_jobs WHERE id::text LIKE 'b9%'",
+  "UPDATE players SET archived_at = NULL WHERE archived_at IS NOT NULL"
  ],
  "scenarios": {
   "base": [],
+  "alice_archived": [
+   "UPDATE queue_sessions SET record_games = true WHERE id = 'a1000000-0000-4000-8000-000000000001'",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id = 'd3000000-0000-4000-8000-000000000001'"
+  ],
   "alice_always_private": [
    "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd3000000-0000-4000-8000-000000000001'"
   ],
@@ -3510,6 +3515,48 @@
    "path": "/api/matches/a3000000-0000-4000-8000-00000000000e",
    "player": "f3000000-0000-4000-8000-000000000001",
    "scenario": "record_games_off"
+  },
+  {
+   "name": "lb_year_visitor_alice_archived",
+   "path": "/api/leaderboard?period=year",
+   "player": null,
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "lb_default_alice_alice_archived",
+   "path": "/api/leaderboard",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "lbme_default_alice_alice_archived",
+   "path": "/api/leaderboard/me",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "search_ali_visitor_alice_archived",
+   "path": "/api/leaderboard/search?q=ali",
+   "player": null,
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "club1_lb_visitor_alice_archived",
+   "path": "/api/clubs/e8000000-0000-4000-8000-000000000001/leaderboard",
+   "player": null,
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "profile_alice_visitor_alice_archived",
+   "path": "/api/players/d3000000-0000-4000-8000-000000000001",
+   "player": null,
+   "scenario": "alice_archived"
+  },
+  {
+   "name": "rank_alice_alice_archived",
+   "path": "/api/players/d3000000-0000-4000-8000-000000000001/rank",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "alice_archived"
   }
  ]
 }

@@ -280,7 +280,7 @@ func (q *Queries) GetClubPlayerOfSharedEntry(ctx context.Context, arg GetClubPla
 }
 
 const getDirectoryPlayerForRoster = `-- name: GetDirectoryPlayerForRoster :one
-SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation
+SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation, p.archived_at
 FROM players p LEFT JOIN player_id_allocations a ON a.player_id = p.id
 WHERE p.id = $1
 `
@@ -289,25 +289,48 @@ type GetDirectoryPlayerForRosterRow struct {
 	FullName      string
 	ProfileState  PlayerProfileState
 	HasAllocation bool
+	ArchivedAt    pgtype.Timestamptz
 }
 
 // clubPlayerForProfile: a registered (claimed) player with an RTR ID allocation, or no row.
 func (q *Queries) GetDirectoryPlayerForRoster(ctx context.Context, id pgtype.UUID) (GetDirectoryPlayerForRosterRow, error) {
 	row := q.db.QueryRow(ctx, getDirectoryPlayerForRoster, id)
 	var i GetDirectoryPlayerForRosterRow
-	err := row.Scan(&i.FullName, &i.ProfileState, &i.HasAllocation)
+	err := row.Scan(
+		&i.FullName,
+		&i.ProfileState,
+		&i.HasAllocation,
+		&i.ArchivedAt,
+	)
 	return i, err
 }
 
 const getOpenSharedEntryByID = `-- name: GetOpenSharedEntryByID :one
-SELECT id FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
+SELECT id, archived_at FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 `
 
-func (q *Queries) GetOpenSharedEntryByID(ctx context.Context, entryID pgtype.UUID) (pgtype.UUID, error) {
+type GetOpenSharedEntryByIDRow struct {
+	ID         pgtype.UUID
+	ArchivedAt pgtype.Timestamptz
+}
+
+func (q *Queries) GetOpenSharedEntryByID(ctx context.Context, entryID pgtype.UUID) (GetOpenSharedEntryByIDRow, error) {
 	row := q.db.QueryRow(ctx, getOpenSharedEntryByID, entryID)
-	var id pgtype.UUID
-	err := row.Scan(&id)
-	return id, err
+	var i GetOpenSharedEntryByIDRow
+	err := row.Scan(&i.ID, &i.ArchivedAt)
+	return i, err
+}
+
+const getPlayerArchivedAt = `-- name: GetPlayerArchivedAt :one
+SELECT archived_at FROM players WHERE id = $1
+`
+
+// refuseArchivedPlayer: when the Admin archived the player (null: current).
+func (q *Queries) GetPlayerArchivedAt(ctx context.Context, id pgtype.UUID) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, getPlayerArchivedAt, id)
+	var archived_at pgtype.Timestamptz
+	err := row.Scan(&archived_at)
+	return archived_at, err
 }
 
 const getQueueClubPlayerOfClub = `-- name: GetQueueClubPlayerOfClub :one

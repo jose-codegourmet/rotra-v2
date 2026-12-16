@@ -4,6 +4,14 @@
   "reset": [],
   "scenarios": {
     "base": [],
+    "archived_rows": [
+      "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-15 10:20:30.456+00' WHERE id = 'd4000000-0000-4000-8000-000000000001'",
+      "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-16 00:00:00+00' WHERE id = 'a6000000-0000-4000-8000-000000000007'",
+      "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-17 08:00:00+00' WHERE id = 'c6000000-0000-4000-8000-000000000021'"
+    ],
+    "archive_events": [
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000001', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-15 01:00:00+00', '{\"name\":\"Alice Reyes\",\"rtrId\":\"RTR-PH-CEB-102926-0001\",\"reason\":\"Moved away\"}'::jsonb), ('ae100000-0000-4000-8000-000000000002', 'ad000000-0000-4000-8000-000000000001', 'player.restored', 'player', 'd4000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-16 01:00:00+00', '{\"name\":\"Alice Reyes\",\"rtrId\":\"RTR-PH-CEB-102926-0001\",\"reason\":\"Back again\"}'::jsonb), ('ae100000-0000-4000-8000-000000000003', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-17 01:00:00+00', '{\"name\":\"Alice Reyes\",\"rtrId\":null}'::jsonb), ('ae100000-0000-4000-8000-000000000004', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'c6000000-0000-4000-8000-000000000021', NULL, TIMESTAMPTZ '2026-11-17 02:00:00+00', '{\"name\":\"Cory Only\",\"rtrId\":null,\"reason\":\"Old record\"}'::jsonb)"
+    ],
     "no_accounts": [
       "DELETE FROM club_accounts"
     ],
@@ -905,6 +913,42 @@
       "path": "/api/audit-events?targetType=club&targetId=c9000000-0000-4000-8000-000000000003",
       "who": "ad100000-0000-4000-8000-000000000001",
       "scenario": "no_accounts"
+    },
+    {
+      "name": "players_with_archived_rows",
+      "path": "/api/players",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archived_rows"
+    },
+    {
+      "name": "player_alice_archived",
+      "path": "/api/players/d4000000-0000-4000-8000-000000000001",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archived_rows"
+    },
+    {
+      "name": "player_shared_una_archived",
+      "path": "/api/players/a6000000-0000-4000-8000-000000000007",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archived_rows"
+    },
+    {
+      "name": "player_club_only_cory_archived",
+      "path": "/api/players/c6000000-0000-4000-8000-000000000021",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archived_rows"
+    },
+    {
+      "name": "audit_alice_archived_and_restored",
+      "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000001",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archive_events"
+    },
+    {
+      "name": "audit_club_only_cory_archived",
+      "path": "/api/audit-events?targetType=player&targetId=c6000000-0000-4000-8000-000000000021",
+      "who": "ad100000-0000-4000-8000-000000000001",
+      "scenario": "archive_events"
     }
   ]
 }

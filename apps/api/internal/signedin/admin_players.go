@@ -203,6 +203,7 @@ func (s *server) adminPlayerDirectory(ctx context.Context, q *sqlcgen.Queries, i
 			Revision: httpapi.ToDecimalString(p.Revision), RemovalReason: notConnectedNote,
 		}
 		d.Gender = genderJSON(p.Gender)
+		d.ArchivedAt = archivedAtJSON(p.ArchivedAt)
 		if claimed && p.HasAccount {
 			v, byAdmin, steps := answers.Verification(p.GoogleEmail.String, p.Email.String, p.PhoneE164.String, p.VerifiedOverride)
 			d.Verification = &playerVerificationDTO{Verified: v, VerifiedByAdmin: byAdmin, CompletedSteps: steps}
@@ -287,7 +288,7 @@ func (s *server) sharedEntryRows(ctx context.Context, q *sqlcgen.Queries, id pgt
 			RegisteredPlace: placeDTO{Code: e.CityCode, Name: e.CityName}, Phone: phone, Email: optText(e.Email),
 			DetailsRequired: addr(false), Clubs: clubs, RecentStandardMatches: 0,
 			RankStatus: rankStatusDTO{Kind: "none", Text: "No rank yet"}, Revision: httpapi.ToDecimalString(e.Revision),
-			RemovalReason: clubOnlyRemoval, Gender: gender,
+			RemovalReason: clubOnlyRemoval, Gender: gender, ArchivedAt: archivedAtJSON(e.ArchivedAt),
 		})
 	}
 	return out, nil
@@ -300,6 +301,14 @@ func genderJSON(g sqlcgen.NullPlayerGender) json.RawMessage {
 	}
 	out, _ := json.Marshal(string(g.PlayerGender))
 	return out
+}
+
+// archivedAtJSON is `archivedAt?.toISOString() ?? null`: when the Admin archived the identity, or null (current).
+func archivedAtJSON(t pgtype.Timestamptz) *string {
+	if !t.Valid {
+		return nil
+	}
+	return addr(httpapi.ToIso(t.Time))
 }
 
 // clubOnlyRows is readClubOnlyRecords: a club's older record with a phone and no global player, listed under its
@@ -318,7 +327,7 @@ func clubOnlyRows(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID) ([]ad
 			Phone: optText(r.PhoneE164), Email: optText(r.Email), DetailsRequired: addr(true),
 			Clubs:      []playerClubDTO{{ClubID: r.ClubID.String(), Name: r.ClubName, AddedAt: r.AddedAt.Time.UnixMilli(), Identity: "unclaimed"}},
 			RankStatus: rankStatusDTO{Kind: "none", Text: "No rank yet"}, Revision: httpapi.ToDecimalString(r.Revision),
-			RemovalReason: clubOnlyRemoval, Gender: genderJSON(r.Gender),
+			RemovalReason: clubOnlyRemoval, Gender: genderJSON(r.Gender), ArchivedAt: archivedAtJSON(r.ArchivedAt),
 		})
 	}
 	return out, nil

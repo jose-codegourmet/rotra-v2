@@ -78,7 +78,7 @@ SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = $1 AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory
+WHERE p.id = $1 AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
 `
 
 type GetDirectoryPlayerRow struct {
@@ -127,32 +127,34 @@ func (q *Queries) GetFirstRecordOfEntry(ctx context.Context, entryID pgtype.UUID
 }
 
 const getOpenEntryByEmail = `-- name: GetOpenEntryByEmail :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE email = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1
 `
 
 type GetOpenEntryByEmailRow struct {
-	ID    pgtype.UUID
-	RtrID string
+	ID         pgtype.UUID
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
 }
 
 func (q *Queries) GetOpenEntryByEmail(ctx context.Context, email pgtype.Text) (GetOpenEntryByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getOpenEntryByEmail, email)
 	var i GetOpenEntryByEmailRow
-	err := row.Scan(&i.ID, &i.RtrID)
+	err := row.Scan(&i.ID, &i.RtrID, &i.ArchivedAt)
 	return i, err
 }
 
 const getOpenEntryByRtrID = `-- name: GetOpenEntryByRtrID :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE rtr_id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1
 `
 
 type GetOpenEntryByRtrIDRow struct {
-	ID    pgtype.UUID
-	RtrID string
+	ID         pgtype.UUID
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
 }
 
 // Player lookup: the open shared entry for an RTR ID or an email, the registered player for either, and what this
@@ -160,7 +162,7 @@ type GetOpenEntryByRtrIDRow struct {
 func (q *Queries) GetOpenEntryByRtrID(ctx context.Context, rtrID string) (GetOpenEntryByRtrIDRow, error) {
 	row := q.db.QueryRow(ctx, getOpenEntryByRtrID, rtrID)
 	var i GetOpenEntryByRtrIDRow
-	err := row.Scan(&i.ID, &i.RtrID)
+	err := row.Scan(&i.ID, &i.RtrID, &i.ArchivedAt)
 	return i, err
 }
 
@@ -547,6 +549,11 @@ LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_private_contacts pc ON pc.player_id = p.id
 LEFT JOIN player_id_allocations ida ON ida.player_id = p.id
 WHERE cp.club_id = $1 AND cp.removed_at IS NULL
+  -- Admin Archive hides the person from Saved players (clubPlayerNotArchived); their history stays.
+  AND cp.archived_at IS NULL
+  AND ((cp.player_id IS NOT NULL AND p.archived_at IS NULL)
+    OR (cp.player_id IS NULL AND cp.shared_entry_id IS NULL)
+    OR (cp.player_id IS NULL AND se.id IS NOT NULL AND se.archived_at IS NULL))
 ORDER BY cp.display_name ASC, cp.id ASC
 `
 

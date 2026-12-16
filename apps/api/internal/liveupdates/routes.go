@@ -184,6 +184,7 @@ var routes = map[string]Route{
 	"admin PATCH /api/players/{playerId}":                         left(noClub),
 	"admin PATCH /api/players/{playerId}/verification":            left(noClub),
 	"admin PATCH /api/players/gender":                             left(noClub),
+	"admin PATCH /api/players/archive":                            left(noClub),
 	"admin POST /api/contact-change-requests":                     left(noClub),
 	"admin POST /api/contact-change-requests/{requestId}/approve": left(noClub),
 	"admin POST /api/contact-change-requests/{requestId}/check":   left(noClub),

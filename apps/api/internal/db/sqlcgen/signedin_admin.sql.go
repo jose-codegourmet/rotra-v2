@@ -209,7 +209,7 @@ func (q *Queries) ListAdminAuditEvents(ctx context.Context, arg ListAdminAuditEv
 }
 
 const listAdminClubOnlyRecords = `-- name: ListAdminClubOnlyRecords :many
-SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, cp.revision, c.name AS club_name,
+SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, cp.revision, c.name AS club_name,
        loc.city_code, loc.display_name AS city_name, pi.phone_e164, pi.email
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
@@ -226,6 +226,7 @@ type ListAdminClubOnlyRecordsRow struct {
 	ClubID      pgtype.UUID
 	DisplayName string
 	Nickname    pgtype.Text
+	Gender      NullPlayerGender
 	AddedAt     pgtype.Timestamptz
 	Revision    int64
 	ClubName    string
@@ -250,6 +251,7 @@ func (q *Queries) ListAdminClubOnlyRecords(ctx context.Context, id pgtype.UUID) 
 			&i.ClubID,
 			&i.DisplayName,
 			&i.Nickname,
+			&i.Gender,
 			&i.AddedAt,
 			&i.Revision,
 			&i.ClubName,
@@ -873,7 +875,7 @@ func (q *Queries) ListAdminSharedEntries(ctx context.Context, id pgtype.UUID) ([
 }
 
 const listAdminSharedEntryRecords = `-- name: ListAdminSharedEntryRecords :many
-SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, c.name AS club_name,
+SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, c.name AS club_name,
        pi.phone_e164
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
@@ -887,6 +889,7 @@ type ListAdminSharedEntryRecordsRow struct {
 	ClubID        pgtype.UUID
 	DisplayName   string
 	Nickname      pgtype.Text
+	Gender        NullPlayerGender
 	AddedAt       pgtype.Timestamptz
 	ClubName      string
 	PhoneE164     pgtype.Text
@@ -906,6 +909,7 @@ func (q *Queries) ListAdminSharedEntryRecords(ctx context.Context, entryIds []pg
 			&i.ClubID,
 			&i.DisplayName,
 			&i.Nickname,
+			&i.Gender,
 			&i.AddedAt,
 			&i.ClubName,
 			&i.PhoneE164,

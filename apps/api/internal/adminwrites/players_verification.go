@@ -26,6 +26,7 @@ func (s *server) registerPlayers(rt *signedin.Router) {
 	rt.Handle("POST /api/players", store.AudienceAdmin, s.admin(s.addPlayer))
 	rt.Handle("PATCH /api/players/{playerId}", store.AudienceAdmin, s.admin(s.editPlayer))
 	rt.Handle("PATCH /api/players/{playerId}/verification", store.AudienceAdmin, s.admin(s.setVerification))
+	rt.Handle("PATCH /api/players/gender", store.AudienceAdmin, s.admin(s.setGender))
 }
 
 const (

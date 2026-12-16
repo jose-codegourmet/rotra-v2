@@ -158,7 +158,7 @@ WHERE e.claimed_player_id IS NULL AND e.retired_at IS NULL
 ORDER BY e.allocated_at ASC, e.id ASC;
 
 -- name: ListAdminSharedEntryRecords :many
-SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, c.name AS club_name,
+SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, c.name AS club_name,
        pi.phone_e164
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
@@ -168,7 +168,7 @@ ORDER BY cp.added_at ASC, cp.id ASC;
 
 -- name: ListAdminClubOnlyRecords :many
 -- readClubOnlyRecords: a club record with a phone, no email entry, no player. A null id lists them all.
-SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, cp.revision, c.name AS club_name,
+SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, cp.revision, c.name AS club_name,
        loc.city_code, loc.display_name AS city_name, pi.phone_e164, pi.email
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id

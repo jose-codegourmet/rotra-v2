@@ -27842,6 +27842,834 @@
       ]
     }
   },
+  "could_not_save": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "id": "d4000000-0000-4000-8000-000000000008",
+              "name": "d4000000-0000-4000-8000-000000000008",
+              "success": false,
+              "error": "Could not save."
+            }
+          ]
+        }
+      }
+    ],
+    "db": {
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000001",
+          "revision": "3",
+          "full_name": "Alice Reyes",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000002",
+          "revision": "9007199254740993",
+          "full_name": "Bob Santos",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000003",
+          "revision": "1",
+          "full_name": "Carla Dizon",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000004",
+          "revision": "1",
+          "full_name": "Dan Uy",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000005",
+          "revision": "2",
+          "full_name": "Erin Lim",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000006",
+          "revision": "1",
+          "full_name": "Frank No Id",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "revision": "1",
+          "full_name": "Gina Claimed No Contact",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000008",
+          "revision": "9223372036854775807",
+          "full_name": "Hana Ocampo",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000009",
+          "revision": "1",
+          "full_name": "Ivan Cruz",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000010",
+          "revision": "2",
+          "full_name": "June Tan",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        }
+      ],
+      "shared_player_entries": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000007",
+          "rtr_id": "RTR-PH-CEB-102926-0007",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "rtr_id": "RTR-PH-MNL-103026-0008",
+          "revision": "5",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000009",
+          "rtr_id": "RTR-PH-CEB-102926-0009",
+          "revision": "1",
+          "retired_at": "2026-11-01T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000010",
+          "rtr_id": "RTR-PH-CEB-102926-0010",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000011",
+          "rtr_id": "RTR-PH-CEB-102926-0011",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000012",
+          "rtr_id": "RTR-PH-CEB-102926-0004",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000013",
+          "rtr_id": "RTR-PH-CEB-102926-0014",
+          "revision": "3",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": "d4000000-0000-4000-8000-000000000008"
+        }
+      ],
+      "club_players": [
+        {
+          "id": "c6000000-0000-4000-8000-000000000001",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Alice Reyes",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000002",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Alice Reyes",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000003",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Bob Santos",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000004",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000003",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Carla Dizon",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000005",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000005",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Erin Lim",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000011",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Una Alonzo",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000007"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000012",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Una A.",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000007"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000013",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Uri Beltran",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000008"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000014",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Retired Person",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000009"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000015",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": "2026-11-01T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Removed From Open Entry",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000011"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000016",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Dan Uy",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000012"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000021",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "7",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Cory Only",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000022",
+          "club_id": "c9000000-0000-4000-8000-000000000003",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Dina Davao",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000023",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": "2026-11-05T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Removed Rae",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000024",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "No Phone Ned",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000025",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "No Input Nia",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000031",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000008",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Hana Ocampo",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000032",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000009",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Ivan Cruz",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000033",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000010",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "June Tan",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000034",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000010",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "June T.",
+          "shared_entry_id": null
+        }
+      ],
+      "admin_audit_events": []
+    }
+  },
+  "could_not_save_in_a_batch": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "results": [
+            {
+              "id": "a6000000-0000-4000-8000-000000000007",
+              "name": "Una Alonzo",
+              "success": true
+            },
+            {
+              "id": "d4000000-0000-4000-8000-000000000008",
+              "name": "d4000000-0000-4000-8000-000000000008",
+              "success": false,
+              "error": "Could not save."
+            },
+            {
+              "id": "c6000000-0000-4000-8000-000000000021",
+              "name": "Cory Only",
+              "success": true
+            }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "events": [
+            {
+              "id": "<redacted>",
+              "action": "player_archived",
+              "targetType": "player",
+              "targetId": "a6000000-0000-4000-8000-000000000007",
+              "at": "2026-11-19T04:00:00.000Z",
+              "actor": "Owner",
+              "summary": "Archived Una Alonzo (RTR-PH-CEB-102926-0007). Reason: Left the club for good"
+            }
+          ]
+        }
+      }
+    ],
+    "db": {
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000001",
+          "revision": "3",
+          "full_name": "Alice Reyes",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000002",
+          "revision": "9007199254740993",
+          "full_name": "Bob Santos",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000003",
+          "revision": "1",
+          "full_name": "Carla Dizon",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000004",
+          "revision": "1",
+          "full_name": "Dan Uy",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000005",
+          "revision": "2",
+          "full_name": "Erin Lim",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000006",
+          "revision": "1",
+          "full_name": "Frank No Id",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "revision": "1",
+          "full_name": "Gina Claimed No Contact",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000008",
+          "revision": "9223372036854775807",
+          "full_name": "Hana Ocampo",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000009",
+          "revision": "1",
+          "full_name": "Ivan Cruz",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000010",
+          "revision": "2",
+          "full_name": "June Tan",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null
+        }
+      ],
+      "shared_player_entries": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000007",
+          "rtr_id": "RTR-PH-CEB-102926-0007",
+          "revision": "2",
+          "retired_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "archived_at": "2026-11-19T04:00:00+00:00",
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "rtr_id": "RTR-PH-MNL-103026-0008",
+          "revision": "5",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000009",
+          "rtr_id": "RTR-PH-CEB-102926-0009",
+          "revision": "1",
+          "retired_at": "2026-11-01T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000010",
+          "rtr_id": "RTR-PH-CEB-102926-0010",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000011",
+          "rtr_id": "RTR-PH-CEB-102926-0011",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000012",
+          "rtr_id": "RTR-PH-CEB-102926-0004",
+          "revision": "1",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000013",
+          "rtr_id": "RTR-PH-CEB-102926-0014",
+          "revision": "3",
+          "retired_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "claimed_player_id": "d4000000-0000-4000-8000-000000000008"
+        }
+      ],
+      "club_players": [
+        {
+          "id": "c6000000-0000-4000-8000-000000000001",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Alice Reyes",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000002",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000001",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Alice Reyes",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000003",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000002",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Bob Santos",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000004",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000003",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Carla Dizon",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000005",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000005",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Erin Lim",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000011",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Una Alonzo",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000007"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000012",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Una A.",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000007"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000013",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Uri Beltran",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000008"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000014",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Retired Person",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000009"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000015",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": "2026-11-01T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Removed From Open Entry",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000011"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000016",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Dan Uy",
+          "shared_entry_id": "a6000000-0000-4000-8000-000000000012"
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000021",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "8",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "archived_at": "2026-11-19T04:00:00+00:00",
+          "display_name": "Cory Only",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000022",
+          "club_id": "c9000000-0000-4000-8000-000000000003",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Dina Davao",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000023",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": "2026-11-05T00:00:00+00:00",
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Removed Rae",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000024",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "No Phone Ned",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000025",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": null,
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "No Input Nia",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000031",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000008",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Hana Ocampo",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000032",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000009",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "Ivan Cruz",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000033",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000010",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "June Tan",
+          "shared_entry_id": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000034",
+          "club_id": "c9000000-0000-4000-8000-000000000002",
+          "revision": "1",
+          "player_id": "d4000000-0000-4000-8000-000000000010",
+          "removed_at": null,
+          "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
+          "display_name": "June T.",
+          "shared_entry_id": null
+        }
+      ],
+      "admin_audit_events": [
+        {
+          "id": "<redacted>",
+          "action": "player.archived",
+          "metadata": {
+            "name": "Cory Only",
+            "rtrId": null,
+            "reason": "Left the club for good"
+          },
+          "target_id": "c6000000-0000-4000-8000-000000000021",
+          "occurred_at": "2026-11-19T04:00:00+00:00",
+          "target_type": "player",
+          "actor_admin_id": "ad000000-0000-4000-8000-000000000001",
+          "source_command_id": null
+        },
+        {
+          "id": "<redacted>",
+          "action": "player.archived",
+          "metadata": {
+            "name": "Una Alonzo",
+            "rtrId": "RTR-PH-CEB-102926-0007",
+            "reason": "Left the club for good"
+          },
+          "target_id": "a6000000-0000-4000-8000-000000000007",
+          "occurred_at": "2026-11-19T04:00:00+00:00",
+          "target_type": "player",
+          "actor_admin_id": "ad000000-0000-4000-8000-000000000001",
+          "source_command_id": null
+        }
+      ]
+    }
+  },
   "record_of_actions_wording": {
     "steps": [
       {

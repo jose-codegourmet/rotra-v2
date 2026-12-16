@@ -124,6 +124,10 @@ case("duplicate_ids_answer_once", [A([E(7), "x", E(7), "x", CP(21)])])
 case("a_batch_of_every_kind", [A([HANA, E(7), CP(21), "nope", FRANK, E(9), CP(23), ALICE]), LIST])
 case("a_batch_restored", [A([HANA, E(7), CP(21)], "restore"), LIST], scenario="all_archived")
 
+# ---- a failed write is "Could not save." for that id alone (the revision cannot go past the bigint limit) ----
+case("could_not_save", [A([HANA])], scenario="hana_revision_at_the_limit")
+case("could_not_save_in_a_batch", [A([E(7), HANA, CP(21)]), LOG(E(7))], scenario="hana_revision_at_the_limit")
+
 # ---- the Record of actions: events whose line can't be rebuilt are left out ----
 case("record_of_actions_wording", [STORED_LOG(HANA), STORED_LOG(E(7)), STORED_LOG(CP(21))], scenario="stored_events")
 
@@ -139,6 +143,7 @@ def ev(n, action, target, metadata, at):
 scenarios = {
     "base": [],
     "hana_archived": ["UPDATE players SET archived_at = %s WHERE id = '%s'" % (EARLIER, HANA)],
+    "hana_revision_at_the_limit": ["UPDATE players SET revision = 9223372036854775807 WHERE id = '%s'" % HANA],
     "una_archived": ["UPDATE shared_player_entries SET archived_at = %s WHERE id = '%s'" % (EARLIER, E(7))],
     "cory_archived": ["UPDATE club_players SET archived_at = %s WHERE id = '%s'" % (EARLIER, CP(21))],
     "all_archived": [

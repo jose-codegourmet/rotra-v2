@@ -7,6 +7,9 @@
     "hana_archived": [
       "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'd4000000-0000-4000-8000-000000000008'"
     ],
+    "hana_revision_at_the_limit": [
+      "UPDATE players SET revision = 9223372036854775807 WHERE id = 'd4000000-0000-4000-8000-000000000008'"
+    ],
     "una_archived": [
       "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
     ],
@@ -3388,6 +3391,52 @@
           "method": "GET",
           "path": "/api/players",
           "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "name": "could_not_save",
+      "scenario": "hana_revision_at_the_limit",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "could_not_save_in_a_batch",
+      "scenario": "hana_revision_at_the_limit",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007",
+              "d4000000-0000-4000-8000-000000000008",
+              "c6000000-0000-4000-8000-000000000021"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
         }
       ]
     },

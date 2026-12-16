@@ -20,6 +20,12 @@
   "s3_full": [
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
+  "s1_beginners": [
+   "UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "s1_per_level": [
+   "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
   "request_on_s4": [
    "INSERT INTO session_join_requests (id, club_id, session_id, name, stated_band, placement, status, requested_at, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000031', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000004', 'Late Lena', 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)"
   ],
@@ -1070,6 +1076,68 @@
    "INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, held_at) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
    "INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, held_at) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
    "INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, held_at) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "prep_s3": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000002', 'Gail Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000003', 'Ann Reyes', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE session_players SET present = false WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021')"
+  ],
+  "prep_s3_auto": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000002', 'Gail Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000003', 'Ann Reyes', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE session_players SET present = false WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021')",
+   "UPDATE queue_sessions SET court_fill_mode = 'auto' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "prep_s3_some_without_a_level": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000002', 'Gail Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000003', 'Ann Reyes', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE session_players SET present = false WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021')",
+   "UPDATE session_players SET skill_level_id = NULL WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021', 'a7000000-0000-4000-8000-000000000022', 'a7000000-0000-4000-8000-000000000023')"
+  ],
+  "prep_s3_waiting": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000002', 'Gail Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000003', 'Ann Reyes', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE session_players SET present = false WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021')",
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, manual_protected, generation_id, source_operation_id, placed_at, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'waiting', 'singles', 1, 'manual', false, NULL, 'a4100000-0000-4000-8000-000000000001', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000001000', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000020', 'A', 1, 'a4300000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000001001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000021', 'B', 1, 'a4300000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, manual_protected, generation_id, source_operation_id, placed_at, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000002', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 2, 'waiting', 'singles', 2, 'manual', false, NULL, 'a4100000-0000-4000-8000-000000000002', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000002000', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000022', 'A', 1, 'a4300000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000002001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000023', 'B', 1, 'a4300000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "prep_s3_waiting_all": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000002', 'Gail Guest', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000003', 'Ann Reyes', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-15 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000023', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000004', 'Ben Santos', true, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-15 03:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE session_players SET present = false WHERE id IN ('a7000000-0000-4000-8000-000000000020', 'a7000000-0000-4000-8000-000000000021')",
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, manual_protected, generation_id, source_operation_id, placed_at, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'waiting', 'singles', 1, 'manual', false, NULL, 'a4100000-0000-4000-8000-000000000001', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000001000', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000020', 'A', 1, 'a4300000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000001001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000021', 'B', 1, 'a4300000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, manual_protected, generation_id, source_operation_id, placed_at, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000002', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 2, 'waiting', 'singles', 2, 'manual', false, NULL, 'a4100000-0000-4000-8000-000000000002', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000002000', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000022', 'A', 1, 'a4300000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000002001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000002', 'a7000000-0000-4000-8000-000000000023', 'B', 1, 'a4300000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, manual_protected, generation_id, source_operation_id, placed_at, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 3, 'waiting', 'singles', 3, 'manual', false, NULL, 'a4100000-0000-4000-8000-000000000003', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000003000', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'A', 1, 'a4300000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000003001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000006', 'B', 1, 'a4300000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
   ]
  },
  "snapshot": [
@@ -10415,6 +10483,349 @@
      "body": {
       "operationId": "b4000000-0000-4000-8000-000000000310",
       "on": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_add_a_manual_match_with_players_not_present",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000311",
+      "lineup": {
+       "format": "singles",
+       "teamA": [
+        "a7000000-0000-4000-8000-000000000020"
+       ],
+       "teamB": [
+        "a7000000-0000-4000-8000-000000000021"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_add_in_auto_queue_places_nothing",
+   "scenario": "prep_s3_auto",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000312",
+      "lineup": {
+       "format": "singles",
+       "teamA": [
+        "a7000000-0000-4000-8000-000000000020"
+       ],
+       "teamB": [
+        "a7000000-0000-4000-8000-000000000021"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_make_match_with_players_not_present",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000313",
+      "source": "selection",
+      "selection": [
+       "a7000000-0000-4000-8000-000000000020",
+       "a7000000-0000-4000-8000-000000000021",
+       "a7000000-0000-4000-8000-000000000022",
+       "a7000000-0000-4000-8000-000000000023"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_suggested_match_with_players_not_present",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000314",
+      "source": "suggested",
+      "lineup": {
+       "format": "singles",
+       "teamA": [
+        "a7000000-0000-4000-8000-000000000020"
+       ],
+       "teamB": [
+        "a7000000-0000-4000-8000-000000000021"
+       ]
+      },
+      "switched": null,
+      "expectedQueueRevision": "1",
+      "expectedRevision": "12"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_drafts_with_players_not_present",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "auto",
+      "drafts": [
+       {
+        "operationId": "b4000000-0000-4000-8000-000000000315",
+        "mode": "available",
+        "lineup": {
+         "format": "singles",
+         "teamA": [
+          "a7000000-0000-4000-8000-000000000020"
+         ],
+         "teamB": [
+          "a7000000-0000-4000-8000-000000000021"
+         ]
+        }
+       },
+       {
+        "operationId": "b4000000-0000-4000-8000-000000000316",
+        "mode": "wait",
+        "lineup": {
+         "format": "singles",
+         "teamA": [
+          "a7000000-0000-4000-8000-000000000022"
+         ],
+         "teamB": [
+          "a7000000-0000-4000-8000-000000000023"
+         ]
+        }
+       }
+      ],
+      "expectedQueueRevision": "1",
+      "expectedRevision": "12"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_drafts_a_player_not_on_the_roster_conflicts",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "auto",
+      "drafts": [
+       {
+        "operationId": "b4000000-0000-4000-8000-000000000317",
+        "mode": "available",
+        "lineup": {
+         "format": "singles",
+         "teamA": [
+          "a7000000-0000-4000-8000-000000000020"
+         ],
+         "teamB": [
+          "a7000000-0000-4000-8000-000000000099"
+         ]
+        }
+       }
+      ],
+      "expectedQueueRevision": "1",
+      "expectedRevision": "12"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_auto_queue_draws_every_confirmed_player",
+   "scenario": "prep_s3",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/auto",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000318",
+      "n": 4,
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_auto_queue_in_auto_queue_places_nothing",
+   "scenario": "prep_s3_auto",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/auto",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000319",
+      "n": 2,
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_auto_queue_leaves_out_players_without_a_level",
+   "scenario": "prep_s3_some_without_a_level",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/auto",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000320",
+      "n": 2,
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_auto_queue_leaves_out_players_in_a_prepared_match",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/auto",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000321",
+      "n": 2,
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_auto_queue_with_nobody_free",
+   "scenario": "prep_s3_waiting_all",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/auto",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000322",
+      "n": 2,
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_regenerate_is_refused",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/regenerate",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000323",
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_edit_a_waiting_lineup",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/a4000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000324",
+      "lineup": {
+       "format": "singles",
+       "teamA": [
+        "a7000000-0000-4000-8000-000000000021"
+       ],
+       "teamB": [
+        "a7000000-0000-4000-8000-000000000020"
+       ]
+      },
+      "expectedQueueRevision": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_remove_a_waiting_match",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "DELETE",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/a4000000-0000-4000-8000-000000000002",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {}
+    }
+   ]
+  },
+  {
+   "name": "prepared_move_a_waiting_match",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/a4000000-0000-4000-8000-000000000002/position",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedQueueRevision": "1",
+      "toIndex": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "prepared_clear_the_queue",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/clear",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "prepared_place_is_refused",
+   "scenario": "prep_s3_waiting",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/matches/a4000000-0000-4000-8000-000000000001/place",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b4000000-0000-4000-8000-000000000325",
+      "courtIds": [
+       "a2c00000-0000-4000-8000-000000000003"
+      ]
      }
     }
    ]

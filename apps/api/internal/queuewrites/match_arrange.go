@@ -30,7 +30,7 @@ func (s *server) registerMatchArrange(rt *signedin.Router) {
 
 // clearQueue is POST matches/clear: every waiting match stays as a removed draft; a retry removes nothing.
 func (s *server) clearQueue(r *http.Request, club pgtype.UUID) (writes.Result, error) {
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) {
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) {
 		n, err := t.q.ClearWaitingMatches(t.ctx, sqlcgen.ClearWaitingMatchesParams{Now: t.stamp(), SessionID: t.sess.ID})
 		return map[string]any{"removed": n}, err
 	})

@@ -1,6 +1,7 @@
 // Package queuegen makes the lineups the server generates (Auto queue, Regenerate, Make match without a lineup) and checks
 // the drafts Add to Main Queue sends. It is a port of packages/data/src/match/queue.rules.ts (formatForSelection, balanceTeams,
-// splitTeams, generateMatches), autoQueue.rules.ts (autoQueueDraftConflict) and match-queue.ts (seededRng).
+// splitTeams, generateMatches), autoQueue.rules.ts (autoQueueDraftConflict), beforeStart.rules.ts (plannedRoster, generatorRoster) and
+// match-queue.ts (seededRng).
 //
 // These are TypeScript-only rules (bucket 3 of the rule-cases track), so they live here and not under internal/rules: they are
 // not built to WebAssembly. The owner moved generation to the device later (BL-3: the device sends the lineups it made and the
@@ -33,6 +34,42 @@ type Session struct {
 	Mode         string // hard, fair or chill
 	AllowSingles bool
 	AllowDoubles bool
+	State        string // the session state: prepared before Start
+}
+
+// Prepared matches (beforeStart.rules.ts, #1218, D-2026-12-15-04): while a session is in Preparation the Queue Master lines
+// up waiting matches. Before Start nobody needs to be present; these say who counts. From Start on the live rule is unchanged.
+
+// beforeStart is beforeStart: the session is still in Preparation.
+func beforeStart(session Session) bool { return session.State == "prepared" }
+
+// notEnoughFreePlayers is NOT_ENOUGH_FREE_PLAYERS: a batch before Start with nobody left to draw from.
+const notEnoughFreePlayers = "Not enough free players."
+
+// plannedRoster is plannedRoster: the roster as the Queue Master's own picks see it. Before Start every confirmed player can be
+// picked, marked present or not.
+func plannedRoster(session Session, roster []model.Player) []model.Player {
+	if !beforeStart(session) {
+		return roster
+	}
+	out := slices.Clone(roster)
+	for i := range out {
+		out[i].Present = true
+	}
+	return out
+}
+
+// generatorRoster is generatorRoster: the roster as the generators see it. Before Start every confirmed player with a level
+// counts, marked present or not, and a player without a level is left out.
+func generatorRoster(session Session, roster []model.Player) []model.Player {
+	if !beforeStart(session) {
+		return roster
+	}
+	out := slices.Clone(roster)
+	for i := range out {
+		out[i].Present = out[i].Level != nil
+	}
+	return out
 }
 
 // Rng is a function that answers a number in [0, 1).
@@ -188,17 +225,20 @@ type Generated struct {
 func refuse(text string) Generated { return Generated{Matches: []model.Lineup{}, Error: &text} }
 
 // GenerateMatches is generateMatches: n lineups from the present players with the fewest games, waiting matches counting too (not in Hard).
+// Before Start (#1218) it draws from every confirmed player with a level, present or not, and leaves out players already in a
+// prepared match.
 func GenerateMatches(session Session, roster []model.Player, matches []model.Match, n int, rng Rng) Generated {
-	var present []model.Player
-	for _, p := range roster {
-		if p.SessionID == session.ID && p.Present {
-			present = append(present, p)
-		}
-	}
 	var games []model.Match
 	for _, m := range matches {
 		if m.SessionID == session.ID {
 			games = append(games, m)
+		}
+	}
+	prepared := beforeStart(session)
+	var present []model.Player
+	for _, p := range generatorRoster(session, roster) {
+		if p.SessionID == session.ID && p.Present && !(prepared && match.QueuedCount(p.ID, games) > 0) {
+			present = append(present, p)
 		}
 	}
 	if !session.AllowSingles && !session.AllowDoubles {
@@ -231,6 +271,9 @@ func GenerateMatches(session Session, roster []model.Player, matches []model.Mat
 			size = 4
 		}
 		if len(present) < size {
+			if prepared {
+				return refuse(notEnoughFreePlayers)
+			}
 			who, name := "s are", "Singles"
 			if len(present) == 1 {
 				who = " is"
@@ -295,6 +338,8 @@ func DraftConflict(lineup model.Lineup, mode string, session Session, roster []m
 		}
 		return say("Doubles is off for this session.")
 	}
+	// Before Start a confirmed player doesn't have to be present yet; someone off the roster still fails.
+	roster = plannedRoster(session, roster)
 	for _, id := range slices.Concat(lineup.TeamA, lineup.TeamB) {
 		var found *model.Player
 		for i := range roster {

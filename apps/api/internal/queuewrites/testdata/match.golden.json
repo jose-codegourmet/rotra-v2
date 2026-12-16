@@ -24515,7 +24515,7 @@
             "code": "invalid",
             "message": "Check the details and try again.",
             "fields": {
-              "state": "Start the session first."
+              "lineup": "Fill every slot with a different roster player."
             }
           }
         }
@@ -43426,7 +43426,7 @@
             "code": "invalid",
             "message": "Check the details and try again.",
             "fields": {
-              "state": "Start the session first."
+              "queue": "Not enough free players."
             }
           }
         }
@@ -50225,26 +50225,43 @@
   "clear_on_a_prepared_session": {
     "steps": [
       {
-        "status": 422,
+        "status": 200,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
           "vary": "Cookie"
         },
         "body": {
-          "error": {
-            "code": "invalid",
-            "message": "Check the details and try again.",
-            "fields": {
-              "state": "Start the session first."
-            }
-          }
+          "result": {
+            "removed": 0
+          },
+          "queueRevision": "2"
         }
       }
     ],
     "db": {
-      "queue_sessions": [],
-      "queue_sessions (removed)": [],
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
@@ -67649,6 +67666,3130 @@
           "error": {
             "code": "not_found",
             "message": "Not found."
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [],
+      "matches (removed)": [],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_add_a_manual_match_with_players_not_present": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "id": "3a432baf-53b7-82e7-acab-5bbb9508235c",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "matchNo": 1,
+            "state": "waiting",
+            "format": "singles",
+            "queuePosition": 1,
+            "origin": "manual",
+            "manualProtected": true,
+            "teamA": [
+              "a7000000-0000-4000-8000-000000000020"
+            ],
+            "teamB": [
+              "a7000000-0000-4000-8000-000000000021"
+            ],
+            "courtIds": [],
+            "placedAt": null,
+            "startedAt": null,
+            "endedAt": null,
+            "almostDoneAt": null,
+            "substitutions": [],
+            "decision": null,
+            "revision": "1"
+          },
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "3a432baf-53b7-82e7-acab-5bbb9508235c",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": true,
+          "source_operation_id": "b4000000-0000-4000-8000-000000000311"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "9f249046-cedb-85f8-8dbb-26c27071c178",
+          "team": "A",
+          "left_at": null,
+          "match_id": "3a432baf-53b7-82e7-acab-5bbb9508235c",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000311"
+        },
+        {
+          "id": "718f7942-9581-833c-9d78-0e6d1b2478b7",
+          "team": "B",
+          "left_at": null,
+          "match_id": "3a432baf-53b7-82e7-acab-5bbb9508235c",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000311"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_add_in_auto_queue_places_nothing": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "id": "d106d34c-fa7b-8337-9b51-223f74aadef1",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "matchNo": 1,
+            "state": "waiting",
+            "format": "singles",
+            "queuePosition": 1,
+            "origin": "manual",
+            "manualProtected": true,
+            "teamA": [
+              "a7000000-0000-4000-8000-000000000020"
+            ],
+            "teamB": [
+              "a7000000-0000-4000-8000-000000000021"
+            ],
+            "courtIds": [],
+            "placedAt": null,
+            "startedAt": null,
+            "endedAt": null,
+            "almostDoneAt": null,
+            "substitutions": [],
+            "decision": null,
+            "revision": "1"
+          },
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "auto"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "auto"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "d106d34c-fa7b-8337-9b51-223f74aadef1",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": true,
+          "source_operation_id": "b4000000-0000-4000-8000-000000000312"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "6b6c9f55-bcf6-811f-8fa2-03993261d87b",
+          "team": "A",
+          "left_at": null,
+          "match_id": "d106d34c-fa7b-8337-9b51-223f74aadef1",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000312"
+        },
+        {
+          "id": "39a56acc-a167-8b4a-9ea1-fec6fe2701e9",
+          "team": "B",
+          "left_at": null,
+          "match_id": "d106d34c-fa7b-8337-9b51-223f74aadef1",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000312"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_make_match_with_players_not_present": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "matchNo": 1,
+            "state": "waiting",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "manual",
+            "manualProtected": true,
+            "teamA": [
+              "a7000000-0000-4000-8000-000000000021",
+              "a7000000-0000-4000-8000-000000000020"
+            ],
+            "teamB": [
+              "a7000000-0000-4000-8000-000000000022",
+              "a7000000-0000-4000-8000-000000000023"
+            ],
+            "courtIds": [],
+            "placedAt": null,
+            "startedAt": null,
+            "endedAt": null,
+            "almostDoneAt": null,
+            "substitutions": [],
+            "decision": null,
+            "revision": "1"
+          },
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": true,
+          "source_operation_id": "b4000000-0000-4000-8000-000000000313"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "f4922e7c-b468-8903-bc58-9fd0265636e8",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000313"
+        },
+        {
+          "id": "350b6e5f-2d5e-8c00-8eb1-08218ad3ffb4",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000313"
+        },
+        {
+          "id": "190595ff-ea3b-89cb-ba77-0bcb7309e3e9",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000313"
+        },
+        {
+          "id": "58336767-2093-8278-95d2-e600d8d7d8ba",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e88a140e-3660-88f8-bdd5-a0f0e7fdef9f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000313"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_suggested_match_with_players_not_present": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "id": "80e1239b-4339-8b47-90f5-5a023c540086",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "matchNo": 1,
+            "state": "waiting",
+            "format": "singles",
+            "queuePosition": 1,
+            "origin": "suggested",
+            "manualProtected": false,
+            "teamA": [
+              "a7000000-0000-4000-8000-000000000020"
+            ],
+            "teamB": [
+              "a7000000-0000-4000-8000-000000000021"
+            ],
+            "courtIds": [],
+            "placedAt": null,
+            "startedAt": null,
+            "endedAt": null,
+            "almostDoneAt": null,
+            "substitutions": [],
+            "decision": null,
+            "revision": "1"
+          },
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "80e1239b-4339-8b47-90f5-5a023c540086",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "suggested",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "b4000000-0000-4000-8000-000000000314"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "a0d99186-7c1f-8b57-bde5-9da6c9dda509",
+          "team": "A",
+          "left_at": null,
+          "match_id": "80e1239b-4339-8b47-90f5-5a023c540086",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000314"
+        },
+        {
+          "id": "3b71be43-be52-8728-9842-a12927c321f2",
+          "team": "B",
+          "left_at": null,
+          "match_id": "80e1239b-4339-8b47-90f5-5a023c540086",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000314"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_drafts_with_players_not_present": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": [
+            {
+              "id": "9a8c9892-ff2f-8fe0-a96b-9e387a84dc1c",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 1,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 1,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000020"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000021"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "96c67ec3-450d-8d7f-8da3-bf904b959cbe",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 2,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 2,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000022"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000023"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            }
+          ],
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "9a8c9892-ff2f-8fe0-a96b-9e387a84dc1c",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "3a2900f7-2376-898a-bee4-678266a6a2ec"
+        },
+        {
+          "id": "96c67ec3-450d-8d7f-8da3-bf904b959cbe",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "42269bd2-9a05-8896-aa86-e91d00e2f2c8"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "4c255bff-6ddf-8b95-9b13-4e6c099dc713",
+          "team": "A",
+          "left_at": null,
+          "match_id": "96c67ec3-450d-8d7f-8da3-bf904b959cbe",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "42269bd2-9a05-8896-aa86-e91d00e2f2c8"
+        },
+        {
+          "id": "83f6c7ca-42e0-8d2d-afcf-7e51eaab5dc8",
+          "team": "B",
+          "left_at": null,
+          "match_id": "96c67ec3-450d-8d7f-8da3-bf904b959cbe",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "42269bd2-9a05-8896-aa86-e91d00e2f2c8"
+        },
+        {
+          "id": "5c96d9db-5615-805d-a146-ab4ff6e09118",
+          "team": "A",
+          "left_at": null,
+          "match_id": "9a8c9892-ff2f-8fe0-a96b-9e387a84dc1c",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "3a2900f7-2376-898a-bee4-678266a6a2ec"
+        },
+        {
+          "id": "b0814602-5d51-8405-8fb9-98e2f69f486e",
+          "team": "B",
+          "left_at": null,
+          "match_id": "9a8c9892-ff2f-8fe0-a96b-9e387a84dc1c",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "3a2900f7-2376-898a-bee4-678266a6a2ec"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_drafts_a_player_not_on_the_roster_conflicts": {
+    "steps": [
+      {
+        "status": 409,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "conflict",
+            "message": "This changed since you loaded it. Refresh and try again.",
+            "fields": {
+              "drafts": "A player is not present. Restore presence or regenerate the draft."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [],
+      "matches (removed)": [],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_auto_queue_draws_every_confirmed_player": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": [
+            {
+              "id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 1,
+              "state": "waiting",
+              "format": "doubles",
+              "queuePosition": 1,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000023",
+                "a7000000-0000-4000-8000-000000000020"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000006",
+                "a7000000-0000-4000-8000-000000000021"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 2,
+              "state": "waiting",
+              "format": "doubles",
+              "queuePosition": 2,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000004",
+                "a7000000-0000-4000-8000-000000000020"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000005",
+                "a7000000-0000-4000-8000-000000000022"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "62f85a40-23e6-8336-aa2e-039e5ec783ad",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 3,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 3,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000023"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000006"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 4,
+              "state": "waiting",
+              "format": "doubles",
+              "queuePosition": 4,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000021",
+                "a7000000-0000-4000-8000-000000000004"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000022",
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            }
+          ],
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000318",
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "9ec01e08-988b-8e84-88d0-c926d9546aca"
+        },
+        {
+          "id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000318",
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "5315e417-3582-8153-bc95-427657371fec"
+        },
+        {
+          "id": "62f85a40-23e6-8336-aa2e-039e5ec783ad",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 3,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000318",
+          "almost_done_at": null,
+          "queue_position": 3,
+          "manual_protected": false,
+          "source_operation_id": "058090f9-e61a-8ab3-aaef-f37156626772"
+        },
+        {
+          "id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 4,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000318",
+          "almost_done_at": null,
+          "queue_position": 4,
+          "manual_protected": false,
+          "source_operation_id": "49885213-925a-8ecc-9695-b9ec7485b948"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "1369c5b1-0c41-8fee-b9cb-143599da2bb8",
+          "team": "A",
+          "left_at": null,
+          "match_id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "5315e417-3582-8153-bc95-427657371fec"
+        },
+        {
+          "id": "31eff4a5-fc6f-8111-9630-37656d140c61",
+          "team": "B",
+          "left_at": null,
+          "match_id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "5315e417-3582-8153-bc95-427657371fec"
+        },
+        {
+          "id": "1ab9c5d6-b74e-8115-ba9c-55f40e40e1ee",
+          "team": "A",
+          "left_at": null,
+          "match_id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "5315e417-3582-8153-bc95-427657371fec"
+        },
+        {
+          "id": "6c769953-0507-8a83-99e3-f841237f6b8d",
+          "team": "B",
+          "left_at": null,
+          "match_id": "2bf0c5e7-bbaf-8c96-af55-1b7f9e7fa4a5",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "5315e417-3582-8153-bc95-427657371fec"
+        },
+        {
+          "id": "11d3dfa5-5962-8365-93b6-0220755609ec",
+          "team": "B",
+          "left_at": null,
+          "match_id": "62f85a40-23e6-8336-aa2e-039e5ec783ad",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "058090f9-e61a-8ab3-aaef-f37156626772"
+        },
+        {
+          "id": "f4a275da-52e9-8ebe-a60e-6a121b63cc26",
+          "team": "A",
+          "left_at": null,
+          "match_id": "62f85a40-23e6-8336-aa2e-039e5ec783ad",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "058090f9-e61a-8ab3-aaef-f37156626772"
+        },
+        {
+          "id": "77086a28-e01a-882a-8ccc-dc4e226e217e",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "9ec01e08-988b-8e84-88d0-c926d9546aca"
+        },
+        {
+          "id": "7cc15849-d281-8392-afd4-f57b04e4e7a1",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "9ec01e08-988b-8e84-88d0-c926d9546aca"
+        },
+        {
+          "id": "97176b25-84dd-81cd-b597-66b39cbdc879",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "9ec01e08-988b-8e84-88d0-c926d9546aca"
+        },
+        {
+          "id": "1bae3d5c-143d-8b9c-bfc1-048266b6ab28",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e3ddfdbe-47c3-8c2e-8aa6-57bb9ca52c3e",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "9ec01e08-988b-8e84-88d0-c926d9546aca"
+        },
+        {
+          "id": "f6a19c59-eab0-86f3-857c-2797f353afb5",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "49885213-925a-8ecc-9695-b9ec7485b948"
+        },
+        {
+          "id": "5ac29c70-8209-83ff-9a54-531f1e177f02",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "49885213-925a-8ecc-9695-b9ec7485b948"
+        },
+        {
+          "id": "2ee0f71b-3f76-86f9-acfd-5481a4ee832b",
+          "team": "A",
+          "left_at": null,
+          "match_id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "49885213-925a-8ecc-9695-b9ec7485b948"
+        },
+        {
+          "id": "20343205-305d-8bd9-b520-ca9a7b60d58b",
+          "team": "B",
+          "left_at": null,
+          "match_id": "e7eda9db-68d5-8ca8-8cf6-a57d7668389f",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "49885213-925a-8ecc-9695-b9ec7485b948"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_auto_queue_in_auto_queue_places_nothing": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": [
+            {
+              "id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 1,
+              "state": "waiting",
+              "format": "doubles",
+              "queuePosition": 1,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000004",
+                "a7000000-0000-4000-8000-000000000021"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000023",
+                "a7000000-0000-4000-8000-000000000022"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 2,
+              "state": "waiting",
+              "format": "doubles",
+              "queuePosition": 2,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000020",
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000006",
+                "a7000000-0000-4000-8000-000000000021"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            }
+          ],
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "auto"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "auto"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000319",
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a35cb289-87f5-80d1-b1f4-73f962dede7b"
+        },
+        {
+          "id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+          "state": "waiting",
+          "format": "doubles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000319",
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "08d4b238-420d-865c-b923-d4a1af085e97"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "da62a0c7-f176-8517-9386-4f377e8e48c1",
+          "team": "A",
+          "left_at": null,
+          "match_id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "08d4b238-420d-865c-b923-d4a1af085e97"
+        },
+        {
+          "id": "7cfb2c7b-f422-8862-9f44-85978e68fcbc",
+          "team": "B",
+          "left_at": null,
+          "match_id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "08d4b238-420d-865c-b923-d4a1af085e97"
+        },
+        {
+          "id": "5ef97954-6d93-8442-ba4c-6a67fb36e940",
+          "team": "A",
+          "left_at": null,
+          "match_id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "08d4b238-420d-865c-b923-d4a1af085e97"
+        },
+        {
+          "id": "d0304e68-164d-85fa-bd46-4ca17dd2b221",
+          "team": "B",
+          "left_at": null,
+          "match_id": "635f6a22-6c36-86c2-b41e-47757e5cfc5d",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "08d4b238-420d-865c-b923-d4a1af085e97"
+        },
+        {
+          "id": "28f37795-8c17-84f8-8c22-91347cc4602d",
+          "team": "A",
+          "left_at": null,
+          "match_id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a35cb289-87f5-80d1-b1f4-73f962dede7b"
+        },
+        {
+          "id": "c4e0f4b8-d65a-89e4-838b-0505582a7a93",
+          "team": "A",
+          "left_at": null,
+          "match_id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a35cb289-87f5-80d1-b1f4-73f962dede7b"
+        },
+        {
+          "id": "901492ff-8ee5-8359-852f-a6a7e493fedf",
+          "team": "B",
+          "left_at": null,
+          "match_id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a35cb289-87f5-80d1-b1f4-73f962dede7b"
+        },
+        {
+          "id": "4f8848ba-7ae1-8cc2-819f-84e8e6dacf0c",
+          "team": "B",
+          "left_at": null,
+          "match_id": "78180bc3-1b70-872d-8df7-0c5dc12abbb9",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a35cb289-87f5-80d1-b1f4-73f962dede7b"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_auto_queue_leaves_out_players_without_a_level": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": [
+            {
+              "id": "393b8281-81ac-81d8-aff3-5ee8110fa824",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 1,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 1,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000004"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "91fdb39f-2353-84df-9bb4-e5328dfe498b",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 2,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 2,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000006"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            }
+          ],
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "393b8281-81ac-81d8-aff3-5ee8110fa824",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000320",
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "4904bbe3-7840-82ea-9929-84fbed51eaad"
+        },
+        {
+          "id": "91fdb39f-2353-84df-9bb4-e5328dfe498b",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000320",
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "635fcb19-d794-87d9-9daa-8ef2baa016eb"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "44a15b4c-a008-855f-98a9-811cd85cfb56",
+          "team": "B",
+          "left_at": null,
+          "match_id": "393b8281-81ac-81d8-aff3-5ee8110fa824",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "4904bbe3-7840-82ea-9929-84fbed51eaad"
+        },
+        {
+          "id": "2c37fbd5-3f48-82fb-98ba-ebdc2b057700",
+          "team": "A",
+          "left_at": null,
+          "match_id": "393b8281-81ac-81d8-aff3-5ee8110fa824",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "4904bbe3-7840-82ea-9929-84fbed51eaad"
+        },
+        {
+          "id": "a3bd2eb4-106a-8b43-91d3-a1370639cac7",
+          "team": "B",
+          "left_at": null,
+          "match_id": "91fdb39f-2353-84df-9bb4-e5328dfe498b",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "635fcb19-d794-87d9-9daa-8ef2baa016eb"
+        },
+        {
+          "id": "a92d85fa-67b5-8dfe-9a86-a5a319219604",
+          "team": "A",
+          "left_at": null,
+          "match_id": "91fdb39f-2353-84df-9bb4-e5328dfe498b",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "635fcb19-d794-87d9-9daa-8ef2baa016eb"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_auto_queue_leaves_out_players_in_a_prepared_match": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": [
+            {
+              "id": "9c03d489-f88d-8c03-8ef7-385ba69f38cf",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 3,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 3,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000004"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            },
+            {
+              "id": "28c9d799-92a2-80f2-bf59-7100b5f5ad7a",
+              "sessionId": "a3000000-0000-4000-8000-000000000003",
+              "matchNo": 4,
+              "state": "waiting",
+              "format": "singles",
+              "queuePosition": 4,
+              "origin": "auto",
+              "manualProtected": false,
+              "teamA": [
+                "a7000000-0000-4000-8000-000000000006"
+              ],
+              "teamB": [
+                "a7000000-0000-4000-8000-000000000005"
+              ],
+              "courtIds": [],
+              "placedAt": null,
+              "startedAt": null,
+              "endedAt": null,
+              "almostDoneAt": null,
+              "substitutions": [],
+              "decision": null,
+              "revision": "1"
+            }
+          ],
+          "queueRevision": "2",
+          "autoPlaced": []
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "9c03d489-f88d-8c03-8ef7-385ba69f38cf",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 3,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000321",
+          "almost_done_at": null,
+          "queue_position": 3,
+          "manual_protected": false,
+          "source_operation_id": "df498f43-c898-84e6-8041-b69fbe2234bb"
+        },
+        {
+          "id": "28c9d799-92a2-80f2-bf59-7100b5f5ad7a",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "auto",
+          "ended_at": null,
+          "match_no": 4,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": "b4000000-0000-4000-8000-000000000321",
+          "almost_done_at": null,
+          "queue_position": 4,
+          "manual_protected": false,
+          "source_operation_id": "84c34976-4e28-8dec-881b-0d9433a52227"
+        }
+      ],
+      "matches (removed)": [],
+      "match_participations": [
+        {
+          "id": "33810f80-7ade-8839-9678-077d39644f7e",
+          "team": "B",
+          "left_at": null,
+          "match_id": "28c9d799-92a2-80f2-bf59-7100b5f5ad7a",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "84c34976-4e28-8dec-881b-0d9433a52227"
+        },
+        {
+          "id": "227edbf7-e8e1-89f6-a87c-936ec49d4d9d",
+          "team": "A",
+          "left_at": null,
+          "match_id": "28c9d799-92a2-80f2-bf59-7100b5f5ad7a",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "84c34976-4e28-8dec-881b-0d9433a52227"
+        },
+        {
+          "id": "cceb95eb-7191-8287-bbad-1e72a58f38c5",
+          "team": "B",
+          "left_at": null,
+          "match_id": "9c03d489-f88d-8c03-8ef7-385ba69f38cf",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "df498f43-c898-84e6-8041-b69fbe2234bb"
+        },
+        {
+          "id": "5e0354d7-8af1-8cf7-b7b0-60d66b123146",
+          "team": "A",
+          "left_at": null,
+          "match_id": "9c03d489-f88d-8c03-8ef7-385ba69f38cf",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "df498f43-c898-84e6-8041-b69fbe2234bb"
+        }
+      ],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_auto_queue_with_nobody_free": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "queue": "Not enough free players."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [],
+      "matches (removed)": [],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_regenerate_is_refused": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "state": "Start the session first."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [],
+      "matches (removed)": [],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_edit_a_waiting_lineup": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "id": "a4000000-0000-4000-8000-000000000001",
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "matchNo": 1,
+            "state": "waiting",
+            "format": "singles",
+            "queuePosition": 1,
+            "origin": "manual",
+            "manualProtected": true,
+            "teamA": [
+              "a7000000-0000-4000-8000-000000000021"
+            ],
+            "teamB": [
+              "a7000000-0000-4000-8000-000000000020"
+            ],
+            "courtIds": [],
+            "placedAt": null,
+            "startedAt": null,
+            "endedAt": null,
+            "almostDoneAt": null,
+            "substitutions": [],
+            "decision": null,
+            "revision": "2"
+          },
+          "queueRevision": "2"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "2",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": true,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        }
+      ],
+      "match_participations": [
+        {
+          "id": "90361e90-ba2e-837d-85fe-a2b6522c4cb9",
+          "team": "B",
+          "left_at": null,
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000324"
+        },
+        {
+          "id": "97e6311d-faab-8eae-a7f0-0b646071858d",
+          "team": "A",
+          "left_at": null,
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "b4000000-0000-4000-8000-000000000324"
+        }
+      ],
+      "match_participations (removed)": [
+        {
+          "id": "a4200000-0000-4000-8000-000000001000",
+          "team": "A",
+          "left_at": null,
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T02:00:00+00:00",
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a4300000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a4200000-0000-4000-8000-000000001001",
+          "team": "B",
+          "left_at": null,
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "credit_to": "none",
+          "joined_at": "2026-11-19T02:00:00+00:00",
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "segment_no": 1,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "left_operation_id": null,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "started_with_match": false,
+          "finished_with_match": false,
+          "joined_operation_id": "a4300000-0000-4000-8000-000000000001"
+        }
+      ],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_remove_a_waiting_match": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": null,
+          "queueRevision": "2"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "2",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_move_a_waiting_match": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "matchId": "a4000000-0000-4000-8000-000000000002",
+            "position": 1
+          },
+          "queueRevision": "2"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_clear_the_queue": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "result": {
+            "removed": 2
+          },
+          "queueRevision": "2"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "prepared",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": [],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "2",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "2",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000001",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 1,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000002",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 2,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 2,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000002"
+        }
+      ],
+      "match_participations": [],
+      "match_participations (removed)": [],
+      "match_court_usage": [],
+      "match_court_usage (removed)": [],
+      "active_court_holds": [],
+      "active_court_holds (removed)": [],
+      "active_player_holds": [],
+      "active_player_holds (removed)": [],
+      "session_match_request_spots": [],
+      "session_match_request_spots (removed)": [],
+      "session_drop_out_notices": [],
+      "session_drop_out_notices (removed)": [],
+      "match_decisions": [],
+      "match_decisions (removed)": [],
+      "sync_conflicts": [],
+      "sync_conflicts (removed)": [],
+      "session_courts": [],
+      "session_courts (removed)": []
+    }
+  },
+  "prepared_place_is_refused": {
+    "steps": [
+      {
+        "status": 422,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "invalid",
+            "message": "Check the details and try again.",
+            "fields": {
+              "state": "Start the session first."
+            }
           }
         }
       }

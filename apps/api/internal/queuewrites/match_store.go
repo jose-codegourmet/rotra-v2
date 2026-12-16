@@ -3,6 +3,7 @@ package queuewrites
 import (
 	"context"
 	"errors"
+	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -34,11 +35,21 @@ func rowIDStrict(text string) (pgtype.UUID, error) {
 	return parseRowID(text)
 }
 
-// txnRequest is what a command on one session is run for: the club and the session of the path.
+// txnRequest is what a command on one session is run for: the club and the session of the path. states are the session states
+// a match command runs in (`states` of matchCommand); none means active only.
 type txnRequest struct {
 	ctx       context.Context
 	club      pgtype.UUID
 	sessionID string
+	states    []sqlcgen.QueueSessionState
+}
+
+// queueOpenRequestOf is QUEUE_OPEN (#1218, D-2026-12-15-04): the commands that only change waiting matches also run in
+// Preparation, where the Queue Master lines up matches that Start session keeps. Regenerate and match control stay live only.
+func queueOpenRequestOf(r *http.Request, club pgtype.UUID) *txnRequest {
+	req := matchRequestOf(r, club)
+	req.states = []sqlcgen.QueueSessionState{sqlcgen.QueueSessionStatePrepared, sqlcgen.QueueSessionStateActive}
+	return req
 }
 
 // commandDone is what a match command answers: the result and the queue revision it bumped.
@@ -47,11 +58,15 @@ type commandDone struct {
 	QueueRevision string `json:"queueRevision"`
 }
 
-// matchCommand is matchCommand: change runs on the locked, active session (the states and the message of requireState), and every
-// change bumps the queue revision. A command that needs an expected revision checks it in change.
+// matchCommand is matchCommand: change runs on the locked session, active unless r.states says otherwise (the states and the
+// message of requireState), and every change bumps the queue revision. A command that needs an expected revision checks it in change.
 func (s *server) matchCommand(r *txnRequest, change func(t *txn) (any, error)) (commandDone, error) {
+	states := r.states
+	if len(states) == 0 {
+		states = []sqlcgen.QueueSessionState{sqlcgen.QueueSessionStateActive}
+	}
 	out, err := s.inSession(r.ctx, r.club, r.sessionID, func(t *txn) (any, error) {
-		if err := requireState(t.sess, "Start the session first.", sqlcgen.QueueSessionStateActive); err != nil {
+		if err := requireState(t.sess, "Start the session first.", states...); err != nil {
 			return nil, err
 		}
 		res, err := change(t)

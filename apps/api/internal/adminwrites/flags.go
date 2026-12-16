@@ -66,11 +66,11 @@ func (s *server) createFlag(r *http.Request, p session.Principal) (writes.Result
 	if errs := featureflag.Errors(in, nil); len(errs) > 0 {
 		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, errs)
 	}
-	// The TypeScript sends a command id that is no UUID to Postgres, which refuses it: an unexpected 500. Go answers
-	// `invalid` with no fields instead (a logged deviation).
+	// The TypeScript sends a command id that is no UUID to Postgres, which refuses it (22P02): the route answers
+	// `not_found` for a malformed id, and so does Go.
 	command, ok := pgUUID(body.Text("commandId"))
 	if !ok {
-		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, nil)
+		return writes.Result{}, writes.Fail(httpapi.ErrNotFound, nil)
 	}
 	var out any
 	err = writes.InTx(r.Context(), s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {

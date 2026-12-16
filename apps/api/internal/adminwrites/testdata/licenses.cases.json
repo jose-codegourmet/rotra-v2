@@ -1672,11 +1672,6 @@
             "amountMinor": 180000,
             "paidOn": "2026-11-19",
             "reference": "GCash 0001"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 404,
-            "code": "not_found"
           }
         }
       ]
@@ -1695,11 +1690,6 @@
             "amountMinor": 180000,
             "paidOn": "2026-11-19",
             "reference": "GCash 0001"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 404,
-            "code": "not_found"
           }
         }
       ]
@@ -2341,11 +2331,6 @@
             "amountMinor": 180000,
             "paidOn": "2026-11-19",
             "reference": "GCash 0001"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -2364,11 +2349,6 @@
             "amountMinor": 180000,
             "paidOn": "2026-11-19",
             "reference": "GCash 0001"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -2387,11 +2367,6 @@
             "amountMinor": 180000,
             "paidOn": "2026-11-19",
             "reference": "GCash 0001"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]

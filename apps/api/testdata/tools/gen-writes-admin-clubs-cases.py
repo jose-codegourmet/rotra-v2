@@ -175,11 +175,11 @@ def ranking():
     g.case("retry_with_the_stale_version_is_still_answered", [post(new(73), redact=R), post(new(73, expectedVersion=1), redact=R)])
     g.case("retry_with_an_upper_case_command", [post(new(74), redact=R), post(new(74, commandId=cmd(74).upper()), redact=R)])
     g.case("retry_with_an_invalid_body_is_invalid", [post(new(75), redact=R), post(new(75, recentStandardMatchThreshold=0))])
-    g.case("command_of_a_flag_event_is_unexpected", [post(new(76, commandId="c0000000-0000-4000-8000-0000000000a1"), allow500=True)])
+    g.case("command_of_a_flag_event_is_unexpected", [post(new(76, commandId="c0000000-0000-4000-8000-0000000000a1"))])
     g.case("command_of_a_club_event_is_unexpected", [post(new(77, commandId="c0000000-0000-4000-8000-0000000000b2"), allow500=True)])
-    g.case("command_missing", [post(without(new(78), "commandId"), allow500=True, goExpects={"status": 422, "code": "invalid"})])
-    g.case("command_not_a_uuid", [post(new(79, commandId="not-a-uuid"), allow500=True, goExpects={"status": 422, "code": "invalid"})])
-    g.case("command_a_number", [post(new(80, commandId=5), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+    g.case("command_missing", [post(without(new(78), "commandId"))])
+    g.case("command_not_a_uuid", [post(new(79, commandId="not-a-uuid"))])
+    g.case("command_a_number", [post(new(80, commandId=5))])
     g.case("command_in_braces_is_accepted", [post(new(81, commandId="{" + cmd(81) + "}"), redact=R)])
     # ---- races ----
     # Two saves of one command at once are not a case here: whether the second finds the first's event (201, the
@@ -310,8 +310,8 @@ def licenses():
     g.case("plan_is_checked_before_the_club", [post(NOTFOUND, new(67, plan="nope"))])
     # ---- the club ----
     g.case("unknown_club", [post(NOTFOUND, new(70))])
-    g.case("club_id_not_a_uuid_is_unexpected", [post("abc", new(71), allow500=True, goExpects={"status": 404, "code": "not_found"})])
-    g.case("club_id_of_thirty_six_dashes_is_unexpected", [post("-" * 36, new(72), allow500=True, goExpects={"status": 404, "code": "not_found"})])
+    g.case("club_id_not_a_uuid_is_unexpected", [post("abc", new(71))])
+    g.case("club_id_of_thirty_six_dashes_is_unexpected", [post("-" * 36, new(72))])
     g.case("club_id_in_upper_case", [post(C4.upper().replace("D1000000", "D1000000"), new(73), redact=R)])
     g.case("the_club_is_checked_before_the_command", [post(NOTFOUND, new(74, sourceCommandId="not-a-uuid"))])
     # ---- renewal stacks after the current term ----
@@ -341,9 +341,9 @@ def licenses():
     g.case("command_of_a_seeded_term_for_its_club", [post(C1, new(116, sourceCommandId="c3000000-0000-4000-8000-000000000001"), redact=R)])
     g.case("command_of_a_seeded_term_for_another_club", [post(C4, new(117, sourceCommandId="c3000000-0000-4000-8000-000000000001"))])
     g.case("command_of_an_audit_event_writes_the_term_and_no_event", [post(C4, new(118, sourceCommandId="c0000000-0000-4000-8000-0000000000a1"), redact=R)])
-    g.case("command_missing", [post(C4, without(new(119), "sourceCommandId"), allow500=True, goExpects={"status": 422, "code": "invalid"})])
-    g.case("command_not_a_uuid", [post(C4, new(120, sourceCommandId="not-a-uuid"), allow500=True, goExpects={"status": 422, "code": "invalid"})])
-    g.case("command_a_number", [post(C4, new(121, sourceCommandId=5), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+    g.case("command_missing", [post(C4, without(new(119), "sourceCommandId"))])
+    g.case("command_not_a_uuid", [post(C4, new(120, sourceCommandId="not-a-uuid"))])
+    g.case("command_a_number", [post(C4, new(121, sourceCommandId=5))])
     g.case("command_in_braces", [post(C4, new(122, sourceCommandId="{" + cmd(122) + "}"), redact=R)])
     g.case("reference_number_taken_is_unexpected", [post(C4, new(123), allow500=True)], scenario="reference_gap")
     # ---- the body ----
@@ -450,8 +450,8 @@ def clubname():
     g.case("unknown_club_conflicts", [patch(NOTFOUND, decide(R1))])
     g.case("club_id_not_hex_is_not_found", [patch("zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz", decide(R1))])
     g.case("club_id_too_short_is_not_found", [patch("abc", decide(R1))])
-    g.case("club_id_of_thirty_six_dashes_is_unexpected", [patch("-" * 36, decide(R1), allow500=True, goExpects={"status": 404, "code": "not_found"})])
-    g.case("club_id_of_thirty_six_hex_digits_is_unexpected", [patch("a" * 36, decide(R1), allow500=True, goExpects={"status": 404, "code": "not_found"})])
+    g.case("club_id_of_thirty_six_dashes_is_unexpected", [patch("-" * 36, decide(R1))])
+    g.case("club_id_of_thirty_six_hex_digits_is_unexpected", [patch("a" * 36, decide(R1))])
     g.case("club_id_with_a_not_found_check_before_the_body", [patch("zz", raw="not json")])
     # ---- the body ----
     g.case("body_not_json", [patch(C1, raw="not json")])
@@ -504,7 +504,6 @@ def clubs():
         return {"price": kw}
 
     R = ["clubId"]
-    GO422 = {"status": 422, "code": "invalid"}
     # ---- guards ----
     g.case("guard_no_session", [post(new(), who=None)])
     g.case("guard_former_admin", [post(new(), who=FORMER, goExpects={"status": 401, "code": "unauthenticated"})])
@@ -620,9 +619,9 @@ def clubs():
     g.case("retry_resumes_a_staged_club", [post(new(175, sourceCommandId="c3000000-0000-4000-8000-0000000000c4", name="Whatever", username="whatever"), redact=R)])
     g.case("retry_of_a_provisioned_seeded_club", [post(new(176, sourceCommandId="c3000000-0000-4000-8000-0000000000c1"), redact=R)])
     g.case("command_of_an_old_audit_event_creates_the_club_without_an_event", [post(new(177, sourceCommandId="c0000000-0000-4000-8000-0000000000b2"), redact=R)])
-    g.case("command_missing", [post(without(new(178), "sourceCommandId"), allow500=True, goExpects=GO422)])
-    g.case("command_not_a_uuid", [post(new(179, sourceCommandId="not-a-uuid"), allow500=True, goExpects=GO422)])
-    g.case("command_a_number", [post(new(180, sourceCommandId=5), allow500=True, goExpects=GO422)])
+    g.case("command_missing", [post(without(new(178), "sourceCommandId"))])
+    g.case("command_not_a_uuid", [post(new(179, sourceCommandId="not-a-uuid"))])
+    g.case("command_a_number", [post(new(180, sourceCommandId=5))])
     g.case("command_in_braces", [post(new(181, sourceCommandId="{" + cmd(181) + "}"), redact=R)])
     g.case("command_is_checked_after_the_price", [post(new(182, sourceCommandId="x", **price(pricing="paid")))])
     # ---- races ----

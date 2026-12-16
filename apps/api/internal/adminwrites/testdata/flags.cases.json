@@ -889,11 +889,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -911,11 +906,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -933,11 +923,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -1006,11 +991,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -1223,11 +1203,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -1279,11 +1254,6 @@
             "key": "cost_estimate",
             "name": "Cost estimate",
             "description": "Shows the estimated cost per player."
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]

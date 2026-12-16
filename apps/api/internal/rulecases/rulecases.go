@@ -45,10 +45,7 @@ type Runner func(input json.RawMessage, now *int64) (any, error)
 // TypeScript in @rotra/data; the Go tests skip them until the Go rule and its runner exist. Remove a
 // key in the PR that adds its Go rule. The WebAssembly wrapper test skips the same keys
 // (packages/rules-wasm/test/rulesWasm.test.ts, GO_COPY_PENDING).
-var GoCopyPending = map[string]bool{
-	"roster/ordinaryOpenSlots": true, // #1216, D-2026-12-03-01
-	"roster/rankedAtFinish":    true, // D-2026-12-14-02
-}
+var GoCopyPending = map[string]bool{}
 
 // RepoRoot finds the monorepo root by walking up from the working directory (a package test's
 // directory) to the first folder that holds packages/rule-cases/cases/v1.

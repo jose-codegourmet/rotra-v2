@@ -323,6 +323,19 @@ func (rs Ruleset) Runners(strict bool) map[string]Runner {
 		}) any {
 			return rs.OpenSlots(i.Capacity, i.RosterCount)
 		}),
+		"roster/ordinaryOpenSlots": plain(strict, func(i struct {
+			Capacity      int64 `json:"capacity"`
+			RosterCount   int64 `json:"rosterCount"`
+			ReservedSlots int64 `json:"reservedSlots"`
+		}) any {
+			return rs.OrdinaryOpenSlots(i.Capacity, i.RosterCount, i.ReservedSlots)
+		}),
+		"roster/rankedAtFinish": plain(strict, func(i struct {
+			Courts  int64 `json:"courts"`
+			Players int64 `json:"players"`
+		}) any {
+			return rs.RankedAtFinish(i.Courts, i.Players)
+		}),
 
 		"roster/levelRestrictionBlock": plain(strict, func(i struct {
 			Restriction *roster.LevelRestriction `json:"restriction"`

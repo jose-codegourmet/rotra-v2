@@ -40,8 +40,10 @@ import {
   nextMatchCandidates,
   openedEarly,
   openSlots,
+  ordinaryOpenSlots,
   putOnCourt,
   queuedCount,
+  rankedAtFinish,
   replacedLineup,
   sessionEndCourtConflict,
   sessionEndError,
@@ -207,6 +209,12 @@ export const WRAPPER_RUNNERS: Record<string, Runner> = {
   'roster/openSlots': rule<{ capacity: number; rosterCount: number }>((i) =>
     openSlots(i.capacity, i.rosterCount),
   ),
+  'roster/ordinaryOpenSlots': rule<{
+    capacity: number
+    rosterCount: number
+    reservedSlots: number
+  }>((i) => ordinaryOpenSlots(i.capacity, i.rosterCount, i.reservedSlots)),
+  'roster/rankedAtFinish': rule<{ courts: number; players: number }>((i) => rankedAtFinish(i)),
 
   'courtfill/autoFillPlacements': rule<
     World & { exceptMatchId?: string; onlyCourtIds?: string[]; exceptCourtIds?: string[] }

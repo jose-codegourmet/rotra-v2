@@ -780,7 +780,7 @@ SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.profile_state = 'claimed' AND NOT p.hidden_from_directory
+WHERE p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
   AND NOT EXISTS (
     SELECT 1 FROM unnest($1::text[]) AS t(term)
     WHERE (
@@ -802,7 +802,7 @@ type SearchRegisteredPlayersByNameRow struct {
 	SkillLevelID       pgtype.Int2
 }
 
-// searchPlayersByName, registered side: claimed players with an RTR ID who did not choose Hide me from Player Information, where every
+// searchPlayersByName, registered side: claimed, not archived players with an RTR ID who did not choose Hide me from Player Information, where every
 // typed word is in the account name, the nickname or the RTR ID (contains, case-insensitive, the word taken literally). At most 100.
 func (q *Queries) SearchRegisteredPlayersByName(ctx context.Context, terms []string) ([]SearchRegisteredPlayersByNameRow, error) {
 	rows, err := q.db.Query(ctx, searchRegisteredPlayersByName, terms)
@@ -837,7 +837,7 @@ SELECT cp.display_name, cp.nickname, se.id AS entry_id, se.rtr_id
 FROM club_players cp
 JOIN shared_player_entries se ON se.id = cp.shared_entry_id
 WHERE cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL AND cp.player_id IS NULL
-  AND se.claimed_player_id IS NULL AND se.retired_at IS NULL
+  AND se.claimed_player_id IS NULL AND se.retired_at IS NULL AND se.archived_at IS NULL
   AND NOT EXISTS (
     SELECT 1 FROM unnest($1::text[]) AS t(term)
     WHERE (
@@ -856,7 +856,7 @@ type SearchUnclaimedRecordsByNameRow struct {
 	RtrID       string
 }
 
-// searchPlayersByName, unclaimed side: the club records of open unclaimed people (no guests, no linked records) where every typed word
+// searchPlayersByName, unclaimed side: the club records of open, not archived unclaimed people (no guests, no linked records) where every typed word
 // is in that club's name or nickname for them or in the RTR ID (contains, case-insensitive, the word taken literally). At most 200.
 func (q *Queries) SearchUnclaimedRecordsByName(ctx context.Context, terms []string) ([]SearchUnclaimedRecordsByNameRow, error) {
 	rows, err := q.db.Query(ctx, searchUnclaimedRecordsByName, terms)

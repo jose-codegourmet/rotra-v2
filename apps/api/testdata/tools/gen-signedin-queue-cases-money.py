@@ -120,3 +120,44 @@ pend_active = scenario("money_transfers_after_start", pending(T1, 11, ALICE_CP, 
 case("requests-club1-s1-transfers-after-start", f"/api/sessions/{OPEN}/requests", club=1, scenario=pend_active)
 pend_gone = scenario("money_transfers_sender_released", pending(T1, 21, ALICE_CP, ALICE, GINA), "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-19 00:00:00+00', release_reason = 'removed' WHERE id = '%s'" % SP(21))
 case("requests-club1-s9-transfer-sender-released", f"/api/sessions/{S9}/requests", club=1, scenario=pend_gone)
+
+# #1215 (D-2026-12-15-03): one player's discount. Each player owes their own amount due (the session fee less the discount: fixed in
+# whole pesos, never below 0; percent rounded up to a whole peso); the club absorbs it, so the cost estimate collects less and break-even
+# can show a loss. Session 1 marks: Alice ₱834 (paid), Bob ₱400 (partial), Carla ₱834; Cory, Una and Ned unpaid.
+def discount(n, kind, value):
+    return "UPDATE session_players SET discount_type = '%s', discount_value = %d WHERE id = '%s'" % (kind, value, SP(n))
+
+
+def legacy_mark(n, session=OPEN):
+    return ("INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES "
+            "('%s', '%s', '%s', NULL, 'PHP', TIMESTAMPTZ '2026-11-19 02:40:00+00', 'a3900000-0000-4000-8000-0000000000c%d', '%s')" % (session, SP(n), CLUB1, n % 10, CLUB1))
+
+
+DISCOUNTS = [discount(11, "fixed", 10000), discount(12, "percent", 50), discount(15, "percent", 25), discount(18, "fixed", 83400)]
+disc = scenario("money_discounts", *DISCOUNTS)
+case("payments-club1-s1-discounts", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc)
+case("cost-club1-s1-discounts-break-even-shows-a-loss", f"/api/sessions/{OPEN}/cost", club=1, scenario=disc)
+disc_custom = scenario("money_discounts_custom", *DISCOUNTS, "UPDATE session_cost_estimates SET payment_mode = 'custom', custom_fee_per_head_minor = 100000 WHERE session_id = '%s'" % OPEN)
+case("payments-club1-s1-discounts-custom", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_custom)
+case("cost-club1-s1-discounts-custom", f"/api/sessions/{OPEN}/cost", club=1, scenario=disc_custom)
+disc_small = scenario("money_discount_one_small", discount(14, "fixed", 100), "UPDATE session_cost_estimates SET payment_mode = 'custom', custom_fee_per_head_minor = 100000 WHERE session_id = '%s'" % OPEN)
+case("cost-club1-s1-discount-custom-still-a-profit", f"/api/sessions/{OPEN}/cost", club=1, scenario=disc_small)
+disc_free = scenario("money_discount_on_a_free_player", free_flag(15, 18), *DISCOUNTS)
+case("payments-club1-s1-discount-on-a-free-player", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_free)
+case("cost-club1-s1-discount-on-a-free-player", f"/api/sessions/{OPEN}/cost", club=1, scenario=disc_free)
+disc_fee_drop = scenario("money_discount_above_a_lower_fee", *DISCOUNTS, "UPDATE session_cost_estimates SET court_fee_per_court_hour_minor = 5000 WHERE session_id = '%s'" % OPEN)
+case("payments-club1-s1-discount-above-a-lower-fee", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_fee_drop)
+case("cost-club1-s1-discount-above-a-lower-fee", f"/api/sessions/{OPEN}/cost", club=1, scenario=disc_fee_drop)
+disc_no_fee = scenario("money_discount_no_estimate", *DISCOUNTS, "DELETE FROM session_cost_estimates WHERE session_id = '%s'" % OPEN)
+case("payments-club1-s1-discount-no-estimate", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_no_fee)
+disc_legacy = scenario("money_discount_legacy_mark", discount(15, "percent", 25), legacy_mark(15))
+case("payments-club1-s1-discount-legacy-mark", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_legacy)
+disc_transfer = scenario("money_discount_carried_by_a_transfer", *t_bob, discount(90, "fixed", 10000))
+case("payments-club1-s1-discount-carried-by-a-transfer", f"/api/sessions/{OPEN}/payments", club=1, scenario=disc_transfer)
+disc_cancelled = scenario("money_discount_cancelled", mark9(21, 70000, "b1"), mark9(22, 30000, "b2"), *cancelled,
+                          "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id IN ('%s', '%s')" % (SP(21), SP(23)))
+case("payments-club1-s9-discount-cancelled", f"/api/sessions/{S9}/payments", club=1, scenario=disc_cancelled)
+case("cost-club1-s9-discount-cancelled", f"/api/sessions/{S9}/cost", club=1, scenario=disc_cancelled)
+pend_disc = scenario("money_transfers_pending_discounted_sender", pending(T1, 21, ALICE_CP, ALICE, GINA), mark9(21, 30000, "b1"),
+                     "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = '%s'" % SP(21))
+case("requests-club1-s9-transfer-pending-discounted-sender", f"/api/sessions/{S9}/requests", club=1, scenario=pend_disc)

@@ -1,5 +1,9 @@
 'use client'
-import { type ClubMemberBand, filterClubMembers } from '@rotra/data/club-page/rules'
+import {
+  type ClubMemberBand,
+  filterClubMembers,
+  showsMaskedNamesHint,
+} from '@rotra/data/club-page/rules'
 import { useClubPage } from '@rotra/data/club-page/useClubPage'
 import { Button } from '@rotra/ui/button'
 import { ClubMemberList } from '@rotra/ui/club-member-list'
@@ -44,7 +48,7 @@ export function ClubMembers({ clubId }: { clubId: string }) {
         <Skeleton className="h-64" />
       </main>
     )
-  const { club, members, signedIn } = page.data
+  const { club, members } = page.data
   const rows = filterClubMembers(members, query, band)
   const total = members.length
   return (
@@ -61,7 +65,9 @@ export function ClubMembers({ clubId }: { clubId: string }) {
         <h1>Members</h1>
         <p className="m-0 text-fg2">
           {club.name} · {num(total)} registered member{total === 1 ? '' : 's'}.
-          {signedIn ? '' : ' Names are masked. Sign in with ROTRA to see them.'}
+          {showsMaskedNamesHint(page.data)
+            ? ' Some names are masked. Sign in with ROTRA to see them.'
+            : ''}
         </p>
       </div>
       <ClubMemberList
@@ -71,7 +77,7 @@ export function ClubMembers({ clubId }: { clubId: string }) {
           picture: pictureSrc(m.picture, m.playerId ?? m.key, m.name) ?? null,
           levelLabel: levelLabel(m.level),
           isYou: m.isYou,
-          openable: signedIn && !m.masked,
+          openable: !m.masked,
         }))}
         totalCount={total}
         query={query}

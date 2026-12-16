@@ -5,6 +5,7 @@ export const autoQueueWorkspaceMeta = {
   description:
     'The Generate Queue tab (Q-AUTO): the Generate Queue heading, the Bagging mode switch, five generation tabs and draft review actions.',
   usage: [
+    'beforeStart (prepared matches, #1218): Plan Ahead is not offered, since it needs courts, and Available Players reads "Matches from the confirmed roster, present or not."',
     "Pass onOpenWinChance(draftId) to make each draft's win chance chips open WinChanceDialog.",
     'The console renders it as its own Generate Queue tab, next to the Main Queue tab; the Main Queue is not part of this component. Adding reviewed drafts calls onAddToMainQueue and the container then returns to the Main Queue tab.',
     'The container owns batches, cross-tab selection order, generation, clearing and transfer validation. The UI never appends a draft itself.',

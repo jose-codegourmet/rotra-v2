@@ -4,7 +4,7 @@ import { realDownloadSession } from '../real/device'
 import { readQueue } from '../real/match'
 import { realGetSessionRoster } from '../real/queue'
 import { COMMANDS, isCommandName } from './commands'
-import { aliasArgs, learnAliases, replayFailureOf } from './outbox.rules'
+import { acceptOtherSession, aliasArgs, learnAliases, replayFailureOf } from './outbox.rules'
 import type { StoredCommand } from './outbox.types'
 import { commitReplay, readAliases, updateCommand } from './outboxStore'
 import {
@@ -85,7 +85,7 @@ export async function replayOutbox(): Promise<void> {
         // A fresh read of the queue: revisions the adapters send are then the server's current ones,
         // and the matches this device created are known by their saved ids.
         await readQueue(command.sessionId)
-        const args = aliasArgs(command.args, aliases)
+        const args = acceptOtherSession(command.name, aliasArgs(command.args, aliases))
         const outcome = await COMMANDS[command.name].remote(args, command.operationId)
         const learned = new Map([
           ...learnAliases(command.localData, outcome.data, command.created),

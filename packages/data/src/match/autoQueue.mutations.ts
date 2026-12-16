@@ -24,8 +24,9 @@ import {
   selectAutoQueueDraft,
 } from './autoQueue.rules'
 import type { AutoQueueCount, AutoQueueMode } from './autoQueue.types'
+import { plannedRoster } from './beforeStart.rules'
 import { exemptionOf } from './exemption.rules'
-import { append, matchContext, requireLive } from './queue.mutations'
+import { append, matchContext, requireQueueOpen } from './queue.mutations'
 
 export function draftState(s: MockState, sessionId: string) {
   s.autoQueueDrafts[sessionId] ??= emptyAutoQueueDraftState()
@@ -45,7 +46,7 @@ export async function changeAutoQueueDrafts<T>(sessionId: string, change: (s: Mo
   let data: T | undefined
   mockStore.update((s) => {
     requireSessionWrite(s, sessionId)
-    requireLive(s, sessionId)
+    requireQueueOpen(s, sessionId)
     data = change(s)
   })
   return data as T
@@ -77,9 +78,12 @@ export function editAutoQueueDrafts(
     else if (input.action === 'unselect-all') state.selectedIds = []
     else if (input.action === 'clear') clearAutoQueueDrafts(state, input.mode, input.unselectedOnly)
     else {
-      // Bagging pairs are two present roster players (#739); the sheet only offers those.
+      // Bagging pairs are two present roster players (#739), or two confirmed ones before Start.
       if (input.action === 'bagging-add') {
-        const roster = matchContext(s, input.sessionId).roster
+        const roster = plannedRoster(
+          sessionIn(s, input.sessionId),
+          matchContext(s, input.sessionId).roster,
+        )
         for (const id of [input.a, input.b])
           if (!roster.some((p) => p.id === id && p.present))
             throw new MockError('conflict', 'Mark both players present first.')
@@ -167,7 +171,7 @@ export function transferAutoQueueDrafts(input: {
       fingerprint: JSON.stringify([input.sessionId, input.draftIds]),
     },
     (s) => {
-      const session = requireLive(s, input.sessionId),
+      const session = requireQueueOpen(s, input.sessionId),
         state = draftState(s, session.id)
       if (!input.draftIds.length || new Set(input.draftIds).size !== input.draftIds.length)
         throw new MockError('conflict', 'Review a non-empty selection of different drafts.')

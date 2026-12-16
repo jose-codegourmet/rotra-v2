@@ -1,7 +1,9 @@
 'use client'
 
 import { useConnectivity } from '@rotra/data/connectivity/useConnectivity'
+import { waitingMatches } from '@rotra/data/match/match.rules'
 import { REQUEST_FORMAT_PILL } from '@rotra/data/match/matchRequestDecisions'
+import { useSessionMatches } from '@rotra/data/match/useSessionMatches'
 import { allowedRequestFormats } from '@rotra/data/match-request/rules'
 import { isPermissionRefusal } from '@rotra/data/mock/errors'
 import { sessionLinkOrigin } from '@rotra/data/public-session/context'
@@ -10,7 +12,7 @@ import {
   sessionMinutes,
   startBlocker,
 } from '@rotra/data/queue-session/queueSession.rules'
-import { recordsGames, sessionScoring } from '@rotra/data/queue-session/types'
+import { recordsGames, reservedSlotsOf, sessionScoring } from '@rotra/data/queue-session/types'
 import { useCancelSession } from '@rotra/data/queue-session/useCancelSession'
 import { useDeleteSession } from '@rotra/data/queue-session/useDeleteSession'
 import { useDownloadSession } from '@rotra/data/queue-session/useDownloadSession'
@@ -60,6 +62,7 @@ import { JoinRequests } from '@/app/(operator)/sessions/[sessionId]/_components/
 import { PaymentsPanel } from '@/app/(operator)/sessions/[sessionId]/_components/payments-panel/PaymentsPanel'
 import { SessionHosts } from '@/app/(operator)/sessions/[sessionId]/_components/session-hosts/SessionHosts'
 import { ShareSession } from '@/app/(operator)/sessions/[sessionId]/_components/share-session/ShareSession'
+import { PreparationQueue } from '@/app/(operator)/sessions/[sessionId]/preparation/_components/preparation-queue/PreparationQueue'
 import { PreparationRoster } from '@/app/(operator)/sessions/[sessionId]/preparation/_components/preparation-roster/PreparationRoster'
 import { PreparationSettings } from '@/app/(operator)/sessions/[sessionId]/preparation/_components/preparation-settings/PreparationSettings'
 import { sessionHref } from '@/lib/dates'
@@ -72,7 +75,9 @@ const MODES = {
   hard: { label: 'Hard', text: 'Demanding runs, including 2–3 consecutive games.' },
 } as const
 
-const TABS = ['overview', 'roster', 'waitlist', 'payments', 'settings'] as const
+const TABS = ['overview', 'roster', 'waitlist', 'payments', 'queue', 'settings'] as const
+/** Tabs that exist only before Start: during play their links fall back to Overview. */
+const BEFORE_START_TABS: readonly string[] = ['queue', 'settings']
 type PreparationTab = (typeof TABS)[number]
 
 const time = (at: number) =>
@@ -84,8 +89,9 @@ const errorMessage = (error: unknown) =>
 
 /**
  * Q-PREPARE: header, the Requests card while anything waits, tabs (Overview, Roster and levels,
- * Waitlist), Setup / This device / Session link cards, the Start bar and dialog. Active sessions
- * retain the read-only summary with the existing live sheets and a Continue session dock action.
+ * Waitlist, Payments, and before Start Main Queue and Settings), Setup / This device / Session link
+ * cards, the Start bar and dialog. Active sessions retain the read-only summary with the existing
+ * live sheets and a Continue session dock action.
  */
 export function SessionPreparation({ sessionId }: { sessionId: string }) {
   const router = useRouter()
@@ -96,6 +102,7 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
   const session = useQueueSession(sessionId)
   const sessions = useQueueSessions()
   const roster = useSessionRoster(sessionId)
+  const matches = useSessionMatches(sessionId)
   const download = useDownloadSession()
   const start = useStartSession()
   const remove = useDeleteSession()
@@ -106,10 +113,11 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const tabParam = searchParams.get('tab')
-  // Settings is before start only: during play the link falls back to Overview.
   const tab: PreparationTab =
-    TABS.find((t) => t === tabParam && (t !== 'settings' || session.data?.state === 'prepared')) ??
-    'overview'
+    TABS.find(
+      (t) =>
+        t === tabParam && (!BEFORE_START_TABS.includes(t) || session.data?.state === 'prepared'),
+    ) ?? 'overview'
   const setTab = (next: string) => {
     const params = new URLSearchParams(searchParams.toString())
     params.set('tab', next)
@@ -150,6 +158,7 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
         })
       : null
   const otherLive = sessions.data?.find((x) => x.state === 'active' && x.id !== sessionId)
+  const preparedMatches = waitingMatches(matches.data ?? []).length
   const present = rosterList.filter((p) => p.present).length
   const courts = s?.courts ?? []
   const minutes = s ? sessionMinutes(s.scheduledStartAt, s.scheduledEndAt) : 0
@@ -315,9 +324,9 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
       )}
       {live ? (
         <Notice>
-          Preparation values are read-only during play. Mode, formats, minimum and playing levels
-          are fixed after start. Use the live controls in Overview to manage courts, time, arrivals,
-          requests and payments.
+          Preparation values are read-only during play. Mode, formats and the minimum are fixed
+          after start; change a player's level from Edit player in the live Players view. Use the
+          live controls in Overview to manage courts, time, arrivals, requests and payments.
         </Notice>
       ) : (
         <JoinRequests sessionId={sessionId} />
@@ -352,7 +361,16 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
                 ]
               : [],
           },
-          ...(s?.state === 'prepared' ? [{ value: 'settings', label: 'Settings' }] : []),
+          ...(s?.state === 'prepared'
+            ? [
+                {
+                  value: 'queue',
+                  label: 'Main Queue',
+                  badges: [{ text: String(preparedMatches) }],
+                },
+                { value: 'settings', label: 'Settings' },
+              ]
+            : []),
         ]}
       >
         <TabsContent value="overview">
@@ -413,6 +431,12 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
                       `${time(at)}${courtNextDay(at, s.scheduledStartAt) ? ' · next day' : ''}`
                     return `${c.label} · ${windowTime(c.startsAt ?? s.startedAt ?? s.scheduledStartAt)}–${windowTime(c.openUntil ?? s.scheduledEndAt)} · ${c.openUntil === null ? 'follows session end' : 'set time'}`
                   })}
+                  // D-2026-12-03-01: "Slots · 8 a court · 4 reserved" while any slot is reserved.
+                  slots={{
+                    capacity: courts.length * s.playersPerCourt,
+                    playersPerCourt: s.playersPerCourt,
+                    reservedSlots: live ? 0 : reservedSlotsOf(s),
+                  }}
                   formatsLabel={formats}
                   modeLabel={MODES[s.sessionMode].label}
                   modeDescription={MODES[s.sessionMode].text}
@@ -508,6 +532,11 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
           <PaymentsPanel sessionId={sessionId} />
         </TabsContent>
         {s?.state === 'prepared' ? (
+          <TabsContent value="queue">
+            <PreparationQueue sessionId={sessionId} />
+          </TabsContent>
+        ) : null}
+        {s?.state === 'prepared' ? (
           <TabsContent value="settings">
             <PreparationSettings sessionId={sessionId} />
           </TabsContent>
@@ -547,6 +576,7 @@ export function SessionPreparation({ sessionId }: { sessionId: string }) {
           rosterCount={rosterList.length}
           presentCount={present}
           waitlistCount={waitlist.length}
+          preparedMatchCount={preparedMatches}
           offline={offline}
           isPending={start.isPending}
           error={start.error ? errorMessage(start.error) : undefined}

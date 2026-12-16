@@ -45,15 +45,18 @@ export type QueueGridProps = {
   /** Grid mode: fixes the column count instead of reading it from the window width (stories, tests) */
   columns?: number
   searchText?: string
+  /** The session is still in Preparation (#1218): the help line leaves out that ready cards can start */
+  beforeStart?: boolean
   className?: string
 }
 
 const QUEUE_HELP_TAIL =
-  'Drag a card by ⠿ to reorder (arrow keys work on the handle too). Drag a player onto someone on the other team to switch sides. Any card marked ready can start now, whatever its place.'
+  'Drag a card by ⠿ to reorder (arrow keys work on the handle too). Drag a player onto someone on the other team to switch sides.'
+const QUEUE_HELP_READY = ' Any card marked ready can start now, whatever its place.'
 
-export const QUEUE_GRID_HELP = `Order runs in a snake: left to right, then back right to left on the next row. ${QUEUE_HELP_TAIL}`
+export const QUEUE_GRID_HELP = `Order runs in a snake: left to right, then back right to left on the next row. ${QUEUE_HELP_TAIL}${QUEUE_HELP_READY}`
 
-export const QUEUE_SLIDE_HELP = `Order runs left to right. Swipe or scroll sideways, or use the arrows, to see more. Switch to grid mode to see them all. ${QUEUE_HELP_TAIL}`
+export const QUEUE_SLIDE_HELP = `Order runs left to right. Swipe or scroll sideways, or use the arrows, to see more. Switch to grid mode to see them all. ${QUEUE_HELP_TAIL}${QUEUE_HELP_READY}`
 
 /** Gap between cards (gap-2.5) */
 const GAP = 10
@@ -110,11 +113,14 @@ export function QueueGrid({
   onModeChange,
   columns,
   searchText = '',
+  beforeStart = false,
   className,
 }: QueueGridProps) {
   const [savedMode, saveMode] = useQueueViewMode()
   const mode = modeProp ?? savedMode
   const slide = mode === 'slide'
+  const liveHelp = slide ? QUEUE_SLIDE_HELP : QUEUE_GRID_HELP
+  const help = beforeStart ? liveHelp.replace(QUEUE_HELP_READY, '') : liveHelp
   const changeMode = (next: QueueViewMode) => {
     saveMode(next)
     onModeChange?.(next)
@@ -284,7 +290,7 @@ export function QueueGrid({
 
   return (
     <div ref={rootRef} className={cn('flex flex-col gap-3', className)}>
-      <p className="text-[13px] text-fg2">{slide ? QUEUE_SLIDE_HELP : QUEUE_GRID_HELP}</p>
+      <p className="text-[13px] text-fg2">{help}</p>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="text-[13px] text-fg2">{count} waiting</span>
         <div className="flex items-center gap-2">

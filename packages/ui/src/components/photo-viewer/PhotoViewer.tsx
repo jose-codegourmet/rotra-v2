@@ -16,8 +16,21 @@ export type PhotoViewerProps = {
   name: string
   /** Replaces “Photo of NAME” as the dialog and image name (e.g. a club logo) */
   label?: string
+  /**
+   * The picture box: `square` (a profile picture, at most 560 px) by default; `wide` (16:10, up to
+   * 1400 px) and `classic` (4:3) for a tutorial step picture, as large as the screen allows.
+   */
+  frame?: 'square' | 'wide' | 'classic'
+  /** A line under the picture (the step number and title); none for a profile picture */
+  caption?: string
   className?: string
 }
+
+const FRAME = {
+  square: 'aspect-square w-[min(100%,560px,calc(100dvh-128px))]',
+  wide: 'aspect-[16/10] w-[min(100%,1400px,calc((100dvh-160px)*1.6))]',
+  classic: 'aspect-[4/3] w-[min(100%,1200px,calc((100dvh-160px)*4/3))]',
+} as const
 
 /**
  * D-PHOTO-VIEWER (#716): the full photo on a black overlay (--photo-scrim, the same in both themes),
@@ -25,7 +38,16 @@ export type PhotoViewerProps = {
  * anywhere on the overlay, the × or Esc; Esc closes only this dialog, not a sheet under it. The hidden
  * title is focused on open and focus returns to whatever opened it. No fade under reduced motion.
  */
-export function PhotoViewer({ open, onClose, src, name, label, className }: PhotoViewerProps) {
+export function PhotoViewer({
+  open,
+  onClose,
+  src,
+  name,
+  label,
+  frame = 'square',
+  caption,
+  className,
+}: PhotoViewerProps) {
   const reduced = useReducedMotionConfig()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const dialogName = label ?? `Photo of ${name}`
@@ -97,8 +119,11 @@ export function PhotoViewer({ open, onClose, src, name, label, className }: Phot
                 >
                   <Icon name="x" />
                 </Dialog.Close>
-                <div className="aspect-square w-[min(100%,560px,calc(100dvh-128px))] cursor-default overflow-hidden rounded-lg">
-                  <img src={src} alt={dialogName} className="block size-full object-contain" />
+                <div className="flex max-w-full cursor-default flex-col items-center gap-2.5">
+                  <div className={cn('overflow-hidden rounded-lg', FRAME[frame])}>
+                    <img src={src} alt={dialogName} className="block size-full object-contain" />
+                  </div>
+                  {caption ? <p className="m-0 text-sm text-photo-fg/80">{caption}</p> : null}
                 </div>
               </motion.div>
             </Dialog.Content>

@@ -1,5 +1,6 @@
 import { joinRequests } from '@rotra/data/fixtures/joinRequests'
 import { queueSessionFixtures } from '@rotra/data/fixtures/queueSessions'
+import { heldJoinMessage } from '@rotra/data/session-roster/oneSession.rules'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { JoinRequestCard, type JoinRequestCardProps } from './JoinRequestCard'
@@ -48,6 +49,17 @@ export const OneSlotLeft: Story = { args: { variant: 'open', openSlots: 1, capac
 export const Full: Story = { args: { variant: 'full', onRequestToJoin: fn() } }
 
 export const Active: Story = { args: { variant: 'active', onRequestToJoin: fn() } }
+
+// D-2026-12-03-01 (#1216): "6 slots left · 4 reserved"; with no ordinary slot open "All open slots
+// taken · 4 reserved" while the join behaves as full (Be waitlisted).
+export const OpenWithReserved: Story = {
+  args: { variant: 'open', openSlots: 6, capacity: 24, reservedSlots: 4, onRequestToJoin: fn() },
+}
+export const OpenWithReservedLight: Story = { ...OpenWithReserved, globals: { theme: 'light' } }
+export const FullWithReserved: Story = {
+  args: { variant: 'full', reservedSlots: 4, onRequestToJoin: fn() },
+}
+export const FullWithReservedLight: Story = { ...FullWithReserved, globals: { theme: 'light' } }
 /** After Start: online join requests are closed (visitors and signed-in players see the same card). */
 export const Started: Story = { args: { variant: 'started' } }
 export const StartedLight: Story = { args: { variant: 'started' }, globals: { theme: 'light' } }
@@ -158,6 +170,63 @@ export const SignedInMemberFull: Story = {
 export const SignedInMemberPhone: Story = {
   ...SignedInMember,
   globals: { viewport: { value: 'phone' } },
+}
+/**
+ * D-2026-11-29-02 (#1223): the tap was declined because another session holds the player at this
+ * time. The three messages: a pending request, a roster place, a waitlist place.
+ */
+export const SignedInHeldByRequest: Story = {
+  args: {
+    ...SignedInChoice.args,
+    variant: 'open',
+    openSlots,
+    capacity,
+    placement: 'slot',
+    heldJoin: {
+      text: heldJoinMessage({ kind: 'request', clubName: 'IT Park Badminton Club' }),
+      sessionHref: '/s/itpark',
+    },
+  },
+}
+export const SignedInHeldByRequestLight: Story = {
+  ...SignedInHeldByRequest,
+  globals: { theme: 'light' },
+}
+export const SignedInHeldByRequestPhone: Story = {
+  ...SignedInHeldByRequest,
+  globals: { viewport: { value: 'phone' } },
+}
+export const SignedInHeldByRoster: Story = {
+  args: {
+    ...SignedInMember.args,
+    variant: 'open',
+    openSlots,
+    capacity,
+    placement: 'slot',
+    heldJoin: {
+      text: heldJoinMessage({ kind: 'roster', clubName: 'IT Park Badminton Club' }),
+      sessionHref: '/s/itpark',
+    },
+  },
+}
+export const SignedInHeldByRosterLight: Story = {
+  ...SignedInHeldByRoster,
+  globals: { theme: 'light' },
+}
+/** Every slot taken here, and the other session has no page to open. */
+export const SignedInHeldByWaitlist: Story = {
+  args: {
+    ...SignedInChoiceFull.args,
+    variant: 'full',
+    placement: 'waitlist',
+    heldJoin: {
+      text: heldJoinMessage({ kind: 'waitlist', clubName: 'IT Park Badminton Club' }),
+    },
+  },
+}
+export const SignedInHeldByWaitlistLight: Story = {
+  ...SignedInHeldByWaitlist,
+  globals: { theme: 'light' },
 }
 /** A waitlist request waiting for the Queue Master. */
 export const SignedInSentWaitlist: Story = {

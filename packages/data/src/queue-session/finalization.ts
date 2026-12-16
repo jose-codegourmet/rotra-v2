@@ -16,6 +16,7 @@ import { createResultSnapshot } from '../session-result/sessionResult.rules'
 import { recordChange } from '../sync/fetchers'
 import { integrityIn } from '../sync/integrity'
 import type { SaveOutcome } from '../sync/sync.types'
+import { notRankedAtFinishNote, presentPlayerCount, rankedAtFinish } from './queueSession.rules'
 import {
   FINALIZATION_STAGES,
   type FinalizationStage,
@@ -113,6 +114,8 @@ function setFinalization(sessionId: string, patch: Partial<SessionFinalization>)
 /**
  * Session done: active → finalizing → completed through four staged steps; one finalization per
  * command. A session with Record games off runs the same four steps; only the toast says "not ranked".
+ * A Record games session short of 2 courts or 16 counted players finishes Not ranked
+ * (D-2026-12-14-02, `rankedAtFinish`).
  */
 export async function finalizeSession(
   input: FinalizeSessionInput,
@@ -168,18 +171,43 @@ function deductPlannedShuttles(draft: MockState, sessionId: string) {
     if (item) item.stock = Math.max(0, item.stock - line.tubes)
   }
 }
+/**
+ * D-2026-12-14-02: whether Finish turns Record games off. The session stays ranked only with 2+ live
+ * courts and 16+ roster entries that are present now or took part in a started match (a substitute
+ * who went off counts too).
+ */
+function rankedDowngradeAtFinish(draft: MockState, sessionId: string) {
+  if (!recordsGames(sessionIn(draft, sessionId))) return false
+  const played = new Set<string>()
+  for (const m of draft.matches)
+    if (m.sessionId === sessionId && m.startedAt != null)
+      for (const id of [...m.teamA, ...m.teamB, ...m.substitutions.map((x) => x.outId)])
+        played.add(id)
+  return !rankedAtFinish({
+    courts: draft.courts.filter((c) => c.sessionId === sessionId && !c.removedAt).length,
+    players: presentPlayerCount(
+      draft.roster.filter((p) => p.sessionId === sessionId),
+      played,
+    ),
+  })
+}
 type FinishedSession = Pick<QueueSession, 'id' | 'title' | 'recordGames'>
-const doneNote = (session: Pick<QueueSession, 'recordGames'>) =>
-  recordsGames(session) ? 'player records updated' : 'player records updated, not ranked'
-const doneToast = (session: Pick<QueueSession, 'recordGames'>) =>
-  `Session finished · ${doneNote(session)}`
-const doneLogText = (session: FinishedSession) => `${session.title} finished · ${doneNote(session)}`
+const doneNote = (session: Pick<QueueSession, 'recordGames'>, downgraded = false) =>
+  recordsGames(session)
+    ? 'player records updated'
+    : `player records updated, not ranked${notRankedAtFinishNote(downgraded)}`
+const doneToast = (session: Pick<QueueSession, 'recordGames'>, downgraded = false) =>
+  `Session finished · ${doneNote(session, downgraded)}`
+const doneLogText = (session: FinishedSession, downgraded = false) =>
+  `${session.title} finished · ${doneNote(session, downgraded)}`
 async function run(
-  session: FinishedSession,
+  started: FinishedSession,
   commandId: string,
   from: FinalizationStage,
   input: FinalizeSessionInput,
 ): Promise<SaveOutcome & { data: SessionFinalization }> {
+  let session = started,
+    downgraded = false
   const sessionId = session.id,
     generation = mockStore.getGeneration(),
     failAt = input.failAtStage ?? 'checking',
@@ -221,6 +249,10 @@ async function run(
           now = Date.now()
         s.state = 'completed'
         s.finalizedAt = now
+        // D-2026-12-14-02: short of 2 courts or 16 counted players, Record games turns off here,
+        // before the player records are updated, so the session finishes Not ranked.
+        downgraded = rankedDowngradeAtFinish(draft, sessionId)
+        if (downgraded) s.recordGames = false
         // Handicap · tonight is session only (D-2026-11-25-03): Session done clears it.
         for (const p of draft.roster) if (p.sessionId === sessionId) p.handicapSpots = []
         // #1008: the hosts current at the end are this session's hosts from now on.
@@ -232,6 +264,7 @@ async function run(
         const f = draft.finalizations[sessionId]
         if (f) f.state = 'committed'
       })
+    if (stage === 'finishing' && downgraded) session = { ...session, recordGames: false }
     if (stage === 'player_records')
       mockStore.update((draft) => {
         sessionIn(draft, sessionId).playerRecordsUpdatedAt = Date.now()
@@ -251,11 +284,11 @@ async function run(
   }
   mockStore.update((draft) => {
     draft.finalizations[sessionId] = { sessionId, commandId, state: 'done', stage: 'slides' }
-    outcome = recordChange(draft, { text: doneLogText(session), area: 'Session done' })
+    outcome = recordChange(draft, { text: doneLogText(session, downgraded), area: 'Session done' })
   })
   const data = readMockState().finalizations[sessionId]
   if (!data) throw new Error('Finalization produced no record.')
-  return { ...outcome, message: doneToast(session), data }
+  return { ...outcome, message: doneToast(session, downgraded), data }
 }
 /**
  * Marks the session invalid: no official result, no result facts, no slides.

@@ -1,6 +1,37 @@
 import type { PublicSessionParticipant } from '@rotra/data/public-session/types'
 import { Avatar } from '@rotra/ui/avatar'
 import { cn } from '@rotra/ui/cn'
+import { Icon } from '@rotra/ui/icon'
+
+export type PublicPlaceholderTileProps = {
+  /**
+   * `open`: an unfilled ordinary slot (dashed grey ring, muted "Open"). `reserved` (D-2026-12-03-01,
+   * #1216): a slot the Queue Master holds back, the same ring with a lock glyph and "Reserved".
+   */
+  kind: 'open' | 'reserved'
+  className?: string
+}
+
+/**
+ * An empty slot in the Participants grid (the prototype's `.pcard.pub.empty` and
+ * `.pcard.pub.empty.reserved`): decorative, the counts are spoken by the join card. Tokens only:
+ * the ring is --border-strong and the glyph and label --fg3.
+ */
+export function PublicPlaceholderTile({ kind, className }: PublicPlaceholderTileProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('flex flex-col items-center gap-3.5 text-center', className)}
+    >
+      <span className="mt-2 grid h-auto w-4/5 max-w-[77px] aspect-square place-items-center rounded-full text-fg3 outline-[3px] outline-offset-4 outline-dashed outline-border-strong">
+        {kind === 'reserved' ? <Icon name="lock" className="size-[36%]" /> : null}
+      </span>
+      <b className="text-[17px] leading-[1.25] font-medium text-fg3">
+        {kind === 'reserved' ? 'Reserved' : 'Open'}
+      </b>
+    </div>
+  )
+}
 
 export type PublicParticipantTileProps = {
   /** Full name for a signed-in viewer on a registered player; masked ("J*** A***") otherwise. */

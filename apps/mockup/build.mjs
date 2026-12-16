@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { Script } from 'node:vm'
 
@@ -34,6 +35,12 @@ for (const file of ['index.html', 'index.css', 'router.js']) {
 await cp(new URL('queue-app/art/', root), new URL('queue-app/art/', publicOutput), {
   recursive: true,
 })
+// The tutorial step pictures (#1226) have one copy in the repo, shipped with the Queue app; the
+// prototype serves them under queue-app/art/tutorials/ (the dev server reads the same folder).
+const tutorialArt = new URL('../queue/public/tutorials/', root)
+if (existsSync(tutorialArt)) {
+  await cp(tutorialArt, new URL('queue-app/art/tutorials/', publicOutput), { recursive: true })
+}
 for (const product of ['player', 'queue', 'admin']) {
   const file = `${product}-app/rotra-${product}.html`
   const html = await readFile(new URL(file, root), 'utf8')

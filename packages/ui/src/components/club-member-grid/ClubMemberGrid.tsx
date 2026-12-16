@@ -20,8 +20,8 @@ export type ClubMemberGridProps = {
   members: ClubMemberCell[]
   /** Every listed member; the count equals the list */
   totalCount: number
-  /** Signed out: the masked-names hint shows */
-  signedIn: boolean
+  /** A visitor with at least one masked member: the masked-names hint shows */
+  showMaskedHint: boolean
   onShowMore: () => void
   /** The Members page (/clubs/[clubId]/members) */
   seeAllHref: string
@@ -37,7 +37,7 @@ const num = (n: number) => n.toLocaleString('en-US')
 export function ClubMemberGrid({
   members,
   totalCount,
-  signedIn,
+  showMaskedHint,
   onShowMore,
   seeAllHref,
   onOpen,
@@ -51,9 +51,11 @@ export function ClubMemberGrid({
             <a href={seeAllHref}>See all {num(totalCount)}</a>
           </Button>
         </div>
-        {signedIn ? null : (
-          <p className="m-0 text-sm text-fg2">Names are masked. Sign in with ROTRA to see them.</p>
-        )}
+        {showMaskedHint ? (
+          <p className="m-0 text-sm text-fg2">
+            Some names are masked. Sign in with ROTRA to see them.
+          </p>
+        ) : null}
         {totalCount ? (
           <>
             <div className="grid grid-cols-4 gap-2">

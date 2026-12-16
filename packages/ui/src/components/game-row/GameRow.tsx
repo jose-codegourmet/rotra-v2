@@ -4,7 +4,10 @@ import { Icon } from '@rotra/ui/icon'
 import { MatchCourt, type MatchCourtPlayer, type MatchCourtProps } from '@rotra/ui/match-court'
 import { winChanceText, winChanceTitle } from '@rotra/ui/win-chance-chip'
 
-/** One face on the court; `playerId` null is a guest or someone with no ROTRA profile. */
+/**
+ * One face on the court; `playerId` null is a guest or someone with no ROTRA profile. With
+ * `opensProfile: false` it is a masked player a visitor can't open: the face is not a button.
+ */
 export type GameRowPlayer = PlayerGamePlayer
 
 export type GameRowProps = {
@@ -13,7 +16,13 @@ export type GameRowProps = {
    * The profile the games belong to, drawn first on the left. `label` is “You” on your own profile,
    * else the first name. Missing draws “Player”.
    */
-  me?: { name: string; label: string; picture?: string | null; playerId: string | null }
+  me?: {
+    name: string
+    label: string
+    picture?: string | null
+    playerId: string | null
+    opensProfile?: false
+  }
   /** Opens the tapped face's profile card; without it the faces are not buttons */
   onOpenPlayer?: (player: GameRowPlayer) => void
   /** Your own games only: the round share icon in the top-right corner (“Share this game”) */
@@ -101,12 +110,21 @@ export function GameRow({
   const labelOf = (p: GameRowPlayer) =>
     viewerPlayerId && p.playerId === viewerPlayerId ? 'You' : firstName(p.name)
 
-  const face = (player: GameRowPlayer, label: string, openable: boolean): MatchCourtPlayer => ({
-    key: `${player.playerId ?? ''}-${player.name}`,
+  // The place on the side keeps keys apart: two masked players can share “J*** A***” and no id.
+  const face = (
+    player: GameRowPlayer,
+    label: string,
+    openable: boolean,
+    place: number,
+  ): MatchCourtPlayer => ({
+    key: `${player.playerId ?? ''}-${player.name}-${place}`,
     name: player.name,
     label,
     pictureUrl: player.picture,
-    onOpen: openable && onOpenPlayer ? () => onOpenPlayer(player) : undefined,
+    onOpen:
+      openable && onOpenPlayer && player.opensProfile !== false
+        ? () => onOpenPlayer(player)
+        : undefined,
     badge: player.sessionGameNumber,
     skillGroup: skillRings?.(player),
   })
@@ -119,16 +137,18 @@ export function GameRow({
               name: me.name,
               picture: me.picture ?? null,
               playerId: me.playerId,
+              opensProfile: me.opensProfile,
               sessionGameNumber: game.sessionGameNumber,
             },
             me.label,
             true,
+            0,
           ),
         ]
       : []),
-    ...partners.map((p) => face(p, labelOf(p), known)),
+    ...partners.map((p, i) => face(p, labelOf(p), known, i + 1)),
   ]
-  const right = opponents.map((p) => face(p, labelOf(p), known))
+  const right = opponents.map((p, i) => face(p, labelOf(p), known, i))
 
   return (
     <MatchCourt

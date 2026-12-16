@@ -1,6 +1,6 @@
 # Queue generation and dispatch
 
-**Last verified:** 2026-11-27 for Win chance and Even game ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02)); 2026-11-25 for Match making factors and Almost done in Plan Ahead ([D-2026-11-25-01](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), [D-2026-11-25-02](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-02); mockup only); 2026-11-11 for Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11), #739); 2026-11-06 for the rest.
+**Last verified:** 2026-12-15 for [Prepared matches](#prepared-matches) (#1218); 2026-11-27 for Win chance and Even game ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02)); 2026-11-25 for Match making factors and Almost done in Plan Ahead ([D-2026-11-25-01](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-01), [D-2026-11-25-02](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-02); mockup only); 2026-11-11 for Bagging mode ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11), #739); 2026-11-06 for the rest.
 
 **Status:** Confirmed v1 target rules. Updated October 26, 2026 to match the [ROTRA Queue prototype](../../../../../../apps/mockup/queue-app/rotra-queue.html). Updated November 6, 2026 for the owner's On court step and the Auto Queue / Manual Queue court switch ([log](../../../../../mockup-changes/2026-11-06-queue-on-court-and-sub-credit.md)).
 
@@ -12,10 +12,10 @@
 |---|---|---|---|
 | Add match (manual) | Operator picks format and fills every Team A / Team B slot | Manual | Yes |
 | Make match | Operator taps players in the Players view; ROTRA picks the format from the count; the operator confirms the teams in pick order or after Arrange to balance (by level) | Manual | Yes |
-| Suggest | ROTRA proposes **one** lineup with a reason; operator adds it, edits it, or skips to the next suggestion | Suggested | No, unless edited |
+| Suggest | ROTRA proposes **one** lineup with a reason; operator adds it, replaces players in it, generates it again, or clears it and picks the players by hand | Suggested | No, unless edited |
 | Generate matches | Generates alternative drafts; the Queue Master selects and explicitly adds them to the Main Queue | Auto | No |
 
-Editing any waiting match makes it **Manual and protected**, and that includes switching two players between teams. Accepting a suggestion without edits keeps it unprotected, like transferred Generate matches output. A suggestion whose players were switched before it was added goes in protected.
+Editing any waiting match makes it **Manual and protected**, and that includes switching two players between teams. Accepting a suggestion without edits keeps it unprotected, like transferred Generate matches output. A suggestion whose players were switched or replaced, or that was cleared and filled by hand, before it was added goes in protected.
 
 **Switching sides.** Until **Start match**, the operator can move a player to the other team by swapping them with a player there. That includes a match that is On court (placed but not started). Team sizes stay the same, so a 1v2 stays 1v2. Swapping two teammates changes nothing. Once a match is Playing its teams are fixed. A change during play goes through a substitution.
 
@@ -57,6 +57,19 @@ There is **one queue for the session**, not one per court.
 
 A player may appear in multiple waiting matches but can never be in two On court or Playing matches at once.
 
+## Prepared matches
+
+**Owner decision, December 15, 2026 ([D-2026-12-15-04](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218; [log](../../../../../mockup-changes/2026-12-15-queue-prepared-matches.md)).** While a session is in Preparation, the Queue Master can line up matches in its Main Queue, in Preparation's **Main Queue** tab. A prepared match is an ordinary waiting match; there is no separate list and no extra session state.
+
+- **Same actions as live:** Add match, Suggest, Generate matches, edit, switch sides, reorder, remove, Clear queue. Regenerate and Plan Ahead are not offered.
+- **Who can be picked:** every player on the confirmed roster, marked present or not; nobody from the waitlist. By hand, a player may be in more than one prepared match.
+- **Suggest and Generate matches** use the whole confirmed roster, present or not. They leave out players already in a prepared match and players without a level. When too few are left: "Not enough free players."
+- **No courts before Start:** nothing can be put on a court or started, and Auto Queue places nothing.
+- **At Start session** the matches are already in the Main Queue, in the same order, each one once. Nothing is added, dropped or changed, so starting again after a lost reply adds nothing twice.
+- **The live checks begin at Start.** A prepared match with someone who isn't present, withdrew or was moved to the waitlist is still in the queue and shows **Needs attention** until the Queue Master fixes it. Before Start only an incomplete lineup or someone no longer on the roster needs attention.
+- **Private until Start:** prepared matches, and anything counted from them, show only to the club account. The session page, My night and the match page show nothing of them.
+- **Cancel session** removes them. **Back to preparation** removes waiting matches, as before.
+
 ## Pairing presets
 
 The club selects one preset for the session and displays it for transparency. These are default styles, not restrictions on operator judgment.
@@ -69,7 +82,7 @@ The club selects one preset for the session and displays it for transparency. Th
 
 An easy game means the player's **team is favored to win**, whether because of partner strength or weaker opponents. Percentages are flexible goals, not guaranteed quotas.
 
-Balanced teams matter, but reaching the minimum-game target takes priority over mode preferences. A bagging pair ([below](#bagging-mode-and-bagging-pairs)) overrides fairness and level balance for its games when Bagging mode is on. Automatic generation uses present players and the enabled singles/doubles formats; only Plan Ahead initially includes players currently playing. Fun formats are never generated.
+Balanced teams matter, but reaching the minimum-game target takes priority over mode preferences. A bagging pair ([below](#bagging-mode-and-bagging-pairs)) overrides fairness and level balance for its games when Bagging mode is on. Automatic generation uses present players (before Start, the [confirmed roster](#prepared-matches)) and the enabled singles/doubles formats; only Plan Ahead initially includes players currently playing. Fun formats are never generated.
 
 ### Match making factors
 
@@ -128,6 +141,8 @@ Errors are explained, not hidden: "Singles and doubles are both off for this ses
 
 The suggestion explains why: who is below the minimum (with games/target), or that everyone has met it and these players have the fewest games. Teams are split by assigned level to suit the mode. The suggestion text gives no win probabilities; the match cards carry the [Win chance](#win-chance) chips.
 
+**Generate again** draws a different fair lineup (every slot filled, no longer counted as edited). **Clear** empties every slot and keeps the format (doubles 2 + 2, singles 1 + 1); the operator picks each player by hand, and the suggestion can't be added until every slot is filled (owner, December 14, 2026; [log](../../../../../mockup-changes/2026-12-14-queue-suggest-generate-again-clear.md)).
+
 ### Generate matches workspace
 
 Formerly called Auto Queue; renamed 2026-11-06. The Main Queue is the shared accepted waiting list. Generate matches holds separate alternative drafts in five tabs: Available Players, Plan Ahead, Longest Wait, Fewest Games and Catch Up. Generate on request after choosing 2, 3, 4 or 6 matches; no count is preselected. Available means present, not in play at generation and **not already in any waiting match in the Main Queue**; only Plan Ahead includes players in play, identified as dependencies, and only those whose court's **expected finish** is Finishing soon, Could end any time or Running long, or whose court the Queue Master switched to **Almost done** ([matches › Almost done](../matches/README.md#almost-done), [D-2026-11-25-02](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-02): 0 minutes left, whatever the time estimate) (from the scoring mode's typical and long match lengths and the minutes played); players on a court still mid-game or Getting ready are left out. Plan Ahead ranks free players and those finishing-soon players together by load; ties go to the soonest free (expected minutes left: the typical length minus the minutes played, 0 for free players, for a match past its typical length and for an Almost done court). This is an estimate from time only; ROTRA has no live score (mockup, November 23, 2026; [log](../../../../../mockup-changes/2026-11-23-queue-plan-ahead-court-finish.md)). A player who is already queued is never available in any tab ([D-2026-11-13-07](../../../../../mvp/decisions/2026-11-13.md#d-2026-11-13-07)). When too few players are free, Generate makes only as many matches as they allow and says how many players were left out because they are already in the Main Queue. Repeated appearances across drafts in the same batch are allowed; a player cannot be in two On court or Playing matches at once.
@@ -165,7 +180,8 @@ Selections persist across tabs in selection order. Review that order before addi
 **Auto Queue skips:**
 
 - 5v5 matches (always placed by hand, on two courts);
-- courts that are not open yet.
+- courts that are not open yet;
+- a match with a player who is on court at another club right now ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)): it stays in the queue and the next ready match goes on.
 
 The operator can still place those by hand. A court whose booking has ended **is** filled: its end time is a reminder, not a stop.
 

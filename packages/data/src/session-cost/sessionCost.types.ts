@@ -1,3 +1,4 @@
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { InventoryItem } from '../inventory/inventory.types'
 
 export type SessionShuttlePlanLine = { inventoryItemId: string; tubes: number }
@@ -18,6 +19,11 @@ export type SessionCostContext = {
    * of the break-even share; the entrance fee still counts every player. Default 0.
    */
   freePlayers?: number
+  /**
+   * The discounts of the paying roster players (#1215; free players' left out). The club absorbs
+   * them: they lower `collect` and the result, never the fee, the share or the head count.
+   */
+  discounts?: readonly PlayerDiscount[]
   inventory: Pick<InventoryItem, 'id' | 'name' | 'unit' | 'unitCostMinor' | 'stock'>[]
 }
 export type SessionCostResult = {

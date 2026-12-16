@@ -24,7 +24,7 @@ export const syncedChangesFixture = [
   {
     id: 'sync-start',
     area: 'Session',
-    text: 'Session started · levels locked',
+    text: 'Session started',
     at: Date.UTC(2026, 9, 28, 11),
   },
 ]

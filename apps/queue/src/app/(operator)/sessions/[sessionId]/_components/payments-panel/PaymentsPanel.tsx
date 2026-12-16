@@ -1,15 +1,19 @@
 'use client'
 
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
-import { statusForReceived } from '@rotra/data/session-payment/rules'
+import { amountDueFor, statusForReceived } from '@rotra/data/session-payment/rules'
+import { amountlessShareRow, type PaymentShareRow } from '@rotra/data/session-payment/share-rules'
 import { useSessionPayments } from '@rotra/data/session-payment/useSessionPayments'
 import { useSetPaymentAmount } from '@rotra/data/session-payment/useSetPaymentAmount'
 import { useSetPaymentMarks } from '@rotra/data/session-payment/useSetPaymentMarks'
+import { useSetPlayerDiscount } from '@rotra/data/session-payment/useSetPlayerDiscount'
 import { useSetPlayerFree } from '@rotra/data/session-payment/useSetPlayerFree'
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import { PaymentStatusShareDialog } from '@rotra/session-page/payment-status-share-dialog'
 import { PaymentAmountForm } from '@rotra/ui/forms/payment-amount-form'
 import { paymentAmountInputFrom } from '@rotra/ui/forms/payment-amount-form/default-values'
 import type { PaymentAmountFormValues } from '@rotra/ui/forms/payment-amount-form/schema'
+import { playerDiscountInputFrom } from '@rotra/ui/forms/player-discount-form/default-values'
 import { type PaymentFilter, PaymentsChecklist } from '@rotra/ui/payments-checklist'
 import { Sheet } from '@rotra/ui/sheet'
 import { Skeleton } from '@rotra/ui/skeleton'
@@ -31,6 +35,7 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
   })
   const amount = useSetPaymentAmount()
   const freeing = useSetPlayerFree()
+  const discounting = useSetPlayerDiscount()
   const session = useQueueSession(sessionId)
   const [sharing, setSharing] = useState(false)
   const [filter, setFilter] = useState<PaymentFilter>('all')
@@ -48,7 +53,7 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
   const historyPlayer = payments.data.players.find((p) => p.clubPlayerId === history && p.transfer)
 
   const closeEditor = () => {
-    if (amount.isPending || freeing.isPending) return
+    if (amount.isPending || freeing.isPending || discounting.isPending) return
     setEditing(null)
     amount.reset()
   }
@@ -105,6 +110,33 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
     )
   }
 
+  /**
+   * #1215: the Discount row on the open sheet. It saves apart from the amount received and never
+   * changes it; the form starts again from the saved state.
+   */
+  const setDiscount = async (discount: PlayerDiscount | null) => {
+    if (!editingPlayer || discounting.isPending || sending.current) return
+    sending.current = true
+    try {
+      await marks.flush()
+    } catch {
+      sending.current = false
+      return
+    }
+    discounting.mutate(
+      { sessionId, clubPlayerId: editingPlayer.clubPlayerId, discount },
+      {
+        onSettled: () => {
+          sending.current = false
+        },
+        onSuccess: (outcome) => toast(outcome.message),
+        onError: (error) => toast.error(error.message),
+      },
+    )
+  }
+  // What the edited player owes today: the fee less their discount (#1215).
+  const editingDue = editingPlayer ? editingPlayer.amountDue : null
+
   return (
     <>
       <PaymentsChecklist
@@ -144,13 +176,17 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
         // D-2026-11-27-01: free players owe nothing, so the share leaves them out.
         rows={payments.data.players
           .filter((p) => !p.free)
-          .map((p) => ({
-            name: p.name,
-            receivedMinor: p.paid?.amount ?? null,
-            // #1013: a transferred slot's waivers lower its balance; they are never collected.
-            waivedMinor: p.transfer?.waivedMinor ?? 0,
-            viaTransfer: !!p.transfer,
-          }))}
+          .map((p) => {
+            const row: PaymentShareRow = {
+              name: p.name,
+              receivedMinor: p.paid?.amount ?? null,
+              // #1013: a transferred slot's waivers lower its balance; they are never collected.
+              waivedMinor: p.transfer?.waivedMinor ?? 0,
+              viaTransfer: !!p.transfer,
+            }
+            // #1215: the text goes to the group chat, so a discounted player shows no amounts.
+            return p.discount ? amountlessShareRow(row, p.amountDue) : row
+          })}
       />
       <Sheet
         open={!!historyPlayer}
@@ -179,17 +215,17 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
       >
         {editingPlayer ? (
           <PaymentAmountForm
-            // Plays free changes the saved amount, so the form remounts from it.
-            key={`${editingPlayer.clubPlayerId}-${editingPlayer.free ? 'free' : 'pays'}`}
-            amountDue={amountDue}
+            // Plays free and the discount change the saved amounts, so the form remounts from them.
+            key={`${editingPlayer.clubPlayerId}-${editingPlayer.free ? 'free' : 'pays'}-${editingPlayer.discount?.type ?? 'none'}-${editingPlayer.discount?.value ?? 0}`}
+            amountDue={editingDue}
             defaultValues={paymentAmountInputFrom(
               editingPlayer.paid?.amount,
-              editingPlayer.free ? 0 : amountDue,
+              editingPlayer.free ? 0 : editingDue,
             )}
-            previewStatus={(received) => statusForReceived(received, amountDue)}
+            previewStatus={(received) => statusForReceived(received, editingDue)}
             onSubmit={saveAmount}
             onCancel={closeEditor}
-            isPending={amount.isPending || freeing.isPending}
+            isPending={amount.isPending || freeing.isPending || discounting.isPending}
             serverError={amount.error?.message}
             free={
               editingPlayer.transfer
@@ -199,6 +235,16 @@ export function PaymentsPanel({ sessionId, asSheet, className }: PaymentsPanelPr
                     hasCash: !!editingPlayer.paid,
                     name: editingPlayer.name,
                     onChange: setFree,
+                  }
+            }
+            discount={
+              editingPlayer.transfer
+                ? undefined
+                : {
+                    feeMinor: amountDue,
+                    defaultValues: playerDiscountInputFrom(editingPlayer.discount),
+                    amountDueWith: (discount) => amountDueFor(amountDue ?? 0, discount),
+                    onSubmit: setDiscount,
                   }
             }
           />

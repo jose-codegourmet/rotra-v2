@@ -5,6 +5,7 @@ import { Button } from '@rotra/ui/button'
 import { Card } from '@rotra/ui/card'
 import { Chip } from '@rotra/ui/chip'
 import { cn } from '@rotra/ui/cn'
+import { ConfirmSheet } from '@rotra/ui/confirm-sheet'
 import { EmptyState } from '@rotra/ui/empty-state'
 import { Icon } from '@rotra/ui/icon'
 import type { Identity } from '@rotra/ui/identity-chip/variants'
@@ -64,7 +65,22 @@ export type RosterPanelProps = {
   /** Slot budget: courts × players per court */
   capacity: number
   waitlistCount?: number
-  /** Levels lock when the session starts */
+  /**
+   * Reserved slots (D-2026-12-03-01, #1216): the unassigned slots the Queue Master holds back. The
+   * summary counts them apart and, while the session is prepared, the row "Reserved · N · held by
+   * you" with Release one / Release all shows under it (each opens D-RELEASE-RESERVED).
+   */
+  reservedSlots?: number
+  /**
+   * How many waiters a release can fill (waiters with a level), for the dialog's "The first N on the
+   * waitlist get them." Defaults to waitlistCount.
+   */
+  waitlistFillable?: number
+  /** Release one (1) or Release all ('all') after the Queue Master confirmed D-RELEASE-RESERVED */
+  onReleaseReserved?: (count: 1 | 'all') => void
+  /** A release is saving: the dialog's Release shows a spinner */
+  releasePending?: boolean
+  /** After the session starts: levels are text; Edit player in the live Players view changes them */
   levelsLocked?: boolean
   /** The roster is still loading: Skeleton rows in place of the list, meter and actions */
   loading?: boolean
@@ -222,6 +238,10 @@ export function RosterPanel({
   players,
   capacity,
   waitlistCount,
+  reservedSlots = 0,
+  waitlistFillable,
+  onReleaseReserved,
+  releasePending = false,
   levelsLocked,
   loading = false,
   readOnly = false,
@@ -245,6 +265,8 @@ export function RosterPanel({
   className,
 }: RosterPanelProps) {
   const headingId = useId()
+  /** D-RELEASE-RESERVED: how many reserved slots the open dialog would release */
+  const [releasing, setReleasing] = useState<1 | 'all' | null>(null)
   const [levelTabState, setLevelTabState] = useState<RosterLevelTab>('all')
   const [groupByState, setGroupByState] = useState<RosterGroupBy>('none')
   const [viewState, setViewState] = useState<RosterView>('list')
@@ -286,6 +308,11 @@ export function RosterPanel({
     setLevelTab(next === tab ? 'all' : next)
   }
   const tabLabel = tabs.find((item) => item.value === tab)?.label ?? 'All'
+  // D-2026-12-03-01: the Reserved row shows while the session is prepared and any slot is reserved.
+  const prepared = !levelsLocked && !readOnly
+  const reserved = prepared ? Math.max(0, reservedSlots) : 0
+  const releaseCount = releasing === 'all' ? reserved : releasing === 1 ? Math.min(1, reserved) : 0
+  const fillable = Math.min(releaseCount, waitlistFillable ?? waitlistCount ?? 0)
 
   if (loading)
     return (
@@ -295,8 +322,8 @@ export function RosterPanel({
             <h2 className="text-lg font-bold">Roster and levels</h2>
             <p className="text-[13px] text-fg2">
               {readOnly
-                ? 'Fixed after start: playing levels. Manage presence in the live Players view.'
-                : "Confirm each player's slot and set their level for this club. Levels lock when the session starts."}
+                ? 'Playing levels. Change a level or presence in the live Players view.'
+                : "Confirm each player's slot and set their level for this club. You can still change a level during play."}
             </p>
           </div>
           <Skeleton className="h-2 w-full rounded-full" />
@@ -312,8 +339,8 @@ export function RosterPanel({
             <h2 className="text-lg font-bold">Roster and levels</h2>
             <p className="text-[13px] text-fg2">
               {readOnly
-                ? 'Fixed after start: playing levels. Manage presence in the live Players view.'
-                : "Confirm each player's slot and set their level for this club. Levels lock when the session starts."}
+                ? 'Playing levels. Change a level or presence in the live Players view.'
+                : "Confirm each player's slot and set their level for this club. You can still change a level during play."}
             </p>
           </div>
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
@@ -346,10 +373,53 @@ export function RosterPanel({
           rosterCount={players.length}
           capacity={capacity}
           waitlistCount={waitlistCount}
+          reservedSlots={reserved}
           skillCounts={skillCounts}
           activeLevel={activeLevel}
           onLevelPress={pressLevel}
           expectedGames={expectedGames}
+        />
+        {reserved > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 py-1.5 text-[13px] text-fg2">
+            <span className="flex-1 min-w-0">
+              Reserved · <b className="text-fg tabular-nums">{reserved}</b> · held by you
+            </span>
+            <Button
+              size="xs"
+              disabled={releasePending || !onReleaseReserved}
+              onClick={() => setReleasing(1)}
+            >
+              Release one
+            </Button>
+            <Button
+              size="xs"
+              disabled={releasePending || !onReleaseReserved}
+              onClick={() => setReleasing('all')}
+            >
+              Release all
+            </Button>
+          </div>
+        ) : null}
+        <ConfirmSheet
+          open={releasing !== null && releaseCount > 0}
+          onOpenChange={(open) => {
+            if (!open) setReleasing(null)
+          }}
+          title={`Release ${releaseCount} reserved slot${releaseCount === 1 ? '' : 's'}?`}
+          consequence={`They become open slots. ${
+            fillable
+              ? fillable === 1
+                ? 'The first on the waitlist gets one.'
+                : `The first ${fillable} on the waitlist get them.`
+              : 'Nobody is waiting.'
+          }`}
+          backLabel="Keep reserved"
+          confirmLabel="Release"
+          isPending={releasePending}
+          onConfirm={() => {
+            if (releasing !== null) onReleaseReserved?.(releasing)
+            setReleasing(null)
+          }}
         />
         {!readOnly && missing ? (
           <Notice tone="warn">

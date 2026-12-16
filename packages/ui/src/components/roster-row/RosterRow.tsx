@@ -32,7 +32,7 @@ export type RosterRowProps = {
   presencePending?: boolean
   selfCheckedInAt?: number | null
   leftAt?: number | null
-  /** Levels lock when the session starts: the level shows as text with a lock, no select */
+  /** After the session starts: "LEVEL · Change it in Edit player" text (D-2026-12-14-01), no select */
   levelLocked?: boolean
   /** Settings summary: presence is text and removal is unavailable. */
   readOnly?: boolean
@@ -55,8 +55,8 @@ export type RosterRowProps = {
 /**
  * One confirmed slot on the preparation roster (the prototype's .prow): picture, name, identity,
  * suggestion, the level select with its diff indicator, the Present switch, Move to waitlist and
- * remove. Phones stack the name, then the level, then Present, Move to waitlist and remove. Once levels are locked the level is plain text
- * with a lock icon and an explanation; there is no edit path.
+ * remove. Phones stack the name, then the level, then Present, Move to waitlist and remove. After the session starts the level is plain text,
+ * "LEVEL · Change it in Edit player": the live Players view's Edit player changes it (D-2026-12-14-01).
  */
 export function RosterRow({
   name,
@@ -104,16 +104,9 @@ export function RosterRow({
       </div>
       <div className="order-2 flex min-w-0 flex-col gap-1 sm:order-none">
         {levelLocked || readOnly ? (
-          <>
-            <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold">
-              <Icon name="lock" size={13} className="shrink-0 text-fg2" />
-              {level ? levelLabel(level) : 'No level yet'}
-              <span className="sr-only"> (locked)</span>
-            </span>
-            <span className="text-[13px] text-fg2">
-              Fixed after start. Levels can't change after the session starts.
-            </span>
-          </>
+          <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+            {level ? levelLabel(level) : 'No level yet'} · Change it in Edit player
+          </span>
         ) : (
           <LevelSelectMenu
             value={level}

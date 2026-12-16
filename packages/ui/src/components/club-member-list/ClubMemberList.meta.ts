@@ -6,7 +6,7 @@ export const clubMemberListMeta = {
     'The club Members page body (P-CLUB-MEMBERS), like Queue › Saved players: Search, a Level segment, “Showing N of M” with Clear, one card per first letter with a sticky heading, and an A–Z index.',
   usage: [
     'Pass the rows that already match the search and level (filterClubMembers in @rotra/data), sorted by the name shown.',
-    'Masked members (visitors, always-private) are listed without a button and never match a search.',
+    'Masked members (Private or Always private for a visitor, Always private for a signed-in player, D-2026-12-15-01) are listed without a button and never match a search.',
     'A tap reports onOpen(key); the container opens ClubMemberProfileSheet, not a page.',
   ],
   prototype: {

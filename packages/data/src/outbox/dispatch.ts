@@ -152,6 +152,7 @@ const COMMAND_AREAS: Record<CommandName, OutboxCommand['area']> = {
   'roster.handicap': 'Roster',
   'roster.giveSlot': 'Roster',
   'roster.fillOpenSlots': 'Roster',
+  'roster.releaseReserved': 'Roster',
   'roster.removeFromWaitlist': 'Roster',
   'queue.add': 'Queue',
   'queue.make': 'Queue',
@@ -184,6 +185,7 @@ const COMMAND_AREAS: Record<CommandName, OutboxCommand['area']> = {
   'payments.toggle': 'Payments',
   'payments.markAll': 'Payments',
   'payments.free': 'Payments',
+  'payments.discount': 'Payments',
 }
 
 export async function dispatch<R extends SaveOutcome & { data: unknown }>(

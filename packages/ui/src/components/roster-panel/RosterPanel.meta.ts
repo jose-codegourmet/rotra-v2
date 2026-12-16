@@ -5,6 +5,7 @@ export const rosterPanelMeta = {
   description:
     'The preparation "Roster and levels" panel: Mark all present / absent and Add player, the SlotMeter, the missing-level warning, level tabs with counts, Group by, the icon List | Grid toggle ("List view" / "Grid view"), and one RosterRow or RosterCard per confirmed slot.',
   usage: [
+    'Reserved slots (D-2026-12-03-01, #1216): pass reservedSlots (and onReleaseReserved, waitlistFillable, releasePending). The SlotMeter counts them apart ("14/24 slots · 4 reserved · 6 left before the waitlist") and, while prepared (not levelsLocked or readOnly), the row "Reserved · 4 · held by you" with Release one / Release all shows under it; each opens D-RELEASE-RESERVED ("Release N reserved slot(s)?", "They become open slots. The first N on the waitlist get them." / "The first on the waitlist gets one." / "Nobody is waiting.", Keep reserved / Release) through ConfirmSheet, then onReleaseReserved(1 | "all"). The container toasts "N reserved slot(s) released · M filled from the waitlist".',
     'Pass onStepDown for Move to waitlist on every row and card (#735), and expectedGames for the summary line “expected games about LOW–HIGH each”.',
     'A player presencePending flag passes Saving presence… through RosterRow and RosterCard without disabling switches or the roster.',
     'showPresence=false (before Start session) hides every Present switch and Mark all present / absent. Active Session settings passes readOnly to show locked levels and presence text; only Add player remains available.',
@@ -31,6 +32,7 @@ export const rosterPanelMeta = {
     'docs/business_logic/product/queue/modules/players/README.md',
   ],
   related: [
+    'ConfirmSheet',
     'TabMenu',
     'RosterRow',
     'RosterCard',

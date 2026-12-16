@@ -54,8 +54,10 @@ export type MatchPageSession = Omit<PlayerSessionRecord, 'games' | 'ranked'> & {
 
 /** One person on the court, as this viewer may see them. */
 export type MatchPagePlayer = {
-  /** Null for a guest or someone with no ROTRA profile */
+  /** Null for a guest or someone with no ROTRA profile, and for a player this viewer can't open */
   playerId: string | null
+  /** False for a masked player a visitor can't open (D-2026-12-15-01): not a guest, no link */
+  opensProfile?: false
   /** Masked ("J*** A***") when the profile privacy rules hide it from this viewer */
   name: string
   /** Photo URL/data URL (characters already resolved); null for initials and for guests */

@@ -142,13 +142,17 @@ Details: [rule-cases track](../conductor/tracks/rule-cases_20261113/spec.md#ship
 `@rotra/data` or `@rotra/schema` with its cases committed, then the Go copy, the runner, the `.wasm` rebuild and the
 wrapper export follow before the next Go merge. Until then the Go tests and the WebAssembly wrapper test skip that
 one file through a named list (`GoCopyPending` in `apps/api/internal/rulecases`, `GO_COPY_PENDING` in
-`packages/rules-wasm/test/rulesWasm.test.ts`); the PR that adds the Go rule removes the key from both. Both lists are
-empty now: `expectedFinish` (courts and time; expected finish per scoring mode,
-[D-2026-11-23-08](mvp/decisions/2026-11-23.md#d-2026-11-23-08), #1067) is `match.ExpectedFinishOf`
-(`apps/api/internal/rules/match/expectedfinish.go`, next to the scoring table it reads), and `levelRestrictionBlock`
-(roster; session level restrictions, [D-2026-11-19-12](mvp/decisions/2026-11-19.md#d-2026-11-19-12), #1076) is
-`apps/api/internal/rules/roster/level_restriction.go`; its cases are
-`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
+`packages/rules-wasm/test/rulesWasm.test.ts`); the PR that adds the Go rule removes the key from both. `expectedFinish`
+(courts and time; expected finish per scoring mode, [D-2026-11-23-08](mvp/decisions/2026-11-23.md#d-2026-11-23-08), #1067)
+is `match.ExpectedFinishOf` (`apps/api/internal/rules/match/expectedfinish.go`, next to the scoring table it reads), and
+`levelRestrictionBlock` (roster; session level restrictions, [D-2026-11-19-12](mvp/decisions/2026-11-19.md#d-2026-11-19-12),
+#1076) is `apps/api/internal/rules/roster/level_restriction.go`; its cases are
+`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. Two are pending now: `ordinaryOpenSlots` (roster;
+reserved session slots, [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) lives in `@rotra/data`
+(`queue-session/queueSession.rules.ts`) with its cases in `packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`,
+and `rankedAtFinish` (roster; ranked sessions need 2 courts and 16 players present at Finish,
+[D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) lives in the same file, with its cases in
+`packages/rule-cases/cases/v1/roster/rankedAtFinish.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
 shared rule: they live only in `@rotra/data` (`match/planAhead.rules.ts`).
 
 ---
@@ -416,7 +420,8 @@ over saved flags.
 
 **Player Information player and account (#400).** In real mode the `@rotra/data/player` public reads
 call Player Information's `GET /api/players/[playerId]`, `…/rank`, `…/games` and `GET /api/rtr-ids/[rtrId]`
-(`handlePublicRead`, `player.public-profile` / `player.match-history`), backed by `@rotra/db/player/profile`
+(`handleVisitorRequest`, private and never cached because names, links and access follow the viewer,
+D-2026-12-15-01; `player.public-profile` / `player.match-history`), backed by `@rotra/db/player/profile`
 and `player/projections`. Rank is the stored projection only: with no approved formula (#247) the level
 is null and the screens show their truthful no-rank state. The own-account reads and saves
 (`getMyAccount`, `updateMyProfile`, `setPhonePrivacy`) call `GET /api/me/account`, `PATCH /api/me/profile`

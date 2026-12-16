@@ -1,3 +1,4 @@
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { Gender } from '../club-player/clubPlayer.types'
 import type { PlayingLevel } from '../player/player.types'
 import type { HandicapSpot } from './handicap.rules'
@@ -53,6 +54,11 @@ export type SessionPlayer = {
    * set on Payments. Missing means false.
    */
   isFree?: boolean
+  /**
+   * This player's discount for this session (#1215, D-2026-12-15-03), set on Payments. Queue Master
+   * only: never in public or player reads. Read it through `amountDueFor`. Missing means none.
+   */
+  discount?: PlayerDiscount | null
   /**
    * Win chance inputs from the player's history (D-2026-11-27-02). Derived by the Queue Master
    * roster read; never stored on the roster row and never in public or player reads. Missing = no
@@ -192,8 +198,9 @@ export type PlayerLookup = {
   player: DirectoryPlayer | null
   savedName: string | null
   /**
-   * D-2026-11-23-01: with no exact match, the unclaimed players whose name contains the query (two
-   * letters or more), leaving out anyone already in this club's saved players. Absent reads as none.
+   * With no exact match (owner, December 9, 2026, widening D-2026-11-23-01): registered and
+   * unclaimed players whose name or nickname matches any part of the query, best first, leaving out
+   * anyone already in this club's saved players. Absent reads as none.
    */
   matches?: DirectoryPlayer[]
 }
@@ -204,6 +211,10 @@ type AddPlacementFlags = {
   toWaitlist?: boolean
   /** The second press after the level restriction warning (D-2026-11-19-12); omitted otherwise */
   allowOutsideLevels?: boolean
+  /** Use a reserved slot (D-2026-12-03-01): every ordinary slot taken, a reserved slot left; omitted otherwise */
+  useReservedSlot?: boolean
+  /** Add anyway for a player already in another session at this time (D-2026-11-29-02); omitted otherwise */
+  allowOtherSession?: boolean
 }
 /**
  * One change of the roster burst batch (#718): the Queue Master's adds, removes and join-request
@@ -256,6 +267,8 @@ export type RosterBatchOperation =
       level: PlayingLevel
       /** Confirm again after the level restriction warning (D-2026-11-19-12) */
       allowOutsideLevels?: boolean
+      /** Add anyway: the player asked another session at this time first (D-2026-11-29-02) */
+      allowOtherSession?: boolean
     }
   | { op: 'declineRequest'; operationId: string; requestId: string }
 /** What one operation of the batch ended as: the saved roster row or waitlist entry, if any. */

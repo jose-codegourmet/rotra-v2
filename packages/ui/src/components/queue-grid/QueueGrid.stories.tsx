@@ -248,3 +248,16 @@ export const SwitchKeptPerDevice: Story = {
   decorators: slideDecorators,
   render: (args) => <LiveQueueGrid {...args} />,
 }
+
+/** Prepared matches (#1218): no status line, no Put on court, and no “marked ready” in the help. */
+export const BeforeStart: Story = {
+  args: {
+    beforeStart: true,
+    matches: waiting.slice(0, 3).map((m) => ({
+      ...m,
+      status: { kind: 'blocked' as const, reason: '' },
+      onStart: undefined,
+    })),
+  },
+}
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }

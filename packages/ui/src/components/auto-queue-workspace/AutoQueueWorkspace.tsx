@@ -138,6 +138,11 @@ export type AutoQueueWorkspaceProps = {
   bagging?: AutoQueueBaggingProps
   /** Exemption list card (side column, below Bagging pairs); omitted to hide it */
   exemption?: AutoQueueExemptionProps
+  /**
+   * The session is still in Preparation (#1218): Plan Ahead is not offered (no courts yet) and the copy
+   * speaks of the confirmed roster instead of who is here.
+   */
+  beforeStart?: boolean
   /** Opens "NAME's games" from a draft face's games badge (the roster player id) */
   onOpenGames?: (playerId: string) => void
   /** A draft's win chance chip was tapped: open WinChanceDialog for that draft */
@@ -159,6 +164,9 @@ const MODE_DESCRIPTIONS: Record<AutoQueueMode, string> = {
   fewest: 'Puts the players with the fewest games (played + already queued) first.',
   catchup: 'Helps players who are behind reach a number of games you choose.',
 }
+
+/** Available Players before Start: nobody is here or on a court yet. */
+const BEFORE_START_DESCRIPTION = 'Matches from the confirmed roster, present or not.'
 
 const COUNTS: AutoQueueCount[] = [2, 3, 4, 6]
 
@@ -206,10 +214,13 @@ export function AutoQueueWorkspace({
   pendingMessage,
   bagging,
   exemption,
+  beforeStart = false,
   onOpenGames,
   onOpenWinChance,
 }: AutoQueueWorkspaceProps) {
   const hintId = useId()
+  // Plan Ahead draws on players whose court is finishing soon, so it only exists once play starts.
+  const modes = beforeStart ? MODE_ITEMS.filter((item) => item.value !== 'ahead') : MODE_ITEMS
   const hasSide = Boolean(bagging?.enabled || exemption)
   const [addPairOpen, setAddPairOpen] = useState(false)
   const [reviewIds, setReviewIds] = useState<string[] | null>(null)
@@ -338,7 +349,7 @@ export function AutoQueueWorkspace({
             <section aria-label="Generate matches">
               <Tabs
                 aria-label="Generation strategy"
-                items={MODE_ITEMS.map((item) => ({
+                items={modes.map((item) => ({
                   ...item,
                   badges: batches[item.value]?.drafts.length
                     ? [{ text: String(batches[item.value]?.drafts.length) }]
@@ -347,9 +358,13 @@ export function AutoQueueWorkspace({
                 value={mode}
                 onChange={(next) => onModeChange(next as AutoQueueMode)}
               >
-                {MODE_ITEMS.map(({ value }) => (
+                {modes.map(({ value }) => (
                   <TabsContent key={value} value={value} className="flex min-w-0 flex-col gap-4">
-                    <p className="m-0 text-[13px] text-fg2">{MODE_DESCRIPTIONS[value]}</p>
+                    <p className="m-0 text-[13px] text-fg2">
+                      {beforeStart && value === 'available'
+                        ? BEFORE_START_DESCRIPTION
+                        : MODE_DESCRIPTIONS[value]}
+                    </p>
                     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
                       <legend className="mb-2 text-[13px] font-semibold text-fg2">
                         How many matches?
@@ -575,6 +590,7 @@ export function AutoQueueWorkspace({
           pairs={bagging.pairs}
           minimumGames={minimumGames}
           isPending={isPending}
+          beforeStart={beforeStart}
           onAdd={async (pair) => {
             if ((await bagging.onAddPair(pair)) !== false) setAddPairOpen(false)
           }}

@@ -115,6 +115,28 @@ connect a real identity provider or retain submitted player passwords.
 - THEN the link becomes used and the visitor returns to sign-in with confirmation
 - AND used or expired links show the invalid-link state.
 
+### Requirement: One name and link rule for signed-out visitors
+
+#### Scenario: A player whose name is not public
+- GIVEN a signed-out visitor on a club, members, profile, games or rank page
+- WHEN a listed player's name is not public
+- THEN the name is masked and does not link, the photo still shows, and the members page says to sign in.
+
+### Requirement: Any podium place can be shared
+
+#### Scenario: Share a place
+- GIVEN a finished session with a published leaderboard
+- WHEN anyone opens Share podium and picks a place from 1 to 3, and a player when the place is shared
+- THEN the images show that player's full name, photo, place and record, and the link opens the Leaderboard tab.
+
+### Requirement: A player joins one session at a time
+
+#### Scenario: An overlapping join
+- GIVEN a signed-in Player who is in, waitlisted for, or has asked to join a session
+- WHEN they ask to join another session at an overlapping time
+- THEN the join is declined, nothing is saved, and the card names that club and links to that session
+- AND sessions that only touch end to start do not overlap.
+
 ## Remaining scope
 
 Private account controls, profile editing, player ID/QR, contact-change requests,

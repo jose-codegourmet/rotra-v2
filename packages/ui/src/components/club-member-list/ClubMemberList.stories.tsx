@@ -23,11 +23,17 @@ const all: (ClubMemberListRow & { band: ClubMemberBand })[] = clubPlayers
   }))
   .sort((a, b) => a.name.localeCompare(b.name))
 
-function Live({ masked = false }: { masked?: boolean }) {
+/** `visitor`: every third member is Private, so masked without a button; the rest are Public. */
+function Live({ visitor = false }: { visitor?: boolean }) {
   const [query, setQuery] = useState('')
   const [band, setBand] = useState<ClubMemberBand>('all')
-  const source = masked
-    ? all.map((r) => ({ ...r, name: mask(r.name), isYou: false, openable: false }))
+  const source = visitor
+    ? all
+        .map((r, i) => {
+          const masked = i % 3 === 0 || !r.openable
+          return { ...r, name: masked ? mask(r.name) : r.name, isYou: false, openable: !masked }
+        })
+        .sort((a, b) => a.name.localeCompare(b.name))
     : all
   const q = query.trim().toLowerCase()
   const rows = source.filter(
@@ -72,7 +78,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 /** Signed in: names, You on the own row; one always-private member stays masked with no button. */
 export const SignedIn: Story = { render: () => <Live /> }
-export const SignedOut: Story = { render: () => <Live masked /> }
+export const SignedOut: Story = { render: () => <Live visitor /> }
 export const Filtered: Story = {
   args: { rows: all.filter((r) => r.band === 'advanced'), band: 'advanced' },
 }

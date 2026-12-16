@@ -25,7 +25,7 @@ Seed exactly nine levels: Low, Mid, High within each of Beginner, Intermediate a
 
 Use a scoped composite FK for the selected roster assessment so an assessment for a different player or session cannot be selected. Handle initial cyclic insertion as documented in the Queue roster model.
 
-Append new assessment evidence rather than rewriting the locked level used in a prior session. The roster points at its chosen assessment and copies the frozen full level.
+Append new assessment evidence rather than rewriting the level used in a prior session; a live level change appends one too ([D-2026-12-14-01](../../../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)), and the level at Session done is the session's level and a new player's seed. The roster points at its chosen assessment and copies the frozen full level.
 
 For shared rank, select the **latest eligible assessment per club in the three-month window**, then give each contributing club one equal vote. Ten assessments at club A are not ten votes against one at club B. Confirm/refresh versus change must be an explicit assessment event, not inferred from reading a profile.
 

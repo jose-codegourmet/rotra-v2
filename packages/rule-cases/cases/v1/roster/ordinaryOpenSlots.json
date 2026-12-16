@@ -1,0 +1,79 @@
+{
+  "kind": "rule",
+  "rule": "ordinaryOpenSlots",
+  "version": 1,
+  "cases": [
+    {
+      "name": "no reserved slots: the open slots",
+      "input": {
+        "capacity": 24,
+        "rosterCount": 14,
+        "reservedSlots": 0
+      },
+      "expected": 10
+    },
+    {
+      "name": "reserved slots are held back from the open count",
+      "input": {
+        "capacity": 24,
+        "rosterCount": 14,
+        "reservedSlots": 4
+      },
+      "expected": 6
+    },
+    {
+      "name": "every ordinary slot taken while reserved slots are left reads 0, not full",
+      "input": {
+        "capacity": 24,
+        "rosterCount": 20,
+        "reservedSlots": 4
+      },
+      "expected": 0
+    },
+    {
+      "name": "an empty roster leaves the budget minus the reserved slots",
+      "input": {
+        "capacity": 16,
+        "rosterCount": 0,
+        "reservedSlots": 4
+      },
+      "expected": 12
+    },
+    {
+      "name": "reserved slots past the free space never go below 0",
+      "input": {
+        "capacity": 16,
+        "rosterCount": 14,
+        "reservedSlots": 4
+      },
+      "expected": 0
+    },
+    {
+      "name": "a roster over the budget reads 0",
+      "input": {
+        "capacity": 8,
+        "rosterCount": 10,
+        "reservedSlots": 0
+      },
+      "expected": 0
+    },
+    {
+      "name": "a roster at the budget with reserved slots reads 0",
+      "input": {
+        "capacity": 8,
+        "rosterCount": 8,
+        "reservedSlots": 2
+      },
+      "expected": 0
+    },
+    {
+      "name": "one slot left beside the reserved ones",
+      "input": {
+        "capacity": 24,
+        "rosterCount": 19,
+        "reservedSlots": 4
+      },
+      "expected": 1
+    }
+  ]
+}

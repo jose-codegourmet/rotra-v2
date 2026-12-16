@@ -173,3 +173,9 @@ export const EditWithWinChance: Story = {
     onOpenWinChance: fn(),
   },
 }
+
+/** In Preparation (#1218): someone not present yet is no problem, and nothing mentions courts. */
+export const BeforeStart: Story = {
+  args: { mode: 'edit', lineup: absent, beforeStart: true },
+}
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }

@@ -30,6 +30,7 @@ import type {
 import { sessionRecordHistory } from '@rotra/data/queue-session/sessionRecord.rules'
 import type { SessionCourt as CourtView } from '@rotra/data/queue-session/types'
 import { amountDuePerHead } from '@rotra/data/session-cost/rules'
+import { heldJoinFields } from '@rotra/data/session-roster/oneSession.rules'
 import type { SessionPlayer as RosterView } from '@rotra/data/session-roster/types'
 import { readShownProfileBanners } from '../admin/profile-banners'
 import { type ClubContext, loadAccountContext, type PlayerContext } from '../auth/account-context'
@@ -43,6 +44,7 @@ import { estimateFor } from './financials'
 import { closeStaleMatchRequests } from './match-request-store'
 import { peopleFor, readMyMatchRequest } from './match-requests'
 import { matchContext } from './match-store'
+import { holdTargetOf, playerHoldsIn } from './player-holds'
 import { readPublishedResults } from './results'
 import { endedState, shownHostRows } from './session-host-snapshots'
 import { levelRestrictionBlockIn, placeClubMember, stepDownIn } from './session-roster'
@@ -57,6 +59,7 @@ import {
   lockSession,
   mapDatabaseError,
   orderedWaitlist,
+  ordinaryOpenOf,
   recomputeMinimum,
   requireState,
   touchSession,
@@ -312,8 +315,11 @@ export async function readPublicSession(slug: string) {
           ...publicLevel(levelCodeFor(w.skillLevelId)),
         }
       }),
-      openSlots: Math.max(0, capacity - roster.length),
+      // D-2026-12-03-01: the ordinary open slots; a reserved slot is a Reserved tile, never Open.
+      openSlots: Math.max(0, capacity - roster.length - session.reservedSlots),
       slotBudget: capacity,
+      /** Reserved slots still held by the Queue Master; a join behaves as full once ordinary slots go */
+      reservedSlots: Math.max(0, session.reservedSlots),
       acceptJoinRequests: session.acceptJoinRequests && TAKES_REQUESTS.includes(session.state),
       alwaysRequireRequest: session.alwaysRequireRequest,
       // Details › Payment (D-2026-11-25-05): the same amount due the Queue Master's Payments and
@@ -368,13 +374,13 @@ const PLACEMENTS: JoinRequestPlacement[] = ['slot', 'waitlist', 'from_waitlist']
 const SLOTS_FULL = 'All slots are taken. Join the waitlist instead.'
 
 /**
- * "Slots are full" for a player's request (D-2026-11-11-02): before start, with the live roster at
- * the slot budget. During play the Queue Master can admit additional players (#284–#287), so a slot
- * request stays possible.
+ * "Slots are full" for a player's request (D-2026-11-11-02): before start, with no ordinary open
+ * slot left (D-2026-12-03-01: the reserved slots the Queue Master holds never count as open). During
+ * play the Queue Master can admit additional players (#284–#287), so a slot request stays possible.
  */
 async function slotsFull(tx: Tx, session: QueueSession) {
   if (session.state === 'active') return false
-  return (await liveRoster(tx, session.id)).length >= (await capacityOf(tx, session))
+  return (await ordinaryOpenOf(tx, session)) < 1
 }
 
 /**
@@ -620,6 +626,8 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       playerId: true,
       nickname: true,
       avatarRef: true,
+      // A guest's or unclaimed record's own gender (D-2026-11-19-01); a linked row reads the player's.
+      gender: true,
       sharedEntry: { select: { rtrId: true, claimedPlayerId: true, retiredAt: true } },
       player: {
         select: {
@@ -668,9 +676,9 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
     const people = new Map(known.map((entry) => [entry.id, entry]))
     /**
      * D-2026-11-09-02 for a signed-in Player, #731: a registered (claimed) player's full name,
-     * nickname and RTR ID, and which card the tile opens; guests and unclaimed profiles stay
-     * masked. An always-private player (D-2026-11-12-01) is masked for everyone but themselves,
-     * keeps their picture and opens the private card.
+     * nickname and RTR ID, and which card the tile opens. Guests and unclaimed profiles show their
+     * roster name too (D-2026-12-09-02). An always-private player (D-2026-11-12-01) is masked for
+     * everyone but themselves, keeps their picture and opens the private card.
      */
     const person = (entry: { clubPlayerId: string; nameSnapshot: string }) => {
       const club = people.get(entry.clubPlayerId)
@@ -681,7 +689,9 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       // this club's own name and nickname for them. Older records with no email stay masked.
       const shared = club?.sharedEntry
       const unclaimed = !registered && !!shared && !shared.claimedPlayerId && !shared.retiredAt
-      const showFull = unclaimed || (registered && (!alwaysPrivate || isViewer))
+      // D-2026-12-09-02: a signed-in Player sees every name, guests and older records included;
+      // only an always-private player stays masked (for everyone but themselves).
+      const showFull = !alwaysPrivate || isViewer
       // The banner is public, like the picture: a registered (or always-private) player's own pick;
       // guests and unclaimed profiles draw the default Admin sets (D-2026-11-13-03), as in mock mode.
       const chosen = registered ? (club?.player?.banner ?? undefined) : undefined
@@ -691,30 +701,38 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
         bannerImageUrl: banner.bannerImageUrl,
         name: showFull ? entry.nameSnapshot : maskPublicName(entry.nameSnapshot),
         masked: !showFull,
-        nickname: unclaimed
-          ? (club?.nickname ?? null)
-          : showFull
+        // A guest's nickname is the one this club saved, like an unclaimed record's.
+        nickname: !showFull
+          ? null
+          : registered
             ? (club?.player?.nickname ?? null)
-            : null,
+            : (club?.nickname ?? null),
         rtrId: unclaimed
           ? (shared?.rtrId ?? null)
-          : showFull
+          : registered && showFull
             ? (club?.player?.idAllocation?.rtrId ?? null)
             : null,
         isViewer,
-        profile: unclaimed
-          ? ('unclaimed' as const)
-          : showFull
+        // The card rule is unchanged: a guest's full name still opens the Not on ROTRA yet card.
+        profile: registered
+          ? showFull
             ? ('registered' as const)
-            : alwaysPrivate
-              ? ('private' as const)
-              : ('guest' as const),
+            : ('private' as const)
+          : unclaimed
+            ? ('unclaimed' as const)
+            : ('guest' as const),
       }
     }
     const byId = new Map(roster.map((entry) => [entry.id, entry]))
     // Only waiting lineups. No presence, court holds, games, scores, contacts or operator notes.
+    // None before Start: prepared matches are the Queue Master's only (#1218, D-2026-12-15-04).
     const matches = await tx.match.findMany({
-      where: { sessionId: session.id, state: 'waiting', removedAt: null },
+      where: {
+        sessionId: session.id,
+        state: 'waiting',
+        removedAt: null,
+        session: { state: { in: ['active', 'finalizing'] } },
+      },
       orderBy: [{ queuePosition: 'asc' }, { matchNo: 'asc' }],
       select: {
         matchNo: true,
@@ -726,13 +744,16 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
         },
       },
     })
-    // The match's name ("Mixed Doubles", D-2026-11-19-07) by the shared rule: each player's gender
-    // is their ROTRA profile's; a guest, a club-only record or a player who gave none counts as not
-    // given, which makes the match Genderless.
-    const genders = roster.map((entry) => ({
-      id: entry.id,
-      gender: people.get(entry.clubPlayerId)?.player?.gender ?? null,
-    }))
+    // The match's name ("Mixed Doubles", D-2026-11-19-07) by the shared rule: a registered player's
+    // gender is their ROTRA profile's; a guest's or unclaimed record's is the one saved on the club
+    // record (Admin Set gender). Anyone with none counts as not given, which makes it Genderless.
+    const genders = roster.map((entry) => {
+      const person = people.get(entry.clubPlayerId)
+      return {
+        id: entry.id,
+        gender: (person?.player ? person.player.gender : person?.gender) ?? null,
+      }
+    })
     /** A face on a Courts now tile or a queued match: first name by the signed-in name rule. */
     const faceOf = (sessionPlayerId: string) => {
       const entry = byId.get(sessionPlayerId)
@@ -956,11 +977,13 @@ export async function readMyNight(context: PlayerContext, slug: string) {
     const result = row
       ? computeStandings(ctx.roster, ctx.matches).find((r) => r.playerId === row.id)
       : undefined
-    const queued = row
-      ? ctx.matches
-          .filter((m) => m.state === 'waiting')
-          .sort((a, b) => a.queuePosition - b.queuePosition)
-      : []
+    // Before Start the player learns nothing about prepared matches (#1218, D-2026-12-15-04).
+    const queued =
+      row && isLive
+        ? ctx.matches
+            .filter((m) => m.state === 'waiting')
+            .sort((a, b) => a.queuePosition - b.queuePosition)
+        : []
     const queueIndex = row ? queued.findIndex((m) => [...m.teamA, ...m.teamB].includes(row.id)) : -1
     const queuedMatch = queued[queueIndex]
     const held =
@@ -1135,6 +1158,41 @@ async function bandFor(tx: Tx, clubId: string, playerId: string): Promise<Stated
 }
 
 /**
+ * One join at a time per Player (#1223), for the rest of the transaction, so two joins sent at the
+ * same instant to two sessions can't both pass the one-session check.
+ *
+ * Lock order: this lock, then the session row. Only `joinSessionAsPlayer` takes it, always first,
+ * so whoever waits for it holds no other lock and can never be part of a deadlock. An advisory lock
+ * and not the `players` row, because Admin and claim commands lock that row and every insert that
+ * names the Player needs a share of it.
+ */
+async function lockPlayerJoins(tx: Tx, playerId: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`player-join:${playerId}`}, 0))`
+}
+
+/**
+ * One session at a time (D-2026-11-29-02, #1223): declines the Player's own join while another
+ * unfinished session holds them at an overlapping time. The earliest hold words the refusal; it
+ * names the other club because it is the Player's own data.
+ */
+async function requireNotHeld(tx: Tx, session: QueueSession, playerId: string) {
+  const [held] = await playerHoldsIn(
+    tx,
+    { playerId, sharedEntryId: null },
+    holdTargetOf(session),
+    new Date(),
+  )
+  if (!held) return
+  const other = await tx.queueSession.findUnique({
+    where: { id: held.sessionId },
+    select: { publicSlug: true, publication: { select: { state: true } } },
+  })
+  // A page removed by retention can't be opened.
+  const slug = other?.publication?.state === 'deleted' ? null : other?.publicSlug
+  throw new ServiceError('conflict', heldJoinFields(held, slug))
+}
+
+/**
  * Q-PUBLIC-JOIN · **Request to join as NAME** (D-2026-11-09-02): a signed-in Player's one tap. The
  * request carries the account (`player_id`) and the profile's name; no phone. Same session rules
  * and cap as a guest's request. Refused while the Player's earlier request is pending (also the
@@ -1146,6 +1204,11 @@ async function bandFor(tx: Tx, clubId: string, playerId: string): Promise<Stated
  * present), or a `session_waitlist` row at the end when they chose Be waitlisted or every slot is
  * taken. No `session_join_requests` row; the session revision bumps like any roster change.
  * Replies `{ requestId: null, clubPlayerId, message }` with “You're in” / “You're on the waitlist”.
+ *
+ * One session at a time (D-2026-11-29-02, #1223): declined with `heldJoin` (and `heldJoinSlug`)
+ * before anything is written, so the other club's Queue Master sees nothing. The answers about this
+ * same session (request already sent, already in this session) come first, so a retry of a join that
+ * went through never reads as held elsewhere. Join from waitlist isn't checked.
  */
 export async function joinSessionAsPlayer(
   context: PlayerContext,
@@ -1161,6 +1224,7 @@ export async function joinSessionAsPlayer(
   let joined: { clubPlayerId: string; waitlisted: boolean } | null = null
   try {
     await prisma.$transaction(async (tx) => {
+      await lockPlayerJoins(tx, context.playerId)
       const current = await lockSession(tx, { clubId: session.clubId }, session.id)
       if (current.state === 'cancelled')
         throw new ServiceError('forbidden', { request: 'This session is cancelled.' })
@@ -1180,6 +1244,7 @@ export async function joinSessionAsPlayer(
           await clubLevelIdOf(tx, session.clubId, context.playerId),
         )
         if (blocked) throw new ServiceError('forbidden', { request: blocked })
+        await requireNotHeld(tx, current, context.playerId)
       }
       const full = await slotsFull(tx, current)
       // D-2026-11-12-02: a club member joins right away (Join from waitlist stays a request).

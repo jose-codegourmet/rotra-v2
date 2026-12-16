@@ -2,6 +2,7 @@ import {
   realMarkAllPaid,
   realSetPaymentAmount,
   realSetPaymentMarks,
+  realSetPlayerDiscount,
   realSetPlayerFree,
   realTogglePaid,
 } from '../real/financials'
@@ -34,6 +35,7 @@ import {
   realGiveSlot,
   realOpenAllCourtsEarly,
   realOpenCourtEarly,
+  realReleaseReservedSlots,
   realRemoveCourt,
   realRemoveFromWaitlist,
   realSetAllPresence,
@@ -102,6 +104,7 @@ export const COMMANDS = {
   'roster.handicap': bySession(realSetHandicap),
   'roster.giveSlot': bySession(realGiveSlot),
   'roster.fillOpenSlots': bySessionId(realFillOpenSlots),
+  'roster.releaseReserved': bySession(realReleaseReservedSlots),
   'roster.removeFromWaitlist': bySession(realRemoveFromWaitlist),
   'queue.add': bySession(realAddMatch),
   'queue.make': bySession(realMakeMatch),
@@ -134,6 +137,7 @@ export const COMMANDS = {
   'payments.toggle': bySession(realTogglePaid),
   'payments.markAll': bySessionId(realMarkAllPaid),
   'payments.free': bySession(realSetPlayerFree),
+  'payments.discount': bySession(realSetPlayerDiscount),
 } satisfies Record<string, CommandDefinition>
 
 export type CommandName = keyof typeof COMMANDS

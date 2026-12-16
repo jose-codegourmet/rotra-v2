@@ -12,10 +12,10 @@ import { requireOnline } from '../mock/bridge'
 import { MockError } from '../mock/errors'
 import { delay } from '../mock/latency'
 import { required } from '../mock/required'
-import { type MockState, readMockState } from '../mock/store'
-import { queueMutation, sessionIn } from '../mock/transaction'
+import { type MockState, mockStore, readMockState } from '../mock/store'
+import { anySessionIn, queueMutation, sessionIn } from '../mock/transaction'
 import { dispatch } from '../outbox/dispatch'
-import { PLAYING_LEVELS, type PlayingLevel } from '../player/player.types'
+import { PLAYING_LEVELS, type Player, type PlayingLevel } from '../player/player.types'
 import { isRtrId, normalizeRtrId } from '../player/rtrId'
 import {
   accountByEmail,
@@ -28,8 +28,9 @@ import {
   savedRecordBySocialKey,
 } from '../player/unclaimed'
 import { isListedInDirectory } from '../player/visibility.rules'
-import { promoteWaiter, recomputeMinimum } from '../queue-session/mutations'
-import { slotCapacity } from '../queue-session/queueSession.rules'
+import { fillFromWaitlist, promoteWaiter, recomputeMinimum } from '../queue-session/mutations'
+import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
+import { reservedSlotsOf } from '../queue-session/queueSession.types'
 import { isRealDataMode } from '../real/mode'
 import {
   realAddDirectoryPlayerToSession,
@@ -42,17 +43,22 @@ import {
 import {
   realConfirmJoinRequest,
   realDeclineJoinRequest,
+  realReleaseReservedSlots,
   realRemoveRosterPlayer,
   realSetAcceptJoinRequests,
   realSetAlwaysRequireRequest,
 } from '../real/session-live'
+import type { SaveOutcome } from '../sync/sync.types'
 import { type HandicapSpot, handicapSpotsOf, isHandicapSpot } from './handicap.rules'
 import { levelRestrictionBlockFor } from './levelRestriction.rules'
+import { requireNoOtherSession } from './playerHolds'
+import { rankPlayerSearch, type SearchablePerson } from './playerSearch.rules'
 import {
   inUnfinishedMatch,
   levelLabel,
   queueMasterName,
   ROSTER_DUPLICATE_ERROR,
+  releaseReservedToast,
   stepDownBlockedText,
 } from './sessionRoster.rules'
 import type {
@@ -69,11 +75,30 @@ function fail(text: string): never {
 function levelCheck(level: PlayingLevel) {
   if (!PLAYING_LEVELS.includes(level)) fail('Choose a level for this club before confirming.')
 }
+// capacity, ordinaryOpen, takesReservedSlot, place, stepDownChange, slotsFull and request take any
+// club's session, because the Player's own commands use them. Queue commands check the session is
+// the club's own before they get here (`queueMutation`'s `sessionId`, or `sessionIn`).
 export const capacity = (s: MockState, id: string) =>
   slotCapacity(
     s.courts.filter((c) => c.sessionId === id && !c.removedAt).length,
-    sessionIn(s, id).playersPerCourt,
+    anySessionIn(s, id).playersPerCourt,
   )
+const rosterCount = (s: MockState, id: string) => s.roster.filter((r) => r.sessionId === id).length
+/** The ordinary open slots (D-2026-12-03-01): budget − roster − unassigned reserved slots. */
+export const ordinaryOpen = (s: MockState, id: string) =>
+  ordinaryOpenSlots(capacity(s, id), rosterCount(s, id), reservedSlotsOf(anySessionIn(s, id)))
+/**
+ * Whether an add before Start takes a reserved slot (the prototype's usesReservedSlot): every
+ * ordinary slot taken and a reserved slot left. The Queue Master chose Use a reserved slot or Give a
+ * reserved slot (`useReservedSlot`); the slot ignores the level bands.
+ */
+export const takesReservedSlot = (s: MockState, id: string) =>
+  anySessionIn(s, id).state !== 'active' &&
+  ordinaryOpen(s, id) === 0 &&
+  reservedSlotsOf(anySessionIn(s, id)) > 0
+/** "· R reserved left" after an add or a Give that took a reserved slot. */
+const reservedLeftText = (s: MockState, id: string) =>
+  ` · ${reservedSlotsOf(sessionIn(s, id))} reserved left`
 async function rosterMutation<T>(
   sessionId: string,
   change: (s: MockState) => { data: T; text: string },
@@ -103,12 +128,27 @@ export type RosterAddPlacement = {
    * refused with the reason. Add to waitlist is never checked.
    */
   allowOutsideLevels?: boolean
+  /**
+   * Reserved slots (D-2026-12-03-01): **Use a reserved slot** while every ordinary slot is taken and
+   * reserved slots are left. The player gets a slot, the reserved count drops by one and the level
+   * bands are not checked. Ignored when an ordinary slot is open or no reserved slot is left.
+   */
+  useReservedSlot?: boolean
+  /**
+   * One session at a time (D-2026-11-29-02): **Add anyway** for a player already in another session
+   * at this time. Without it the add is refused with the warning, for a slot and the waitlist alike.
+   */
+  allowOtherSession?: boolean
 }
-/** A join request confirmed with the level the Queue Master chose; `allowOutsideLevels` as above. */
+/**
+ * A join request confirmed with the level the Queue Master chose; the two flags as above. Only a
+ * session the player asked for earlier warns.
+ */
 export type ConfirmRequestInput = {
   requestId: string
   level: PlayingLevel
   allowOutsideLevels?: boolean
+  allowOtherSession?: boolean
 }
 /**
  * Level restrictions on slots (D-2026-11-19-12) for the Queue Master's add and confirm: refused
@@ -119,9 +159,15 @@ export function requireLevelAllowed(
   s: MockState,
   sessionId: string,
   level: PlayingLevel,
-  { toWaitlist, allowOutsideLevels }: Pick<RosterAddPlacement, 'toWaitlist' | 'allowOutsideLevels'>,
+  {
+    toWaitlist,
+    allowOutsideLevels,
+    useReservedSlot,
+  }: Pick<RosterAddPlacement, 'toWaitlist' | 'allowOutsideLevels' | 'useReservedSlot'>,
 ) {
   if (toWaitlist || allowOutsideLevels) return
+  // D-2026-12-03-01: a reserved slot ignores the bands.
+  if (useReservedSlot && takesReservedSlot(s, sessionId)) return
   const reason = levelRestrictionBlockFor(
     sessionIn(s, sessionId).levelRestriction,
     level,
@@ -142,9 +188,10 @@ export function place(
   addedAt = Date.now(),
   toWaitlist = false,
   allowOverfill = false,
+  useReservedSlot = false,
 ) {
   levelCheck(level)
-  const session = sessionIn(s, sessionId)
+  const session = anySessionIn(s, sessionId)
   const linked = s.clubPlayers
     .filter((x) => x.id === p.id || (p.playerId && x.playerId === p.playerId))
     .map((x) => x.id)
@@ -154,22 +201,36 @@ export function place(
   )
     // A duplicate is a conflict: the Add player sheet drops the pick and returns to the list.
     throw new MockError('conflict', ROSTER_DUPLICATE_ERROR)
+  // D-2026-12-03-01: before Start the ordinary slots fill first; a reserved slot is taken only on
+  // Use a reserved slot / Give a reserved slot, and then the reserved count drops by one.
+  const reserved = !toWaitlist && useReservedSlot && takesReservedSlot(s, sessionId)
   const full =
       toWaitlist ||
       (!allowOverfill &&
+        !reserved &&
         session.state !== 'active' &&
-        s.roster.filter((r) => r.sessionId === sessionId).length >= capacity(s, sessionId)),
+        ordinaryOpen(s, sessionId) === 0),
     id = crypto.randomUUID()
   s.waitlist.push({ id, sessionId, clubPlayerId: p.id, level, addedAt })
   if (!full) promoteWaiter(s, required(s.waitlist.find((w) => w.id === id)), addedAt)
+  if (reserved) session.reservedSlots = reservedSlotsOf(session) - 1
   const position = full
     ? s.waitlist
         .filter((w) => w.sessionId === sessionId)
         .sort((a, b) => a.addedAt - b.addedAt)
         .findIndex((w) => w.id === id) + 1
     : 0
-  return { waitlistPosition: position, locked: session.state === 'active', clubPlayerId: p.id }
+  return {
+    waitlistPosition: position,
+    locked: session.state === 'active',
+    clubPlayerId: p.id,
+    /** The add took a reserved slot (D-2026-12-03-01); the toast says so */
+    usedReservedSlot: reserved,
+  }
 }
+/** "· reserved slot · R reserved left" when the add took one, else nothing. */
+const reservedAddText = (s: MockState, id: string, usedReservedSlot: boolean) =>
+  usedReservedSlot ? ` · reserved slot${reservedLeftText(s, id)}` : ''
 export type AddSavedPlayerInput = RosterAddPlacement & {
   sessionId: string
   clubPlayerId: string
@@ -183,6 +244,7 @@ export function addSavedPlayerChange(s: MockState, input: AddSavedPlayerInput) {
   const p = s.clubPlayers.find((p) => p.id === input.clubPlayerId && p.clubId === DEMO_CLUB_ID)
   if (!p || (p.playerId && s.adminPlayerRecords[p.playerId]?.archivedAt))
     fail('Player not available.')
+  requireNoOtherSession(s, input.sessionId, p, input)
   requireLevelAllowed(s, input.sessionId, input.level, input)
   const data = place(
       s,
@@ -192,13 +254,14 @@ export function addSavedPlayerChange(s: MockState, input: AddSavedPlayerInput) {
       Date.now(),
       input.toWaitlist,
       input.allowOverfill,
+      input.useReservedSlot,
     ),
     name = savedPlayerName(p)
   return {
     data,
     text: data.waitlistPosition
       ? `${name} added to the waitlist as #${data.waitlistPosition} · ${levelLabel(input.level)}`
-      : `${name} added · ${levelLabel(input.level)}${data.locked ? ' · level locked' : ''}`,
+      : `${name} added · ${levelLabel(input.level)}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addSavedPlayerToSession(input: AddSavedPlayerInput) {
@@ -229,34 +292,77 @@ function unclaimedResult(s: MockState, player: { id: string; rtrId: string }): D
   }
 }
 
-/** D-2026-11-23-01: unclaimed players whose name (any club's) contains the query, not saved here. */
-function unclaimedByName(s: MockState, query: string): DirectoryPlayer[] {
-  const q = query.trim().toLowerCase()
-  if (q.length < 2) return []
+/** A registered (claimed) player as Player lookup shows them: public card, level and shared rank. */
+function registeredResult(s: MockState, player: Player): DirectoryPlayer {
+  const profile = s.playerProfiles.find((entry) => entry.playerId === player.id)
+  const listed = leaderboardPlayers.findIndex((entry) => entry.id === player.id)
+  const rankIndex = s.playerRanks[player.id]?.levelIndex
+  return {
+    id: player.id,
+    fullName: player.fullName,
+    nickname: player.nickname,
+    rtrId: player.rtrId,
+    identity: 'registered',
+    picture: profile?.picture ?? null,
+    suggestion:
+      leaderboardLevels[player.id] ??
+      (rankIndex == null ? null : (PLAYING_LEVELS[rankIndex] ?? null)),
+    rankLabel: listed >= 0 ? `#${listed + 1}` : 'Not ranked',
+  }
+}
+
+/**
+ * Name search (owner, December 9, 2026, replacing D-2026-11-23-01's unclaimed-only rule): registered
+ * and unclaimed players whose name or nickname matches any part of the query, best first
+ * (`rankPlayerSearch`), leaving out anyone already in this club's saved players, archived people,
+ * guests, and registered players who chose Hide me from Player Information. An unclaimed player
+ * matches on any club's name or nickname for them and is shown with the first club's.
+ */
+function playersByName(s: MockState, query: string): DirectoryPlayer[] {
   const mine = new Set(
     s.clubPlayers
       .filter((c) => c.clubId === DEMO_CLUB_ID && isCurrentRecord(c) && c.playerId)
       .map((c) => c.playerId),
   )
-  return s.players
-    .filter(
-      (p) =>
-        isUnclaimedPerson(s, p.id) &&
-        !mine.has(p.id) &&
-        !s.adminPlayerRecords[p.id]?.archivedAt &&
-        clubRecordsOf(s, p.id).some((r) => r.fullName.toLowerCase().includes(q)),
-    )
-    .slice(0, 20)
-    .map((p) => unclaimedResult(s, p))
+  const candidates: { person: SearchablePerson; result: () => DirectoryPlayer }[] = []
+  for (const p of s.players) {
+    if (mine.has(p.id) || s.adminPlayerRecords[p.id]?.archivedAt) continue
+    if (isUnclaimedPerson(s, p.id)) {
+      const records = clubRecordsOf(s, p.id)
+      if (!records.length) continue
+      // Any club's name or nickname finds them; the names are joined so every word can match one.
+      candidates.push({
+        person: {
+          fullName: records.map((r) => r.fullName).join(' '),
+          nickname:
+            records
+              .map((r) => r.nickname ?? '')
+              .join(' ')
+              .trim() || null,
+          rtrId: p.rtrId,
+        },
+        result: () => unclaimedResult(s, p),
+      })
+      continue
+    }
+    const account = s.playerAccounts.find((a) => a.playerId === p.id)
+    if (!account?.claimed) continue
+    if (!isListedInDirectory(s.playerProfiles.find((entry) => entry.playerId === p.id))) continue
+    candidates.push({
+      person: { fullName: p.fullName, nickname: p.nickname, rtrId: p.rtrId },
+      result: () => registeredResult(s, p),
+    })
+  }
+  return rankPlayerSearch(candidates, query, (c) => c.person).map((c) => c.result())
 }
 
 /**
  * Player lookup (D-2026-11-16-04): the one ROTRA player, registered or unclaimed, whose RTR ID or
- * email is exactly what was typed. No name search (names are searched in the club's own saved
- * players only) and a guest is never found. Another club's unclaimed player comes back with the RTR
- * ID and status only (`ownNameRequired`): no club is shown another club's name, picture or level.
- * Someone already in this club's saved players is not repeated: `savedName` says who they are here.
- * Hide me from Player Information keeps a registered player out. Online only.
+ * email is exactly what was typed; otherwise (owner, December 9, 2026) `matches` lists registered
+ * and unclaimed players by any part of their name or nickname, best first (`playersByName`). A guest
+ * is never found. Another club's unclaimed player comes back with the first club's name and picture
+ * and `ownNameRequired`. Someone already in this club's saved players is not repeated: `savedName`
+ * says who they are here. Hide me from Player Information keeps a registered player out. Online only.
  *
  * Real mode still runs its registered-only search until D-2026-11-16-04 is built there: the match
  * is the result whose RTR ID is exactly what was typed; an email finds nobody yet.
@@ -289,29 +395,13 @@ export async function lookupPlayer(q: string): Promise<PlayerLookup> {
       ? savedRecordBySocialKey(s, DEMO_CLUB_ID, link.key)
       : savedRecordByEmail(s, DEMO_CLUB_ID, query)
   if (saved) return { player: null, savedName: savedDisplayName(s, saved) }
-  if (!player) return { ...NO_MATCH, matches: unclaimedByName(s, query) }
+  if (!player) return { ...NO_MATCH, matches: playersByName(s, query) }
   if (s.adminPlayerRecords[player.id]?.archivedAt) return NO_MATCH
   if (isUnclaimedPerson(s, player.id))
     return { player: unclaimedResult(s, player), savedName: null }
   const profile = s.playerProfiles.find((entry) => entry.playerId === player.id)
   if (!isListedInDirectory(profile)) return NO_MATCH
-  const listed = leaderboardPlayers.findIndex((entry) => entry.id === player.id)
-  const rankIndex = s.playerRanks[player.id]?.levelIndex
-  return {
-    player: {
-      id: player.id,
-      fullName: player.fullName,
-      nickname: player.nickname,
-      rtrId: player.rtrId,
-      identity: 'registered',
-      picture: profile?.picture ?? null,
-      suggestion:
-        leaderboardLevels[player.id] ??
-        (rankIndex == null ? null : (PLAYING_LEVELS[rankIndex] ?? null)),
-      rankLabel: listed >= 0 ? `#${listed + 1}` : 'Not ranked',
-    },
-    savedName: null,
-  }
+  return { player: registeredResult(s, player), savedName: null }
 }
 
 /**
@@ -331,8 +421,9 @@ export type AddDirectoryPlayerInput = RosterAddPlacement & {
   level: PlayingLevel
 }
 export function addDirectoryPlayerChange(s: MockState, input: AddDirectoryPlayerInput) {
-  requireLevelAllowed(s, input.sessionId, input.level, input)
   const p = clubPlayerForProfile(s, input.playerId, undefined, 'added', input.name).player
+  requireNoOtherSession(s, input.sessionId, p, input)
+  requireLevelAllowed(s, input.sessionId, input.level, input)
   const data = place(
     s,
     input.sessionId,
@@ -341,10 +432,11 @@ export function addDirectoryPlayerChange(s: MockState, input: AddDirectoryPlayer
     Date.now(),
     input.toWaitlist,
     input.allowOverfill,
+    input.useReservedSlot,
   )
   return {
     data,
-    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${!data.waitlistPosition && data.locked ? ' · level locked' : ''}`,
+    text: `${savedPlayerName(p)} added${data.waitlistPosition ? ` to the waitlist as #${data.waitlistPosition}` : ''} · ${levelLabel(input.level)}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addDirectoryPlayerToSession(input: AddDirectoryPlayerInput) {
@@ -371,22 +463,24 @@ export type AddNewPlayerInput = RosterAddPlacement & {
   level: PlayingLevel
 }
 export function addNewPlayerChange(s: MockState, input: AddNewPlayerInput) {
+  const { player: p, how } = createClubPlayer(s, { ...input, id: input.clubPlayerId })
+  requireNoOtherSession(s, input.sessionId, p, input)
   requireLevelAllowed(s, input.sessionId, input.level, input)
-  const { player: p, how } = createClubPlayer(s, { ...input, id: input.clubPlayerId }),
-    data = place(
-      s,
-      input.sessionId,
-      p,
-      input.level,
-      Date.now(),
-      input.toWaitlist,
-      input.allowOverfill,
-    )
+  const data = place(
+    s,
+    input.sessionId,
+    p,
+    input.level,
+    Date.now(),
+    input.toWaitlist,
+    input.allowOverfill,
+    input.useReservedSlot,
+  )
   return {
     data,
     text: data.waitlistPosition
       ? `${p.fullName} added to the waitlist as #${data.waitlistPosition}`
-      : `${p.fullName} added${how}`,
+      : `${p.fullName} added${how}${reservedAddText(s, input.sessionId, data.usedReservedSlot)}`,
   }
 }
 export async function addNewPlayerToSession(input: AddNewPlayerInput) {
@@ -404,20 +498,39 @@ function row(s: MockState, id: string, sessionId: string) {
   if (!p) fail('Player not available.')
   return p
 }
+/**
+ * A roster entry's level, before Start (Roster and levels) or during play (Edit player,
+ * D-2026-12-14-01). During play a level outside the session's restriction (or into a full band) is
+ * refused with the reason unless the Queue Master pressed Change anyway (`allowOutsideLevels`); the
+ * entry itself doesn't count against its band. Matches already made keep their teams; the lock time
+ * stays as it is.
+ */
 export async function setRosterLevel(input: {
   sessionId: string
   rosterId: string
   level: PlayingLevel
+  allowOutsideLevels?: boolean
 }) {
   if (isRealDataMode()) {
     await flushSessionBatches(input.sessionId)
     return realSetRosterLevel(input)
   }
   return rosterMutation(input.sessionId, (s) => {
+    const session = sessionIn(s, input.sessionId)
+    if (session.state !== 'prepared' && session.state !== 'active') fail('This session is closed.')
+    // A no show or released entry is off the roster, so `row` doesn't find it.
     const p = row(s, input.rosterId, input.sessionId)
-    if (sessionIn(s, input.sessionId).state !== 'prepared' || p.levelLockedAt)
-      fail('Levels are locked after the session starts.')
     levelCheck(input.level)
+    if (session.state === 'active' && !input.allowOutsideLevels) {
+      const reason = levelRestrictionBlockFor(
+        session.levelRestriction,
+        input.level,
+        s.roster
+          .filter((r) => r.sessionId === input.sessionId && r.id !== p.id)
+          .map((r) => r.level),
+      )
+      if (reason) fail(reason)
+    }
     p.level = input.level
     return { data: null, text: `${nameIn(s, p)}: ${levelLabel(input.level)}` }
   })
@@ -442,14 +555,16 @@ export type StepDownInput = { sessionId: string; rosterId: string; operationId?:
  * come, first served by waitlist time, D-2026-11-23-06), before and
  * after Start. Their level rides on the waitlist entry and their paid mark (kept per club player)
  * stays, so both come back with a slot. Refused while they are in any waiting, On court or Playing
- * match. The mock leaderboard is built from the roster, so a stepped-down player's finished games
+ * match. Before Start a prepared match never holds them back: it keeps its place and needs attention
+ * (#1218), and the refusal would tell the player about a match only the Queue Master may see. The mock leaderboard is built from the roster, so a stepped-down player's finished games
  * leave tonight's mock standings (the real app keeps them on the record).
  */
 export function stepDownChange(s: MockState, input: StepDownInput, blocked?: string) {
-  const session = sessionIn(s, input.sessionId)
+  const session = anySessionIn(s, input.sessionId)
   if (session.state !== 'prepared' && session.state !== 'active') fail('This session is closed.')
   const p = row(s, input.rosterId, input.sessionId)
   if (
+    session.state === 'active' &&
     inUnfinishedMatch(
       p.id,
       s.matches.filter((m) => m.sessionId === input.sessionId),
@@ -529,14 +644,16 @@ export async function setPresence(input: {
       const p = row(s, input.rosterId, input.sessionId)
       p.present = input.present
       p.presentChangedAt = Date.now()
-      const n = input.present
-        ? 0
-        : s.matches.filter(
-            (m) =>
-              m.sessionId === input.sessionId &&
-              m.state === 'waiting' &&
-              [...m.teamA, ...m.teamB].includes(p.id),
-          ).length
+      // Before Start a prepared match doesn't need anyone present yet (#1218).
+      const n =
+        input.present || sessionIn(s, input.sessionId).state === 'prepared'
+          ? 0
+          : s.matches.filter(
+              (m) =>
+                m.sessionId === input.sessionId &&
+                m.state === 'waiting' &&
+                [...m.teamA, ...m.teamB].includes(p.id),
+            ).length
       return {
         data: null,
         text: `${nameIn(s, p)} is ${input.present ? '' : 'not '}present${n ? ` · ${n} waiting match${n === 1 ? ' needs' : 'es need'} attention` : ''}`,
@@ -565,12 +682,16 @@ export function setPresenceMany(input: {
         if (wanted) present++
         else away.add(id)
       }
-      const n = s.matches.filter(
-        (m) =>
-          m.sessionId === input.sessionId &&
-          m.state === 'waiting' &&
-          [...m.teamA, ...m.teamB].some((id) => away.has(id)),
-      ).length
+      // Before Start a prepared match doesn't need anyone present yet (#1218).
+      const n =
+        sessionIn(s, input.sessionId).state === 'prepared'
+          ? 0
+          : s.matches.filter(
+              (m) =>
+                m.sessionId === input.sessionId &&
+                m.state === 'waiting' &&
+                [...m.teamA, ...m.teamB].some((id) => away.has(id)),
+            ).length
       const absent = changes.size - present
       closeStaleMatchRequests(s, input.sessionId)
       const text =
@@ -685,37 +806,73 @@ function waiter(s: MockState, id: string, sessionId: string) {
   if (!w) fail('Waitlist entry not available.')
   return w
 }
-export async function giveSlot(input: { sessionId: string; waitlistId: string }) {
+/**
+ * Give slot, or **Give a reserved slot** (D-2026-12-03-01, `useReservedSlot`): before Start, with
+ * every ordinary slot taken and reserved slots left, the waiter takes a reserved slot (no overfill
+ * question) and the toast reads "NAME got a reserved slot · R reserved left".
+ */
+export async function giveSlot(input: {
+  sessionId: string
+  waitlistId: string
+  useReservedSlot?: boolean
+}) {
   await flushSessionBatches(input.sessionId)
   return dispatch('roster.giveSlot', input, () =>
     rosterMutation(input.sessionId, (s) => {
       const w = waiter(s, input.waitlistId, input.sessionId),
         p = required(s.clubPlayers.find((p) => p.id === w.clubPlayerId))
+      const reserved = Boolean(input.useReservedSlot) && takesReservedSlot(s, input.sessionId)
       promoteWaiter(s, w)
+      const session = sessionIn(s, input.sessionId)
+      if (reserved) session.reservedSlots = reservedSlotsOf(session) - 1
       const n = s.roster.filter((r) => r.sessionId === input.sessionId).length,
         budget = capacity(s, input.sessionId)
       return {
         data: null,
-        text: `${savedPlayerName(p)} got a slot${sessionIn(s, input.sessionId).state === 'active' ? ' · level locked' : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
+        text: `${savedPlayerName(p)} got a ${reserved ? 'reserved ' : ''}slot${reserved ? reservedLeftText(s, input.sessionId) : ''}${n > budget ? ` · now ${n} players for ${budget} slots` : ''}`,
       }
     }),
   )
 }
+/** Fill N open slots: the ordinary open slots only; reserved slots stay held (D-2026-12-03-01). */
 export async function fillOpenSlots(sessionId: string) {
   await flushSessionBatches(sessionId)
   return dispatch('roster.fillOpenSlots', sessionId, () =>
     rosterMutation(sessionId, (s) => {
-      const open = Math.max(
-          0,
-          capacity(s, sessionId) - s.roster.filter((r) => r.sessionId === sessionId).length,
-        ),
-        // Entries without a level (a host with no saved level) are skipped, as the real service does.
-        waiting = s.waitlist
-          .filter((w) => w.sessionId === sessionId && w.level)
-          .sort((a, b) => a.addedAt - b.addedAt)
-          .slice(0, open)
-      for (const w of waiting) promoteWaiter(s, w)
-      return { data: null, text: `${waiting.length} players moved from the waitlist` }
+      const filled = fillFromWaitlist(s, sessionId, ordinaryOpen(s, sessionId))
+      return { data: null, text: `${filled} players moved from the waitlist` }
+    }),
+  )
+}
+export type ReleaseReservedSlotsInput = {
+  sessionId: string
+  /** Release one, or every unassigned reserved slot */
+  count: number | 'all'
+  operationId?: string
+}
+/**
+ * Release one / Release all (D-2026-12-03-01, D-RELEASE-RESERVED): prepared sessions only. The
+ * released reserved slots become ordinary open slots and the front of the waitlist fills them (waiters
+ * without a level are skipped). Only unassigned reserved slots are released, so the roster never
+ * goes over the budget.
+ */
+export async function releaseReservedSlots(input: ReleaseReservedSlotsInput) {
+  if (isRealDataMode()) return realReleaseReservedSlots(input)
+  await flushSessionBatches(input.sessionId)
+  return dispatch('roster.releaseReserved', input, () =>
+    rosterMutation(input.sessionId, (s) => {
+      const session = sessionIn(s, input.sessionId)
+      if (session.state !== 'prepared')
+        fail('Only a prepared session has reserved slots to release.')
+      const held = reservedSlotsOf(session)
+      if (!held) fail('No reserved slots are left to release.')
+      const wanted = input.count === 'all' ? held : Math.trunc(Number(input.count) || 0)
+      if (wanted < 1) fail('Choose how many reserved slots to release.')
+      const released = Math.min(held, wanted)
+      session.reservedSlots = held - released
+      // The freed slots (and any other ordinary open slot) fill from the front of the waitlist.
+      const filled = fillFromWaitlist(s, input.sessionId, ordinaryOpen(s, input.sessionId))
+      return { data: { released, filled }, text: releaseReservedToast(released, filled) }
     }),
   )
 }
@@ -751,10 +908,10 @@ export const JOIN_REQUESTS_STARTED_ERROR =
  * request stays possible.
  */
 export const slotsFull = (s: MockState, sessionId: string) =>
-  sessionIn(s, sessionId).state !== 'active' &&
-  s.roster.filter((r) => r.sessionId === sessionId).length >= capacity(s, sessionId)
+  // D-2026-12-03-01: reserved slots are never open to a request, a member join or Give slot.
+  anySessionIn(s, sessionId).state !== 'active' && ordinaryOpen(s, sessionId) === 0
 function request(s: MockState, input: JoinRequestInput) {
-  const session = sessionIn(s, input.sessionId)
+  const session = anySessionIn(s, input.sessionId)
   if (session.state === 'active') fail(JOIN_REQUESTS_STARTED_ERROR)
   if (!session.acceptJoinRequests || session.state !== 'prepared') fail('Join requests are off.')
   const fields: Record<string, string> = {}
@@ -786,13 +943,33 @@ function request(s: MockState, input: JoinRequestInput) {
 export async function submitJoinRequest(input: JoinRequestInput) {
   await flushSessionPresence(input.sessionId)
   return queueMutation({ area: 'Roster', onlineOnly: true }, (s) => {
+    sessionIn(s, input.sessionId)
     const r = request(s, input)
     return { data: { requestId: r.id }, text: 'Request sent' }
   })
 }
+/**
+ * A guest's request from the session page of any club. Another club's session has no Queue device
+ * here, so its request is saved without an entry in this club's sync log.
+ */
+export async function submitPublicJoinRequest(
+  input: JoinRequestInput,
+): Promise<SaveOutcome & { data: { requestId: string } }> {
+  if (anySessionIn(readMockState(), input.sessionId).clubId === DEMO_CLUB_ID)
+    return submitJoinRequest(input)
+  await delay()
+  requireOnline()
+  let requestId = ''
+  mockStore.update((s) => {
+    requestId = request(s, input).id
+  })
+  return { data: { requestId }, savedOffline: false, message: 'Request sent' }
+}
 function pending(s: MockState, id: string) {
   const r = s.joinRequests.find((r) => r.id === id)
   if (!r || r.status !== 'pending') fail('This join request has already been decided.')
+  // A request is found by its own id, so its session is checked here, not only the burst's.
+  sessionIn(s, r.sessionId)
   return r
 }
 /**

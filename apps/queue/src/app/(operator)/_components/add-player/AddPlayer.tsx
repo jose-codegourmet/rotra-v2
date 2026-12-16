@@ -7,12 +7,17 @@ import { useSetClubPlayerPicture } from '@rotra/data/club-player/useSetClubPlaye
 import { useConnectivity } from '@rotra/data/connectivity/useConnectivity'
 import { MockError } from '@rotra/data/mock/errors'
 import type { PlayingLevel } from '@rotra/data/player/types'
-import { slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
-import { sessionLevelRestriction } from '@rotra/data/queue-session/types'
+import { ordinaryOpenSlots, slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
+import { reservedSlotsOf, sessionLevelRestriction } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
 import { flushSessionRoster } from '@rotra/data/session-roster/flushSessionRoster'
 import { levelRestrictionBlockFor } from '@rotra/data/session-roster/levelRestriction.rules'
 import type { RosterAddPlacement } from '@rotra/data/session-roster/mutations'
+import type { OtherSession } from '@rotra/data/session-roster/oneSession.rules'
+import {
+  checkOtherSession,
+  type OtherSessionQuestion,
+} from '@rotra/data/session-roster/otherSessionCheck'
 import { ROSTER_DUPLICATE_ERROR } from '@rotra/data/session-roster/sessionRoster.rules'
 import { useAddDirectoryPlayerToSession } from '@rotra/data/session-roster/useAddDirectoryPlayerToSession'
 import { useAddNewPlayerToSession } from '@rotra/data/session-roster/useAddNewPlayerToSession'
@@ -23,6 +28,7 @@ import {
   type AddPlayerCandidate,
   type AddPlayerClubConfirmInput,
   type AddPlayerConfirmInput,
+  type AddPlayerPlacement,
   AddPlayerSheet,
 } from '@rotra/ui/add-player-sheet'
 import type { ClubPictureChoice } from '@rotra/ui/club-picture-field'
@@ -32,7 +38,7 @@ import type {
 } from '@rotra/ui/forms/new-player-form/schema'
 import { profilePictureSrc } from '@rotra/ui/profile-picture'
 import { toast } from '@rotra/ui/toaster'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { OverfillConfirm } from '@/app/(operator)/_components/overfill-confirm/OverfillConfirm'
 
 export type AddPlayerProps = {
@@ -74,11 +80,21 @@ const phoneFieldError = (error: unknown) =>
  * the sheet returns to the list. A failed save (retryable, offline) keeps the card or form with what
  * was typed.
  */
+/** Player Information search waits this long after the last keystroke before it looks up. */
+const DIRECTORY_SEARCH_DEBOUNCE_MS = 300
+
 function useAddSheet(open: boolean, returnsToList: (error: unknown) => boolean) {
   const submitting = useRef(false)
   const offline = !useConnectivity().online
   const [query, setQuery] = useState('')
-  const lookup = usePlayerLookup(query)
+  // The name search applies once typing pauses, so a quick "paolo" is one lookup, not five.
+  const [appliedQuery, setAppliedQuery] = useState('')
+  useEffect(() => {
+    if (query === appliedQuery) return
+    const timer = setTimeout(() => setAppliedQuery(query), DIRECTORY_SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [query, appliedQuery])
+  const lookup = usePlayerLookup(appliedQuery)
   const [lastAdded, setLastAdded] = useState<string | null>(null)
   const [addedCount, setAddedCount] = useState(0)
   const [serverError, setServerError] = useState<string | undefined>()
@@ -187,7 +203,8 @@ function useAddSheet(open: boolean, returnsToList: (error: unknown) => boolean) 
       newPlayerEmailSavedAs: emailSavedAs,
       newPlayerSocialLinkError: socialLinkError,
       newPlayerPhoneError: phoneError,
-      directoryLoading: !offline && lookup.isFetching && !lookup.data,
+      directoryLoading:
+        !offline && !!query && (query !== appliedQuery || (lookup.isFetching && !lookup.data)),
       serverErrorReturnsToList: errorReturnsToList,
       lastAdded,
       addedCount,
@@ -263,6 +280,9 @@ function SessionAddPlayer({
   const rosterList = roster.data?.roster ?? []
   const waitlist = roster.data?.waitlist ?? []
   const capacity = s ? slotCapacity(s.courts.length, s.playersPerCourt) : 0
+  // D-2026-12-03-01: the ordinary open slots and the reserved slots the Queue Master may hand out.
+  const reservedSlots = s?.state === 'prepared' ? reservedSlotsOf(s) : 0
+  const openSlots = ordinaryOpenSlots(capacity, rosterList.length, reservedSlots)
   const inSessionIds = [...rosterList, ...waitlist].map((p) => p.clubPlayerId)
 
   const savedPlayers: AddPlayerCandidate[] = (clubPlayers.data?.players ?? []).map((p) => ({
@@ -278,12 +298,45 @@ function SessionAddPlayer({
     detailsRequired: p.detailsRequired,
   }))
 
-  const isPending = addSaved.isPending || addDirectory.isPending || addNew.isPending
+  /** Asking whether the player is already in another session at this time (D-2026-11-29-02) */
+  const checking = useRef(false)
+  const [isChecking, setIsChecking] = useState(false)
+  const isPending = isChecking || addSaved.isPending || addDirectory.isPending || addNew.isPending
+  // The roster as it is when that answer arrives, not as it was when Add was pressed.
+  const latest = useRef({ rosterList, capacity })
+  useEffect(() => {
+    latest.current = { rosterList, capacity }
+  })
   /** D-OVERFILL (#735): the add waiting on Add anyway / Add to waitlist while the roster is full */
   const [overfill, setOverfill] = useState<{
     name: string
     run: (placement: RosterAddPlacement) => void
   } | null>(null)
+  /**
+   * D-2026-11-29-02: the add of a player already in another session at this time, waiting on the
+   * same dialog. The full roster and the level restriction show there too, read live, so Add anyway
+   * sends the flags for exactly what is on screen.
+   */
+  const [elsewhere, setElsewhere] = useState<{
+    name: string
+    level: PlayingLevel
+    otherSession: OtherSession
+    chosen?: AddPlayerPlacement
+    run: (placement: RosterAddPlacement) => void
+  } | null>(null)
+  /** Why this level can't take a slot now; a reserved slot and the waitlist are never checked. */
+  const levelBlockOf = (
+    level: PlayingLevel,
+    placement: RosterAddPlacement | undefined,
+    list: typeof rosterList,
+  ) =>
+    placement?.toWaitlist || placement?.useReservedSlot
+      ? null
+      : levelRestrictionBlockFor(
+          sessionLevelRestriction(s),
+          level,
+          list.map((r) => r.level),
+        )
   /**
    * D-2026-11-19-12: a level outside the session's restriction (or into a full band) shows the
    * reason once; pressing the same add again adds anyway. Add to waitlist isn't checked.
@@ -292,13 +345,7 @@ function SessionAddPlayer({
   const guarded =
     (name: string, level: PlayingLevel, run: (placement: RosterAddPlacement) => void) =>
     (placement: RosterAddPlacement) => {
-      const reason = placement.toWaitlist
-        ? null
-        : levelRestrictionBlockFor(
-            sessionLevelRestriction(s),
-            level,
-            rosterList.map((r) => r.level),
-          )
+      const reason = levelBlockOf(level, placement, latest.current.rosterList)
       if (reason) {
         const key = `${name}|${level}`
         if (warned.current !== key) {
@@ -313,76 +360,137 @@ function SessionAddPlayer({
       warned.current = null
       run(placement)
     }
-  /** Runs the add now, or asks once first when the roster is already at the slot budget. */
-  const placeOrAsk = (
+  /**
+   * Runs the add now, or asks once first when the roster is already at the slot budget. In the
+   * reserved state (D-2026-12-03-01) the sheet already asked: Use a reserved slot or Add to
+   * waitlist. A player already in another session at this time always asks once first, whatever the
+   * choice, with every warning in the one dialog.
+   */
+  const placeOrAsk = async (
     name: string,
     level: PlayingLevel,
+    who: Omit<OtherSessionQuestion, 'sessionId'>,
     run: (placement: RosterAddPlacement) => void,
+    chosen?: AddPlayerPlacement,
   ) => {
+    if (checking.current) return
+    checking.current = true
+    setIsChecking(true)
+    const otherSession = await checkOtherSession({ sessionId, ...who })
+    checking.current = false
+    setIsChecking(false)
+    if (otherSession) {
+      setElsewhere({ name, level, otherSession, chosen, run })
+      return
+    }
     const checked = guarded(name, level, run)
-    if (rosterList.length >= capacity) setOverfill({ name, run: checked })
+    const now = latest.current
+    if (chosen?.useReservedSlot || chosen?.toWaitlist) checked(chosen)
+    else if (now.rosterList.length >= now.capacity) setOverfill({ name, run: checked })
     else checked({})
   }
 
-  const confirm = ({ candidate, source, level, name }: AddPlayerConfirmInput) => {
+  const confirm = ({
+    candidate,
+    source,
+    level,
+    name,
+    useReservedSlot,
+    toWaitlist,
+  }: AddPlayerConfirmInput) => {
     if (!s || !roster.data || !clubPlayers.data) return
-    placeOrAsk(candidate.name, level, (placement) => {
-      if (!add.begin()) return
-      if (source === 'saved')
-        addSaved.mutate(
-          {
-            sessionId,
-            clubPlayerId: candidate.id,
-            level,
-            ...placement,
-          },
-          add.options,
-        )
-      else
-        addDirectory.mutate(
-          {
-            sessionId,
-            playerId: candidate.id,
-            level,
-            name,
-            ...placement,
-          },
-          add.options,
-        )
-    })
+    void placeOrAsk(
+      candidate.name,
+      level,
+      // A guest has no identity across clubs: nothing to ask.
+      candidate.identity === 'guest'
+        ? {}
+        : source === 'saved'
+          ? { clubPlayerId: candidate.id }
+          : { playerId: candidate.id },
+      (placement) => {
+        if (!add.begin()) return
+        if (source === 'saved')
+          addSaved.mutate(
+            {
+              sessionId,
+              clubPlayerId: candidate.id,
+              level,
+              ...placement,
+            },
+            add.options,
+          )
+        else
+          addDirectory.mutate(
+            {
+              sessionId,
+              playerId: candidate.id,
+              level,
+              name,
+              ...placement,
+            },
+            add.options,
+          )
+      },
+      { useReservedSlot, toWaitlist },
+    )
   }
 
   const savePicture = useSaveNewPlayerPicture(() => flushSessionRoster(sessionId))
-  const submitNewPlayer = (values: NewPlayerFormValues, picture: ClubPictureChoice | null) => {
+  const submitNewPlayer = (
+    values: NewPlayerFormValues,
+    picture: ClubPictureChoice | null,
+    chosen?: AddPlayerPlacement,
+  ) => {
     if (!s || !roster.data) return
-    placeOrAsk(values.name.trim(), values.level, (placement) => {
-      if (!add.begin()) return
-      addNew.mutate(
-        {
-          sessionId,
-          name: values.name,
-          nickname: values.nickname ?? undefined,
-          gender: values.gender,
-          email: values.email ?? undefined,
-          socialLink: values.socialLink ?? undefined,
-          phone: values.phone ?? undefined,
-          level: values.level,
-          ...placement,
-        },
-        {
-          ...add.options,
-          onSuccess: (result) => {
-            add.options.onSuccess(result)
-            void savePicture(result.data.clubPlayerId, values.name, picture)
+    void placeOrAsk(
+      values.name.trim(),
+      values.level,
+      { email: values.email ?? undefined, socialLink: values.socialLink ?? undefined },
+      (placement) => {
+        if (!add.begin()) return
+        addNew.mutate(
+          {
+            sessionId,
+            name: values.name,
+            nickname: values.nickname ?? undefined,
+            gender: values.gender,
+            email: values.email ?? undefined,
+            socialLink: values.socialLink ?? undefined,
+            phone: values.phone ?? undefined,
+            level: values.level,
+            ...placement,
           },
-        },
-      )
-    })
+          {
+            ...add.options,
+            onSuccess: (result) => {
+              add.options.onSuccess(result)
+              void savePicture(result.data.clubPlayerId, values.name, picture)
+            },
+          },
+        )
+      },
+      chosen,
+    )
   }
   const answer = (placement: RosterAddPlacement) => {
     const pending = overfill
     setOverfill(null)
     pending?.run(placement)
+  }
+  // The other warnings for the player held elsewhere, as they are now: shown and sent together.
+  const elsewhereFull =
+    !!elsewhere &&
+    !elsewhere.chosen?.useReservedSlot &&
+    !elsewhere.chosen?.toWaitlist &&
+    rosterList.length >= capacity
+  const elsewhereBlock = elsewhere
+    ? levelBlockOf(elsewhere.level, elsewhere.chosen, rosterList)
+    : null
+  const answerElsewhere = (placement: RosterAddPlacement) => {
+    const pending = elsewhere
+    setElsewhere(null)
+    pending?.run({ ...pending.chosen, ...placement, allowOtherSession: true })
   }
 
   return (
@@ -394,7 +502,8 @@ function SessionAddPlayer({
         sessionTitle={s?.title ?? '…'}
         live={s?.state === 'active'}
         capacity={capacity}
-        openSlots={Math.max(0, capacity - rosterList.length)}
+        openSlots={openSlots}
+        reservedSlots={reservedSlots}
         waitlistCount={waitlist.length}
         savedPlayers={savedPlayers}
         onSavedSearch={() => void clubPlayers.refetch()}
@@ -410,6 +519,25 @@ function SessionAddPlayer({
             : undefined)
         }
       />
+      {s ? (
+        <OverfillConfirm
+          target={open && elsewhere ? { name: elsewhere.name } : null}
+          session={s}
+          rosterCount={rosterList.length}
+          capacity={capacity}
+          rosterFull={elsewhereFull}
+          otherSession={elsewhere?.otherSession}
+          levelBlock={elsewhereBlock}
+          onCancel={() => setElsewhere(null)}
+          onAddToWaitlist={elsewhereFull ? () => answerElsewhere({ toWaitlist: true }) : undefined}
+          onAddAnyway={() =>
+            answerElsewhere({
+              ...(elsewhereFull ? { allowOverfill: true } : {}),
+              ...(elsewhereBlock ? { allowOutsideLevels: true } : {}),
+            })
+          }
+        />
+      ) : null}
       {s ? (
         <OverfillConfirm
           target={open && overfill ? { name: overfill.name } : null}

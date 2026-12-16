@@ -72,6 +72,24 @@ describe('Public session › Full house, visitor and signed-in versions', () => 
     expect((await getSignedInSession(slug, JOSE_PLAYER_ID)).queue).toEqual([])
   })
 
+  it('keeps prepared matches private until Start (#1218)', async () => {
+    expect((await getSignedInSession(slug, JOSE_PLAYER_ID)).queue.length).toBeGreaterThan(0)
+    expect((await getMyNight(slug, JOSE_PLAYER_ID)).inQueue).not.toBeNull()
+    mockStore.update((draft) => {
+      const session = draft.sessions.find((s) => s.id === 's-tonight')
+      if (!session) throw new Error('Tonight fixture missing')
+      session.state = 'prepared'
+      session.startedAt = null
+      draft.matches = draft.matches.filter(
+        (m) => m.sessionId !== 's-tonight' || m.state === 'waiting',
+      )
+    })
+    expect(mockStore.getSnapshot().matches.some((m) => m.sessionId === 's-tonight')).toBe(true)
+    expect(await getPublicSession(slug)).not.toHaveProperty('queue')
+    expect((await getSignedInSession(slug, JOSE_PLAYER_ID)).queue).toEqual([])
+    expect((await getMyNight(slug, JOSE_PLAYER_ID)).inQueue).toBeNull()
+  })
+
   it('reports the payment per player: none, custom, break-even, free', async () => {
     const estimate = (patch: Partial<SessionCostEstimate>): SessionCostEstimate => ({
       sessionId: 's-tonight',

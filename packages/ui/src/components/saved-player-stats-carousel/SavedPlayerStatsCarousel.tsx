@@ -14,6 +14,10 @@ export type SavedPlayerStatsCarouselProps = {
   cards?: { key: string; label: string; value?: number; active?: boolean; onSelect?: () => void }[]
   label?: string
   caption?: string
+  /** With `stats`: the selected card (derived by the page from its filters), or null for none. */
+  activeKey?: keyof SavedPlayerStats | null
+  /** With `stats`: makes every card a button. The page decides what a card applies. */
+  onSelectCard?: (key: keyof SavedPlayerStats) => void
 }
 
 const CARDS = [
@@ -31,6 +35,8 @@ export function SavedPlayerStatsCarousel({
   cards,
   label = 'Saved player statistics',
   caption = 'All saved players · This week starts Monday (Asia/Manila)',
+  activeKey = null,
+  onSelectCard,
 }: SavedPlayerStatsCarouselProps) {
   const items =
     cards ??
@@ -38,8 +44,8 @@ export function SavedPlayerStatsCarousel({
       key,
       label,
       value: stats?.[key],
-      active: false,
-      onSelect: undefined,
+      active: key === activeKey,
+      onSelect: onSelectCard ? () => onSelectCard(key) : undefined,
     }))
   const viewportId = useId()
   const reducedMotion = useReducedMotion()

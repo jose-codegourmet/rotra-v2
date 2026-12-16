@@ -33,6 +33,7 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
       creatingClubId: true,
       cityCode: true,
       revision: true,
+      archivedAt: true,
       location: { select: { displayName: true } },
       clubPlayers: {
         where: { removedAt: null, playerId: null },
@@ -41,6 +42,7 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
           clubId: true,
           displayName: true,
           nickname: true,
+          gender: true,
           addedAt: true,
           club: { select: { name: true } },
           privateInput: { select: { phoneE164: true } },
@@ -58,6 +60,8 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
         id: entry.id,
         name: first.displayName,
         nickname: entry.clubPlayers.find((p) => p.nickname)?.nickname ?? null,
+        // Set gender writes every current record of the person alike; the first one set is read.
+        gender: entry.clubPlayers.find((p) => p.gender)?.gender ?? null,
         rtrId: entry.rtrId,
         createdByClubId: entry.creatingClubId,
         createdOn,
@@ -83,7 +87,7 @@ async function readSharedEntryRows(id?: string): Promise<AdminPlayerRow[]> {
         levelBand: null,
         recentStandardMatches: 0,
         rankStatus: { kind: 'none' as const, text: 'No rank yet' },
-        archivedAt: null,
+        archivedAt: entry.archivedAt?.toISOString() ?? null,
         revision: entry.revision.toString(),
         removalReason: 'Saved by its club only; the club manages this record',
         verification: null,
@@ -113,8 +117,10 @@ async function readClubOnlyRecords(id?: string): Promise<AdminPlayerRow[]> {
       clubId: true,
       displayName: true,
       nickname: true,
+      gender: true,
       addedAt: true,
       revision: true,
+      archivedAt: true,
       privateInput: { select: { phoneE164: true, email: true } },
       club: {
         select: {
@@ -130,6 +136,7 @@ async function readClubOnlyRecords(id?: string): Promise<AdminPlayerRow[]> {
       id: record.id,
       name: record.displayName,
       nickname: record.nickname,
+      gender: record.gender,
       rtrId: null,
       createdByClubId: record.clubId,
       createdOn: addedOn,
@@ -157,7 +164,7 @@ async function readClubOnlyRecords(id?: string): Promise<AdminPlayerRow[]> {
       levelBand: null,
       recentStandardMatches: 0,
       rankStatus: { kind: 'none' as const, text: 'No rank yet' },
-      archivedAt: null,
+      archivedAt: record.archivedAt?.toISOString() ?? null,
       revision: record.revision.toString(),
       removalReason: 'Saved by its club only; the club manages this record',
       verification: null,
@@ -213,6 +220,7 @@ export async function readAdminPlayerDirectory(
       fullName: true,
       nickname: true,
       gender: true,
+      archivedAt: true,
       avatarRef: true,
       profileState: true,
       hidePhoneFromClubs: true,
@@ -294,8 +302,8 @@ export async function readAdminPlayerDirectory(
                   kind: 'below' as const,
                   text: `${level.label} · ${recentStandardMatches} of ${rank.policyVersion.recentStandardMatchThreshold} recent matches`,
                 },
-        // Archive/removal persistence is not implemented; never infer permission to remove a row.
-        archivedAt: null,
+        archivedAt: player.archivedAt?.toISOString() ?? null,
+        // Removal persistence is not implemented; never infer permission to remove a row.
         revision: player.revision.toString(),
         removalReason: "This part of ROTRA isn't connected to saved data yet.",
         verification: verificationOf(player, claimed),
@@ -364,8 +372,9 @@ export async function readAdminPlayerGames(
     select: { playerId: true },
   })
   let sessions: Awaited<ReturnType<typeof readPlayerMatchHistory>>
-  // Admin sees every name, as on its other player reads; public reads mask always-private players.
-  if (player) sessions = await readPlayerMatchHistory(playerId, { maskAlwaysPrivate: false })
+  // Admin sees every name, as on its other player reads; public reads mask names per viewer.
+  const everyName = { maskNames: false }
+  if (player) sessions = await readPlayerMatchHistory(playerId, everyName)
   else {
     // An unclaimed person's shared entry: the games of every club record pointing to it.
     const records = await prisma.clubPlayer.findMany({
@@ -375,11 +384,11 @@ export async function readAdminPlayerGames(
     if (records.length) {
       sessions = []
       for (const record of records)
-        sessions.push(...(await readClubPlayerMatchHistory(record.clubId, record.id)))
+        sessions.push(...(await readClubPlayerMatchHistory(record.clubId, record.id, everyName)))
     } else {
       const [clubOnly] = await readClubOnlyRecords(playerId)
       if (!clubOnly?.createdByClubId) throw new ServiceError('not_found')
-      sessions = await readClubPlayerMatchHistory(clubOnly.createdByClubId, playerId)
+      sessions = await readClubPlayerMatchHistory(clubOnly.createdByClubId, playerId, everyName)
     }
   }
   return sessions.flatMap((s) =>
@@ -470,14 +479,12 @@ export async function updateAdminPlayerProfile(
   return player
 }
 
-const NO_STORED_GENDER =
-  "This record is saved by its club only. Its gender isn't connected to saved data yet."
-
 /**
  * Admin Players › Set gender (owner, November 25, 2026, D-2026-11-19-01): sets or clears (null) the
  * gender of every selected allocated player, registered or not, one transaction and one audit event
- * per player. The same value again is not a write. A club-only record or a shared entry has no
- * gender column yet, so that player reports a failure instead of an invented save. The player's
+ * per player. The same value again is not a write. An unclaimed person with no player row (an open
+ * shared entry, or an older club-only record) is saved on `club_players.gender`: every current
+ * record of that person, so each club reads the same value (owner, November 30, 2026). The
  * revision moves so an open Edit profile reloads before it saves over the change.
  */
 export async function setAdminPlayersGender(
@@ -518,19 +525,153 @@ export async function setAdminPlayersGender(
         return player.fullName
       })
       if (name === null) {
-        const entry = await prisma.sharedPlayerEntry.findUnique({
-          where: { id },
-          select: { id: true },
-        })
-        const clubOnly = entry
-          ? null
-          : await prisma.clubPlayer.findUnique({ where: { id }, select: { id: true } })
+        const unclaimed = await setUnclaimedGender(context, id, input.gender)
         results.push(
-          entry || clubOnly
-            ? { id, name: id, success: false, error: NO_STORED_GENDER }
-            : { id, name: id, success: false, error: 'Player not found. Reload the list.' },
+          unclaimed === null
+            ? { id, name: id, success: false, error: 'Player not found. Reload the list.' }
+            : { id, name: unclaimed, success: true },
         )
       } else results.push({ id, name, success: true })
+    } catch {
+      results.push({ id, name: id, success: false, error: 'Could not save.' })
+    }
+  }
+  return results
+}
+
+/**
+ * Set gender for an unclaimed person with no player row: the current, unlinked `club_players` rows
+ * of an open shared entry (`id` is the entry id), or the one club-only record (`id` is the club
+ * player id). One audit event for the person. Returns the name shown, or null when neither exists.
+ */
+async function setUnclaimedGender(
+  context: AdminContext,
+  id: string,
+  gender: 'male' | 'female' | null,
+): Promise<string | null> {
+  return prisma.$transaction(async (tx) => {
+    const entry = await tx.sharedPlayerEntry.findFirst({
+      where: { id, claimedPlayerId: null, retiredAt: null },
+      select: { id: true },
+    })
+    const where = entry
+      ? { sharedEntryId: id, playerId: null, removedAt: null }
+      : { id, sharedEntryId: null, playerId: null, removedAt: null }
+    const records = await tx.clubPlayer.findMany({
+      where,
+      orderBy: [{ addedAt: 'asc' }, { id: 'asc' }],
+      select: { id: true, displayName: true, gender: true },
+    })
+    const first = records[0]
+    if (!first) return null
+    const changed = records.filter((record) => record.gender !== gender)
+    if (changed.length) {
+      for (const record of changed)
+        await tx.clubPlayer.update({
+          where: { id: record.id },
+          data: { gender, revision: { increment: 1 } },
+        })
+      await recordAudit(tx, context, {
+        action: 'player.gender_set',
+        targetType: 'player',
+        targetId: id,
+        metadata: { name: first.displayName, before: first.gender, gender },
+      })
+    }
+    return first.displayName
+  })
+}
+
+type ArchiveResult = { id: string; name: string; success: boolean; error?: string }
+
+/**
+ * Admin Players › Archive / Restore in real mode (player management: a reason, reversible; hides
+ * the identity from default directories, club pickers and the leaderboard; sign-in and history
+ * stay). `id` is what the directory row carries: a player id, an open shared entry id, or an older
+ * club-only record's club player id. One transaction and one audit event per changed identity; the
+ * same state again is not a write. The revision moves so an open Edit profile reloads.
+ */
+export async function setAdminPlayersArchived(
+  context: AdminContext,
+  input: { ids: string[]; action: 'archive' | 'restore'; reason: string },
+): Promise<ArchiveResult[]> {
+  requireAdmin(context)
+  const reason = input.reason.trim()
+  if (!reason) throw new ServiceError('invalid', { reason: 'Add a reason.' })
+  const archivedAt = input.action === 'archive' ? new Date() : null
+  const action = input.action === 'archive' ? 'player.archived' : 'player.restored'
+  const results: ArchiveResult[] = []
+  for (const id of [...new Set(input.ids)]) {
+    if (!UUID.test(id)) {
+      results.push({ id, name: id, success: false, error: 'Player not found. Reload the list.' })
+      continue
+    }
+    try {
+      const name = await prisma.$transaction(async (tx) => {
+        const audit = (target: { name: string; rtrId: string | null }) =>
+          recordAudit(tx, context, {
+            action,
+            targetType: 'player',
+            targetId: id,
+            metadata: { name: target.name, rtrId: target.rtrId, reason },
+          })
+        const player = await tx.player.findFirst({
+          where: { id, idAllocation: { isNot: null } },
+          select: { fullName: true, archivedAt: true, idAllocation: { select: { rtrId: true } } },
+        })
+        if (player) {
+          if (!player.archivedAt !== !archivedAt) {
+            await tx.player.update({
+              where: { id },
+              data: { archivedAt, revision: { increment: 1 } },
+            })
+            await audit({ name: player.fullName, rtrId: player.idAllocation?.rtrId ?? null })
+          }
+          return player.fullName
+        }
+        const entry = await tx.sharedPlayerEntry.findFirst({
+          where: { id, claimedPlayerId: null, retiredAt: null },
+          select: {
+            rtrId: true,
+            archivedAt: true,
+            clubPlayers: {
+              where: { removedAt: null, playerId: null },
+              orderBy: [{ addedAt: 'asc' }, { id: 'asc' }],
+              take: 1,
+              select: { displayName: true },
+            },
+          },
+        })
+        if (entry) {
+          const entryName = entry.clubPlayers[0]?.displayName ?? entry.rtrId
+          if (!entry.archivedAt !== !archivedAt) {
+            await tx.sharedPlayerEntry.update({
+              where: { id },
+              data: { archivedAt, revision: { increment: 1 } },
+            })
+            await audit({ name: entryName, rtrId: entry.rtrId })
+          }
+          return entryName
+        }
+        const record = await tx.clubPlayer.findFirst({
+          where: { id, playerId: null, sharedEntryId: null, removedAt: null },
+          select: { displayName: true, archivedAt: true },
+        })
+        if (!record) return null
+        if (!record.archivedAt !== !archivedAt) {
+          await tx.clubPlayer.update({
+            where: { id },
+            data: { archivedAt, revision: { increment: 1 } },
+          })
+          await audit({ name: record.displayName, rtrId: null })
+        }
+        return record.displayName
+      })
+      results.push(
+        name === null
+          ? { id, name: id, success: false, error: 'Player not found. Reload the list.' }
+          : { id, name, success: true },
+      )
     } catch {
       results.push({ id, name: id, success: false, error: 'Could not save.' })
     }

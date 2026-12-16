@@ -75,9 +75,15 @@ export function levelRestrictionDto(
 /**
  * Restrictions from a request body, as the columns to write. `undefined` when the body leaves it
  * out (the stored pick stays). Refuses an unknown pick, and slots per level that are not whole
- * numbers of 0 or more adding up to the session's slots (`courts` × `playersPerCourt`).
+ * numbers of 0 or more adding up to the session's slots (`courts` × `playersPerCourt`) minus its
+ * `reservedSlots` (D-2026-12-03-01: a reserved slot ignores the bands).
  */
-export function levelRestrictionInput(value: unknown, courts: number, playersPerCourt: number) {
+export function levelRestrictionInput(
+  value: unknown,
+  courts: number,
+  playersPerCourt: number,
+  reservedSlots = 0,
+) {
   if (value === undefined || value === null) return undefined
   const parsed = levelRestrictionField.safeParse(value)
   if (!parsed.success) {
@@ -86,7 +92,7 @@ export function levelRestrictionInput(value: unknown, courts: number, playersPer
       levelRestriction: slots ? LEVEL_SLOTS_NUMBER_ERROR : 'Choose which levels can take a slot.',
     })
   }
-  const error = levelSlotsError(parsed.data, courts, playersPerCourt)
+  const error = levelSlotsError(parsed.data, courts, playersPerCourt, reservedSlots)
   if (error) throw new ServiceError('invalid', { levelRestriction: error })
   const { kind, slots } = levelRestrictionOf(parsed.data)
   const stored = (Object.keys(RESTRICTION_KIND) as QueueSession['levelRestriction'][]).find(
@@ -146,6 +152,8 @@ export function sessionDto(session: QueueSession) {
     recordGames: session.recordGames,
     /** Restrictions (D-2026-11-19-12): which levels may take a slot; default All levels. */
     levelRestriction: levelRestrictionDto(session),
+    /** Reserved slots still unassigned (D-2026-12-03-01); 0 once the session has started. */
+    reservedSlots: session.reservedSlots,
     revision: toDecimalString(session.revision),
   }
 }

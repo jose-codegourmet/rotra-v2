@@ -34,6 +34,7 @@ const GATED_PREFIXES = [
   '/inventory',
   '/club-settings',
   '/sessions/new',
+  '/tutorials',
 ]
 
 /** Past-session reports the license gate also replaces: no past reports while the license has ended. */
@@ -196,6 +197,13 @@ export function OperatorShell({ children }: { children: ReactNode }) {
           icon: 'nav-device',
           href: '/club-settings/this-device',
           current: current('/club-settings/this-device'),
+        },
+        {
+          id: 'tutorials',
+          label: 'Tutorials',
+          icon: 'nav-book',
+          href: '/tutorials',
+          current: current('/tutorials'),
         },
       ],
     },

@@ -64,6 +64,16 @@ export const Swappable: Story = {
   render: (args) => <SwappableDemo {...args} />,
 }
 
+/** Empty spots (Suggested match after Clear): "+ Choose player" calls onPickEmpty. */
+export const EmptySpots: Story = {
+  args: {
+    teamA: [matchLineupFixtures.someBelow.teamA[0] ?? null, null],
+    teamB: [null, null],
+    onPickEmpty: fn(),
+    onSwap: fn(),
+  },
+}
+
 export const Phone: Story = {
   decorators: [
     (Story) => (

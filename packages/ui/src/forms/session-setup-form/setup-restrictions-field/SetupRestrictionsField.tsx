@@ -30,15 +30,19 @@ export function splitSlots(capacity: number): LevelSlots {
   return { beginner: capacity - third * 2, intermediate: third, advanced: third }
 }
 
-/** The running line under the number fields: "N of CAP slots · matches the session / X left to place / X too many". */
-export function slotsRunningLine(sum: number, capacity: number): string {
+/**
+ * The running line under the number fields: "N of CAP slots · matches the session / X left to place
+ * / X too many", plus " · plus R reserved" while any slot is reserved (D-2026-12-03-01: CAP is the
+ * budget minus the reserved slots).
+ */
+export function slotsRunningLine(sum: number, capacity: number, reservedSlots = 0): string {
   const tail =
     sum === capacity
       ? ' · matches the session'
       : sum < capacity
         ? ` · ${capacity - sum} left to place`
         : ` · ${sum - capacity} too many`
-  return `${sum} of ${capacity} slots${tail}`
+  return `${sum} of ${capacity} slots${tail}${reservedSlots ? ` · plus ${reservedSlots} reserved` : ''}`
 }
 
 /** The text a refused save shows under the field, whatever path the schema reported it on. */
@@ -69,12 +73,15 @@ export function SetupRestrictionsField() {
   const restriction = levelRestrictionOf(raw)
   const courts = useWatch({ control: form.control, name: 'courtLabels' }).length
   const perCourt = useWatch({ control: form.control, name: 'playersPerCourt' })
-  const capacity = courts * (Number(perCourt) || 0)
+  const reservedRaw = useWatch({ control: form.control, name: 'reservedSlots' })
+  const reserved = Math.max(0, Number(reservedRaw) || 0)
+  // D-2026-12-03-01: the bands share the budget minus the reserved slots.
+  const capacity = Math.max(0, courts * (Number(perCourt) || 0) - reserved)
   const error = restrictionError(form.formState.errors)
   // The typed numbers as they are, so a cleared field stays empty instead of reading 0.
   const slots = restriction.kind === 'per-level' ? raw?.slots : undefined
   const sum = LEVEL_BANDS.reduce((total, band) => total + (Number(slots?.[band]) || 0), 0)
-  const slotsValid = levelSlotsError(restriction, courts, Number(perCourt) || 0) === null
+  const slotsValid = levelSlotsError(restriction, courts, Number(perCourt) || 0, reserved) === null
 
   const setKind = (kind: LevelRestrictionKind) => {
     if (kind === restriction.kind) return
@@ -150,7 +157,7 @@ export function SetupRestrictionsField() {
             aria-live="polite"
             className={slotsValid ? 'text-xs text-fg2' : 'text-[13px] font-semibold text-error'}
           >
-            {slotsRunningLine(sum, capacity)}
+            {slotsRunningLine(sum, capacity, reserved)}
           </span>
         </>
       ) : null}

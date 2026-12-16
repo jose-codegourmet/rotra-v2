@@ -2,9 +2,11 @@ import 'server-only'
 import { PLAYING_LEVELS, type PlayingLevel } from '@rotra/data/player/types'
 import {
   estimateMinimum,
+  ordinaryOpenSlots,
   sessionMinutes,
   slotCapacity,
 } from '@rotra/data/queue-session/queueSession.rules'
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { ClubContext } from '../auth/account-context'
 import type { Prisma, QueueSession } from '../generated/prisma/client'
 import { appendLiveUpdateEvent } from '../live/append-event'
@@ -149,6 +151,19 @@ export async function rosterNamesFor(tx: Tx, clubPlayerId: string) {
   return (await rosterNamesOf(tx, [clubPlayerId])).get(clubPlayerId) ?? null
 }
 
+/**
+ * A roster entry's discount (#1215, D-2026-12-15-03), or null. Only for `amountDueFor` and the Queue
+ * Master's Payments read; never put it in a public or player response.
+ */
+export function entryDiscount(entry: {
+  discountType: PlayerDiscount['type'] | null
+  discountValue: number | null
+}): PlayerDiscount | null {
+  return entry.discountType && entry.discountValue !== null
+    ? { type: entry.discountType, value: entry.discountValue }
+    : null
+}
+
 /** True when an entry read by id is off the live roster (released, or a no show). */
 export function isOffRoster(entry: { releasedAt: Date | null; noShowAt: Date | null }) {
   return entry.releasedAt != null || entry.noShowAt != null
@@ -188,6 +203,32 @@ export async function capacityOf(tx: Tx, session: QueueSession) {
   return slotCapacity((await liveCourts(tx, session.id)).length, session.playersPerCourt)
 }
 
+/**
+ * The reserved slots still unassigned (D-2026-12-03-01), read from the row as it is now: inside a
+ * batch the locked `session` object goes stale after a decrement, so never trust its field.
+ */
+export async function reservedSlotsHeld(tx: Tx, sessionId: string) {
+  const { reservedSlots } = await tx.queueSession.findUniqueOrThrow({
+    where: { id: sessionId },
+    select: { reservedSlots: true },
+  })
+  return Math.max(0, reservedSlots)
+}
+
+/**
+ * Ordinary open slots (D-2026-12-03-01): slots − live roster − unassigned reserved slots, never
+ * below 0. Every "while a slot is open" rule reads this: member joins, join requests and their
+ * confirmation, Fill open slots, host registration, approved transfers and the public page.
+ */
+export async function ordinaryOpenOf(tx: Tx, session: QueueSession) {
+  const [capacity, roster, reserved] = await Promise.all([
+    capacityOf(tx, session),
+    tx.sessionPlayer.count({ where: { sessionId: session.id, ...LIVE_ENTRY } }),
+    reservedSlotsHeld(tx, session.id),
+  ])
+  return ordinaryOpenSlots(capacity, roster, reserved)
+}
+
 /** While prepared with a calculated minimum, recompute it from courts, length, players and formats. */
 export async function recomputeMinimum(tx: Tx, session: QueueSession) {
   if (session.state !== 'prepared' || !session.minimumIsCalculated) return session
@@ -209,7 +250,9 @@ export async function recomputeMinimum(tx: Tx, session: QueueSession) {
 
 /**
  * Appends an assessment for this exact roster entry and selects it, superseding the entry's
- * previous selection. Repeat-safe on `operationId`. Refused once the entry's level is locked.
+ * previous selection. Repeat-safe on `operationId`. Refused once the entry's level is locked,
+ * unless `duringPlay` (Edit player › Level, D-2026-12-14-01): then `level_locked_at` is kept as it
+ * is and only the level and selected assessment change.
  */
 export async function assessEntry(
   tx: Tx,
@@ -225,13 +268,14 @@ export async function assessEntry(
   skillLevelId: number,
   operationId: string,
   now: Date,
+  { duringPlay = false }: { duringPlay?: boolean } = {},
 ) {
   const existing = await tx.clubAssessment.findUnique({ where: { sourceOperationId: operationId } })
   if (existing) {
     if (existing.sessionPlayerId !== entry.id) throw new ServiceError('conflict')
     return existing
   }
-  if (entry.levelLockedAt)
+  if (entry.levelLockedAt && !duringPlay)
     throw new ServiceError('invalid', { level: 'Levels are locked after the session starts.' })
   const session = await tx.queueSession.findUniqueOrThrow({
     where: { id: entry.sessionId },
@@ -342,4 +386,29 @@ export async function promoteWaiter(
   if (active)
     await tx.sessionPlayer.update({ where: { id: entry.id }, data: { levelLockedAt: now } })
   return tx.sessionPlayer.findUniqueOrThrow({ where: { id: entry.id } })
+}
+
+/**
+ * Fills up to `open` slots from the front of the waitlist (D-2026-11-23-06: first come, first
+ * served), skipping entries without a level. Fill open slots, a bigger budget on Edit preparation,
+ * Release reserved slots and Start all promote this way. Each promotion's operation id derives from
+ * `operationId` and the entry, so a retried command repeats nothing. Returns how many moved.
+ */
+export async function fillFromWaitlist(
+  tx: Tx,
+  context: ClubContext,
+  session: QueueSession,
+  open: number,
+  operationId: string,
+  now: Date,
+) {
+  let moved = 0
+  if (open <= 0) return moved
+  for (const entry of await orderedWaitlist(tx, session.id)) {
+    if (moved >= open) break
+    if (entry.skillLevelId == null) continue
+    await promoteWaiter(tx, context, session, entry, await derivedId(operationId, entry.id), now)
+    moved++
+  }
+  return moved
 }

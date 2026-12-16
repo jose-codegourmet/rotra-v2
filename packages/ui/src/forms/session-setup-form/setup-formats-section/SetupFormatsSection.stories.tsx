@@ -23,14 +23,24 @@ function Demo({
   locked = false,
   scoring = '31',
   scoringLocked = false,
+  courtLabels,
 }: {
   initial: MatchFormat[]
   recordGames?: boolean
   locked?: boolean
   scoring?: ScoringKey
   scoringLocked?: boolean
+  courtLabels?: string[]
 }) {
-  const form = useForm({ defaultValues: { ...sessionSetupDefaultValues(), recordGames, scoring } })
+  const defaults = sessionSetupDefaultValues()
+  const form = useForm({
+    defaultValues: {
+      ...defaults,
+      recordGames,
+      scoring,
+      courtLabels: courtLabels ?? defaults.courtLabels,
+    },
+  })
   const [formats, setFormats] = useState(initial)
   return (
     <FormProvider {...form}>
@@ -65,7 +75,15 @@ export const RecordGamesLockedOn: Story = { render: () => <Demo initial={all} lo
 export const RecordGamesLockedOff: Story = {
   render: () => <Demo initial={all} recordGames={false} locked />,
 }
+/** One court (D-2026-12-14-02): Record games shows Off and is disabled, "Ranked sessions need at least 2 courts and 16 players present." */
+export const RecordGamesOneCourt: Story = {
+  render: () => <Demo initial={all} courtLabels={['Court 1']} />,
+}
 export const RecordGamesOffLight: Story = { ...RecordGamesOff, globals: { theme: 'light' } }
+export const RecordGamesOneCourtLight: Story = {
+  ...RecordGamesOneCourt,
+  globals: { theme: 'light' },
+}
 export const RecordGamesLockedOnLight: Story = {
   ...RecordGamesLockedOn,
   globals: { theme: 'light' },

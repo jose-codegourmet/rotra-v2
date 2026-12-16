@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDeviceDownloads } from '../device/fetchers'
-import { createCourtWindowFixtures } from '../fixtures/consoleSessions'
+import { createConsoleFixtures, createCourtWindowFixtures } from '../fixtures/consoleSessions'
 import { connectMockBridge, DEFAULT_DEV_STATE } from '../mock/bridge'
 import { setMockLatencyEnabled } from '../mock/latency'
 import { mockStore, readMockState } from '../mock/store'
@@ -58,6 +58,16 @@ describe('cancelSession', () => {
       ['c', 'closed', now],
     ])
     expect(readMockState().roster).toEqual(roster)
+  })
+
+  it('drops the prepared matches (#1218)', async () => {
+    const match = createConsoleFixtures().matches.find((m) => m.state === 'waiting')
+    if (!match) throw new Error('Waiting-match fixture missing')
+    mockStore.update((s) => {
+      s.matches = [{ ...match, sessionId }]
+    })
+    await cancelSession({ sessionId })
+    expect(readMockState().matches).toEqual([])
   })
 
   it('is repeat-safe: a retry returns the cancelled session without another change', async () => {

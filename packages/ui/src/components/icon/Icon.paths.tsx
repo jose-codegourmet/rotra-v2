@@ -93,6 +93,16 @@ export const ICONS = {
       </>
     ),
   },
+  'nav-book': {
+    size: 20,
+    strokeWidth: 2,
+    body: (
+      <>
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+        <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20M8 7h8M8 11h5" />
+      </>
+    ),
+  },
   'nav-logout': {
     size: 20,
     strokeWidth: 2,
@@ -310,6 +320,11 @@ export const ICONS = {
   up: { size: 16, strokeWidth: 2.4, body: <path d="m6 15 6-6 6 6" /> },
   down: { size: 16, strokeWidth: 2.4, body: <path d="m6 9 6 6 6-6" /> },
   x: { size: 18, strokeWidth: 2.4, body: <path d="M6 6l12 12M18 6 6 18" /> },
+  expand: {
+    size: 16,
+    strokeWidth: 2.2,
+    body: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
+  },
   more: {
     size: 18,
     strokeWidth: 0,
@@ -416,7 +431,7 @@ export const ICONS = {
     strokeWidth: 2.2,
     body: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   },
-  // Reshuffle (SHEETS.suggest, I.swap): two arrows trading places.
+  // Generate again (SHEETS.suggest, I.swap; was Reshuffle): two arrows trading places.
   swap: {
     size: 18,
     strokeWidth: 2,

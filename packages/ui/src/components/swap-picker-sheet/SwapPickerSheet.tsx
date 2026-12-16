@@ -39,6 +39,8 @@ export type SwapPickerPlayer = {
   /** Minutes since their last game ended (or since arriving) */
   restMinutes: number
   status: SwapPickerStatus
+  /** Replaces "rest Nm" under a free player: their level before Start, when nobody rests yet (#1218) */
+  statusText?: string
 }
 
 export type SwapPickerSheetProps = {
@@ -101,6 +103,7 @@ export function pickerPlayer(
     level: PlayingLevel | null
     games: number
     restMinutes?: number
+    statusText?: string
   },
   status: SwapPickerStatus = 'free',
 ): SwapPickerPlayer {
@@ -115,6 +118,7 @@ export function pickerPlayer(
     games: p.games,
     restMinutes: p.restMinutes ?? 0,
     status,
+    statusText: p.statusText,
   }
 }
 
@@ -141,7 +145,7 @@ const statusLabel = (p: SwapPickerPlayer) =>
       ? 'Playing'
       : p.status === 'away'
         ? 'Away'
-        : `rest ${p.restMinutes}m`
+        : (p.statusText ?? `rest ${p.restMinutes}m`)
 
 /** The picture's level ring (owner, November 25, 2026), as on the Main Queue faces */
 const ringOf = (level: PlayingLevel | null) =>
@@ -222,7 +226,11 @@ function Tile({
       )}
       <span className="text-[11px] whitespace-nowrap text-fg2">
         <span
-          className={!note && player.status === 'free' ? restTone(player.restMinutes) : undefined}
+          className={
+            !note && player.status === 'free' && !player.statusText
+              ? restTone(player.restMinutes)
+              : undefined
+          }
         >
           {status}
         </span>

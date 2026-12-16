@@ -41,7 +41,13 @@ import type {
   PlayerSessionRecord,
 } from './player.types'
 import { playerProjection } from './projection'
-import { isPrivatePlayer, PROFILE_PRIVATE_MESSAGE, requireProfileAccess } from './visibility'
+import {
+  isPrivatePlayer,
+  PROFILE_PRIVATE_MESSAGE,
+  profileVisibility,
+  requireProfileAccess,
+} from './visibility'
+import { projectPlayerName } from './visibility.rules'
 
 export async function getPlayerRank(
   playerId: string,
@@ -83,6 +89,19 @@ export async function getPlayerGames(
   await playerRequest(signal)
   await requireProfileAccess(playerId)
   const state = readMockState()
+  const viewerId = (await getSession('player').catch(() => null))?.account.id ?? null
+  // The name and link rule for this viewer (D-2026-12-15-01), as the server applies it.
+  const shown = (player: PlayerGamePlayer): PlayerGamePlayer =>
+    player.playerId
+      ? {
+          ...player,
+          ...projectPlayerName(
+            { playerId: player.playerId, name: player.name },
+            profileVisibility(player.playerId, state),
+            viewerId,
+          ),
+        }
+      : player
   return (playerProjection(state).games[playerId] ?? []).map((session) => {
     const chanceFace = mockGameWinChanceFaces(state, session)
     return {
@@ -97,18 +116,22 @@ export async function getPlayerGames(
           ...gamePlayer(name, state.playerProfiles),
           sessionGameNumber: played(name),
         })
-        const partnerPlayers = game.partners.map(face)
-        const opponentPlayers = game.opponents.map(face)
+        const partnerFaces = game.partners.map(face)
+        const opponentFaces = game.opponents.map(face)
+        const partnerPlayers = partnerFaces.map(shown)
+        const opponentPlayers = opponentFaces.map(shown)
         return {
           ...game,
           sessionGameNumber: index + 1,
+          partners: partnerPlayers.map((p) => p.name),
+          opponents: opponentPlayers.map((p) => p.name),
           partnerPlayers,
           opponentPlayers,
           // Win chance (D-2026-11-27-03): the profile owner's side is the left side.
           ...gameWinChanceFields(
             game,
-            [chanceFace(playerId), ...partnerPlayers.map((p) => chanceFace(p.playerId))],
-            opponentPlayers.map((p) => chanceFace(p.playerId)),
+            [chanceFace(playerId), ...partnerFaces.map((p) => chanceFace(p.playerId))],
+            opponentFaces.map((p) => chanceFace(p.playerId)),
           ),
         }
       }),

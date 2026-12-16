@@ -174,7 +174,8 @@ export async function matchContext(tx: Tx, session: QueueSession) {
 }
 
 /**
- * Runs a queue or match command on the locked, active session. `expectedQueueRevision` (when the
+ * Runs a queue or match command on the locked session, active unless `states` says otherwise
+ * (the Main Queue's waiting matches can also change in Preparation, #1218). `expectedQueueRevision` (when the
  * screen loaded one) must match, so a stale reorder or regeneration fails truthfully instead of
  * committing against changed inputs. Every change bumps `queue_revision`.
  */

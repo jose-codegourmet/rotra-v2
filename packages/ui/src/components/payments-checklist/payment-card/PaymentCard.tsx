@@ -3,6 +3,7 @@
 import type { PaymentStatus } from '@rotra/data/session-payment/rules'
 import type { SlotPaymentTransfer } from '@rotra/data/slot-transfer/slotTransfer.types'
 import { formatPeso } from '@rotra/schema/money'
+import { type PlayerDiscount, playerDiscountLabel } from '@rotra/schema/player-discount'
 import { Avatar } from '@rotra/ui/avatar'
 import { Chip } from '@rotra/ui/chip'
 import { cn } from '@rotra/ui/cn'
@@ -30,9 +31,14 @@ export type PaymentPlayer = {
    * is dashed with a Free chip and no paid switch; the body still opens the amount editor.
    */
   free?: boolean
+  /** The Queue Master's discount (#1215): a neutral "₱50 off" / "20% off" chip. Queue Master only. */
+  discount?: PlayerDiscount | null
+  /** This player's own amount due with the discount; the session's when missing */
+  amountDue?: number | null
 }
 export type PaymentCardProps = {
   player: PaymentPlayer
+  /** The session fee per player; struck through beside a discounted player's own amount due */
   amountDue: number | null
   onTogglePaid: () => void
   onSelectPlayer: () => void
@@ -68,6 +74,10 @@ export function PaymentCard({
   const free = !!player.free
   const covered = !free && (player.status.kind === 'paid' || player.status.kind === 'reimburse')
   const transfer = player.transfer
+  // Free wins over a discount, which is kept but has no effect (#1215).
+  const discount = free ? null : player.discount
+  const due = discount && player.amountDue !== undefined ? player.amountDue : amountDue
+  const discountName = discount ? `, ${playerDiscountLabel(discount)}` : ''
   return (
     <article
       className={cn(
@@ -101,8 +111,8 @@ export function PaymentCard({
         type="button"
         aria-label={
           transfer
-            ? `Slot history for ${player.name}: ${paymentStatusLabel(player.status)}`
-            : `Payment from ${player.name}: ${free ? 'Free' : paymentStatusLabel(player.status)}`
+            ? `Slot history for ${player.name}: ${paymentStatusLabel(player.status)}${discountName}`
+            : `Payment from ${player.name}: ${free ? 'Free' : paymentStatusLabel(player.status)}${discountName}`
         }
         aria-haspopup={transfer ? 'dialog' : undefined}
         disabled={disabled}
@@ -110,7 +120,16 @@ export function PaymentCard({
         className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 rounded-sm border-0 bg-transparent p-0 text-left text-fg disabled:cursor-not-allowed"
       >
         <b className={cn('break-words text-sm', free && 'opacity-75')}>{player.name}</b>
-        {free ? <Chip tone="solid">Free</Chip> : <PaymentStatusChip status={player.status} />}
+        {free ? (
+          <Chip tone="solid">Free</Chip>
+        ) : discount ? (
+          <span className="flex flex-wrap gap-1">
+            <PaymentStatusChip status={player.status} />
+            <Chip>{playerDiscountLabel(discount)}</Chip>
+          </span>
+        ) : (
+          <PaymentStatusChip status={player.status} />
+        )}
         {free ? (
           <span className="text-xs text-fg2">Not counted in the split</span>
         ) : transfer ? (
@@ -126,8 +145,15 @@ export function PaymentCard({
           <span className={cn('text-xs text-fg2', covered && 'font-semibold text-accent')}>
             {`${formatPeso(player.paid.amount)} received · ${timeOf(player.paid.at)}`}
           </span>
-        ) : amountDue !== null ? (
-          <span className="text-xs text-fg2">{`${formatPeso(amountDue)} due`}</span>
+        ) : amountDue !== null && due !== null ? (
+          <span className="text-xs text-fg2">
+            {discount ? (
+              <>
+                <s>{formatPeso(amountDue)}</s>{' '}
+              </>
+            ) : null}
+            {`${formatPeso(due)} due`}
+          </span>
         ) : null}
       </button>
     </article>

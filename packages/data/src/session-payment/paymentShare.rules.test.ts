@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPaymentShare, paymentShareEntry } from './paymentShare.rules'
+import { amountlessShareRow, buildPaymentShare, paymentShareEntry } from './paymentShare.rules'
 
 const rows = [
   { name: 'Maya Cruz', receivedMinor: 70000 },
@@ -114,5 +114,44 @@ describe('payment status share (#1010)', () => {
     expect(
       paymentShareEntry({ name: 'B', receivedMinor: 0, viaTransfer: true }, null),
     ).toMatchObject({ group: 'paid', balanceMinor: null })
+  })
+})
+
+describe('discounted players in the share (#1215, D-2026-12-15-03)', () => {
+  // ₱50 off ₱700: ₱650 is paid in full, ₱300 is partial.
+  const own = 65000
+  const row = (name: string, receivedMinor: number | null) =>
+    amountlessShareRow({ name, receivedMinor, waivedMinor: 0, viaTransfer: false }, own)
+  it('keeps only the name and the status on the row', () => {
+    expect(row('Ana Cruz', 65000)).toEqual({
+      name: 'Ana Cruz',
+      receivedMinor: null,
+      status: 'paid',
+    })
+    expect(row('Ana Cruz', 30000).status).toBe('partial')
+    expect(row('Ana Cruz', null).status).toBe('unpaid')
+    // A transferred slot's waiver still decides the status, and is not on the row.
+    expect(
+      amountlessShareRow(
+        { name: 'Ana Cruz', receivedMinor: 50000, waivedMinor: 15000, viaTransfer: true },
+        own,
+      ),
+    ).toEqual({ name: 'Ana Cruz', receivedMinor: null, status: 'paid' })
+  })
+  it('lists them with no amounts and leaves their money out of the totals', () => {
+    const { text, counts, totals } = buildPaymentShare({
+      heading: 'Thursday Open Play',
+      amountDue: 70000,
+      rows: [rows[0]!, row('Ana Cruz', 65000), row('Eli Go', 30000), rows[2]!, row('Fay Uy', null)],
+      filter: 'all',
+    })
+    expect(counts).toEqual({ all: 5, paid: 2, partial: 1, unpaid: 2 })
+    expect(totals).toEqual({ count: 5, collectedMinor: 70000, balanceMinor: 70000 })
+    expect(text).toContain('2. Ana Cruz\n')
+    expect(text).toContain('PARTIAL (1)\n1. Eli Go\n')
+    expect(text).toContain('2. Fay Uy\n')
+    expect(text).toContain('Collected: ₱700 · Balance: ₱700')
+    for (const hidden of ['₱650', '₱300', '₱350', '₱50 ', 'off', 'discount'])
+      expect(text).not.toContain(hidden)
   })
 })

@@ -192,8 +192,17 @@ export type PublicSessionPage = {
   hosts?: PublicSessionParticipant[]
   /** Public-safe waitlisted players in waitlist order. */
   waitlist: PublicSessionParticipant[]
+  /**
+   * The **ordinary** open slots (D-2026-12-03-01): slot budget − roster − reserved slots, never
+   * below 0. 0 with reserved slots left reads "All open slots taken · R reserved".
+   */
   openSlots: number
   slotBudget: number
+  /**
+   * Reserved slots (D-2026-12-03-01, #1216): the slots the Queue Master still holds back, shown as
+   * Reserved tiles and in the slot status. Missing reads 0 (older wire shapes).
+   */
+  reservedSlots?: number
   acceptJoinRequests: boolean
   /**
    * **Always require a request** (D-2026-11-12-02): true when club members must send a join request

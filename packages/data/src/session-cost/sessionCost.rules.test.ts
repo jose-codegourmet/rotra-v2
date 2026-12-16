@@ -87,6 +87,31 @@ describe('session cost estimates in centavos', () => {
     })
     expect(estimateSessionCost(input, { ...context, freePlayers: 99 }).payers).toBe(1)
   })
+  it('takes discounts off what you would collect, never off the fee or the head count (#1215)', () => {
+    const discounts = [
+      { type: 'fixed' as const, value: 5000 },
+      { type: 'percent' as const, value: 20 },
+    ]
+    // ₱900 custom for 14: ₱12,600 less ₱50 and ₱180.
+    expect(estimateSessionCost(input, { ...context, discounts })).toMatchObject({
+      players: 14,
+      payers: 14,
+      perHead: 90000,
+      breakEven: 86400,
+      total: 1209000,
+      collect: 1237000,
+      result: { kind: 'profit', amount: 28000 },
+    })
+    // The share stays ₱864, so the club is short by what it absorbs (₱50 + ₱172) less ₱6 rounding.
+    expect(
+      estimateSessionCost({ ...input, paymentMode: 'break_even' }, { ...context, discounts }),
+    ).toMatchObject({
+      breakEven: 86400,
+      perHead: 86400,
+      collect: 1187400,
+      result: { kind: 'loss', amount: 21600 },
+    })
+  })
   it('matches Thursday Open Play with the custom 700 fee', () => {
     expect(
       estimateSessionCost({ ...input, customFeePerHead: 70000 }, { ...context, players: 18 }),

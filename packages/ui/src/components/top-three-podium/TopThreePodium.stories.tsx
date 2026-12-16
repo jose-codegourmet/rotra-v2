@@ -122,6 +122,16 @@ export const SessionRecordLight: Story = {
   globals: { theme: 'light' },
 }
 
+/** The public session page: Share podium in the head. */
+export const Shareable: Story = {
+  args: { places: session, caption: 'This session · 8 players', onShare: () => undefined },
+}
+export const ShareableLight: Story = { ...Shareable, globals: { theme: 'light' } }
+export const ShareablePhone: Story = {
+  ...Shareable,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
+}
+
 /** No callbacks: every place is a plain group, nothing opens. */
 export const NonInteractive: Story = {
   args: { places: sharedTwo, onOpenPlayer: undefined, onOpenPlace: undefined },

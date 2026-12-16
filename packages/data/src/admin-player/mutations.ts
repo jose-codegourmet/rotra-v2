@@ -25,6 +25,7 @@ import { allocateMockRtrId, replaceRtrId } from '../player/unclaimed'
 import { realSetAdminVerificationOverride } from '../real/account-verification'
 import {
   realCreateAdminPlayer,
+  realSetAdminPlayersArchived,
   realSetAdminPlayersGender,
   realUpdateAdminPlayer,
 } from '../real/admin-players'
@@ -434,6 +435,13 @@ export async function changeAdminPlayers(input: {
 }) {
   await owner()
   reason(input.reason)
+  // Real mode saves Archive and Restore; Remove stays an in-memory mock (no removal persistence).
+  if (isRealDataMode() && input.action !== 'remove')
+    return realSetAdminPlayersArchived({
+      ids: [...new Set(input.ids)],
+      action: input.action,
+      reason: input.reason.trim(),
+    })
   const results: AdminPlayerBulkResult[] = []
   for (const id of [...new Set(input.ids)]) {
     try {
@@ -498,7 +506,7 @@ const GENDER_WORD = { male: 'Male', female: 'Female' } as const
  * Not given (null) for every selected player, registered or unclaimed. No reason is asked. Each
  * player is its own save and its own Record of actions entry; a player that already has the value
  * succeeds without a write. The player can still change their own gender afterwards. Real mode
- * stores it on the player; a club-only or shared-entry record has no gender column yet.
+ * stores it on the player, or on every current club record of an unclaimed person with no player.
  */
 export async function setAdminPlayersGender(input: {
   ids: string[]

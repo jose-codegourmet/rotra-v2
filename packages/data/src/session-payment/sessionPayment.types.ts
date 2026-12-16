@@ -1,3 +1,5 @@
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
+
 export type SessionPaymentMark = {
   sessionId: string
   sessionPlayerId: string
@@ -24,6 +26,16 @@ export type SetPlayerFreeInput = {
   sessionId: string
   clubPlayerId: string
   free: boolean
+}
+
+/**
+ * A discount on one roster player for this session (#1215, D-2026-12-15-03); null removes it. The
+ * amounts already received never change.
+ */
+export type SetPlayerDiscountInput = {
+  sessionId: string
+  clubPlayerId: string
+  discount: PlayerDiscount | null
 }
 
 /**

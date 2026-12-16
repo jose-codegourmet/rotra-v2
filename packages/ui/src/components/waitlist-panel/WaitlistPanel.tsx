@@ -25,13 +25,21 @@ export type WaitlistPanelProps = {
   rosterCount: number
   courtCount: number
   playersPerCourt: number
+  /**
+   * Reserved slots (D-2026-12-03-01, #1216): the unassigned slots the Queue Master holds back. The
+   * header counts them ("· 4 reserved · 0 open"), Fill N open slots counts ordinary open slots only,
+   * and with no ordinary slot open the row button reads **Give a reserved slot** (primary) and calls
+   * onGiveSlot(id, { useReservedSlot: true }) with no overfill question. Ignored while live.
+   */
+  reservedSlots?: number
   /** The waitlist is still loading: Skeleton rows in place of the list and the slots line */
   loading?: boolean
   live?: boolean
   isPending?: boolean
   serverError?: string
   onFillOpenSlots: () => void
-  onGiveSlot: (entryId: string) => void
+  /** Give slot / Admit player / Give slot anyway, or Give a reserved slot (`useReservedSlot`) */
+  onGiveSlot: (entryId: string, options?: { useReservedSlot: true }) => void
   onRemove: (entryId: string) => void
   onOpenProfile: (entryId: string) => void
   className?: string
@@ -47,6 +55,7 @@ export function WaitlistPanel({
   rosterCount,
   courtCount,
   playersPerCourt,
+  reservedSlots = 0,
   loading = false,
   live = false,
   isPending = false,
@@ -58,8 +67,11 @@ export function WaitlistPanel({
   className,
 }: WaitlistPanelProps) {
   const capacity = courtCount * playersPerCourt
-  const open = Math.max(0, capacity - rosterCount)
+  // D-2026-12-03-01: reserved slots are never open to the waitlist; Give a reserved slot hands one out.
+  const reserved = live ? 0 : Math.max(0, reservedSlots)
+  const open = Math.max(0, capacity - rosterCount - reserved)
   const fill = Math.min(open, entries.length)
+  const giveReserved = !live && open === 0 && reserved > 0
   if (loading)
     return (
       <Card asChild className={cn('flex flex-col gap-3', className)}>
@@ -98,7 +110,8 @@ export function WaitlistPanel({
                 {rosterCount} of {capacity}
               </b>{' '}
               used ({courtCount} court{courtCount === 1 ? '' : 's'} × {playersPerCourt} players)
-              {open ? ` · ${open} open` : ' · full'}.{' '}
+              {reserved ? ` · ${reserved} reserved` : ''}
+              {open ? ` · ${open} open` : reserved ? ' · 0 open' : ' · full'}.{' '}
               {live
                 ? 'Admit any chosen waitlisted player, including above the plan. Waitlisted players are not present until admitted.'
                 : 'First come, first served.'}
@@ -130,11 +143,19 @@ export function WaitlistPanel({
                   size="xs"
                   className="col-start-3 row-start-2 justify-self-start"
                   disabled={isPending}
-                  variant={live || open ? 'primary' : 'secondary'}
-                  title={live || open ? undefined : 'Over your slot budget'}
-                  onClick={() => onGiveSlot(w.id)}
+                  variant={live || open || giveReserved ? 'primary' : 'secondary'}
+                  title={live || open || giveReserved ? undefined : 'Over your slot budget'}
+                  onClick={() =>
+                    giveReserved ? onGiveSlot(w.id, { useReservedSlot: true }) : onGiveSlot(w.id)
+                  }
                 >
-                  {live ? 'Admit player' : open ? 'Give slot' : 'Give slot anyway'}
+                  {live
+                    ? 'Admit player'
+                    : open
+                      ? 'Give slot'
+                      : giveReserved
+                        ? 'Give a reserved slot'
+                        : 'Give slot anyway'}
                 </Button>
                 <IconButton
                   size="xs"
@@ -151,7 +172,7 @@ export function WaitlistPanel({
           </div>
         ) : (
           <p className="text-[13px] text-fg2">
-            {live || open
+            {live || open || giveReserved
               ? 'Nobody is waiting.'
               : 'Nobody is waiting. Players added from now on join the waitlist.'}
           </p>

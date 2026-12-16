@@ -53,6 +53,15 @@ export const WaitingForCourtsCanOpenCourt: Story = {
 export const ProtectedManual: Story = { args: propsFor(matchCardFixtures.protectedManual) }
 export const Suggested: Story = { args: propsFor(matchCardFixtures.suggested) }
 export const Auto: Story = { args: propsFor(matchCardFixtures.auto) }
+/** A prepared match before Start (#1218): no status line and no Put on court. */
+export const Prepared: Story = {
+  args: {
+    ...propsFor(matchCardFixtures.auto),
+    status: { kind: 'blocked', reason: '' },
+    onStart: undefined,
+  },
+}
+export const PreparedLight: Story = { ...Prepared, globals: { theme: 'light' } }
 export const LongNames: Story = { args: propsFor(matchCardFixtures.longNames) }
 
 const withWait = (c: MatchCardFixture, wait: PlayerWait): MatchCardProps => {

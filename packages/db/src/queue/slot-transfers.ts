@@ -9,6 +9,7 @@ import {
   REFUND_NOTHING_PAID_ERROR,
   transferRefundToast,
 } from '@rotra/data/session-payment/refund-rules'
+import { amountDueFor } from '@rotra/data/session-payment/rules'
 import {
   isTransferLinkToken,
   TRANSFER_ALREADY_DECIDED_ERROR,
@@ -54,15 +55,15 @@ import { toIso } from '../service/serialize'
 import { estimateFor } from './financials'
 import { clubPlayerForProfile } from './session-roster'
 import {
-  capacityOf,
   derivedId,
+  entryDiscount,
   LIVE_ENTRY,
   levelCodeFor,
   levelIdFor,
-  liveRoster,
   lockSession,
   mapDatabaseError,
   orderedWaitlist,
+  ordinaryOpenOf,
   promoteWaiter,
   recomputeMinimum,
   requireSessionAccess,
@@ -536,7 +537,14 @@ export async function pendingSlotTransferViews(tx: Tx, session: QueueSession) {
       senderSessionPlayerId: true,
       requestedAt: true,
       linkTokenDigest: true,
-      senderEntry: { select: { nameSnapshot: true, clubPlayer: { select: { nickname: true } } } },
+      senderEntry: {
+        select: {
+          nameSnapshot: true,
+          discountType: true,
+          discountValue: true,
+          clubPlayer: { select: { nickname: true } },
+        },
+      },
       recipientPlayer: {
         select: { id: true, fullName: true, idAllocation: { select: { rtrId: true } } },
       },
@@ -544,12 +552,14 @@ export async function pendingSlotTransferViews(tx: Tx, session: QueueSession) {
   })
   // #1013: what Approve would record now, shown before approving (the same rule as the approval).
   const { estimate } = await estimateFor(tx, session)
-  const amountDue = amountDuePerHead(estimate)
+  const fee = amountDuePerHead(estimate)
   const ledger = await slotLedger(tx, session.id)
   const views = []
   for (const t of rows) {
     const recipient = t.recipientPlayer
     if (!recipient) continue
+    // #1215: the slot owes the sender's own amount due.
+    const amountDue = amountDueFor(fee, entryDiscount(t.senderEntry))
     const { index, entry } = await waitlistPlaceOf(tx, session, recipient.id)
     const saved =
       index >= 0
@@ -655,7 +665,8 @@ export function approveSlotTransfer(
     // sender's own mark plus anything carried to them), earlier waivers and the automatic waiver.
     // No payment mark is written or changed; collected cash stays the same.
     const { estimate } = await estimateFor(tx, session)
-    const amountDue = amountDuePerHead(estimate)
+    // #1215: the slot owes the sender's own amount due, with their discount.
+    const amountDue = amountDueFor(amountDuePerHead(estimate), entryDiscount(sender))
     const ledger = await slotLedger(tx, session.id)
     const payment = transferSnapshot(
       amountDue,
@@ -670,7 +681,14 @@ export function approveSlotTransfer(
     const { clubPlayer } = await clubPlayerForProfile(tx, context, operationId, recipientId, now)
     await tx.sessionPlayer.update({
       where: { id: sender.id },
-      data: { releasedAt: now, releaseReason: 'transferred', revision: { increment: 1 } },
+      data: {
+        releasedAt: now,
+        releaseReason: 'transferred',
+        // #1215: the discount goes with the slot (below), so it never applies twice.
+        discountType: null,
+        discountValue: null,
+        revision: { increment: 1 },
+      },
     })
     const waiting = await tx.sessionWaitlistEntry.findUnique({
       where: { sessionId_clubPlayerId: { sessionId: session.id, clubPlayerId: clubPlayer.id } },
@@ -688,10 +706,15 @@ export function approveSlotTransfer(
           },
         })
     const promoted = await promoteWaiter(tx, context, session, waiter, operationId, now)
-    // The recipient takes the sender's place in slot order (first come, first served).
+    // The recipient takes the sender's place in slot order (first come, first served), and the slot's
+    // discount (#1215), so they owe what the slot owed and stay Paid in Full.
     await tx.sessionPlayer.update({
       where: { id: promoted.id },
-      data: { confirmedAt: sender.confirmedAt },
+      data: {
+        confirmedAt: sender.confirmedAt,
+        discountType: sender.discountType,
+        discountValue: sender.discountValue,
+      },
     })
     await tx.sessionJoinRequest.updateMany({
       where: { sessionId: session.id, playerId: recipientId, status: 'pending' },
@@ -781,7 +804,8 @@ export function rejectAndRefundSlotTransfer(
       throw new ServiceError('conflict', { transfer: TRANSFER_SENDER_GONE_ERROR })
     // The slot's whole cash, read the same way as Approve's snapshot (#1013).
     const { estimate } = await estimateFor(tx, session)
-    const amountDue = amountDuePerHead(estimate)
+    // #1215: the slot owes the sender's own amount due, with their discount.
+    const amountDue = amountDueFor(amountDuePerHead(estimate), entryDiscount(sender))
     const ledger = await slotLedger(tx, session.id)
     const amount = fullRefundAmount(
       holdingOf(ledger.paymentOf(sender.id, amountDue), amountDue)?.cashMinor ?? 0,
@@ -815,7 +839,8 @@ export function rejectAndRefundSlotTransfer(
       where: { sessionPlayerId: sender.id, status: 'open' },
       data: { status: 'closed', closedAt: now },
     })
-    const open = (await capacityOf(tx, session)) - (await liveRoster(tx, session.id)).length
+    // The ordinary open slots only (D-2026-12-03-01): reserved slots stay held.
+    const open = await ordinaryOpenOf(tx, session)
     const next = firstEligibleWaiter(
       await orderedWaitlist(tx, session.id),
       open,

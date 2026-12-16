@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { getSessionPayments } from './fetchers'
 import { getPaymentBatch } from './paymentBatch'
 import { sessionPaymentKeys } from './queryKeys'
-import { paymentStatus, paymentTotals } from './sessionPayment.rules'
+import { paymentStatus, rosterPaymentTotals } from './sessionPayment.rules'
 export function useSessionPayments(sessionId: string) {
   const client = useQueryClient()
   const { batch } = getPaymentBatch(client, sessionId)
@@ -20,12 +20,14 @@ export function useSessionPayments(sessionId: string) {
     .map((player) => {
       const paid = batch.value(player.clubPlayerId, !!player.paid)
         ? (player.paid ?? {
-            amount: accepted.amountDue ?? 0,
+            // The player's own amount due (#1215), as the saved tick records it.
+            amount: player.amountDue ?? 0,
             at: batch.changedAt(player.clubPlayerId) ?? 0,
           })
         : undefined
-      // #479: status compares the amount received with today's amount due. A transferred slot's
-      // waiver (#1013) counts toward Paid; `paid.amount` is already net of a refund (#1014).
+      // #479: status compares the amount received with the player's amount due today (#1215). A
+      // transferred slot's waiver (#1013) counts toward Paid; `paid.amount` is already net of a
+      // refund (#1014).
       const mark = paid
         ? {
             amountMinor: paid.amount,
@@ -33,7 +35,7 @@ export function useSessionPayments(sessionId: string) {
             refundedMinor: player.refund?.amount ?? 0,
           }
         : null
-      const status = paymentStatus(mark, accepted.amountDue)
+      const status = paymentStatus(mark, player.amountDue)
       return { ...player, paid, status, mark }
     })
     .sort((a, b) => Number(!!a.paid) - Number(!!b.paid) || a.name.localeCompare(b.name))
@@ -43,12 +45,10 @@ export function useSessionPayments(sessionId: string) {
       ...query.data,
       players,
       // D-2026-11-27-01: free players (no mark) are left out of Paid X/Y, Not paid and still due.
-      totals: paymentTotals({
-        marks: players.flatMap((p) => (p.mark ? [p.mark] : [])),
-        total: players.filter((p) => !(p.free && !p.mark)).length,
+      totals: rosterPaymentTotals({
+        entries: players,
         amountDue: query.data.amountDue,
         cost: query.data.totals.cost,
-        free: players.filter((p) => p.free && !p.mark).length,
       }),
     },
   }

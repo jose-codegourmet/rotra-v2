@@ -9,6 +9,13 @@ export type SlotMeterProps = {
   capacity: number
   waitlistCount?: number
   /**
+   * Reserved slots (D-2026-12-03-01, #1216): the slots the Queue Master still holds back. The
+   * line reads "14/24 slots · 4 reserved · 6 left before the waitlist" ("left" counts ordinary open
+   * slots, 0 with reserved slots left, never Full) and the bar's grey remainder is open + reserved
+   * ("6 open slots · 4 reserved"). Omitted or 0: the line is unchanged.
+   */
+  reservedSlots?: number
+  /**
    * Confirmed players by skill group. When given, the bar spans the slot budget as colored player
    * segments plus a grey open-slots remainder, each with a hover and focus tooltip. Without it the
    * plain fill bar shows.
@@ -35,6 +42,7 @@ export function SlotMeter({
   rosterCount,
   capacity,
   waitlistCount = 0,
+  reservedSlots = 0,
   live = false,
   skillCounts,
   onLevelPress,
@@ -42,11 +50,16 @@ export function SlotMeter({
   expectedGames,
   className,
 }: SlotMeterProps) {
-  const open = capacity - rosterCount
+  // D-2026-12-03-01: reserved slots are counted apart; "left before the waitlist" is the ordinary
+  // open slots (`open`), while `free` (open + reserved) is the bar's grey remainder.
+  const reserved = live ? 0 : Math.max(0, reservedSlots)
+  const free = capacity - rosterCount
+  const open = free - reserved
   const state = open < 0 ? 'over' : open === 0 ? 'full' : open <= 2 ? 'near' : 'ok'
+  const reservedText = reserved ? ` · ${reserved} reserved` : ''
   const text = live
     ? `${Math.max(0, -open)} over plan · additional players can be admitted directly`
-    : open > 0
+    : open > 0 || (open === 0 && reserved > 0)
       ? `${open} left before the waitlist`
       : open === 0
         ? 'Full · new players go on the waitlist'
@@ -54,10 +67,11 @@ export function SlotMeter({
   const warn = state !== 'ok' && state !== 'near'
   if (skillCounts) {
     // The prototype's rosterSummary(): past capacity reads “N over capacity” (#735), live or not.
+    // With reserved slots left and every ordinary slot taken it reads "0 left before the waitlist".
     const summary =
       (live
         ? `${open < 0 ? `${-open} over capacity` : open === 0 ? 'Budget full' : `${open} within budget`} · additional players can be admitted`
-        : open > 0
+        : open > 0 || (open === 0 && reserved > 0)
           ? `${open} left before the waitlist`
           : open === 0
             ? 'Full · new players go on the waitlist'
@@ -66,7 +80,7 @@ export function SlotMeter({
         ? ` · expected games about ${expectedGames.low}–${expectedGames.high} each`
         : '')
     const segments = skillMixSegments(skillCounts)
-    const openLabel = open === 1 ? '1 open slot' : `${open} open slots`
+    const openLabel = `${open === 1 ? '1 open slot' : `${open} open slots`}${reservedText}`
     return (
       <div
         className={cn(
@@ -79,7 +93,7 @@ export function SlotMeter({
             {rosterCount}/{capacity}
           </b>
           <span className={cn(warn && 'font-semibold text-warn')}>
-            slots · {summary}
+            slots{reservedText} · {summary}
             {waitlistCount ? ` · ${waitlistCount} on the waitlist` : ''}
           </span>
         </div>
@@ -106,19 +120,19 @@ export function SlotMeter({
               )}
             />
           ))}
-          {open > 0 ? (
+          {free > 0 ? (
             <SkillMixSegment
               segment={{
                 key: 'unrated',
                 label: 'Open slots',
-                count: open,
-                widthPct: capacity ? (open / capacity) * 100 : 0,
+                count: free,
+                widthPct: capacity ? (free / capacity) * 100 : 0,
                 tip: openLabel,
                 tone: 'bg-elev',
               }}
             />
           ) : null}
-          {segments.length === 0 && open <= 0 ? (
+          {segments.length === 0 && free <= 0 ? (
             <span aria-hidden className="block h-full flex-1 rounded-full bg-border" />
           ) : null}
         </div>
@@ -137,7 +151,7 @@ export function SlotMeter({
           {rosterCount}/{capacity}
         </b>
         <span className={cn(warn && 'font-semibold text-warn')}>
-          slots · {text}
+          slots{reservedText} · {text}
           {waitlistCount ? ` · ${waitlistCount} on the waitlist` : ''}
         </span>
       </div>

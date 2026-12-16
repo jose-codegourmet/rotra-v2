@@ -18,6 +18,7 @@
 | [Session finalization](session-finalization.md) | Online closure, integrity checks, invalid session, processing |
 | [Results and sharing](results-sharing.md) | Three slides, publishing, exports, session record (completed, invalid, cancelled) |
 | [Public session](public-session.md) | Details/Participants, published results, stale/deleted pages |
+| [Tutorials and FAQ](tutorials.md) | Tutorials index, one tutorial with steps and pictures, FAQ (#1220) |
 
 Screen IDs begin with `Q-`. These are specifications, not route names. Business source: [Queue](../../../../business_logic/product/queue/README.md).
 

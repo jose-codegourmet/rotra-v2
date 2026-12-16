@@ -7,7 +7,9 @@ import { cookies } from 'next/headers'
 /**
  * Q-ROSTER › Join requests › Confirm with a level: saves the guest and gives a slot or a waitlist
  * place. A slot outside the session's level restriction is refused with the reason unless
- * `allowOutsideLevels` is true (Confirm again after the warning, D-2026-11-19-12).
+ * `allowOutsideLevels` is true (Confirm again after the warning, D-2026-11-19-12). A player who
+ * asked another session at this time first is refused unless `allowOtherSession` (Add anyway,
+ * D-2026-11-29-02).
  */
 export async function POST(
   request: Request,
@@ -22,6 +24,7 @@ export async function POST(
         requestId,
         level: text(body.level),
         allowOutsideLevels: body.allowOutsideLevels === true,
+        allowOtherSession: body.allowOtherSession === true,
       }),
     }
   })

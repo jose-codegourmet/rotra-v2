@@ -177,8 +177,17 @@ SELECT pg_temp.expect_accepted('winner-only decision with null scores', $q$
 -- off with the lock trigger disabled for that one statement (rolled back with the check).
 SELECT pg_temp.expect_accepted('record games turned off while prepared (#976)', $q$
   UPDATE queue_sessions SET record_games = false WHERE id = '5e000000-0000-4000-8000-0000000000a3' $q$);
-SELECT pg_temp.expect_rejected('record games changed after start (#976)', $q$
+-- D-2026-12-14-02: after Start, Record games may only turn off, and only while active or finalizing
+-- (Session done short of the ranked minimum). S1 is completed.
+SELECT pg_temp.expect_accepted('record games turned off at Session done while active (D-2026-12-14-02)', $q$
   UPDATE queue_sessions SET record_games = false WHERE id = '5e000000-0000-4000-8000-0000000000a2' $q$);
+SELECT pg_temp.expect_rejected('record games turned back on after start (D-2026-12-14-02)', $q$
+  ALTER TABLE queue_sessions DISABLE TRIGGER queue_sessions_record_games_lock;
+  UPDATE queue_sessions SET record_games = false WHERE id = '5e000000-0000-4000-8000-0000000000a2';
+  ALTER TABLE queue_sessions ENABLE TRIGGER queue_sessions_record_games_lock;
+  UPDATE queue_sessions SET record_games = true WHERE id = '5e000000-0000-4000-8000-0000000000a2' $q$);
+SELECT pg_temp.expect_rejected('record games changed once completed (#976, D-2026-12-14-02)', $q$
+  UPDATE queue_sessions SET record_games = false WHERE id = '5e000000-0000-4000-8000-0000000000a1' $q$);
 SELECT pg_temp.expect_rejected('no-result decision on a recorded session (#976)', $q$
   INSERT INTO match_decisions (match_id, club_id, session_id, kind, source_operation_id, confirmed_at, actor_club_id)
   VALUES ('3a000000-0000-4000-8000-0000000a2001', 'c1000000-0000-4000-8000-00000000000a', '5e000000-0000-4000-8000-0000000000a2', 'completed', gen_random_uuid(), now(), 'c1000000-0000-4000-8000-00000000000a') $q$);

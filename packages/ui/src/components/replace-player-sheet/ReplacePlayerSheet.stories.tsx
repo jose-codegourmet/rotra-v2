@@ -141,3 +141,12 @@ export const SuggestedMatchPhone: Story = {
   ...SuggestedMatch,
   globals: { viewport: { value: 'phone' } },
 }
+
+/** In Preparation (#1218): the free players show their level instead of a rest time. */
+export const BeforeStart: Story = {
+  args: {
+    outId: inMatch[0]?.id ?? null,
+    candidates: candidates.map((p) => ({ ...p, restMinutes: 0, statusText: 'Intermediate Mid' })),
+  },
+}
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }

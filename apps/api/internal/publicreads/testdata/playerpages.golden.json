@@ -1445,23 +1445,16 @@
     }
   },
   "rank_bob_no_level": {
-    "status": 200,
+    "status": 401,
     "headers": {
       "cache-control": "private, no-store",
       "content-type": "application/json",
       "vary": "Cookie"
     },
     "body": {
-      "rank": {
-        "playerId": "d1000000-0000-4000-8000-000000000002",
-        "fullName": "B*** S***",
-        "nickname": null,
-        "levelIndex": null,
-        "state": "provisional",
-        "updatePending": null,
-        "position": null,
-        "recentCount": 0,
-        "olderCount": 0
+      "error": {
+        "code": "unauthenticated",
+        "message": "Sign in to continue."
       }
     }
   },
@@ -1742,23 +1735,16 @@
     }
   },
   "rank_bob_job_pending_through_attribution": {
-    "status": 200,
+    "status": 401,
     "headers": {
       "cache-control": "private, no-store",
       "content-type": "application/json",
       "vary": "Cookie"
     },
     "body": {
-      "rank": {
-        "playerId": "d1000000-0000-4000-8000-000000000002",
-        "fullName": "B*** S***",
-        "nickname": null,
-        "levelIndex": null,
-        "state": "provisional",
-        "updatePending": null,
-        "position": null,
-        "recentCount": 0,
-        "olderCount": 0
+      "error": {
+        "code": "unauthenticated",
+        "message": "Sign in to continue."
       }
     }
   },
@@ -1800,8 +1786,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -1835,16 +1822,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -1929,22 +1918,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2027,8 +2019,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -2057,16 +2050,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -2130,8 +2125,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2165,16 +2161,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -2259,22 +2257,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2357,8 +2358,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -2387,16 +2389,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -2460,8 +2464,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2495,16 +2500,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -2632,8 +2639,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2667,16 +2675,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -2761,22 +2771,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2859,8 +2872,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -2889,16 +2903,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -2962,8 +2978,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -2997,16 +3014,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -3091,22 +3110,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3189,8 +3211,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -3219,16 +3242,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -3292,8 +3317,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3327,16 +3353,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -3421,22 +3449,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3519,8 +3550,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -3549,16 +3581,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -3622,8 +3656,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3657,16 +3692,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -3751,22 +3788,25 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3849,8 +3889,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -3879,16 +3920,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -3953,8 +3996,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -3988,16 +4032,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -4090,8 +4136,9 @@
               "partnerPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -4104,20 +4151,22 @@
               "opponentPlayers": [
                 {
                   "name": "Alice Reyes",
-                  "picture": "https://example.test/alice.png",
                   "playerId": "d1000000-0000-4000-8000-000000000001",
+                  "picture": "https://example.test/alice.png",
                   "sessionGameNumber": 4
                 },
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
@@ -4154,8 +4203,8 @@
               "opponentPlayers": [
                 {
                   "name": "Alice Reyes",
-                  "picture": "https://example.test/alice.png",
                   "playerId": "d1000000-0000-4000-8000-000000000001",
+                  "picture": "https://example.test/alice.png",
                   "sessionGameNumber": 3
                 },
                 {
@@ -4302,8 +4351,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -4337,16 +4387,17 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "Carla Dizon",
-                  "picture": "https://example.test/carla.png",
                   "playerId": "d1000000-0000-4000-8000-000000000003",
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -4431,22 +4482,24 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "Carla Dizon",
-                  "picture": "https://example.test/carla.png",
                   "playerId": "d1000000-0000-4000-8000-000000000003",
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -4529,8 +4582,9 @@
               "opponentPlayers": [
                 {
                   "name": "😀*** S*** L***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -4559,16 +4613,17 @@
               "partnerPlayers": [
                 {
                   "name": "Carla Dizon",
-                  "picture": "https://example.test/carla.png",
                   "playerId": "d1000000-0000-4000-8000-000000000003",
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {
@@ -4632,8 +4687,9 @@
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -4667,16 +4723,18 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 },
                 {
@@ -4761,22 +4819,24 @@
               "partnerPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 2
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "  😀 Smile   Lee ",
-                  "picture": null,
                   "playerId": "d1000000-0000-4000-8000-000000000004",
+                  "picture": null,
                   "sessionGameNumber": 2
                 },
                 {
@@ -4859,8 +4919,8 @@
               "opponentPlayers": [
                 {
                   "name": "  😀 Smile   Lee ",
-                  "picture": null,
                   "playerId": "d1000000-0000-4000-8000-000000000004",
+                  "picture": null,
                   "sessionGameNumber": 1
                 }
               ],
@@ -4889,16 +4949,18 @@
               "partnerPlayers": [
                 {
                   "name": "C*** D***",
-                  "picture": "https://example.test/carla.png",
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": "https://example.test/carla.png",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
                   "name": "B*** S***",
-                  "picture": null,
                   "playerId": null,
+                  "opensProfile": false,
+                  "picture": null,
                   "sessionGameNumber": 1
                 },
                 {

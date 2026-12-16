@@ -152,7 +152,8 @@ func ReadStatsByRTR(ctx context.Context, q *sqlcgen.Queries, rtrID string, viewe
 			if err != nil {
 				return nil, fmt.Errorf("listing club facts: %w", err)
 			}
-			more, err := readHistory(ctx, q, clubHistoryFactsOf(facts), viewerRef{}, false, false)
+			// readClubPlayerMatchHistory with the default audience (a visitor, names projected); only counts are sent.
+			more, err := readHistory(ctx, q, clubHistoryFactsOf(facts), viewerRef{}, true, false)
 			if err != nil {
 				return nil, err
 			}

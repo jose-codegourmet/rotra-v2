@@ -26,3 +26,13 @@ func isMasked(visibility sqlcgen.ProfileVisibility, v viewerRef, playerID pgtype
 	}
 	return visibility == sqlcgen.ProfileVisibilityPrivate && !v.ok
 }
+
+// effectiveVisibility is effectiveVisibility in packages/data/src/player/visibility.rules.ts: an unclaimed player is
+// public until they register (D-2026-11-16-04); Always private is always kept.
+func effectiveVisibility(visibility sqlcgen.NullProfileVisibility, state sqlcgen.NullPlayerProfileState) sqlcgen.ProfileVisibility {
+	if visibility.ProfileVisibility == sqlcgen.ProfileVisibilityAlwaysPrivate ||
+		(state.Valid && state.PlayerProfileState == sqlcgen.PlayerProfileStateClaimed) {
+		return visibility.ProfileVisibility
+	}
+	return sqlcgen.ProfileVisibilityPublic
+}

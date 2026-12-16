@@ -17,9 +17,8 @@ import (
 // the clubs (a club's price is never rewritten), the admin_audit_events (R1) and the player_notifications (a license
 // sends none). Generated IDs are redacted by name; the audit event's term shows by its payment reference.
 //
-// Where Go answers differently on purpose the case has "goExpects": the Route Handler crashes with a 500 on a club ID
-// that is no UUID, on a command ID Postgres refuses and on a paid-on text that is not a date; Go answers 404, 422 and
-// 422. The deviations are in the plan's deviations log.
+// Where Go answers differently on purpose the case has "goExpects": the Route Handler crashes with a 500 on a paid-on
+// text that is not a date; Go answers 422. The deviations are in the plan's deviations log.
 func TestLicenseWritesMatchRouteHandlers(t *testing.T) {
 	writetest.Replay(t, "testdata", "licenses", build)
 }

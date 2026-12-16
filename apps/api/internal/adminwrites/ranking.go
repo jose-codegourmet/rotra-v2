@@ -75,18 +75,22 @@ func (s *server) saveRanking(r *http.Request, p session.Principal) (writes.Resul
 		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, errs)
 	}
 	expected, hasExpected := body.NumberOrNull("expectedVersion")
-	// The TypeScript sends a command id that is no UUID to Postgres, which refuses it: an unexpected 500. Go answers
-	// `invalid` with no fields instead (a logged deviation).
+	// The TypeScript sends a command id that is no UUID to Postgres, which refuses it (22P02): the route answers
+	// `not_found` for a malformed id, and so does Go.
 	command, ok := pgUUID(body.Text("commandId"))
 	if !ok {
-		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, nil)
+		return writes.Result{}, writes.Fail(httpapi.ErrNotFound, nil)
 	}
 	var out any
 	err = writes.InTx(r.Context(), s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
 		done, err := q.GetAdminAuditEventByCommand(ctx, command)
 		switch {
 		case err == nil:
-			// findUniqueOrThrow: an event of another kind of target is a missing version, an unexpected 500.
+			// findUniqueOrThrow: an event of another kind of target is a missing version, an unexpected 500; a target
+			// id that is no UUID is refused by Postgres (22P02), which the route answers `not_found`.
+			if _, ok := pgUUID(done.TargetID); !ok {
+				return writes.Fail(httpapi.ErrNotFound, nil)
+			}
 			v, err := q.GetAdminRankingPolicyByID(ctx, done.TargetID)
 			if err != nil {
 				return err

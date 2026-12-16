@@ -18,7 +18,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $3);
 
 -- name: GetAdminRankingPolicyByID :one
 -- One version with the admin's display name (include createdBy). The id is text: an audit event of another kind of
--- target has a target id that is no UUID, and that is an unexpected error in the TypeScript, as here.
+-- target has a target id that is no UUID, which the caller answers `not_found` before it asks, as the TypeScript does.
 SELECT v.id, v.version, v.effective_at, v.assessment_weight_bp, v.performance_weight_bp,
        v.recent_standard_match_threshold, v.algorithm_version, v.change_note, v.created_at,
        a.display_name AS created_by_name

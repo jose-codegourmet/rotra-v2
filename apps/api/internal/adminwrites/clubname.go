@@ -44,8 +44,8 @@ const nameTaken = "A club with this name already exists."
 // TypeScript's order, ported as it is and listed in the plan for the owner; internal/adminwrites tests what always
 // holds.
 //
-// A club ID of 36 such characters that is no UUID makes the Route Handler crash (Prisma refuses it); Go answers
-// `not_found`, as the directory read does.
+// A club ID of 36 such characters that is no UUID is refused by Postgres (22P02), which the route answers
+// `not_found`; so does Go.
 func (s *server) reviewClubName(r *http.Request, p session.Principal) (writes.Result, error) {
 	raw := r.PathValue("clubId")
 	if !looseClubID.MatchString(raw) {

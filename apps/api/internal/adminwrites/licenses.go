@@ -88,8 +88,8 @@ func termBody(t sqlcgen.GetClubLicenseTermByIDRow) struct {
 // club now, and the end is one month or twelve on, the way Date.setUTCMonth adds them. A free club records 0 and no
 // date paid. The amount of a paid club has no fallback to the listed price: the route reads a missing amount as NaN.
 //
-// Three things the TypeScript crashes on (a 500) are answered `invalid` or `not_found` here, logged in the plan: a
-// club ID or command ID Postgres refuses, and a date paid that is not a date.
+// A club ID or command ID Postgres refuses (22P02) is `not_found`, as the route answers a malformed id. A date paid
+// that is not a date makes the TypeScript crash (a 500); it is `invalid` here, logged in the plan.
 func (s *server) activateLicense(r *http.Request, p session.Principal) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -127,7 +127,7 @@ func (s *server) activateLicense(r *http.Request, p session.Principal) (writes.R
 		liveupdates.Note(ctx, c.ID, pgtype.UUID{}) // the club's license (what its Queue app may do) and the Admin lists change
 		command, ok := pgUUID(body.Text("sourceCommandId"))
 		if !ok {
-			return writes.Fail(httpapi.ErrInvalid, nil)
+			return writes.Fail(httpapi.ErrNotFound, nil)
 		}
 		repeated, err := q.GetClubLicenseTermByCommand(ctx, command)
 		switch {

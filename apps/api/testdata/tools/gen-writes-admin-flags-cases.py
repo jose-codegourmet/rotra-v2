@@ -91,13 +91,13 @@ case("post_body_with_a_byte_order_mark", [post(raw="﻿" + json.dumps(new(40)))]
 case("post_body_duplicate_keys_last_wins", [post(raw='{"commandId":"%s","key":"first_key","key":"last_key","name":"Dup","description":"%s"}' % (cmd(41), DESC))])
 
 # ---- POST: the command id ----
-case("post_no_command_id", [post({"key": "cost_estimate", "name": "Cost estimate", "description": DESC}, allow500=True, goExpects={"status": 422, "code": "invalid"})])
-case("post_command_id_not_a_uuid", [post(new(1, commandId="not-a-uuid"), allow500=True, goExpects={"status": 422, "code": "invalid"})])
-case("post_command_id_a_number", [post(new(1, commandId=5), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+case("post_no_command_id", [post({"key": "cost_estimate", "name": "Cost estimate", "description": DESC})])
+case("post_command_id_not_a_uuid", [post(new(1, commandId="not-a-uuid"))])
+case("post_command_id_a_number", [post(new(1, commandId=5))])
 case("post_command_id_uppercase", [post(new(1, commandId=cmd(42).upper()))])
 case("post_command_id_without_hyphens", [post(new(1, commandId=cmd(43).replace("-", "")))])
 case("post_command_id_in_braces", [post(new(1, commandId="{" + cmd(44) + "}"))])
-case("post_command_id_with_spaces", [post(new(1, commandId=" " + cmd(45) + " "), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+case("post_command_id_with_spaces", [post(new(1, commandId=" " + cmd(45) + " "))])
 
 # ---- POST: a retry ----
 case("post_retry_returns_the_same_flag", [post(new(50)), post(new(50))])
@@ -116,10 +116,10 @@ case("post_race_same_key", [{"redact": ["flag.name"], "parallel": [
      redact={"feature_flags": ["name"], "admin_audit_events": ["source_command_id"]})
 case("post_no_race_for_other_flags", [{"parallel": [
     post(new(68, key="zeta_one", name="Zeta one")), post(new(69, key="zeta_two", name="Zeta two"))]}])
-case("post_command_id_as_a_urn", [post(new(1, commandId="urn:uuid:" + cmd(46)), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+case("post_command_id_as_a_urn", [post(new(1, commandId="urn:uuid:" + cmd(46)))])
 case("post_command_id_in_braces_without_hyphens", [post(new(1, commandId="{" + cmd(47).replace("-", "") + "}"))])
 case("post_command_id_with_some_hyphens", [post(new(1, commandId=cmd(48)[:8] + cmd(48)[9:]))])
-case("post_command_id_with_a_bad_digit", [post(new(1, commandId="g" + cmd(49)[1:]), allow500=True, goExpects={"status": 422, "code": "invalid"})])
+case("post_command_id_with_a_bad_digit", [post(new(1, commandId="g" + cmd(49)[1:]))])
 case("post_command_id_a_nil_uuid", [post(new(1, commandId="00000000-0000-0000-0000-000000000000"))])
 
 # ---- PATCH: success ----

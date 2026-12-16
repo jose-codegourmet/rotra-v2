@@ -364,9 +364,13 @@ func (t *txn) stepDownIn(operationID, rosterText string, blocked func(shortName 
 	if e.ReleasedAt.Valid || e.NoShowAt.Valid {
 		return result, writes.Fail(httpapi.ErrNotFound, nil)
 	}
-	busy, err := t.q.EntryInUnfinishedMatch(t.ctx, sqlcgen.EntryInUnfinishedMatchParams{SessionID: t.sess.ID, SessionPlayerID: e.ID})
-	if err != nil {
-		return result, err
+	// Before Start a prepared match never holds them back (#1218): it keeps its place and needs attention, and a refusal
+	// would tell the player about a match only the Queue Master may see.
+	busy := false
+	if t.sess.State == sqlcgen.QueueSessionStateActive {
+		if busy, err = t.q.EntryInUnfinishedMatch(t.ctx, sqlcgen.EntryInUnfinishedMatchParams{SessionID: t.sess.ID, SessionPlayerID: e.ID}); err != nil {
+			return result, err
+		}
 	}
 	if busy {
 		name, err := t.shortName(e)

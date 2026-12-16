@@ -214,6 +214,9 @@ case('step_down_malformed_entry', req('POST', W(S[3], 'q'), {'operationId': op(1
 case('step_down_closed_session', req('POST', W(S[4], SP(7)), {'operationId': op(1)}))
 case('step_down_body_not_json', req('POST', W(S[3], SP(4)), rawBody='nope'))
 case('step_down_then_the_waitlist_order', [req('POST', W(S[3], SP(4)), {'operationId': op(1)}, now='2026-11-19T04:00:00.000Z'), req('POST', W(S[3], SP(6)), {'operationId': op(2)}, now='2026-11-19T04:10:00.000Z', snapshot=True)])
+# Prepared matches (#1218): before Start a prepared match never holds a player back from stepping down; it keeps its place.
+case('step_down_prepared_player_in_a_prepared_match', req('POST', W(S[2], SP(2)), {'operationId': op(1)}), scenario='hal_in_a_prepared_match')
+case('step_down_the_other_player_of_a_prepared_match_twice', [req('POST', W(S[2], SP(3)), {'operationId': op(1)}), req('POST', W(S[2], SP(3)), {'operationId': op(1)})], scenario='hal_in_a_prepared_match')
 
 # ---------------------------------------------------------------- PATCH /roster/games
 G = lambda s: roster_path(s, 'games')
@@ -418,6 +421,8 @@ SCENARIOS.update({
     's3_per_level_two_intermediate': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 2, intermediate_slots = 2, advanced_slots = 0 WHERE id = '{S[3]}'"],
     's1_beginners_intermediate_two_free': [f"UPDATE queue_sessions SET level_restriction = 'beginners_intermediate' WHERE id = '{S[1]}'", RELEASE(SP(1))],
     'ivy_in_a_waiting_match': match_sql(1, S[3], [SP(5), SP(4)]),
+    # Prep Full (S2) has a prepared match, Hal v Ivy, lined up before Start.
+    'hal_in_a_prepared_match': match_sql(1, S[2], [SP(2), SP(3)]),
     'ivy_played_a_game': match_sql(1, S[3], [SP(5), SP(4)], state='completed', decided=True),
     'jo_played_a_game': match_sql(1, S[3], [SP(6), SP(4)], state='completed', decided=True),
     'ivy_handicapped': [f"UPDATE session_players SET handicap_spots = '{{lower_back,left_knee}}' WHERE id = '{SP(5)}'"],

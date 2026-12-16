@@ -772,6 +772,39 @@ case('almost_done_on_a_prepared_session', req('POST', f'/api/sessions/{S[1]}/mat
 case('almost_done_on_another_clubs_session', req('POST', f'/api/sessions/{S[9]}/matches/{M(1)}/almost-done', {'operationId': op_id(), 'on': True}))
 case('almost_done_on_a_lapsed_clubs_live_session', req('POST', f'/api/sessions/{S[8]}/matches/{M(1)}/almost-done', {'operationId': op_id(), 'on': True}, who=LAPSED))
 
+# ------------------------------------------------------------------ Prepared matches (#1218, D-2026-12-15-04)
+# Live Now taken back to Preparation: the Main Queue's waiting matches can change before Start, from every confirmed player
+# (with a level, for the generators), present or not. Gus and Gail (20, 21) are not marked present. Regenerate and match control
+# stay live only, and no court is filled before Start.
+PREP = FULL_HOUSE + [
+    f"UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = '{S[3]}'",
+    f"UPDATE session_players SET present = false WHERE id IN ('{SP(20)}', '{SP(21)}')",
+]
+SCEN['prep_s3'] = PREP
+SCEN['prep_s3_auto'] = PREP + AUTO
+# Four of the seven confirmed players have no level, so only Hal, Ivy and Jo (4, 5, 6) can be generated.
+SCEN['prep_s3_some_without_a_level'] = PREP + [f"UPDATE session_players SET skill_level_id = NULL WHERE id IN ('{SP(20)}', '{SP(21)}', '{SP(22)}', '{SP(23)}')"]
+# Two prepared matches (20 v 21, 22 v 23); Hal, Ivy and Jo are free. With a third (Hal v Jo) only Ivy is.
+SCEN['prep_s3_waiting'] = PREP + match_sql(1, WM[0]) + match_sql(2, WM[1])
+SCEN['prep_s3_waiting_all'] = SCEN['prep_s3_waiting'] + match_sql(3, WM[2])
+case('prepared_add_a_manual_match_with_players_not_present', manual('singles', [20], [21]), 'prep_s3')
+case('prepared_add_in_auto_queue_places_nothing', manual('singles', [20], [21]), 'prep_s3_auto')
+case('prepared_make_match_with_players_not_present', add({'operationId': op_id(), 'source': 'selection', 'selection': SEL([20, 21, 22, 23])}), 'prep_s3')
+case('prepared_suggested_match_with_players_not_present', SUG(), 'prep_s3')
+case('prepared_drafts_with_players_not_present', DRAFTS([DRAFT(), DRAFT('wait', None, lineup('singles', [22], [23]))]), 'prep_s3')
+case('prepared_drafts_a_player_not_on_the_roster_conflicts', DRAFTS([DRAFT('available', None, lineup('singles', [20], [99]))]), 'prep_s3')
+case('prepared_auto_queue_draws_every_confirmed_player', auto(4), 'prep_s3')
+case('prepared_auto_queue_in_auto_queue_places_nothing', auto(2), 'prep_s3_auto')
+case('prepared_auto_queue_leaves_out_players_without_a_level', auto(2), 'prep_s3_some_without_a_level')
+case('prepared_auto_queue_leaves_out_players_in_a_prepared_match', auto(2), 'prep_s3_waiting')
+case('prepared_auto_queue_with_nobody_free', auto(2), 'prep_s3_waiting_all')
+case('prepared_regenerate_is_refused', regenerate(), 'prep_s3_waiting')
+case('prepared_edit_a_waiting_lineup', edit(M(1), {'operationId': op_id(), 'lineup': lineup('singles', [21], [20]), 'expectedQueueRevision': '1'}), 'prep_s3_waiting')
+case('prepared_remove_a_waiting_match', remove(M(2)), 'prep_s3_waiting')
+case('prepared_move_a_waiting_match', position(M(2), 0), 'prep_s3_waiting')
+case('prepared_clear_the_queue', post('/matches/clear'), 'prep_s3_waiting')
+case('prepared_place_is_refused', place(M(1), [3]), 'prep_s3_waiting')
+
 SNAPSHOT = []
 for s in BASE['snapshot']:
     s = dict(s)

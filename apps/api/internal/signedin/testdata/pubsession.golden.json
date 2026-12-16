@@ -21648,5 +21648,1984 @@
         ]
       }
     }
+  },
+  "access_alice_big_alice_first": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000001",
+      "name": "Alice Reyes",
+      "nickname": "Ace",
+      "rtrId": "RTR-PH-CEB-102926-0001",
+      "pictureUrl": "https://example.test/p1.png",
+      "inSession": true,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": true,
+      "levelBlock": null,
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 01 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 02 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 03 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 04 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 05 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 06 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 07 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 08 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 09 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 10 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 11 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 12 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": true,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 13 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 14 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [],
+      "queue": []
+    }
+  },
+  "access_ben_big_alice_first": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000002",
+      "name": "Ben Cruz",
+      "nickname": "Benny",
+      "rtrId": "RTR-PH-CEB-102926-0002",
+      "pictureUrl": "https://example.test/p2.png",
+      "inSession": false,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": false,
+      "levelBlock": {
+        "reason": "This session has no intermediate slots.",
+        "level": "intermediate_low"
+      },
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 01 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 02 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 03 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 04 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 05 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 06 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 07 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 08 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 09 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 10 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 11 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 12 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 13 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 14 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [],
+      "queue": []
+    }
+  },
+  "night_alice_big_alice_first": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000001",
+      "status": "confirmed",
+      "stage": "before-start",
+      "waitlistPosition": null,
+      "startsAt": 1795255200000,
+      "present": false,
+      "checkedIn": false,
+      "hasLeft": false,
+      "cantMakeItSent": true,
+      "canTransfer": true,
+      "slotTransfer": null,
+      "offline": false,
+      "games": 0,
+      "won": 0,
+      "lost": 0,
+      "minimum": 0,
+      "inQueue": null,
+      "onCourt": null,
+      "joinRequest": null,
+      "isClubMember": true,
+      "levelBlock": null,
+      "canInvite": true,
+      "inviteCode": "alice0001",
+      "matchRequest": null
+    }
+  },
+  "access_alice_big_started": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000001",
+      "name": "Alice Reyes",
+      "nickname": "Ace",
+      "rtrId": "RTR-PH-CEB-102926-0001",
+      "pictureUrl": "https://example.test/p1.png",
+      "inSession": true,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": true,
+      "levelBlock": null,
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 01 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 02 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 03 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 04 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 05 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 06 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 07 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 08 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 09 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 10 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 11 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 12 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": true,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 13 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 14 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [],
+      "queue": [
+        {
+          "matchNo": 1,
+          "format": "singles",
+          "label": "Genderless Singles",
+          "teamA": [
+            {
+              "name": "Guest",
+              "level": "beginner_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 0
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Guest",
+              "level": "intermediate_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 13
+            }
+          ]
+        },
+        {
+          "matchNo": 2,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Guest",
+              "level": "intermediate_low",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 11
+            },
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 12
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Guest",
+              "level": "beginner_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 1
+            },
+            {
+              "name": "Guest",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 14
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "access_ben_big_started": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000002",
+      "name": "Ben Cruz",
+      "nickname": "Benny",
+      "rtrId": "RTR-PH-CEB-102926-0002",
+      "pictureUrl": "https://example.test/p2.png",
+      "inSession": false,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": false,
+      "levelBlock": null,
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 01 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 02 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 03 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 04 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 05 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 06 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 07 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 08 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 09 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 10 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 11 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 12 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 13 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Guest 14 Person",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [],
+      "queue": [
+        {
+          "matchNo": 1,
+          "format": "singles",
+          "label": "Genderless Singles",
+          "teamA": [
+            {
+              "name": "Guest",
+              "level": "beginner_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 0
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Guest",
+              "level": "intermediate_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 13
+            }
+          ]
+        },
+        {
+          "matchNo": 2,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Guest",
+              "level": "intermediate_low",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 11
+            },
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 12
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Guest",
+              "level": "beginner_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 1
+            },
+            {
+              "name": "Guest",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 14
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "night_alice_big_started": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000001",
+      "status": "confirmed",
+      "stage": "live-not-present",
+      "waitlistPosition": null,
+      "startsAt": 1795255200000,
+      "present": false,
+      "checkedIn": false,
+      "hasLeft": false,
+      "cantMakeItSent": true,
+      "canTransfer": false,
+      "slotTransfer": null,
+      "offline": false,
+      "games": 0,
+      "won": 0,
+      "lost": 0,
+      "minimum": 0,
+      "inQueue": {
+        "position": 2,
+        "partners": [
+          {
+            "name": "Guest",
+            "level": "intermediate_low",
+            "pictureUrl": null,
+            "masked": false,
+            "isViewer": false
+          }
+        ],
+        "opponents": [
+          {
+            "name": "Guest",
+            "level": "beginner_high",
+            "pictureUrl": null,
+            "masked": false,
+            "isViewer": false
+          },
+          {
+            "name": "Guest",
+            "level": "intermediate_high",
+            "pictureUrl": null,
+            "masked": false,
+            "isViewer": false
+          }
+        ],
+        "matchLabel": "with Guest vs Guest, Guest"
+      },
+      "onCourt": null,
+      "joinRequest": null,
+      "isClubMember": true,
+      "levelBlock": null,
+      "canInvite": false,
+      "inviteCode": "alice0001",
+      "matchRequest": null
+    }
+  },
+  "access_alice_live_guest_genders": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000001",
+      "name": "Alice Reyes",
+      "nickname": "Ace",
+      "rtrId": "RTR-PH-CEB-102926-0001",
+      "pictureUrl": "https://example.test/p1.png",
+      "inSession": true,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": true,
+      "levelBlock": null,
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": true,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Ben Cruz",
+          "masked": false,
+          "nickname": "Benny",
+          "rtrId": "RTR-PH-CEB-102926-0002",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p2.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "C*** D***",
+          "masked": true,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "private",
+          "pictureUrl": "https://example.test/p3.png",
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Dan Evans",
+          "masked": false,
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p4.png",
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Eli Fox",
+          "masked": false,
+          "nickname": "Eli",
+          "rtrId": "RTR-PH-CEB-102926-0005",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p5.png",
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Fay Go",
+          "masked": false,
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0006",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p6.png",
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Gio Hizon",
+          "masked": false,
+          "nickname": "Gi",
+          "rtrId": "RTR-PH-CEB-102926-0007",
+          "isViewer": false,
+          "profile": "unclaimed",
+          "pictureUrl": "https://example.test/p7.png",
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Hal Ibarra Sr",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Ivy Jose",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Jay Kim",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Kit Lo",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000001",
+          "label": "Court 1",
+          "courtLabels": [
+            "Court 1"
+          ],
+          "merged": false,
+          "status": "playing",
+          "teamA": [
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 0
+            },
+            {
+              "name": "Ben",
+              "level": "intermediate_low",
+              "pictureUrl": "https://example.test/p2.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 1
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Dan",
+              "level": "beginner_low",
+              "pictureUrl": "https://example.test/p4.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 3
+            },
+            {
+              "name": "Fay",
+              "level": "advanced_high",
+              "pictureUrl": "https://example.test/p6.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 5
+            }
+          ],
+          "startedAt": 1795059000000,
+          "freeSince": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000002",
+          "label": "Court 2",
+          "courtLabels": [
+            "Court 2"
+          ],
+          "merged": false,
+          "status": "getting-ready",
+          "teamA": [
+            {
+              "name": "Gio",
+              "level": "beginner_high",
+              "pictureUrl": "https://example.test/p7.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 6
+            },
+            {
+              "name": "Hal",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 7
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Ivy",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 8
+            },
+            {
+              "name": "Jay",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 9
+            }
+          ],
+          "startedAt": null,
+          "freeSince": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000003",
+          "label": "Court 3 + Court 4",
+          "courtLabels": [
+            "Court 3",
+            "Court 4"
+          ],
+          "merged": true,
+          "status": "playing",
+          "teamA": [
+            {
+              "name": "C***",
+              "level": "advanced_mid",
+              "pictureUrl": "https://example.test/p3.png",
+              "masked": true,
+              "isViewer": false,
+              "participant": 2
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Kit",
+              "level": "beginner_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 10
+            }
+          ],
+          "startedAt": 1795059300000,
+          "freeSince": null
+        }
+      ],
+      "queue": [
+        {
+          "matchNo": 6,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 0
+            },
+            {
+              "name": "C***",
+              "level": "advanced_mid",
+              "pictureUrl": "https://example.test/p3.png",
+              "masked": true,
+              "isViewer": false,
+              "participant": 2
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Jay",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 9
+            }
+          ]
+        },
+        {
+          "matchNo": 4,
+          "format": "doubles",
+          "label": "Mixed Doubles",
+          "teamA": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Ivy",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 8
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Ben",
+              "level": "intermediate_low",
+              "pictureUrl": "https://example.test/p2.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 1
+            },
+            {
+              "name": "Hal",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 7
+            }
+          ]
+        },
+        {
+          "matchNo": 5,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 0
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Fay",
+              "level": "advanced_high",
+              "pictureUrl": "https://example.test/p6.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 5
+            },
+            {
+              "name": "Dan",
+              "level": "beginner_low",
+              "pictureUrl": "https://example.test/p4.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "access_ben_live_guest_genders": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "http://localhost:9000",
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Origin, Cookie"
+    },
+    "body": {
+      "playerId": "d1000000-0000-4000-8000-000000000002",
+      "name": "Ben Cruz",
+      "nickname": "Benny",
+      "rtrId": "RTR-PH-CEB-102926-0002",
+      "pictureUrl": "https://example.test/p2.png",
+      "inSession": true,
+      "waitlistPosition": null,
+      "joinRequest": null,
+      "isClubMember": false,
+      "levelBlock": null,
+      "fullRoster": true,
+      "participants": [
+        {
+          "bannerKey": "night",
+          "bannerImageUrl": null,
+          "name": "Alice Reyes",
+          "masked": false,
+          "nickname": "Ace",
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p1.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Ben Cruz",
+          "masked": false,
+          "nickname": "Benny",
+          "rtrId": "RTR-PH-CEB-102926-0002",
+          "isViewer": true,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p2.png",
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "C*** D***",
+          "masked": true,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "private",
+          "pictureUrl": "https://example.test/p3.png",
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced Mid"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Dan Evans",
+          "masked": false,
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p4.png",
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Low"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Eli Fox",
+          "masked": false,
+          "nickname": "Eli",
+          "rtrId": "RTR-PH-CEB-102926-0005",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p5.png",
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Fay Go",
+          "masked": false,
+          "nickname": null,
+          "rtrId": "RTR-PH-CEB-102926-0006",
+          "isViewer": false,
+          "profile": "registered",
+          "pictureUrl": "https://example.test/p6.png",
+          "skillGroup": "advanced",
+          "levelLabel": "Advanced High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Gio Hizon",
+          "masked": false,
+          "nickname": "Gi",
+          "rtrId": "RTR-PH-CEB-102926-0007",
+          "isViewer": false,
+          "profile": "unclaimed",
+          "pictureUrl": "https://example.test/p7.png",
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Hal Ibarra Sr",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Ivy Jose",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "intermediate",
+          "levelLabel": "Intermediate High"
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Jay Kim",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": null,
+          "levelLabel": null
+        },
+        {
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "name": "Kit Lo",
+          "masked": false,
+          "nickname": null,
+          "rtrId": null,
+          "isViewer": false,
+          "profile": "guest",
+          "pictureUrl": null,
+          "skillGroup": "beginner",
+          "levelLabel": "Beginner Mid"
+        }
+      ],
+      "waitlist": [],
+      "hosts": [],
+      "courtsNow": [
+        {
+          "id": "a6000000-0000-4000-8000-000000000001",
+          "label": "Court 1",
+          "courtLabels": [
+            "Court 1"
+          ],
+          "merged": false,
+          "status": "playing",
+          "teamA": [
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 0
+            },
+            {
+              "name": "Ben",
+              "level": "intermediate_low",
+              "pictureUrl": "https://example.test/p2.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 1
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Dan",
+              "level": "beginner_low",
+              "pictureUrl": "https://example.test/p4.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 3
+            },
+            {
+              "name": "Fay",
+              "level": "advanced_high",
+              "pictureUrl": "https://example.test/p6.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 5
+            }
+          ],
+          "startedAt": 1795059000000,
+          "freeSince": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000002",
+          "label": "Court 2",
+          "courtLabels": [
+            "Court 2"
+          ],
+          "merged": false,
+          "status": "getting-ready",
+          "teamA": [
+            {
+              "name": "Gio",
+              "level": "beginner_high",
+              "pictureUrl": "https://example.test/p7.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 6
+            },
+            {
+              "name": "Hal",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 7
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Ivy",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 8
+            },
+            {
+              "name": "Jay",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 9
+            }
+          ],
+          "startedAt": null,
+          "freeSince": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000003",
+          "label": "Court 3 + Court 4",
+          "courtLabels": [
+            "Court 3",
+            "Court 4"
+          ],
+          "merged": true,
+          "status": "playing",
+          "teamA": [
+            {
+              "name": "C***",
+              "level": "advanced_mid",
+              "pictureUrl": "https://example.test/p3.png",
+              "masked": true,
+              "isViewer": false,
+              "participant": 2
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Kit",
+              "level": "beginner_mid",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 10
+            }
+          ],
+          "startedAt": 1795059300000,
+          "freeSince": null
+        }
+      ],
+      "queue": [
+        {
+          "matchNo": 6,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 0
+            },
+            {
+              "name": "C***",
+              "level": "advanced_mid",
+              "pictureUrl": "https://example.test/p3.png",
+              "masked": true,
+              "isViewer": false,
+              "participant": 2
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Jay",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 9
+            }
+          ]
+        },
+        {
+          "matchNo": 4,
+          "format": "doubles",
+          "label": "Mixed Doubles",
+          "teamA": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Ivy",
+              "level": "intermediate_high",
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 8
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Ben",
+              "level": "intermediate_low",
+              "pictureUrl": "https://example.test/p2.png",
+              "masked": false,
+              "isViewer": true,
+              "participant": 1
+            },
+            {
+              "name": "Hal",
+              "level": null,
+              "pictureUrl": null,
+              "masked": false,
+              "isViewer": false,
+              "participant": 7
+            }
+          ]
+        },
+        {
+          "matchNo": 5,
+          "format": "doubles",
+          "label": "Genderless Doubles",
+          "teamA": [
+            {
+              "name": "Eli",
+              "level": null,
+              "pictureUrl": "https://example.test/p5.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 4
+            },
+            {
+              "name": "Alice",
+              "level": "intermediate_mid",
+              "pictureUrl": "https://example.test/p1.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 0
+            }
+          ],
+          "teamB": [
+            {
+              "name": "Fay",
+              "level": "advanced_high",
+              "pictureUrl": "https://example.test/p6.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 5
+            },
+            {
+              "name": "Dan",
+              "level": "beginner_low",
+              "pictureUrl": "https://example.test/p4.png",
+              "masked": false,
+              "isViewer": false,
+              "participant": 3
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -44,7 +44,7 @@ VALUES (@id, @player_id, @club_id, @token_digest, 'active', @now, @expires_at, @
 
 -- name: GetOpenSharedEntryByEmail :one
 -- openEntryByEmail: the open (not claimed, not retired) shared entry for this email.
-SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence
+SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, archived_at
 FROM shared_player_entries
 WHERE email = @email AND claimed_player_id IS NULL AND retired_at IS NULL;
 

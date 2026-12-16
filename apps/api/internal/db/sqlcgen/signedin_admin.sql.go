@@ -209,7 +209,7 @@ func (q *Queries) ListAdminAuditEvents(ctx context.Context, arg ListAdminAuditEv
 }
 
 const listAdminClubOnlyRecords = `-- name: ListAdminClubOnlyRecords :many
-SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, cp.revision, c.name AS club_name,
+SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, cp.revision, cp.archived_at, c.name AS club_name,
        loc.city_code, loc.display_name AS city_name, pi.phone_e164, pi.email
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
@@ -229,6 +229,7 @@ type ListAdminClubOnlyRecordsRow struct {
 	Gender      NullPlayerGender
 	AddedAt     pgtype.Timestamptz
 	Revision    int64
+	ArchivedAt  pgtype.Timestamptz
 	ClubName    string
 	CityCode    string
 	CityName    string
@@ -254,6 +255,7 @@ func (q *Queries) ListAdminClubOnlyRecords(ctx context.Context, id pgtype.UUID) 
 			&i.Gender,
 			&i.AddedAt,
 			&i.Revision,
+			&i.ArchivedAt,
 			&i.ClubName,
 			&i.CityCode,
 			&i.CityName,
@@ -592,6 +594,7 @@ func (q *Queries) ListAdminPlayerClubRecords(ctx context.Context, playerIds []pg
 const listAdminPlayerRows = `-- name: ListAdminPlayerRows :many
 
 SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.profile_state, p.hide_phone_from_clubs, p.revision, p.gender,
+       p.archived_at,
        (pc.player_id IS NOT NULL)::boolean AS has_contact, pc.phone_e164, pc.email,
        acc.claimed_at, (acc.player_id IS NOT NULL)::boolean AS has_account, acc.google_email,
        COALESCE(p.verification_override = 'verified', false)::boolean AS verified_override,
@@ -619,6 +622,7 @@ type ListAdminPlayerRowsRow struct {
 	HidePhoneFromClubs           bool
 	Revision                     int64
 	Gender                       NullPlayerGender
+	ArchivedAt                   pgtype.Timestamptz
 	HasContact                   bool
 	PhoneE164                    pgtype.Text
 	Email                        pgtype.Text
@@ -658,6 +662,7 @@ func (q *Queries) ListAdminPlayerRows(ctx context.Context, playerID pgtype.UUID)
 			&i.HidePhoneFromClubs,
 			&i.Revision,
 			&i.Gender,
+			&i.ArchivedAt,
 			&i.HasContact,
 			&i.PhoneE164,
 			&i.Email,
@@ -824,7 +829,7 @@ func (q *Queries) ListAdminRankingPolicies(ctx context.Context) ([]ListAdminRank
 }
 
 const listAdminSharedEntries = `-- name: ListAdminSharedEntries :many
-SELECT e.id, e.email, e.rtr_id, e.creating_club_id, e.city_code, e.revision, e.allocated_at,
+SELECT e.id, e.email, e.rtr_id, e.creating_club_id, e.city_code, e.revision, e.allocated_at, e.archived_at,
        loc.display_name AS city_name
 FROM shared_player_entries e
 JOIN location_codes loc ON loc.id = e.location_code_id
@@ -841,6 +846,7 @@ type ListAdminSharedEntriesRow struct {
 	CityCode       string
 	Revision       int64
 	AllocatedAt    pgtype.Timestamptz
+	ArchivedAt     pgtype.Timestamptz
 	CityName       string
 }
 
@@ -862,6 +868,7 @@ func (q *Queries) ListAdminSharedEntries(ctx context.Context, id pgtype.UUID) ([
 			&i.CityCode,
 			&i.Revision,
 			&i.AllocatedAt,
+			&i.ArchivedAt,
 			&i.CityName,
 		); err != nil {
 			return nil, err

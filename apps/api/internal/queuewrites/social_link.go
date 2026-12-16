@@ -8,8 +8,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
+	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/sociallink"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
 
 // socialLink is NormalizedSocialLink: the provider, the entry key (e.g. facebook.com/jun.bautista) and the link as typed.
@@ -109,6 +111,9 @@ func (t *txn) resolveSocialKey(key string, at pgtype.Timestamptz, create bool, e
 		return nil, err
 	}
 	open, err := t.q.GetOpenSharedEntryBySocialKey(t.ctx, pgtype.Text{String: key, Valid: true})
+	if err == nil && open.ArchivedAt.Valid {
+		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"player": notAvailableText})
+	}
 	if err == nil {
 		return &emailResolution{email: open.Email.String, entryID: open.ID, rtrID: open.RtrID}, nil
 	}

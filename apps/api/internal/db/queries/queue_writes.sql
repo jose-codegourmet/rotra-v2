@@ -156,12 +156,16 @@ VALUES (@id, @club_id, @player_id, @shared_entry_id, @display_name, @now, @now, 
 
 -- name: GetDirectoryPlayerForRoster :one
 -- clubPlayerForProfile: a registered (claimed) player with an RTR ID allocation, or no row.
-SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation
+SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation, p.archived_at
 FROM players p LEFT JOIN player_id_allocations a ON a.player_id = p.id
 WHERE p.id = @id;
 
 -- name: GetOpenSharedEntryByID :one
-SELECT id FROM shared_player_entries WHERE id = @entry_id AND claimed_player_id IS NULL AND retired_at IS NULL;
+SELECT id, archived_at FROM shared_player_entries WHERE id = @entry_id AND claimed_player_id IS NULL AND retired_at IS NULL;
+
+-- name: GetPlayerArchivedAt :one
+-- refuseArchivedPlayer: when the Admin archived the player (null: current).
+SELECT archived_at FROM players WHERE id = @id;
 
 -- name: InsertSharedPlayerEntry :exec
 -- createSharedEntry: the entry and its RTR ID. allocated_at is passed (the TypeScript sets it).

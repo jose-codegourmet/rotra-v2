@@ -484,9 +484,10 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 		}
 	}
 	var entry struct {
-		id    pgtype.UUID
-		rtrID string
-		found bool
+		id       pgtype.UUID
+		rtrID    string
+		found    bool
+		archived bool
 	}
 	switch {
 	case rtrID != "":
@@ -495,7 +496,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	case email != "":
 		e, err := q.GetOpenEntryByEmail(ctx, pgtype.Text{String: email, Valid: true})
@@ -503,7 +504,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	default:
 		e, err := q.GetOpenSharedEntryBySocialKey(ctx, pgtype.Text{String: link.Key, Valid: true})
@@ -511,7 +512,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	}
 	var playerID pgtype.UUID
@@ -557,6 +558,10 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 	}
 	if savedName != nil {
 		return lookupBody{SavedName: savedName}, nil
+	}
+	// Admin Archive: an archived person isn't found.
+	if entry.archived {
+		return lookupBody{}, nil
 	}
 	if entry.found {
 		d, err := unclaimedResult(ctx, q, entry.id, entry.rtrID)

@@ -42,9 +42,15 @@ func (t *txn) resolveEmail(email string, at pgtype.Timestamptz, create bool) (*e
 		return nil, err
 	}
 	if player.Valid {
+		if err := t.refuseArchivedPlayer(player, "email"); err != nil {
+			return nil, err
+		}
 		return &emailResolution{registered: true, email: email, playerID: player}, nil
 	}
 	open, err := t.q.GetOpenSharedEntryByEmail(t.ctx, pgtype.Text{String: email, Valid: true})
+	if err == nil && open.ArchivedAt.Valid {
+		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"email": notAvailableText})
+	}
 	if err == nil {
 		return &emailResolution{email: email, entryID: open.ID, rtrID: open.RtrID}, nil
 	}
@@ -59,6 +65,25 @@ func (t *txn) resolveEmail(email string, at pgtype.Timestamptz, create bool) (*e
 		return nil, err
 	}
 	return &emailResolution{email: email, entryID: id, rtrID: rtr, created: true}, nil
+}
+
+// notAvailableText is PLAYER_NOT_AVAILABLE: what a club sees when it tries to add or find an archived identity.
+const notAvailableText = "Player not available."
+
+// refuseArchivedPlayer is refuseArchivedPlayer (Admin Archive): a club can't save or add an archived registered player;
+// the refusal names field.
+func (t *txn) refuseArchivedPlayer(playerID pgtype.UUID, field string) error {
+	archivedAt, err := t.q.GetPlayerArchivedAt(t.ctx, playerID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if archivedAt.Valid {
+		return writes.Fail(httpapi.ErrInvalid, map[string]string{field: notAvailableText})
+	}
+	return nil
 }
 
 // registeredPlayerByEmail is registeredPlayerByEmail: the claimed player whose ROTRA email or connected Google email it
@@ -315,16 +340,22 @@ func (t *txn) clubPlayerForProfile(operationID string, profileText string, at pg
 	}
 	hasPlayer := perr == nil
 	var entryID pgtype.UUID
+	entryArchived := false
 	if !hasPlayer {
-		entryID, err = t.q.GetOpenSharedEntryByID(t.ctx, profileID)
+		entry, err := t.q.GetOpenSharedEntryByID(t.ctx, profileID)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return sqlcgen.ClubPlayer{}, false, err
 		}
+		entryID, entryArchived = entry.ID, entry.ArchivedAt.Valid
 	}
 	isEntry := entryID.Valid
 	registered := hasPlayer && player.HasAllocation && player.ProfileState == sqlcgen.PlayerProfileStateClaimed
 	if !registered && !isEntry {
-		return sqlcgen.ClubPlayer{}, false, writes.Fail(httpapi.ErrNotFound, map[string]string{"player": "Player not available."})
+		return sqlcgen.ClubPlayer{}, false, writes.Fail(httpapi.ErrNotFound, map[string]string{"player": notAvailableText})
+	}
+	// Admin Archive: an archived person can't be added.
+	if (hasPlayer && player.ArchivedAt.Valid) || entryArchived {
+		return sqlcgen.ClubPlayer{}, false, writes.Fail(httpapi.ErrNotFound, map[string]string{"player": notAvailableText})
 	}
 	var saved sqlcgen.ClubPlayer
 	if isEntry {

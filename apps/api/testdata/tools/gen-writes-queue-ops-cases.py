@@ -457,6 +457,24 @@ for s in BASE['snapshot']:
         assert 'games_adjustment' in s['sql']
     SNAPSHOT.append(s)
 
+# ---- Admin Archive (#1214): an archived person can't be added to a session from Player lookup, by email or by social link
+# ("Player not available."). Ann, Ben, Cy and Gil are archived, and Una's, Uri's and Eve's shared entries. A saved player is still
+# added from Saved players (the club's own record; only Player lookup and new people are checked).
+SCENARIOS['archived_people'] = [
+    "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+    "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')",
+]
+SCENARIOS['archived_people_eve_has_a_link'] = SCENARIOS['archived_people'] + ["UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"]
+case('archived_add_directory_registered_player', req('POST', POST_ROSTER(S[1]), add_dir(PL(6))), scenario='archived_people')
+case('archived_add_directory_saved_registered_player', req('POST', POST_ROSTER(S[1]), add_dir(PL(1))), scenario='archived_people')
+case('archived_add_directory_shared_entry_with_a_name', req('POST', POST_ROSTER(S[1]), add_dir('a6000000-0000-4000-8000-000000000008', name='Uri B.')), scenario='archived_people')
+case('archived_add_directory_saved_shared_entry', req('POST', POST_ROSTER(S[1]), add_dir('a6000000-0000-4000-8000-000000000007', name='Una')), scenario='archived_people')
+case('archived_add_new_with_a_registered_players_email', req('POST', POST_ROSTER(S[1]), add_new('Gil Again', email='gil@example.test')), scenario='archived_people')
+case('archived_add_new_with_an_open_entrys_email', req('POST', POST_ROSTER(S[1]), add_new('Eve Open', email='eve@example.test')), scenario='archived_people')
+case('archived_add_new_with_a_link_of_an_open_entry', req('POST', POST_ROSTER(S[1]), add_new('Eve Open', socialLink='facebook.com/eve.open')), scenario='archived_people_eve_has_a_link')
+case('archived_add_saved_registered_player', req('POST', POST_ROSTER(S[1]), add_saved(CP(3))), scenario='archived_people')
+case('archived_add_saved_unclaimed_person', req('POST', POST_ROSTER(S[1]), add_saved(CP(5))), scenario='archived_people')
+
 doc = {'now': BASE['now'], 'app': 'club', 'snapshotDiff': True, 'seed': 'queue.seed.sql', 'scenarios': SCENARIOS, 'snapshot': SNAPSHOT, 'cases': cases}
 
 

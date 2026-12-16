@@ -389,6 +389,33 @@ SNAPSHOT += [
     {'name': 'player_claim_links', 'sql': "SELECT player_id, issuing_club_id, state, issued_at, expires_at, consumed_at, revoked_at, created_at, updated_at, revision::text AS revision FROM player_claim_links ORDER BY player_id, revision, state"},
 ]
 
+# ---- Admin Archive (#1214): an archived person can't be saved, from Player lookup, by email or by social link ("Player not
+# available."), and an email that resolves to one can't be moved into. Ann, Ben, Cy (a deleted record here) and Gil are archived,
+# and Una's (saved), Uri's and Eve's shared entries.
+ARCHIVED = [
+    "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+    "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')",
+]
+SCEN['archived_people'] = ARCHIVED
+SCEN['archived_people_eve_has_a_link'] = SCEN['eve_has_a_link'] + ARCHIVED
+SCEN['archived_people_una_has_a_link'] = SCEN['una_has_a_link'] + ARCHIVED
+SCEN['archived_people_gus_everywhere'] = SCEN['gus_everywhere'] + ARCHIVED
+DIRADD = lambda pl, **kw: req('POST', PLS, {'source': 'directory', 'operationId': OPID(1), 'playerId': pl, **kw})
+case('archived_add_directory_registered_player', DIRADD(PL(6)), scenario='archived_people')
+case('archived_add_directory_already_saved_player', DIRADD(PL(2)), scenario='archived_people')
+case('archived_add_directory_deleted_record_is_not_restored', DIRADD(PL(3)), scenario='archived_people')
+case('archived_add_directory_unclaimed_person', DIRADD('a6000000-0000-4000-8000-000000000008', name='Uri B.'), scenario='archived_people')
+case('archived_add_directory_saved_unclaimed_person', DIRADD('a6000000-0000-4000-8000-000000000007', name='Una'), scenario='archived_people')
+case('archived_add_with_a_registered_players_email', add(name='Gil Again', email='gil@example.test'), scenario='archived_people')
+case('archived_add_with_an_open_entrys_email', add(name='Eve Open', email='eve@example.test'), scenario='archived_people')
+case('archived_add_with_a_saved_entrys_email', add(name='Una Again', email='una@example.test'), scenario='archived_people')
+case('archived_add_with_a_link_of_an_open_entry', add(name='Eve Open', socialLink='https://facebook.com/eve.open'), scenario='archived_people_eve_has_a_link')
+case('archived_add_with_a_link_of_an_open_entry_and_an_email', add(name='Eve Open', email='someone.else@example.test', socialLink='facebook.com/eve.open'), scenario='archived_people_eve_has_a_link')
+case('archived_add_with_a_saved_link', add(name='Una Again', socialLink='facebook.com/una'), scenario='archived_people_una_has_a_link')
+case('archived_add_with_a_link_and_a_registered_players_email_makes_a_new_entry', add(name='Link Newbie', email='gil@example.test', socialLink='facebook.com/link.newbie'), scenario='archived_people')
+case('archived_move_into_the_saved_player_with_that_email', move(CP(1), CP(5), 'una@example.test'), scenario='archived_people_gus_everywhere')
+case('archived_move_into_a_registered_player', move(CP(1), CP(4), 'ben@example.test'), scenario='archived_people_gus_everywhere')
+
 doc = {'now': BASE['now'], 'app': 'club', 'snapshotDiff': True, 'seed': 'queue.seed.sql', 'scenarios': SCEN, 'snapshot': SNAPSHOT, 'cases': cases}
 
 

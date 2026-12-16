@@ -48,6 +48,7 @@ func (s *server) confirmJoinRequest(r *http.Request, club pgtype.UUID) (writes.R
 	}
 	in := requestAccept{operationID: body.Text("operationId"), requestID: r.PathValue("requestId"), level: body.Text("level")}
 	in.allowOutsideLevels, _ = body.Bool("allowOutsideLevels")
+	in.allowOtherSession, _ = body.Bool("allowOtherSession")
 	if _, err := levelID(in.level); err != nil {
 		return writes.Result{}, err
 	}

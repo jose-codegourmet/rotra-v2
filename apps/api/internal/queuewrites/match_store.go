@@ -311,22 +311,88 @@ func (t *txn) holdPlayers(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, n
 			return err
 		}
 	}
-	playerAtEntry := map[pgtype.UUID]pgtype.UUID{}
-	for _, e := range stored {
-		playerAtEntry[e.ID] = e.PlayerIDAtEntry
-	}
 	// The TypeScript walks a Set in insertion order, which is the order of the participations.
+	var missing []pgtype.UUID
 	for _, p := range parts {
 		id := p.SessionPlayerID
 		if p.LeftAt.Valid || have[id] {
 			continue
 		}
 		have[id] = true
-		if err := t.q.InsertActivePlayerHold(t.ctx, sqlcgen.InsertActivePlayerHoldParams{
-			SessionPlayerID: id, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: matchID, PlayerID: playerAtEntry[id], Now: now,
-		}); err != nil {
+		missing = append(missing, id)
+	}
+	return t.insertPlayerHolds(matchID, stored, missing, now)
+}
+
+// insertPlayerHolds is insertPlayerHolds: one hold per roster entry. A hold that already exists is left alone by the insert, so the
+// transaction is still usable to say why: someone on court at another club is named (D-2026-11-29-02); anything else, such as a hold left
+// in an earlier session of this club, stays the general conflict. Either way the command is refused and rolls back.
+func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, entryIDs []pgtype.UUID, now pgtype.Timestamptz) error {
+	if len(entryIDs) == 0 {
+		return nil
+	}
+	byID := map[pgtype.UUID]sqlcgen.SessionPlayer{}
+	for _, e := range stored {
+		byID[e.ID] = e
+	}
+	var count int64
+	for _, id := range entryIDs {
+		n, err := t.q.InsertActivePlayerHoldIfFree(t.ctx, sqlcgen.InsertActivePlayerHoldIfFreeParams{
+			SessionPlayerID: id, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: matchID, PlayerID: byID[id].PlayerIDAtEntry, Now: now,
+		})
+		if err != nil {
 			return err
 		}
+		count += n
 	}
-	return nil
+	if count == int64(len(entryIDs)) {
+		return nil
+	}
+	players := make([]pgtype.UUID, 0, len(entryIDs))
+	for _, id := range entryIDs {
+		players = append(players, byID[id].PlayerIDAtEntry)
+	}
+	elsewhere, err := t.heldElsewhere(players)
+	if err != nil {
+		return err
+	}
+	for _, id := range entryIDs {
+		e, ok := byID[id]
+		if !ok || !e.PlayerIDAtEntry.Valid || elsewhere[e.PlayerIDAtEntry] != otherClub {
+			continue
+		}
+		name, err := t.shortName(e)
+		if err != nil {
+			return err
+		}
+		return writes.Fail(httpapi.ErrConflict, map[string]string{"playingElsewhere": playingElsewhereError(name)})
+	}
+	return writes.Fail(httpapi.ErrConflict, nil)
+}
+
+// heldElsewhere is heldElsewhere: which of these players a match of another session holds now, and whether that session is another
+// club's (otherClub) or this club's (ownClub). A player with no account is never looked up.
+func (t *txn) heldElsewhere(players []pgtype.UUID) (map[pgtype.UUID]string, error) {
+	known := []pgtype.UUID{}
+	for _, p := range players {
+		if p.Valid {
+			known = append(known, p)
+		}
+	}
+	out := map[pgtype.UUID]string{}
+	if len(known) == 0 {
+		return out, nil
+	}
+	rows, err := t.q.ListPlayerHoldsElsewhere(t.ctx, sqlcgen.ListPlayerHoldsElsewhereParams{PlayerIds: known, SessionID: t.sess.ID})
+	if err != nil {
+		return nil, err
+	}
+	for _, h := range rows {
+		if h.ClubID == t.sess.ClubID {
+			out[h.PlayerID] = ownClub
+		} else {
+			out[h.PlayerID] = otherClub
+		}
+	}
+	return out, nil
 }

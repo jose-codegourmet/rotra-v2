@@ -36,6 +36,8 @@ type rosterOperation struct {
 	level       string
 	// allowOutsideLevels is Confirm again after the level restriction warning, on an acceptRequest (D-2026-11-19-12).
 	allowOutsideLevels bool
+	// allowOtherSession is Add anyway after the one-session warning, on an acceptRequest (D-2026-11-29-02).
+	allowOtherSession bool
 }
 
 func placementOf(b writes.Body) addPlacement {
@@ -44,7 +46,9 @@ func placementOf(b writes.Body) addPlacement {
 	outside, _ := b.Bool("allowOutsideLevels")
 	// Use a reserved slot (D-2026-12-03-01); only `true` counts.
 	reserved, _ := b.Bool("useReservedSlot")
-	return addPlacement{allowOverfill: over, toWaitlist: wait, allowOutsideLevels: outside, useReservedSlot: reserved}
+	// Add anyway for a player already in another session at this time (D-2026-11-29-02); only `true` counts.
+	other, _ := b.Bool("allowOtherSession")
+	return addPlacement{allowOverfill: over, toWaitlist: wait, allowOutsideLevels: outside, useReservedSlot: reserved, allowOtherSession: other}
 }
 
 // addSource is what an add names: a saved player, a Player Information profile, or a new player (the default).
@@ -98,6 +102,7 @@ func operationOf(raw any) (rosterOperation, error) {
 	case "acceptRequest":
 		op.op, op.requestID = "acceptRequest", b.Text("requestId")
 		op.allowOutsideLevels, _ = b.Bool("allowOutsideLevels")
+		op.allowOtherSession, _ = b.Bool("allowOtherSession")
 	case "declineRequest":
 		op.op, op.requestID = "declineRequest", b.Text("requestId")
 	default:
@@ -190,7 +195,7 @@ func (t *txn) runRosterOperation(op rosterOperation) (map[string]any, error) {
 			return nil, err
 		}
 	case "acceptRequest":
-		c, err := t.confirmJoinRequestIn(requestAccept{operationID: op.operationID, requestID: op.requestID, level: op.level, allowOutsideLevels: op.allowOutsideLevels})
+		c, err := t.confirmJoinRequestIn(requestAccept{operationID: op.operationID, requestID: op.requestID, level: op.level, allowOutsideLevels: op.allowOutsideLevels, allowOtherSession: op.allowOtherSession})
 		if err != nil {
 			return nil, err
 		}

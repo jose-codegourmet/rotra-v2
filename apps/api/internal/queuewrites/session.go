@@ -66,12 +66,23 @@ func (s *server) inSession(ctx context.Context, club pgtype.UUID, sessionID stri
 // lockedSession is inSession with the access check optional: create, edit, start and delete check the club's entitlement before the
 // transaction and never read requireSessionAccess's live-session exception, so they lock without it.
 func (s *server) lockedSession(ctx context.Context, club pgtype.UUID, sessionID string, access bool, change func(t *txn) (any, error)) (any, error) {
+	return s.lockedSessionAfter(ctx, club, sessionID, access, nil, change)
+}
+
+// lockedSessionAfter is lockedSession with a first step: before, when not nil, runs in the transaction before the session row is locked
+// (a lock that must come first in the lock order, such as the Player's join lock).
+func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessionID string, access bool, before func(ctx context.Context, q *sqlcgen.Queries) error, change func(t *txn) (any, error)) (any, error) {
 	id, err := parseSessionID(sessionID)
 	if err != nil {
 		return nil, err
 	}
 	var out any
 	err = writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
+		if before != nil {
+			if err := before(ctx, q); err != nil {
+				return err
+			}
+		}
 		sess, err := q.LockQueueSession(ctx, sqlcgen.LockQueueSessionParams{ClubID: club, ID: id})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return writes.Fail(httpapi.ErrNotFound, nil)

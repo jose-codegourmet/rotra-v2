@@ -24515,7 +24515,7 @@
             "code": "invalid",
             "message": "Check the details and try again.",
             "fields": {
-              "state": "Start the session first."
+              "lineup": "Fill every slot with a different roster player."
             }
           }
         }
@@ -43426,7 +43426,7 @@
             "code": "invalid",
             "message": "Check the details and try again.",
             "fields": {
-              "state": "Start the session first."
+              "queue": "Not enough free players."
             }
           }
         }
@@ -50225,26 +50225,43 @@
   "clear_on_a_prepared_session": {
     "steps": [
       {
-        "status": 422,
+        "status": 200,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
           "vary": "Cookie"
         },
         "body": {
-          "error": {
-            "code": "invalid",
-            "message": "Check the details and try again.",
-            "fields": {
-              "state": "Start the session first."
-            }
-          }
+          "result": {
+            "removed": 0
+          },
+          "queueRevision": "2"
         }
       }
     ],
     "db": {
-      "queue_sessions": [],
-      "queue_sessions (removed)": [],
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "2",
+          "court_fill_mode": "manual"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1",
+          "court_fill_mode": "manual"
+        }
+      ],
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],

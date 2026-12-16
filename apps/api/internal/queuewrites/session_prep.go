@@ -20,6 +20,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/courts"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/model"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/roster"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -157,6 +158,8 @@ type validated struct {
 	// restriction is the Restrictions pick the body sent, to write when set (D-2026-11-19-12); a body without one keeps the stored pick.
 	restriction    levelrestriction.Columns
 	setRestriction bool
+	// reservedSlots is the reserved count to store (D-2026-12-03-01), clamped to what the live roster leaves free.
+	reservedSlots int64
 }
 
 // restrictionKind is the pick to store: All levels when the body sent none (a new session's default).
@@ -167,8 +170,9 @@ func (v validated) restrictionKind() sqlcgen.LevelRestriction {
 	return v.restriction.Kind
 }
 
-// validate is validate in session-preparation.ts, in its order.
-func (t *txn) validate(in writes.Body) (validated, error) {
+// validate is validate in session-preparation.ts, in its order. rosterCount and storedReservedSlots are the edited session's (0 for a new
+// one): the reserved count is clamped to what the roster leaves free, and a body without reservedSlots keeps the stored one.
+func (t *txn) validate(in writes.Body, rosterCount, storedReservedSlots int64) (validated, error) {
 	venueText, ok := in["venueId"].(string)
 	if !ok {
 		return validated{}, errTypeError
@@ -260,12 +264,35 @@ func (t *txn) validate(in writes.Body) (validated, error) {
 			return validated{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"courts": firstMessage(msg)})
 		}
 	}
-	// Restrictions (D-2026-11-19-12): refused unless the slots per level add up to the session's slots.
-	cols, set, refused := levelrestriction.Input(in["levelRestriction"], len(crts), int16(perCourt))
+	// Reserved slots (D-2026-12-03-01): a whole number, 0 or more, at most what the live roster leaves free (clamped, like the stepper), so a
+	// saved value never overbooks.
+	wanted := float64(storedReservedSlots)
+	if v, has := in["reservedSlots"]; has {
+		if wanted = number(v); !isInteger(wanted) || wanted < 0 {
+			return validated{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"reservedSlots": "Enter a whole number of slots."})
+		}
+	}
+	reserved := clampReservedSlots(t.slotCapacity(int64(len(crts)), int16(perCourt)), rosterCount, wanted)
+	// Restrictions (D-2026-11-19-12): refused unless the slots per level add up to the session's slots minus the reserved slots
+	// (D-2026-12-03-01).
+	cols, set, refused := levelrestriction.Input(in["levelRestriction"], len(crts), int16(perCourt), reserved)
 	if refused != "" {
 		return validated{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"levelRestriction": refused})
 	}
-	return validated{venue: venue, start: start, end: end, playersPerCourt: int16(perCourt), courts: crts, restriction: cols, setRestriction: set}, nil
+	return validated{
+		venue: venue, start: start, end: end, playersPerCourt: int16(perCourt), courts: crts, restriction: cols, setRestriction: set,
+		reservedSlots: reserved,
+	}, nil
+}
+
+// clampReservedSlots is clampReservedSlots (D-2026-12-03-01): the reserved count a session may hold, never more than the slots the confirmed
+// roster leaves free (a shrinking budget clamps the reserved count first), never below 0.
+func clampReservedSlots(capacity, rosterCount int64, reservedSlots float64) int64 {
+	wanted := math.Trunc(reservedSlots)
+	if math.IsNaN(wanted) || wanted < 0 {
+		wanted = 0
+	}
+	return int64(max(0, min(wanted, float64(capacity-rosterCount))))
 }
 
 // sessionFields are the columns create and edit both write, read from the form after validate.
@@ -387,7 +414,7 @@ func (t *txn) createSessions(commandID string, in writes.Body) (createResult, er
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return createResult{}, err
 	}
-	v, err := t.validate(in)
+	v, err := t.validate(in, 0, 0)
 	if err != nil {
 		return createResult{}, err
 	}
@@ -426,7 +453,9 @@ func (t *txn) createSessions(commandID string, in writes.Body) (createResult, er
 	if f.hasFormats {
 		formats = f.requestFormats
 	}
-	recordGames := true // every date of a series gets the same choice; anything but an explicit false records
+	// Every date of a series gets the same choice; anything but an explicit false records. Fewer than 2 courts can never be ranked, so it
+	// saves off (D-2026-12-14-02).
+	recordGames := len(v.courts) >= roster.RankedMinCourts
 	if v, isBool := in["recordGames"].(bool); isBool && !v {
 		recordGames = false
 	}
@@ -449,6 +478,8 @@ func (t *txn) createSessions(commandID string, in writes.Body) (createResult, er
 			PlayersPerCourt: v.playersPerCourt, ExpectedPlayers: f.expectedPlayers, RequestFormats: formats, RecordGames: recordGames,
 			SeriesID: seriesID, PublicSlug: slug, SourceCommandID: derivedID(commandID, "session:"+strconv.Itoa(index)), Now: t.stamp(),
 			LevelRestriction: v.restrictionKind(), BeginnerSlots: v.restriction.Beginner, IntermediateSlots: v.restriction.Intermediate, AdvancedSlots: v.restriction.Advanced,
+			// Every date of a series holds the same reserved slots (D-2026-12-03-01).
+			ReservedSlots: int32(v.reservedSlots),
 		})
 		if err != nil {
 			return createResult{}, err
@@ -590,7 +621,12 @@ func (t *txn) updateSession(commandID, expectedRevision string, in writes.Body, 
 	if err := requireRevision(t.sess.Revision, expectedRevision); err != nil {
 		return nil, err
 	}
-	v, err := t.validate(in)
+	// The reserved count clamps to what the roster leaves free before the budget rule runs below.
+	rosterCount, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+	if err != nil {
+		return nil, err
+	}
+	v, err := t.validate(in, int64(rosterCount), int64(t.sess.ReservedSlots))
 	if err != nil {
 		return nil, err
 	}
@@ -612,11 +648,15 @@ func (t *txn) updateSession(commandID, expectedRevision string, in writes.Body, 
 		Now: t.stamp(), ID: t.sess.ID,
 		SetLevelRestriction: v.setRestriction, LevelRestriction: v.restrictionKind(),
 		BeginnerSlots: v.restriction.Beginner, IntermediateSlots: v.restriction.Intermediate, AdvancedSlots: v.restriction.Advanced,
+		ReservedSlots: int32(v.reservedSlots),
 	}
 	if f.hasFormats {
 		params.RequestFormats = f.requestFormats
 	}
-	if f.recordGames != nil {
+	// Fewer than 2 courts can never be ranked, so it saves off (D-2026-12-14-02).
+	if len(v.courts) < roster.RankedMinCourts {
+		params.RecordGames = pgtype.Bool{Bool: false, Valid: true}
+	} else if f.recordGames != nil {
 		params.RecordGames = pgtype.Bool{Bool: *f.recordGames, Valid: true}
 	}
 	if err := t.q.UpdateQueueSessionPreparation(t.ctx, params); err != nil {
@@ -657,24 +697,12 @@ func (t *txn) updateSession(commandID, expectedRevision string, in writes.Body, 
 			return nil, err
 		}
 	}
+	// A bigger budget fills the ordinary open slots only (D-2026-12-03-01): the reserved slots stay held for the Queue Master.
 	movedIn := 0
 	if len(movedOut) == 0 {
-		rows, err := t.q.ListQueueWaitlist(t.ctx, session.ID)
-		if err != nil {
+		open := t.ordinaryOpenSlots(int64(capacity), int64(len(roster)), v.reservedSlots)
+		if movedIn, err = t.fillFromWaitlist(open, derivedID(commandID, "promote").String()); err != nil {
 			return nil, err
-		}
-		for _, w := range signedin.OrderedWaitlist(rows) {
-			if len(roster)+movedIn >= capacity {
-				break
-			}
-			if !w.SkillLevelID.Valid {
-				continue
-			}
-			op := derivedID(commandID, "promote:"+w.ID.String()).String()
-			if _, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, op, false); err != nil {
-				return nil, err
-			}
-			movedIn++
 		}
 	}
 	// Q-SETUP > Hosts (#1004): after the new budget, so new hosts take what is open now.
@@ -829,10 +857,13 @@ func (s *server) deleteSession(r *http.Request, club pgtype.UUID) (writes.Result
 	return writes.Result{Body: out}, nil
 }
 
-// startResult is what Start answers: the session and how many join requests it closed.
+// startResult is what Start answers: the session, how many join requests it closed, and how many reserved slots it released and filled from the
+// waitlist (D-2026-12-03-01).
 type startResult struct {
 	signedin.Session
 	JoinRequestsClosed int64 `json:"joinRequestsClosed"`
+	ReservedReleased   int64 `json:"reservedReleased"`
+	WaitlistFilled     int   `json:"waitlistFilled"`
 }
 
 // startSession is POST /api/sessions/{sessionId}/start, Q-PREPARE Start session: prepared to active under the club's current license
@@ -855,8 +886,9 @@ func (s *server) startSession(r *http.Request, club pgtype.UUID) (writes.Result,
 		}
 		newEnd = &at
 	}
-	out, err := s.lockedSession(r.Context(), club, r.PathValue("sessionId"), false, func(t *txn) (any, error) {
-		return t.start(body.Text("expectedRevision"), term, newEnd)
+	sessionID := r.PathValue("sessionId")
+	out, err := s.lockedSession(r.Context(), club, sessionID, false, func(t *txn) (any, error) {
+		return t.start(sessionID, body.Text("expectedRevision"), term, newEnd)
 	})
 	if err != nil {
 		return writes.Result{}, mapDatabaseError(err)
@@ -864,7 +896,8 @@ func (s *server) startSession(r *http.Request, club pgtype.UUID) (writes.Result,
 	return writes.Result{Body: out}, nil
 }
 
-func (t *txn) start(expectedRevision string, term pgtype.UUID, newEnd *int64) (any, error) {
+// sessionID is the path's session id as sent: the promotions at Start derive their ids from it.
+func (t *txn) start(sessionID, expectedRevision string, term pgtype.UUID, newEnd *int64) (any, error) {
 	session := t.sess
 	if session.State == sqlcgen.QueueSessionStateActive {
 		return startResult{Session: signedin.SessionOf(session)}, nil
@@ -913,6 +946,32 @@ func (t *txn) start(expectedRevision string, term pgtype.UUID, newEnd *int64) (a
 	if bad {
 		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"endAt": endError})
 	}
+	// D-2026-12-03-01: every unassigned reserved slot is released at Start and the front of the waitlist takes the freed slots (waiters without
+	// a level are skipped), before the levels lock.
+	reservedReleased := max(0, int64(session.ReservedSlots))
+	waitlistFilled := 0
+	if reservedReleased > 0 {
+		if err := t.q.SetQueueSessionReservedSlots(t.ctx, sqlcgen.SetQueueSessionReservedSlotsParams{ReservedSlots: 0, Now: t.stamp(), ID: session.ID}); err != nil {
+			return nil, err
+		}
+		if session, err = t.reload(session.ID); err != nil {
+			return nil, err
+		}
+		t.sess = session
+		courtCount, err := t.q.CountQueueLiveCourts(t.ctx, session.ID)
+		if err != nil {
+			return nil, err
+		}
+		open := t.ordinaryOpenSlots(t.slotCapacity(int64(courtCount), session.PlayersPerCourt), int64(len(roster)), 0)
+		if waitlistFilled, err = t.fillFromWaitlist(open, derivedID(sessionID, "start:"+expectedRevision).String()); err != nil {
+			return nil, err
+		}
+		if waitlistFilled > 0 {
+			if roster, err = t.q.ListQueueLiveRoster(t.ctx, session.ID); err != nil {
+				return nil, err
+			}
+		}
+	}
 	// The minimum freezes from the planned window, before a late start moves the end.
 	if session, err = t.recomputeMinimum(session); err != nil {
 		return nil, err
@@ -945,7 +1004,7 @@ func (t *txn) start(expectedRevision string, term pgtype.UUID, newEnd *int64) (a
 	if err := t.q.CloseOpenSlotTransfers(t.ctx, sqlcgen.CloseOpenSlotTransfersParams{Status: sqlcgen.SlotTransferStatusExpired, Now: t.stamp(), SessionID: session.ID}); err != nil {
 		return nil, err
 	}
-	return startResult{Session: signedin.SessionOf(session), JoinRequestsClosed: closed}, nil
+	return startResult{Session: signedin.SessionOf(session), JoinRequestsClosed: closed, ReservedReleased: reservedReleased, WaitlistFilled: waitlistFilled}, nil
 }
 
 // modelCourts is the courts as the end-time rule reads them (endCourt): a null planned start follows the session start, and none is removed.

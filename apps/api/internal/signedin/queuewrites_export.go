@@ -123,6 +123,7 @@ func SessionOf(r sqlcgen.LockQueueSessionRow) Session {
 		AlwaysRequireRequest: r.AlwaysRequireRequest, CourtFillMode: string(r.CourtFillMode), RequestFormats: requestFormatsRecord(formats),
 		RecordGames: r.RecordGames, Revision: httpapi.ToDecimalString(r.Revision),
 		LevelRestriction: levelrestriction.Of(r.LevelRestriction, r.BeginnerSlots, r.IntermediateSlots, r.AdvancedSlots),
+		ReservedSlots:    r.ReservedSlots,
 	}
 	if r.ExpectedPlayers.Valid {
 		v := r.ExpectedPlayers.Int32

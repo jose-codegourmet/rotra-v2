@@ -102,6 +102,7 @@ var routes = map[string]Route{
 	"club POST /api/sessions/{sessionId}/roster/{rosterId}/waitlist":           kind(KindRoster),
 	"club DELETE /api/sessions/{sessionId}/waitlist/{waitlistId}":              kind(KindRoster),
 	"club POST /api/sessions/{sessionId}/waitlist/fill":                        kind(KindRoster),
+	"club POST /api/sessions/{sessionId}/reserved-slots/release":               kind(KindRoster),
 	"club POST /api/sessions/{sessionId}/waitlist/{waitlistId}/slot":           kind(KindRoster),
 	"club POST /api/sessions/{sessionId}/presence":                             kind(KindRoster),
 	"club POST /api/sessions/{sessionId}/requests/drop-outs/{noticeId}/keep":   kind(KindRoster),

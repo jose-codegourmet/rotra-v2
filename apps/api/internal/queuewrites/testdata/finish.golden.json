@@ -181,6 +181,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -304,6 +305,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "12"
         }
       }
@@ -407,6 +409,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       },
@@ -458,6 +461,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -581,6 +585,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -911,6 +916,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -1649,6 +1655,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -1772,6 +1779,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -1895,6 +1903,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -2018,6 +2027,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -2959,6 +2969,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "13"
             }
           },
@@ -3010,6 +3021,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "13"
             }
           }
@@ -3201,6 +3213,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -3324,6 +3337,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       }
@@ -3447,6 +3461,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       },
@@ -3584,6 +3599,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "13"
         }
       },
@@ -3635,6 +3651,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "14"
         }
       }
@@ -3760,6 +3777,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "13"
             }
           },
@@ -3899,6 +3917,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -4967,6 +4986,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -5272,6 +5292,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -5505,6 +5526,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -5732,6 +5754,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -5959,6 +5982,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -6186,6 +6210,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -6482,6 +6507,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -6910,6 +6936,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       },
@@ -6961,6 +6988,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -7188,6 +7216,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "5"
         }
       }
@@ -7291,6 +7320,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -8060,6 +8090,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "6"
             }
           },
@@ -8111,6 +8142,7 @@
               "levelRestriction": {
                 "kind": "all"
               },
+              "reservedSlots": 0,
               "revision": "6"
             }
           }

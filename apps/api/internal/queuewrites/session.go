@@ -14,6 +14,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/liveupdates"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/sessionsetup"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
 
@@ -269,4 +270,82 @@ func (t *txn) capacityOf() (int64, error) {
 		return 0, err
 	}
 	return t.slotCapacity(int64(courts), t.sess.PlayersPerCourt), nil
+}
+
+// reservedSlotsHeld is reservedSlotsHeld (D-2026-12-03-01): the reserved slots still unassigned, read from the row as it is now. Inside a
+// command the locked session goes stale after a decrement, so its field is never trusted.
+func (t *txn) reservedSlotsHeld() (int64, error) {
+	n, err := t.q.GetQueueSessionReservedSlots(t.ctx, t.sess.ID)
+	return max(0, int64(n)), err
+}
+
+// ordinaryOpenOf is ordinaryOpenOf (D-2026-12-03-01): slots − live roster − unassigned reserved slots, never below 0 (the shared rule
+// ordinaryOpenSlots). Every "while a slot is open" rule reads this.
+func (t *txn) ordinaryOpenOf() (int64, error) {
+	capacity, err := t.capacityOf()
+	if err != nil {
+		return 0, err
+	}
+	roster, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+	if err != nil {
+		return 0, err
+	}
+	reserved, err := t.reservedSlotsHeld()
+	if err != nil {
+		return 0, err
+	}
+	return t.ordinaryOpenSlots(capacity, int64(roster), reserved), nil
+}
+
+// ordinaryOpenSlots is ordinaryOpenSlots of the shared roster rules (version 1 until a session stamps its rules version).
+func (t *txn) ordinaryOpenSlots(capacity, rosterCount, reserved int64) int64 {
+	rs, err := rules.For(1)
+	if err != nil {
+		return max(0, capacity-rosterCount-reserved) // version 1 always exists
+	}
+	return rs.OrdinaryOpenSlots(capacity, rosterCount, reserved)
+}
+
+// fillFromWaitlist is fillFromWaitlist: up to open slots fill from the front of the waitlist (first come, first served), skipping entries
+// without a level. Each promotion's operation id derives from operationID and the entry, so a retried command repeats nothing. Fill open
+// slots, a bigger budget on Edit preparation, Release reserved slots and Start all promote this way. It answers how many moved.
+func (t *txn) fillFromWaitlist(open int64, operationID string) (int, error) {
+	moved := 0
+	if open <= 0 {
+		return moved, nil
+	}
+	rows, err := t.q.ListQueueWaitlist(t.ctx, t.sess.ID)
+	if err != nil {
+		return moved, err
+	}
+	for _, w := range signedin.OrderedWaitlist(rows) {
+		if int64(moved) >= open {
+			break
+		}
+		if !w.SkillLevelID.Valid {
+			continue
+		}
+		op := derivedID(operationID, w.ID.String()).String()
+		if _, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, op, false); err != nil {
+			return moved, err
+		}
+		moved++
+	}
+	return moved, nil
+}
+
+// takeReservedSlot is takeReservedSlot (D-2026-12-03-01): refused unless the session is prepared and a reserved slot is still unassigned; the
+// count drops by one. The caller holds the session lock.
+func (t *txn) takeReservedSlot() error {
+	if t.sess.State != sqlcgen.QueueSessionStatePrepared {
+		return writes.Fail(httpapi.ErrConflict, map[string]string{"reservedSlots": "Only a prepared session has reserved slots."})
+	}
+	held, err := t.reservedSlotsHeld()
+	if err != nil {
+		return err
+	}
+	if held < 1 {
+		return writes.Fail(httpapi.ErrConflict, map[string]string{"reservedSlots": "No reserved slots are left."})
+	}
+	return t.q.TakeQueueSessionReservedSlot(t.ctx, sqlcgen.TakeQueueSessionReservedSlotParams{Now: t.stamp(), ID: t.sess.ID})
 }

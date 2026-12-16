@@ -147,12 +147,11 @@ one file through a named list (`GoCopyPending` in `apps/api/internal/rulecases`,
 is `match.ExpectedFinishOf` (`apps/api/internal/rules/match/expectedfinish.go`, next to the scoring table it reads), and
 `levelRestrictionBlock` (roster; session level restrictions, [D-2026-11-19-12](mvp/decisions/2026-11-19.md#d-2026-11-19-12),
 #1076) is `apps/api/internal/rules/roster/level_restriction.go`; its cases are
-`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. Two are pending now: `ordinaryOpenSlots` (roster;
-reserved session slots, [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) lives in `@rotra/data`
-(`queue-session/queueSession.rules.ts`) with its cases in `packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json`,
-and `rankedAtFinish` (roster; ranked sessions need 2 courts and 16 players present at Finish,
-[D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) lives in the same file, with its cases in
-`packages/rule-cases/cases/v1/roster/rankedAtFinish.json`. The Plan Ahead pool and ranking are a draft-generation strategy, not a
+`packages/rule-cases/cases/v1/roster/levelRestrictionBlock.json`. `ordinaryOpenSlots` (roster; reserved session
+slots, [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) and `rankedAtFinish` (roster; ranked
+sessions need 2 courts and 16 players present at Finish, [D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02))
+went through this too and are now in Go (`apps/api/internal/rules/roster/roster.go`); their cases are
+`packages/rule-cases/cases/v1/roster/ordinaryOpenSlots.json` and `rankedAtFinish.json`. None is pending now. The Plan Ahead pool and ranking are a draft-generation strategy, not a
 shared rule: they live only in `@rotra/data` (`match/planAhead.rules.ts`).
 
 ---

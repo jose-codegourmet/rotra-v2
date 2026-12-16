@@ -38,7 +38,7 @@ func TestInput(t *testing.T) {
 		{"a string", `"beginners"`, false, pickError},
 		{"bad slots win over a bad kind", `{"kind":"experts","slots":{"beginner":-1,"intermediate":0,"advanced":0}}`, false, slotsNumberError},
 	} {
-		_, set, refused := Input(parse(t, c.body), 2, 2)
+		_, set, refused := Input(parse(t, c.body), 2, 2, 0)
 		if set != c.set || refused != c.refused {
 			t.Errorf("%s: set %v refused %q, want %v %q", c.name, set, refused, c.set, c.refused)
 		}

@@ -769,6 +769,84 @@ func (q *Queries) ListFinalizationPlayerIDs(ctx context.Context, sessionID pgtyp
 	return items, nil
 }
 
+const listFinishRosterEntries = `-- name: ListFinishRosterEntries :many
+SELECT id, present, released_at, no_show_at FROM session_players WHERE session_id = $1
+`
+
+type ListFinishRosterEntriesRow struct {
+	ID         pgtype.UUID
+	Present    bool
+	ReleasedAt pgtype.Timestamptz
+	NoShowAt   pgtype.Timestamptz
+}
+
+// rankedDowngradeAtFinish (D-2026-12-14-02): every roster entry of the session, released and No show ones too; present counts only for a live
+// entry.
+func (q *Queries) ListFinishRosterEntries(ctx context.Context, sessionID pgtype.UUID) ([]ListFinishRosterEntriesRow, error) {
+	rows, err := q.db.Query(ctx, listFinishRosterEntries, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListFinishRosterEntriesRow
+	for rows.Next() {
+		var i ListFinishRosterEntriesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Present,
+			&i.ReleasedAt,
+			&i.NoShowAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFinishStartedParticipations = `-- name: ListFinishStartedParticipations :many
+SELECT mp.session_player_id, mp.started_with_match, mp.left_at, m.started_at AS match_started_at
+FROM match_participations mp
+JOIN matches m ON m.club_id = mp.club_id AND m.session_id = mp.session_id AND m.id = mp.match_id
+WHERE mp.session_id = $1 AND m.started_at IS NOT NULL
+`
+
+type ListFinishStartedParticipationsRow struct {
+	SessionPlayerID  pgtype.UUID
+	StartedWithMatch bool
+	LeftAt           pgtype.Timestamptz
+	MatchStartedAt   pgtype.Timestamptz
+}
+
+// rankedDowngradeAtFinish (D-2026-12-14-02): the participations in a match that has started, with the match's start, to tell who took part.
+func (q *Queries) ListFinishStartedParticipations(ctx context.Context, sessionID pgtype.UUID) ([]ListFinishStartedParticipationsRow, error) {
+	rows, err := q.db.Query(ctx, listFinishStartedParticipations, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListFinishStartedParticipationsRow
+	for rows.Next() {
+		var i ListFinishStartedParticipationsRow
+		if err := rows.Scan(
+			&i.SessionPlayerID,
+			&i.StartedWithMatch,
+			&i.LeftAt,
+			&i.MatchStartedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listMatchRegisteredPlayers = `-- name: ListMatchRegisteredPlayers :many
 SELECT DISTINCT cp.player_id::uuid AS player_id
 FROM match_participations mp
@@ -1211,6 +1289,22 @@ func (q *Queries) SettleFinalizationFailed(ctx context.Context, arg SettleFinali
 		arg.Now,
 		arg.SessionID,
 	)
+	return err
+}
+
+const turnOffQueueSessionRecordGames = `-- name: TurnOffQueueSessionRecordGames :exec
+UPDATE queue_sessions SET record_games = false, updated_at = $1 WHERE id = $2
+`
+
+type TurnOffQueueSessionRecordGamesParams struct {
+	Now pgtype.Timestamptz
+	ID  pgtype.UUID
+}
+
+// Session done short of the ranked minimum (D-2026-12-14-02): Record games turns off while the session is still active (the trigger allows exactly
+// true → false then). No revision bump of its own; the completed state bumps it.
+func (q *Queries) TurnOffQueueSessionRecordGames(ctx context.Context, arg TurnOffQueueSessionRecordGamesParams) error {
+	_, err := q.db.Exec(ctx, turnOffQueueSessionRecordGames, arg.Now, arg.ID)
 	return err
 }
 

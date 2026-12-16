@@ -19438,10 +19438,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -19466,7 +19467,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -19642,10 +19643,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -19670,7 +19672,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -19860,10 +19862,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -19888,7 +19891,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -20078,10 +20081,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -20106,7 +20110,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -20274,10 +20278,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -20302,7 +20307,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -20448,10 +20453,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -20476,7 +20482,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -20644,10 +20650,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -20672,7 +20679,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -20840,10 +20847,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -20868,7 +20876,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21036,10 +21044,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -21064,7 +21073,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21210,10 +21219,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -21238,7 +21248,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21428,10 +21438,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -21456,7 +21467,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21632,7 +21643,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21778,10 +21789,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -21806,7 +21818,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -21982,7 +21994,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22114,7 +22126,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22249,7 +22261,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22384,7 +22396,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22516,7 +22528,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22700,10 +22712,11 @@
                   "fun_4v4": false,
                   "fun_5v5": false
                 },
-                "recordGames": true,
+                "recordGames": false,
                 "levelRestriction": {
                   "kind": "all"
                 },
+                "reservedSlots": 0,
                 "revision": "6"
               },
               "movedToWaitlist": 0,
@@ -22744,7 +22757,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -22920,10 +22933,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -22946,7 +22960,7 @@
               "updated_at": "2026-11-19T04:00:00+00:00",
               "venue_name": "Smash Hall",
               "public_slug": "prep-open",
-              "record_games": true,
+              "record_games": false,
               "session_mode": "fair",
               "allow_doubles": true,
               "allow_singles": true,
@@ -23120,10 +23134,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "8"
           },
           "movedToWaitlist": 0,
@@ -23148,7 +23163,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,
@@ -23324,10 +23339,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "6"
           },
           "movedToWaitlist": 0,
@@ -23380,10 +23396,11 @@
               "fun_4v4": false,
               "fun_5v5": false
             },
-            "recordGames": true,
+            "recordGames": false,
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "8"
           },
           "movedToWaitlist": 0,
@@ -23408,7 +23425,7 @@
           "updated_at": "2026-11-19T04:00:00+00:00",
           "venue_name": "Smash Hall",
           "public_slug": "prep-open",
-          "record_games": true,
+          "record_games": false,
           "session_mode": "fair",
           "allow_doubles": true,
           "allow_singles": true,

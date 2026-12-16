@@ -4549,6 +4549,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -4602,6 +4603,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -4655,6 +4657,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -4708,6 +4711,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -4782,6 +4786,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -4868,6 +4873,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -4921,6 +4927,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -4986,6 +4993,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5039,6 +5047,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5140,6 +5149,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5193,6 +5203,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5246,6 +5257,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5299,6 +5311,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -5373,6 +5386,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -5459,6 +5473,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5512,6 +5527,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5565,6 +5581,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5618,6 +5635,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5671,6 +5689,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [],
@@ -5736,6 +5755,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5789,6 +5809,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5842,6 +5863,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -5895,6 +5917,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -5969,6 +5992,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -6067,6 +6091,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [
@@ -6178,6 +6203,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [],
@@ -6253,6 +6279,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [],
@@ -6314,6 +6341,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [],
@@ -6389,6 +6417,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [
@@ -6584,6 +6613,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [
@@ -6681,6 +6711,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [
@@ -11210,6 +11241,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [
@@ -13311,6 +13343,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [
@@ -14129,6 +14162,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "1"
       },
       "courts": [
@@ -14236,6 +14270,7 @@
         "levelRestriction": {
           "kind": "all"
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [
@@ -14335,6 +14370,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14388,6 +14424,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14441,6 +14478,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14494,6 +14532,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -14568,6 +14607,7 @@
             "levelRestriction": {
               "kind": "beginners"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -14652,6 +14692,7 @@
         "levelRestriction": {
           "kind": "beginners"
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [
@@ -14737,6 +14778,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14790,6 +14832,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14843,6 +14886,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -14896,6 +14940,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -14970,6 +15015,7 @@
             "levelRestriction": {
               "kind": "beginners-intermediate"
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -15054,6 +15100,7 @@
         "levelRestriction": {
           "kind": "beginners-intermediate"
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [
@@ -15139,6 +15186,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -15192,6 +15240,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -15245,6 +15294,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [],
@@ -15298,6 +15348,7 @@
             "levelRestriction": {
               "kind": "all"
             },
+            "reservedSlots": 0,
             "revision": "1"
           },
           "courts": [
@@ -15377,6 +15428,7 @@
                 "advanced": 1
               }
             },
+            "reservedSlots": 0,
             "revision": "4"
           },
           "courts": [
@@ -15466,6 +15518,7 @@
             "advanced": 1
           }
         },
+        "reservedSlots": 0,
         "revision": "4"
       },
       "courts": [

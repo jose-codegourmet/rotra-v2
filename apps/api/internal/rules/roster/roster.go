@@ -25,3 +25,23 @@ func SlotCapacity(courts, playersPerCourt int64) int64 { return courts * players
 
 // OpenSlots is the slots still free; never negative.
 func OpenSlots(capacity, rosterCount int64) int64 { return max(0, capacity-rosterCount) }
+
+// OrdinaryOpenSlots (D-2026-12-03-01, #1216) is the slots a join request, a member join, Fill open slots, a host or a
+// transfer may take: capacity − roster − the unassigned reserved slots, never below 0. Reserved slots are the Queue
+// Master's alone (Use a reserved slot, Give a reserved slot).
+func OrdinaryOpenSlots(capacity, rosterCount, reservedSlots int64) int64 {
+	return max(0, capacity-rosterCount-reservedSlots)
+}
+
+// RankedMinPlayers and RankedMinCourts are what a ranked session needs at Finish (D-2026-12-14-02).
+const (
+	RankedMinPlayers = 16
+	RankedMinCourts  = 2
+)
+
+// RankedAtFinish (D-2026-12-14-02): a Record games session stays ranked only with at least 2 courts (live, not
+// removed) and at least 16 counted players when it finishes. Otherwise Session done turns Record games off before the
+// player records are written, so it finishes Not ranked.
+func RankedAtFinish(courts, players int64) bool {
+	return courts >= RankedMinCourts && players >= RankedMinPlayers
+}

@@ -383,7 +383,9 @@ func (q *Queries) LockSlotTransferFull(ctx context.Context, arg LockSlotTransfer
 }
 
 const releaseSessionPlayerTransferred = `-- name: ReleaseSessionPlayerTransferred :exec
-UPDATE session_players SET released_at = $1, release_reason = 'transferred', revision = revision + 1, updated_at = $1 WHERE id = $2
+UPDATE session_players SET released_at = $1, release_reason = 'transferred', discount_type = NULL, discount_value = NULL,
+  revision = revision + 1, updated_at = $1
+WHERE id = $2
 `
 
 type ReleaseSessionPlayerTransferredParams struct {
@@ -391,25 +393,37 @@ type ReleaseSessionPlayerTransferredParams struct {
 	ID  pgtype.UUID
 }
 
-// approveSlotTransfer: the sender's entry is released with the reason transferred (its paid mark and assessments stay on it).
+// approveSlotTransfer: the sender's entry is released with the reason transferred (its paid mark and assessments stay on it). #1215: its
+// discount goes with the slot, so it never applies twice.
 func (q *Queries) ReleaseSessionPlayerTransferred(ctx context.Context, arg ReleaseSessionPlayerTransferredParams) error {
 	_, err := q.db.Exec(ctx, releaseSessionPlayerTransferred, arg.Now, arg.ID)
 	return err
 }
 
 const setSessionPlayerConfirmedAt = `-- name: SetSessionPlayerConfirmedAt :exec
-UPDATE session_players SET confirmed_at = $1, updated_at = $2 WHERE id = $3
+UPDATE session_players SET confirmed_at = $1, discount_type = $2, discount_value = $3,
+  updated_at = $4
+WHERE id = $5
 `
 
 type SetSessionPlayerConfirmedAtParams struct {
-	ConfirmedAt pgtype.Timestamptz
-	Now         pgtype.Timestamptz
-	ID          pgtype.UUID
+	ConfirmedAt   pgtype.Timestamptz
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
+	Now           pgtype.Timestamptz
+	ID            pgtype.UUID
 }
 
-// approveSlotTransfer: the recipient takes the sender's place in slot order (no revision change, as the update has none).
+// approveSlotTransfer: the recipient takes the sender's place in slot order and the slot's discount (#1215), so they owe what the slot
+// owed (no revision change, as the update has none).
 func (q *Queries) SetSessionPlayerConfirmedAt(ctx context.Context, arg SetSessionPlayerConfirmedAtParams) error {
-	_, err := q.db.Exec(ctx, setSessionPlayerConfirmedAt, arg.ConfirmedAt, arg.Now, arg.ID)
+	_, err := q.db.Exec(ctx, setSessionPlayerConfirmedAt,
+		arg.ConfirmedAt,
+		arg.DiscountType,
+		arg.DiscountValue,
+		arg.Now,
+		arg.ID,
+	)
 	return err
 }
 

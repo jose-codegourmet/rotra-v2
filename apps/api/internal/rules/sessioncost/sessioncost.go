@@ -1,5 +1,7 @@
 package sessioncost
 
+import "github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
+
 // ShuttleLine is a planned number of tubes of one inventory item.
 type ShuttleLine struct {
 	InventoryItemID string
@@ -28,7 +30,10 @@ type Context struct {
 	Courts, DurationMinutes, Players int64
 	// FreePlayers are the roster players who play free (D-2026-11-27-01): they leave the head count of the split, never the costs.
 	FreePlayers int64
-	Items       []Item
+	// Discounts are the paying roster players' discounts (#1215; free players' left out). The club absorbs them: they lower collect and
+	// the result, never the fee, the share or the head count.
+	Discounts []payment.Discount
+	Items     []Item
 }
 
 // Outcome is whether the fees cover the costs: kind is "profit", "loss", "breaks_even" or "no_costs".
@@ -73,13 +78,17 @@ func Estimate(in Input, c Context) Result {
 	if isCustom {
 		perHead = value(in.CustomFeePerHead)
 	}
+	// #1215: the club absorbs the discounts, so break-even can now fall short (a loss).
 	collect := perHead * payers
+	for i := range c.Discounts {
+		collect -= payment.DiscountOff(perHead, &c.Discounts[i])
+	}
 	diff := collect - total
 	kind := "loss"
 	switch {
 	case total == 0:
 		kind = "no_costs"
-	case !isCustom || diff == 0:
+	case diff == 0 || (!isCustom && diff > 0):
 		kind = "breaks_even"
 	case diff > 0:
 		kind = "profit"

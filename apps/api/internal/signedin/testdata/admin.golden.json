@@ -11367,5 +11367,727 @@
         }
       ]
     }
+  },
+  "players_with_archived_rows": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "players": [
+        {
+          "id": "d4000000-0000-4000-8000-000000000001",
+          "name": "Alice Reyes",
+          "nickname": "Ace",
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0001",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": "https://example.test/alice.png",
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phone": "+639175550001",
+          "email": "alice@example.test",
+          "phoneHidden": false,
+          "claimed": true,
+          "registeredOn": "2026-10-01",
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000002",
+              "name": "  😀 Birdie Club",
+              "addedAt": 1767225600500,
+              "identity": "registered"
+            },
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1767312000000,
+              "identity": "registered"
+            }
+          ],
+          "levelIndex": 4,
+          "levelBand": "intermediate",
+          "recentStandardMatches": 7,
+          "rankStatus": {
+            "kind": "board",
+            "text": "Intermediate Mid · on the overall leaderboard"
+          },
+          "archivedAt": "2026-11-15T10:20:30.456Z",
+          "revision": "3",
+          "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+          "verification": {
+            "verified": true,
+            "verifiedByAdmin": false,
+            "completedSteps": 3
+          }
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000002",
+          "name": "Bob Santos",
+          "nickname": "Bobby",
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0002",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": null,
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phone": "+639175550002",
+          "email": "bob@example.test",
+          "phoneHidden": true,
+          "claimed": true,
+          "registeredOn": "2026-10-02",
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1769904000000,
+              "identity": "registered"
+            }
+          ],
+          "levelIndex": 2,
+          "levelBand": "beginner",
+          "recentStandardMatches": 2,
+          "rankStatus": {
+            "kind": "below",
+            "text": "Beginner High · 2 of 10 recent matches"
+          },
+          "archivedAt": null,
+          "revision": "9007199254740993",
+          "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+          "verification": {
+            "verified": true,
+            "verifiedByAdmin": true,
+            "completedSteps": 1
+          }
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000003",
+          "name": "Carla Dizon",
+          "nickname": "CD",
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0003",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": "character:a",
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phone": "+639175550003",
+          "phoneHidden": true,
+          "claimed": true,
+          "registeredOn": "2026-10-03",
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1769990400000,
+              "identity": "registered"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "1",
+          "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+          "verification": {
+            "verified": false,
+            "verifiedByAdmin": false,
+            "completedSteps": 2
+          }
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000005",
+          "name": "Erin Lim",
+          "nickname": "Er",
+          "gender": null,
+          "rtrId": "RTR-PH-MNL-102926-0005",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000002",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": null,
+          "registeredPlace": {
+            "code": "MNL",
+            "name": "Manila"
+          },
+          "phone": "+639175550005",
+          "phoneHidden": false,
+          "claimed": false,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1770076800000,
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "2",
+          "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+          "verification": null
+        },
+        {
+          "id": "d4000000-0000-4000-8000-000000000007",
+          "name": "Gina Claimed No Contact",
+          "nickname": null,
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0013",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": null,
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phoneHidden": false,
+          "claimed": true,
+          "registeredOn": "2026-10-04",
+          "clubs": [],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "1",
+          "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+          "verification": {
+            "verified": false,
+            "verifiedByAdmin": false,
+            "completedSteps": 0
+          }
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000007",
+          "name": "Una Alonzo",
+          "nickname": "Uni",
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0007",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": null,
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phone": "+639175550911",
+          "email": "una@example.test",
+          "phoneHidden": false,
+          "claimed": false,
+          "detailsRequired": false,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1793242800000,
+              "savedAs": "Una Alonzo",
+              "identity": "unclaimed"
+            },
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000002",
+              "name": "  😀 Birdie Club",
+              "addedAt": 1793246400000,
+              "savedAs": "Una A.",
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": "2026-11-16T00:00:00.000Z",
+          "revision": "1",
+          "removalReason": "Saved by its club only; the club manages this record",
+          "verification": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000008",
+          "name": "Uri Beltran",
+          "nickname": "Uri",
+          "gender": null,
+          "rtrId": "RTR-PH-MNL-103026-0008",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000002",
+          "createdOn": "2026-10-30",
+          "addedOn": "2026-10-30",
+          "picture": null,
+          "registeredPlace": {
+            "code": "MNL",
+            "name": "Manila"
+          },
+          "email": "uri@example.test",
+          "phoneHidden": false,
+          "claimed": false,
+          "detailsRequired": false,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000002",
+              "name": "  😀 Birdie Club",
+              "addedAt": 1793332800123,
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "5",
+          "removalReason": "Saved by its club only; the club manages this record",
+          "verification": null
+        },
+        {
+          "id": "a6000000-0000-4000-8000-000000000012",
+          "name": "Dan Uy",
+          "nickname": null,
+          "gender": null,
+          "rtrId": "RTR-PH-CEB-102926-0004",
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-10-29",
+          "addedOn": "2026-10-29",
+          "picture": null,
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "email": "dan@example.test",
+          "phoneHidden": false,
+          "claimed": false,
+          "detailsRequired": false,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1793336400000,
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "1",
+          "removalReason": "Saved by its club only; the club manages this record",
+          "verification": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000021",
+          "name": "Cory Only",
+          "nickname": "Cor",
+          "gender": null,
+          "rtrId": null,
+          "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+          "createdOn": "2026-11-01",
+          "addedOn": "2026-11-01",
+          "picture": null,
+          "registeredPlace": {
+            "code": "CEB",
+            "name": "Cebu City"
+          },
+          "phone": "+639175550921",
+          "phoneHidden": false,
+          "claimed": false,
+          "detailsRequired": true,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000001",
+              "name": "Smash Club",
+              "addedAt": 1793520000500,
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": "2026-11-17T08:00:00.000Z",
+          "revision": "7",
+          "removalReason": "Saved by its club only; the club manages this record",
+          "verification": null
+        },
+        {
+          "id": "c6000000-0000-4000-8000-000000000022",
+          "name": "Dina Davao",
+          "nickname": null,
+          "gender": null,
+          "rtrId": null,
+          "createdByClubId": "c9000000-0000-4000-8000-000000000003",
+          "createdOn": "2026-11-02",
+          "addedOn": "2026-11-02",
+          "picture": null,
+          "registeredPlace": {
+            "code": "DVO",
+            "name": "Davao City"
+          },
+          "phone": "+639175550922",
+          "email": "dina@example.test",
+          "phoneHidden": false,
+          "claimed": false,
+          "detailsRequired": true,
+          "clubs": [
+            {
+              "clubId": "c9000000-0000-4000-8000-000000000003",
+              "name": "ßeta  Net Ninjas",
+              "addedAt": 1793606400000,
+              "identity": "unclaimed"
+            }
+          ],
+          "levelIndex": null,
+          "levelBand": null,
+          "recentStandardMatches": 0,
+          "rankStatus": {
+            "kind": "none",
+            "text": "No rank yet"
+          },
+          "archivedAt": null,
+          "revision": "1",
+          "removalReason": "Saved by its club only; the club manages this record",
+          "verification": null
+        }
+      ]
+    }
+  },
+  "player_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "edit": {
+        "id": "d4000000-0000-4000-8000-000000000001",
+        "name": "Alice Reyes",
+        "nickname": "Ace",
+        "gender": null,
+        "rtrId": "RTR-PH-CEB-102926-0001",
+        "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+        "createdOn": "2026-10-29",
+        "addedOn": "2026-10-29",
+        "picture": "https://example.test/alice.png",
+        "registeredPlace": {
+          "code": "CEB",
+          "name": "Cebu City"
+        },
+        "phone": "+639175550001",
+        "email": "alice@example.test",
+        "phoneHidden": false,
+        "claimed": true,
+        "registeredOn": "2026-10-01",
+        "clubs": [
+          {
+            "clubId": "c9000000-0000-4000-8000-000000000002",
+            "name": "  😀 Birdie Club",
+            "addedAt": 1767225600500,
+            "identity": "registered"
+          },
+          {
+            "clubId": "c9000000-0000-4000-8000-000000000001",
+            "name": "Smash Club",
+            "addedAt": 1767312000000,
+            "identity": "registered"
+          }
+        ],
+        "levelIndex": 4,
+        "levelBand": "intermediate",
+        "recentStandardMatches": 7,
+        "rankStatus": {
+          "kind": "board",
+          "text": "Intermediate Mid · on the overall leaderboard"
+        },
+        "archivedAt": "2026-11-15T10:20:30.456Z",
+        "revision": "3",
+        "removalReason": "This part of ROTRA isn't connected to saved data yet.",
+        "verification": {
+          "verified": true,
+          "verifiedByAdmin": false,
+          "completedSteps": 3
+        },
+        "playingStyle": "Aggressive net player",
+        "experienceYears": 3,
+        "experienceMonths": 0,
+        "socialLinks": {
+          "facebook": "",
+          "instagram": "",
+          "youtube": "",
+          "linkedin": ""
+        },
+        "profilePrivate": false,
+        "showProfileStats": false,
+        "previousPicture": "https://example.test/alice-old.png",
+        "hasAccount": true,
+        "passwordSetAt": "2026-11-08T01:00:00.000Z"
+      },
+      "socialLinks": {
+        "facebook": "",
+        "instagram": "",
+        "youtube": "",
+        "linkedin": ""
+      },
+      "showProfileStats": false
+    }
+  },
+  "player_shared_una_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "edit": {
+        "id": "a6000000-0000-4000-8000-000000000007",
+        "name": "Una Alonzo",
+        "nickname": "Uni",
+        "gender": null,
+        "rtrId": "RTR-PH-CEB-102926-0007",
+        "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+        "createdOn": "2026-10-29",
+        "addedOn": "2026-10-29",
+        "picture": null,
+        "registeredPlace": {
+          "code": "CEB",
+          "name": "Cebu City"
+        },
+        "phone": "+639175550911",
+        "email": "una@example.test",
+        "phoneHidden": false,
+        "claimed": false,
+        "detailsRequired": false,
+        "clubs": [
+          {
+            "clubId": "c9000000-0000-4000-8000-000000000001",
+            "name": "Smash Club",
+            "addedAt": 1793242800000,
+            "savedAs": "Una Alonzo",
+            "identity": "unclaimed"
+          },
+          {
+            "clubId": "c9000000-0000-4000-8000-000000000002",
+            "name": "  😀 Birdie Club",
+            "addedAt": 1793246400000,
+            "savedAs": "Una A.",
+            "identity": "unclaimed"
+          }
+        ],
+        "levelIndex": null,
+        "levelBand": null,
+        "recentStandardMatches": 0,
+        "rankStatus": {
+          "kind": "none",
+          "text": "No rank yet"
+        },
+        "archivedAt": "2026-11-16T00:00:00.000Z",
+        "revision": "1",
+        "removalReason": "Saved by its club only; the club manages this record",
+        "verification": null,
+        "playingStyle": "",
+        "experienceYears": null,
+        "experienceMonths": null,
+        "socialLinks": {
+          "facebook": "",
+          "instagram": "",
+          "youtube": "",
+          "linkedin": ""
+        },
+        "profilePrivate": false,
+        "showProfileStats": true,
+        "previousPicture": null,
+        "hasAccount": true,
+        "passwordSetAt": null
+      },
+      "socialLinks": {
+        "facebook": "",
+        "instagram": "",
+        "youtube": "",
+        "linkedin": ""
+      },
+      "showProfileStats": true
+    }
+  },
+  "player_club_only_cory_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "edit": {
+        "id": "c6000000-0000-4000-8000-000000000021",
+        "name": "Cory Only",
+        "nickname": "Cor",
+        "gender": null,
+        "rtrId": null,
+        "createdByClubId": "c9000000-0000-4000-8000-000000000001",
+        "createdOn": "2026-11-01",
+        "addedOn": "2026-11-01",
+        "picture": null,
+        "registeredPlace": {
+          "code": "CEB",
+          "name": "Cebu City"
+        },
+        "phone": "+639175550921",
+        "phoneHidden": false,
+        "claimed": false,
+        "detailsRequired": true,
+        "clubs": [
+          {
+            "clubId": "c9000000-0000-4000-8000-000000000001",
+            "name": "Smash Club",
+            "addedAt": 1793520000500,
+            "identity": "unclaimed"
+          }
+        ],
+        "levelIndex": null,
+        "levelBand": null,
+        "recentStandardMatches": 0,
+        "rankStatus": {
+          "kind": "none",
+          "text": "No rank yet"
+        },
+        "archivedAt": "2026-11-17T08:00:00.000Z",
+        "revision": "7",
+        "removalReason": "Saved by its club only; the club manages this record",
+        "verification": null,
+        "playingStyle": "",
+        "experienceYears": null,
+        "experienceMonths": null,
+        "socialLinks": {
+          "facebook": "",
+          "instagram": "",
+          "youtube": "",
+          "linkedin": ""
+        },
+        "profilePrivate": false,
+        "showProfileStats": true,
+        "previousPicture": null,
+        "hasAccount": true,
+        "passwordSetAt": null
+      },
+      "socialLinks": {
+        "facebook": "",
+        "instagram": "",
+        "youtube": "",
+        "linkedin": ""
+      },
+      "showProfileStats": true
+    }
+  },
+  "audit_alice_archived_and_restored": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "events": [
+        {
+          "id": "ae100000-0000-4000-8000-000000000002",
+          "action": "player_restored",
+          "targetType": "player",
+          "targetId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-16T01:00:00.000Z",
+          "actor": "Owner",
+          "summary": "Restored Alice Reyes (RTR-PH-CEB-102926-0001). Reason: Back again"
+        },
+        {
+          "id": "ae100000-0000-4000-8000-000000000001",
+          "action": "player_archived",
+          "targetType": "player",
+          "targetId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-15T01:00:00.000Z",
+          "actor": "Owner",
+          "summary": "Archived Alice Reyes (RTR-PH-CEB-102926-0001). Reason: Moved away"
+        },
+        {
+          "id": "ae000000-0000-4000-8000-000000000025",
+          "action": "player_updated",
+          "targetType": "player",
+          "targetId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-07T01:00:00.000Z",
+          "actor": "Second Admin",
+          "summary": "Password set by ROTRA Admin. Reason: Lost the phone"
+        },
+        {
+          "id": "ae000000-0000-4000-8000-000000000024",
+          "action": "player_updated",
+          "targetType": "player",
+          "targetId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-06T01:00:01.000Z",
+          "actor": "Owner",
+          "summary": "Edited Alice Reyes: picture, name, nickname. Reason: Owner request"
+        },
+        {
+          "id": "ae000000-0000-4000-8000-000000000022",
+          "action": "player_updated",
+          "targetType": "player",
+          "targetId": "d4000000-0000-4000-8000-000000000001",
+          "at": "2026-11-05T01:00:00.000Z",
+          "actor": "Owner",
+          "summary": "Changed by ROTRA Admin: {\"name\":\"Alice R\",\"nickname\":null} → {\"name\":\"Alice Reyes\",\"nickname\":\"Ace\"}. Reason: Fixed the spelling"
+        }
+      ]
+    }
+  },
+  "audit_club_only_cory_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "events": [
+        {
+          "id": "ae100000-0000-4000-8000-000000000004",
+          "action": "player_archived",
+          "targetType": "player",
+          "targetId": "c6000000-0000-4000-8000-000000000021",
+          "at": "2026-11-17T02:00:00.000Z",
+          "actor": "Owner",
+          "summary": "Archived Cory Only. Reason: Old record"
+        }
+      ]
+    }
   }
 }

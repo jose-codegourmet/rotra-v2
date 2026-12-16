@@ -1,0 +1,3416 @@
+{
+  "now": "2026-11-19T04:00:00.000Z",
+  "app": "admin",
+  "seed": "players.seed.sql",
+  "scenarios": {
+    "base": [],
+    "hana_archived": [
+      "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'd4000000-0000-4000-8000-000000000008'"
+    ],
+    "una_archived": [
+      "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
+    ],
+    "cory_archived": [
+      "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'c6000000-0000-4000-8000-000000000021'"
+    ],
+    "all_archived": [
+      "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'd4000000-0000-4000-8000-000000000008'",
+      "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'a6000000-0000-4000-8000-000000000007'",
+      "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-10 00:00:00+00' WHERE id = 'c6000000-0000-4000-8000-000000000021'"
+    ],
+    "stored_events": [
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000001', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 01:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": \"RTR-PH-CEB-102926-0014\", \"reason\": \"Moved away\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000002', 'ad000000-0000-4000-8000-000000000001', 'player.restored', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 02:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": \"RTR-PH-CEB-102926-0014\", \"reason\": \"Back again\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000003', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 03:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": \"RTR-PH-CEB-102926-0014\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000004', 'ad000000-0000-4000-8000-000000000001', 'player.restored', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 04:00:00+00', '{\"rtrId\": \"RTR-PH-CEB-102926-0014\", \"reason\": \"No name\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000005', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 05:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": \"\", \"reason\": \"Empty RTR ID\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000006', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 06:00:00+00', '{\"name\": \"\", \"rtrId\": \"RTR-PH-CEB-102926-0014\", \"reason\": \"Empty name\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000007', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 07:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": 14, \"reason\": \"A number RTR ID\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000008', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'd4000000-0000-4000-8000-000000000008', NULL, TIMESTAMPTZ '2026-11-12 08:00:00+00', '{\"name\": \"Hana Ocampo\", \"rtrId\": \"RTR-PH-CEB-102926-0014\", \"reason\": \"\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000009', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'a6000000-0000-4000-8000-000000000007', NULL, TIMESTAMPTZ '2026-11-12 09:00:00+00', '{\"name\": \"Una Alonzo\", \"rtrId\": \"RTR-PH-CEB-102926-0007\", \"reason\": \"Asked to be hidden\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000010', 'ad000000-0000-4000-8000-000000000001', 'player.archived', 'player', 'c6000000-0000-4000-8000-000000000021', NULL, TIMESTAMPTZ '2026-11-12 10:00:00+00', '{\"name\": \"Cory Only\", \"rtrId\": null, \"reason\": \"Old record\"}'::jsonb)",
+      "INSERT INTO admin_audit_events (id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata) VALUES ('ae100000-0000-4000-8000-000000000011', 'ad000000-0000-4000-8000-000000000001', 'player.restored', 'player', 'c6000000-0000-4000-8000-000000000021', NULL, TIMESTAMPTZ '2026-11-12 11:00:00+00', '{\"name\": \"Cory Only\", \"reason\": \"Needed again\"}'::jsonb)"
+    ]
+  },
+  "snapshot": [
+    {
+      "name": "players",
+      "sql": "SELECT id, full_name, archived_at, updated_at, revision::text AS revision FROM players ORDER BY id",
+      "redact": []
+    },
+    {
+      "name": "shared_player_entries",
+      "sql": "SELECT id, rtr_id, claimed_player_id, retired_at, archived_at, updated_at, revision::text AS revision FROM shared_player_entries ORDER BY id",
+      "redact": []
+    },
+    {
+      "name": "club_players",
+      "sql": "SELECT id, club_id, player_id, shared_entry_id, display_name, removed_at, archived_at, updated_at, revision::text AS revision FROM club_players ORDER BY id",
+      "redact": []
+    },
+    {
+      "name": "admin_audit_events",
+      "sql": "SELECT id, actor_admin_id, action, target_type, target_id, source_command_id, occurred_at, metadata FROM admin_audit_events ORDER BY action, occurred_at, metadata::text, target_id",
+      "redact": [
+        "id"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "guard_no_session",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": null,
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "guard_beats_a_bad_body",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": null,
+          "rawBody": "not json"
+        }
+      ]
+    },
+    {
+      "name": "body_not_json",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "rawBody": "not json"
+        }
+      ]
+    },
+    {
+      "name": "body_an_array",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "rawBody": "[]"
+        }
+      ]
+    },
+    {
+      "name": "body_null",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "rawBody": "null"
+        }
+      ]
+    },
+    {
+      "name": "ids_absent",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_null",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": null,
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_a_string",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": "d4000000-0000-4000-8000-000000000008",
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_an_object",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": {
+              "0": "d4000000-0000-4000-8000-000000000008"
+            },
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_a_number",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": 1,
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_holding_a_number",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008",
+              7
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ids_holding_null",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008",
+              null
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_ids",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1000_ids",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1001_ids",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x",
+              "x"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_absent",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_null",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": null,
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_capitalised",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "Archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_other",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "delete",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_empty",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_a_number",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": 1,
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "action_true",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": true,
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_absent",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_null",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_a_number",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_an_array",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": [
+              "x"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_empty",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_only_spaces",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "  \n\t "
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_empty_with_no_ids",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [],
+            "action": "archive",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_empty_with_a_bad_action_is_invalid",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "delete",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_trimmed",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "  spaced out \n"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reason_500_long",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_501_long",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_500_code_units_with_an_emoji",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🏸"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_501_code_units_with_an_emoji",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🏸"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reason_500_long_before_trimming",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  "
+          }
+        }
+      ]
+    },
+    {
+      "name": "player_archive_and_read_back",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "player_archive_then_restore",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "restore",
+            "reason": "Came back"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "player_archive_twice_is_one_write",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Again"
+          }
+        }
+      ]
+    },
+    {
+      "name": "player_restore_a_current_player_is_no_write",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "player_restore_an_archived_player",
+      "scenario": "hana_archived",
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/api/players/d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "name": "player_archive_an_archived_player_is_no_write",
+      "scenario": "hana_archived",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "player_archive_by_the_second_admin",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000002",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000001"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000001",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "player_archive_one_with_a_nickname",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000009"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/d4000000-0000-4000-8000-000000000009",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "name": "player_with_no_rtr_id",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000006"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "entry_archive_and_read_back",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry_restore",
+      "scenario": "una_archived",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry_restore_a_current_entry_is_no_write",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "entry_with_only_a_removed_record_is_named_by_its_rtr_id",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000011"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=a6000000-0000-4000-8000-000000000011",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry_retired",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000009"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "entry_claimed",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000010"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "entry_of_a_registration_in_progress",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000012"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "club_only_archive_and_read_back",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000021"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/c6000000-0000-4000-8000-000000000021",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=c6000000-0000-4000-8000-000000000021",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "club_only_restore",
+      "scenario": "cory_archived",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000021"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/c6000000-0000-4000-8000-000000000021",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=c6000000-0000-4000-8000-000000000021",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "club_only_without_a_phone",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000024"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "club_only_without_a_private_input",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000025"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "club_only_removed",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000023"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "club_record_of_an_entry",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000011"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "club_record_of_a_player",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "c6000000-0000-4000-8000-000000000031"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown_id",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-0000000000ff"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "not_a_uuid",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "not-an-id",
+              "",
+              "a6000000-0000-4000-8000-00000000007"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "upper_case_id",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "A6000000-0000-4000-8000-000000000007"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players/a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=A6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "redact": [
+            "events.*.id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "upper_and_lower_case_of_one_id",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007",
+              "A6000000-0000-4000-8000-000000000007",
+              "D4000000-0000-4000-8000-000000000008",
+              "d4000000-0000-4000-8000-000000000008"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate_ids_answer_once",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "a6000000-0000-4000-8000-000000000007",
+              "x",
+              "a6000000-0000-4000-8000-000000000007",
+              "x",
+              "c6000000-0000-4000-8000-000000000021"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_batch_of_every_kind",
+      "scenario": "base",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008",
+              "a6000000-0000-4000-8000-000000000007",
+              "c6000000-0000-4000-8000-000000000021",
+              "nope",
+              "d4000000-0000-4000-8000-000000000006",
+              "a6000000-0000-4000-8000-000000000009",
+              "c6000000-0000-4000-8000-000000000023",
+              "d4000000-0000-4000-8000-000000000001"
+            ],
+            "action": "archive",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "name": "a_batch_restored",
+      "scenario": "all_archived",
+      "steps": [
+        {
+          "method": "PATCH",
+          "path": "/api/players/archive",
+          "who": "ad100000-0000-4000-8000-000000000001",
+          "body": {
+            "ids": [
+              "d4000000-0000-4000-8000-000000000008",
+              "a6000000-0000-4000-8000-000000000007",
+              "c6000000-0000-4000-8000-000000000021"
+            ],
+            "action": "restore",
+            "reason": "Left the club for good"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/players",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "name": "record_of_actions_wording",
+      "scenario": "stored_events",
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=d4000000-0000-4000-8000-000000000008",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=a6000000-0000-4000-8000-000000000007",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        },
+        {
+          "method": "GET",
+          "path": "/api/audit-events?targetType=player&targetId=c6000000-0000-4000-8000-000000000021",
+          "who": "ad100000-0000-4000-8000-000000000001"
+        }
+      ]
+    }
+  ]
+}

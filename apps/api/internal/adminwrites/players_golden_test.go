@@ -35,3 +35,10 @@ func TestPlayerAddMatchesRouteHandler(t *testing.T) {
 func TestPlayerEditMatchesRouteHandler(t *testing.T) {
 	writetest.Replay(t, "testdata", "playeredit", build)
 }
+
+// TestPlayerArchiveMatchesRouteHandler is PATCH /api/players/archive (Archive / Restore, #1214): a registered player, an
+// unclaimed person's shared entry and an older club-only record, the refusals of the body, and the directory rows and
+// the Record of actions read back. Cases: gen-writes-admin-archive-cases.py.
+func TestPlayerArchiveMatchesRouteHandler(t *testing.T) {
+	writetest.Replay(t, "testdata", "playerarchive", build)
+}

@@ -57412,5 +57412,484 @@
         }
       }
     }
+  },
+  "lb_year_visitor_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "d3000000-0000-4000-8000-000000000004",
+          "wins": 3,
+          "losses": 0,
+          "position": 1,
+          "previousPosition": null,
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/dan.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000008",
+          "wins": 2,
+          "losses": 1,
+          "position": 2,
+          "previousPosition": null,
+          "fullName": "Zoe Tan",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "masked-3",
+          "wins": 2,
+          "losses": 2,
+          "position": 3,
+          "previousPosition": 1,
+          "fullName": "Carla Dizon",
+          "nickname": "CD",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/carla.png",
+          "bannerKey": "ember",
+          "bannerImageUrl": null,
+          "masked": true,
+          "levelHidden": true,
+          "unclaimed": false
+        },
+        {
+          "id": "masked-4",
+          "wins": 2,
+          "losses": 3,
+          "position": 4,
+          "previousPosition": 2,
+          "fullName": "Bob Santos",
+          "nickname": null,
+          "playingLevel": "beginner_high",
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": true,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000009",
+          "wins": 1,
+          "losses": 1,
+          "position": 5,
+          "previousPosition": null,
+          "fullName": "Zoë Lim",
+          "nickname": " zoë tan ",
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000005",
+          "wins": 1,
+          "losses": 7,
+          "position": 6,
+          "previousPosition": 2,
+          "fullName": "Eve Alcala",
+          "nickname": "Ali",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/eve.png",
+          "bannerKey": "dusk",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000006",
+          "wins": 0,
+          "losses": 2,
+          "position": 7,
+          "previousPosition": null,
+          "fullName": "Una Club-Name",
+          "nickname": "Uni",
+          "playingLevel": "intermediate_low",
+          "pictureUrl": "https://example.test/una.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": true
+        }
+      ],
+      "total": 7,
+      "periodStart": "2025-12-31T16:00:00.000Z"
+    }
+  },
+  "lb_default_alice_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "d3000000-0000-4000-8000-000000000004",
+          "wins": 3,
+          "losses": 0,
+          "position": 1,
+          "previousPosition": null,
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/dan.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000008",
+          "wins": 2,
+          "losses": 1,
+          "position": 2,
+          "previousPosition": null,
+          "fullName": "Zoe Tan",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "masked-3",
+          "wins": 2,
+          "losses": 2,
+          "position": 3,
+          "previousPosition": 1,
+          "fullName": "Carla Dizon",
+          "nickname": "CD",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/carla.png",
+          "bannerKey": "ember",
+          "bannerImageUrl": null,
+          "masked": true,
+          "levelHidden": true,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000002",
+          "wins": 2,
+          "losses": 3,
+          "position": 4,
+          "previousPosition": 2,
+          "fullName": "Bob Santos",
+          "nickname": null,
+          "playingLevel": "beginner_high",
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000009",
+          "wins": 1,
+          "losses": 1,
+          "position": 5,
+          "previousPosition": null,
+          "fullName": "Zoë Lim",
+          "nickname": " zoë tan ",
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000005",
+          "wins": 1,
+          "losses": 7,
+          "position": 6,
+          "previousPosition": 2,
+          "fullName": "Eve Alcala",
+          "nickname": "Ali",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/eve.png",
+          "bannerKey": "dusk",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000006",
+          "wins": 0,
+          "losses": 2,
+          "position": 7,
+          "previousPosition": null,
+          "fullName": "Una Club-Name",
+          "nickname": "Uni",
+          "playingLevel": "intermediate_low",
+          "pictureUrl": "https://example.test/una.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": true
+        }
+      ],
+      "total": 7,
+      "periodStart": "2025-12-31T16:00:00.000Z"
+    }
+  },
+  "lbme_default_alice_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "position": null
+    }
+  },
+  "search_ali_visitor_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "hits": [
+        {
+          "id": "d3000000-0000-4000-8000-000000000005",
+          "wins": 1,
+          "losses": 7,
+          "position": 6,
+          "previousPosition": 2,
+          "fullName": "Eve Alcala",
+          "nickname": "Ali",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/eve.png",
+          "bannerKey": "dusk",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        }
+      ],
+      "total": 1
+    }
+  },
+  "club1_lb_visitor_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "d3000000-0000-4000-8000-000000000004",
+          "wins": 2,
+          "losses": 0,
+          "position": 1,
+          "previousPosition": null,
+          "fullName": "Dan Uy",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/dan.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "masked-2",
+          "wins": 2,
+          "losses": 1,
+          "position": 2,
+          "previousPosition": null,
+          "fullName": "Bob Santos",
+          "nickname": null,
+          "playingLevel": "beginner_high",
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": true,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "masked-2",
+          "wins": 2,
+          "losses": 1,
+          "position": 2,
+          "previousPosition": null,
+          "fullName": "Carla Dizon",
+          "nickname": "CD",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/carla.png",
+          "bannerKey": "ember",
+          "bannerImageUrl": null,
+          "masked": true,
+          "levelHidden": true,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000008",
+          "wins": 1,
+          "losses": 1,
+          "position": 3,
+          "previousPosition": null,
+          "fullName": "Zoe Tan",
+          "nickname": null,
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000009",
+          "wins": 1,
+          "losses": 1,
+          "position": 3,
+          "previousPosition": null,
+          "fullName": "Zoë Lim",
+          "nickname": " zoë tan ",
+          "playingLevel": null,
+          "pictureUrl": null,
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000005",
+          "wins": 0,
+          "losses": 6,
+          "position": 4,
+          "previousPosition": null,
+          "fullName": "Eve Alcala",
+          "nickname": "Ali",
+          "playingLevel": null,
+          "pictureUrl": "https://example.test/eve.png",
+          "bannerKey": "dusk",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": false
+        },
+        {
+          "id": "d3000000-0000-4000-8000-000000000006",
+          "wins": 0,
+          "losses": 1,
+          "position": 4,
+          "previousPosition": null,
+          "fullName": "Una Club-Name",
+          "nickname": "Uni",
+          "playingLevel": "intermediate_low",
+          "pictureUrl": "https://example.test/una.png",
+          "bannerKey": "court",
+          "bannerImageUrl": null,
+          "masked": false,
+          "levelHidden": false,
+          "unclaimed": true
+        }
+      ],
+      "total": 7,
+      "periodStart": "2025-12-31T16:00:00.000Z"
+    }
+  },
+  "profile_alice_visitor_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "profile": {
+        "playerId": "d3000000-0000-4000-8000-000000000001",
+        "rtrId": "RTR-PH-CEB-102926-0001",
+        "fullName": "Alice Reyes",
+        "nickname": "Ace",
+        "gender": null,
+        "picture": "https://example.test/alice.png",
+        "bannerId": "night",
+        "profileVisibility": "public",
+        "verified": false,
+        "showProfileStats": false,
+        "showWeeklyPerformance": true,
+        "playingStyle": "Aggressive net player",
+        "playStyle": null,
+        "shots": [],
+        "shotsOther": [],
+        "favoritePlayer": null,
+        "favoritePlayerOther": "",
+        "experienceYears": 3,
+        "experienceMonths": 0,
+        "socialLinks": {
+          "facebook": "https://fb.test/alice",
+          "instagram": "https://ig.test/alice",
+          "youtube": "",
+          "linkedin": ""
+        },
+        "bannerKey": "night",
+        "bannerImageUrl": null,
+        "leaderboardPlaces": []
+      }
+    }
+  },
+  "rank_alice_alice_archived": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "rank": {
+        "playerId": "d3000000-0000-4000-8000-000000000001",
+        "fullName": "Alice Reyes",
+        "nickname": "Ace",
+        "levelIndex": null,
+        "state": "provisional",
+        "updatePending": null,
+        "position": null,
+        "recentCount": 0,
+        "olderCount": 0
+      }
+    }
   }
 }

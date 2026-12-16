@@ -62,6 +62,12 @@
   ],
   "record_games_off": [
    "UPDATE queue_sessions SET record_games = false WHERE id = 'a1000000-0000-4000-8000-000000000001'"
+  ],
+  "eve_private": [
+   "UPDATE players SET profile_visibility = 'private' WHERE id = 'd3000000-0000-4000-8000-000000000005'"
+  ],
+  "eve_always_private": [
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd3000000-0000-4000-8000-000000000005'"
   ]
  },
  "cases": [
@@ -2408,6 +2414,48 @@
    "scenario": "base"
   },
   {
+   "name": "games_uri_entry_visitor",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": null,
+   "scenario": "base"
+  },
+  {
+   "name": "games_uri_entry_alice",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "base"
+  },
+  {
+   "name": "games_uri_entry_eve_private_visitor",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": null,
+   "scenario": "eve_private"
+  },
+  {
+   "name": "games_uri_entry_eve_private_alice",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "eve_private"
+  },
+  {
+   "name": "games_uri_entry_eve_always_private_visitor",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": null,
+   "scenario": "eve_always_private"
+  },
+  {
+   "name": "games_uri_entry_eve_always_private_alice",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": "f3000000-0000-4000-8000-000000000001",
+   "scenario": "eve_always_private"
+  },
+  {
+   "name": "games_uri_entry_eve_always_private_eve",
+   "path": "/api/players/a5000000-0000-4000-8000-000000000007/games",
+   "player": "f3000000-0000-4000-8000-000000000005",
+   "scenario": "eve_always_private"
+  },
+  {
    "name": "games_zoe_visitor",
    "path": "/api/players/d3000000-0000-4000-8000-000000000008/games",
    "player": null,
@@ -2584,6 +2632,13 @@
    "name": "stats_uri_bob",
    "path": "/api/rtr-ids/RTR-PH-CEB-102926-0007/stats",
    "player": "f3000000-0000-4000-8000-000000000002",
+   "scenario": "base",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "stats_uri_visitor",
+   "path": "/api/rtr-ids/RTR-PH-CEB-102926-0007/stats",
+   "player": null,
    "scenario": "base",
    "origin": "http://localhost:9000"
   },

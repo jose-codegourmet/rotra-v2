@@ -37,23 +37,57 @@ type pendingUpdate struct {
 // rank answers GET /api/players/{playerId}/rank: { rank }, null when the id names no player with an RTR ID.
 // Only a row written by an approved algorithm is read (the gate of #247, B-54); without one, or for a masked
 // player (./masking.go), it is "no rank yet": provisional, no level, no counts, and the masked name only for a
-// masked player. A profile with no stored rank row is "no rank yet" too, not "not found".
+// masked player. A profile with no stored rank row is "no rank yet" too, not "not found". The rank carries the
+// player's name, so a viewer who may not open the profile is refused first, as the profile page refuses them
+// (requireProfileAccess, D-2026-12-15-01): 401 for a visitor; an always-private player passes and reads masked (B-63).
 func (p *players) rank(w http.ResponseWriter, r *http.Request) {
 	id, ok := uuidParam(r)
 	if !ok {
 		httpapi.WriteJSON(w, http.StatusOK, rankBody{}, httpapi.Private)
 		return
 	}
+	v := viewerOf(r)
 	var body rankBody
 	err := readTx(r.Context(), p.pool, func(q *sqlcgen.Queries) (err error) {
-		body.Rank, err = readRank(r.Context(), q, id, viewerOf(r), p.approved)
+		if err := requireProfileAccess(r.Context(), q, id, v); err != nil {
+			return err
+		}
+		body.Rank, err = readRank(r.Context(), q, id, v, p.approved)
 		return err
 	})
+	if p.refused(w, err) {
+		return
+	}
 	if err != nil {
 		p.fail(w, r, err)
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, body, httpapi.Private)
+}
+
+// requireProfileAccess is requireProfileAccess in packages/db/src/player/profile.ts: the profile page's audience
+// check in its mask mode, for any players row (with or without an RTR ID). The player themself passes, and so does an
+// unclaimed player saved by exactly one club. A visitor is refused (errProfileSignIn) for an unclaimed player or a
+// private one. An always-private player passes. An id with no players row passes: the read answers for it.
+func requireProfileAccess(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, v viewerRef) error {
+	if v.ok && v.id == id {
+		return nil
+	}
+	row, err := q.GetProfileAccess(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("reading profile access: %w", err)
+	}
+	unclaimed := row.ProfileState == sqlcgen.PlayerProfileStateUnclaimed
+	if unclaimed && row.SaverCount == 1 {
+		return nil
+	}
+	if !v.ok && (unclaimed || row.ProfileVisibility == sqlcgen.ProfileVisibilityPrivate) {
+		return errProfileSignIn
+	}
+	return nil
 }
 
 // readRank is readPlayerRank: nil when no player with an RTR ID has this id.

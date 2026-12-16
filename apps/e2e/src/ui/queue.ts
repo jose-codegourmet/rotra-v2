@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Page, type Response } from '@playwright/test'
 import { busyWindows, ensureVenue, overlaps } from '../api/schedule.ts'
 import { asQueueMaster } from '../api/sign-in.ts'
+import { QueueMasterApi } from '../sim/api.ts'
+import { finishRunningSessions } from '../sim/engine.ts'
 import { appUrl } from '../stack.ts'
 import { jumpTo, MINUTE } from './time.ts'
 
@@ -141,8 +143,37 @@ export async function sessionTimes(sessionId: string): Promise<SessionTimes> {
   }
 }
 
-/** Preparation › Start session › the dialog's Start session; lands on the live console. */
+/**
+ * One session at a time: Start session is refused while another Queue Session of the club is
+ * running ("… is already running. One session at a time."). A session an earlier test left live
+ * (in a full run, the sim project's smoke session) is finished first, the way the Queue Master
+ * would: Session done through the API, as the sims' `finishRunningSessions` does.
+ */
+export async function finishEarlierSessions(sessionId: string) {
+  const api = new QueueMasterApi(await asQueueMaster())
+  try {
+    await finishRunningSessions(api)
+    // Session done finalizes in the background: wait until no other session is still finalizing.
+    await expect
+      .poll(
+        async () =>
+          (await api.listSessions())
+            .filter((s) => s.id !== sessionId && (s.state === 'active' || s.state === 'finalizing'))
+            .map((s) => `${s.title} (${s.state})`),
+        { timeout: 30_000 },
+      )
+      .toEqual([])
+  } finally {
+    await api.client.dispose()
+  }
+}
+
+/**
+ * Preparation › Start session › the dialog's Start session; lands on the live console. Any session
+ * an earlier test left running is finished first (`finishEarlierSessions`).
+ */
 export async function startSession(page: Page, sessionId: string) {
+  await finishEarlierSessions(sessionId)
   await page.goto(`${appUrl('queue')}/sessions/${sessionId}/preparation`)
   await page.getByRole('button', { name: 'Start session', ...exact }).click()
   await page

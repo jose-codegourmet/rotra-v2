@@ -34,6 +34,11 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   browser's session form. UI-08 passes as an expected failure of REG-DEF-01 (below); the others pass
   outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
   (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+- One session at a time: a club cannot start a Queue Session while another of its sessions is running
+  (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
+  one test club, and the smoke test (last in `sim`) leaves its session live. So before Start session each
+  journey finishes any session still running or finalizing (Session done through the API, as the Queue
+  Master would; the sims' `finishRunningSessions`) and waits until none is left.
 - The Go API gets `ROTRA_PLAYER_ORIGINS` set to the Player app's origin: the public session page lives on
   the Player app (D-2026-11-28-01), and without it the page's POSTs (Request a match, I'm here, join)
   answer 403.

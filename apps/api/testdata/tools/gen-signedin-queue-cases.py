@@ -238,6 +238,10 @@ EXTRA4 = os.path.join(HERE, "gen-signedin-queue-cases-money.py")
 if os.path.exists(EXTRA4):
     exec(open(EXTRA4).read())
 
+EXTRA5 = os.path.join(HERE, "gen-signedin-queue-cases-archive.py")
+if os.path.exists(EXTRA5):
+    exec(open(EXTRA5).read())
+
 names = [c["name"] for c in cases]
 assert len(names) == len(set(names)), "duplicate case names: " + ", ".join(n for n in names if names.count(n) > 1)
 with open(OUT, "w") as f:

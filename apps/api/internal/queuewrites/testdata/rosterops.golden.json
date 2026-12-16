@@ -5115,29 +5115,118 @@
   "level_on_a_live_session_is_locked": {
     "steps": [
       {
-        "status": 422,
+        "status": 200,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
           "vary": "Cookie"
         },
         "body": {
-          "error": {
-            "code": "invalid",
-            "message": "Check the details and try again.",
-            "fields": {
-              "state": "Levels are locked after the session starts."
-            }
-          }
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "advanced_low",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
         }
       }
     ],
     "db": {
-      "queue_sessions": [],
-      "queue_sessions (removed)": [],
-      "session_players": [],
-      "session_players (removed)": [],
-      "club_assessments": [],
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 6,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 6,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
       "club_assessments (removed)": [],
       "session_waitlist": [],
       "session_waitlist (removed)": [],
@@ -5153,8 +5242,50 @@
       "player_id_counters (removed)": [],
       "player_notifications": [],
       "player_notifications (removed)": [],
-      "session_match_requests": [],
-      "session_match_requests (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
       "admin_audit_events": [],
       "admin_audit_events (removed)": []
     }
@@ -5253,7 +5384,7 @@
   "level_no_show_entry_is_off_the_roster": {
     "steps": [
       {
-        "status": 422,
+        "status": 404,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
@@ -5261,11 +5392,8 @@
         },
         "body": {
           "error": {
-            "code": "invalid",
-            "message": "Check the details and try again.",
-            "fields": {
-              "state": "Levels are locked after the session starts."
-            }
+            "code": "not_found",
+            "message": "Not found."
           }
         }
       }
@@ -5496,6 +5624,1394 @@
       "session_players": [],
       "session_players (removed)": [],
       "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_outside_levels_refused": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "levelRestriction": "This session is for beginners only."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_outside_levels_allowed": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "advanced_low",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 6,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 6,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_allow_outside_levels_must_be_true": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "levelRestriction": "This session is for beginners only."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_inside_the_restriction": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "beginner_low",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 0,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 0,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_retry_is_not_checked_again": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "advanced_low",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        },
+        "db": {
+          "queue_sessions": [
+            {
+              "id": "a3000000-0000-4000-8000-000000000003",
+              "state": "active",
+              "revision": "13",
+              "updated_at": "2026-11-19T04:00:00+00:00",
+              "minimum_games": 2,
+              "queue_revision": "1"
+            }
+          ],
+          "queue_sessions (removed)": [
+            {
+              "id": "a3000000-0000-4000-8000-000000000003",
+              "state": "active",
+              "revision": "12",
+              "updated_at": "2026-11-19T01:00:00+00:00",
+              "minimum_games": 2,
+              "queue_revision": "1"
+            }
+          ],
+          "session_players": [
+            {
+              "id": "a7000000-0000-4000-8000-000000000004",
+              "present": true,
+              "revision": "4",
+              "joined_at": "2026-11-18T01:00:00+00:00",
+              "created_at": "2026-11-18T01:00:00+00:00",
+              "no_show_at": null,
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T04:00:00+00:00",
+              "released_at": null,
+              "confirmed_at": "2026-11-18T01:00:00+00:00",
+              "name_snapshot": "Hal Guest",
+              "club_player_id": "c6000000-0000-4000-8000-000000000007",
+              "handicap_spots": [],
+              "over_budget_at": null,
+              "release_reason": null,
+              "skill_level_id": 6,
+              "level_locked_at": "2026-11-19T01:00:00+00:00",
+              "games_adjustment": 0,
+              "player_id_at_entry": null,
+              "present_changed_at": "2026-11-19T01:05:00+00:00",
+              "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "session_players (removed)": [
+            {
+              "id": "a7000000-0000-4000-8000-000000000004",
+              "present": true,
+              "revision": "3",
+              "joined_at": "2026-11-18T01:00:00+00:00",
+              "created_at": "2026-11-18T01:00:00+00:00",
+              "no_show_at": null,
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T01:05:00+00:00",
+              "released_at": null,
+              "confirmed_at": "2026-11-18T01:00:00+00:00",
+              "name_snapshot": "Hal Guest",
+              "club_player_id": "c6000000-0000-4000-8000-000000000007",
+              "handicap_spots": [],
+              "over_budget_at": null,
+              "release_reason": null,
+              "skill_level_id": 3,
+              "level_locked_at": "2026-11-19T01:00:00+00:00",
+              "games_adjustment": 0,
+              "player_id_at_entry": null,
+              "present_changed_at": "2026-11-19T01:05:00+00:00",
+              "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+            }
+          ],
+          "club_assessments": [
+            {
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "assessed_at": "2026-11-19T04:00:00+00:00",
+              "received_at": "2026-11-19T04:00:00+00:00",
+              "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+              "club_player_id": "c6000000-0000-4000-8000-000000000007",
+              "skill_level_id": 6,
+              "accepted_revision": "12",
+              "session_player_id": "a7000000-0000-4000-8000-000000000004",
+              "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+              "player_id_at_assessment": null,
+              "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+            }
+          ],
+          "club_assessments (removed)": [],
+          "session_waitlist": [],
+          "session_waitlist (removed)": [],
+          "session_join_requests": [],
+          "session_join_requests (removed)": [],
+          "club_players": [],
+          "club_players (removed)": [],
+          "club_player_private_inputs": [],
+          "club_player_private_inputs (removed)": [],
+          "shared_player_entries": [],
+          "shared_player_entries (removed)": [],
+          "player_id_counters": [],
+          "player_id_counters (removed)": [],
+          "player_notifications": [],
+          "player_notifications (removed)": [],
+          "session_match_requests": [
+            {
+              "id": "a3700000-0000-4000-8000-000000000001",
+              "status": "closed",
+              "revision": "2",
+              "created_at": "2026-11-19T03:50:00+00:00",
+              "decided_at": "2026-11-19T04:00:00+00:00",
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T04:00:00+00:00",
+              "session_player_id": "a7000000-0000-4000-8000-000000000004"
+            },
+            {
+              "id": "a3700000-0000-4000-8000-000000000002",
+              "status": "closed",
+              "revision": "2",
+              "created_at": "2026-11-19T03:45:00+00:00",
+              "decided_at": "2026-11-19T04:00:00+00:00",
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T04:00:00+00:00",
+              "session_player_id": "a7000000-0000-4000-8000-000000000005"
+            }
+          ],
+          "session_match_requests (removed)": [
+            {
+              "id": "a3700000-0000-4000-8000-000000000001",
+              "status": "open",
+              "revision": "1",
+              "created_at": "2026-11-19T03:50:00+00:00",
+              "decided_at": null,
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T03:50:00+00:00",
+              "session_player_id": "a7000000-0000-4000-8000-000000000004"
+            },
+            {
+              "id": "a3700000-0000-4000-8000-000000000002",
+              "status": "open",
+              "revision": "1",
+              "created_at": "2026-11-19T03:45:00+00:00",
+              "decided_at": null,
+              "session_id": "a3000000-0000-4000-8000-000000000003",
+              "updated_at": "2026-11-19T03:45:00+00:00",
+              "session_player_id": "a7000000-0000-4000-8000-000000000005"
+            }
+          ],
+          "admin_audit_events": [],
+          "admin_audit_events (removed)": []
+        }
+      },
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "advanced_low",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "14",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 6,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 6,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_own_entry_left_out_of_its_band": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "intermediate_mid",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 4,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 4,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_into_a_full_band_refused": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "levelRestriction": "All 2 intermediate slots are taken."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_into_a_full_band_allowed": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "sessionId": "a3000000-0000-4000-8000-000000000003",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": true,
+          "presentChangedAt": "2026-11-19T01:05:00.000Z",
+          "level": "intermediate_mid",
+          "levelLockedAt": "2026-11-19T01:00:00.000Z",
+          "confirmedAt": "2026-11-18T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "4"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "minimum_games": 2,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "4",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 4,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000004",
+          "present": true,
+          "revision": "3",
+          "joined_at": "2026-11-18T01:00:00+00:00",
+          "created_at": "2026-11-18T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T01:05:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-18T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": "2026-11-19T01:00:00+00:00",
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T01:05:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 4,
+          "accepted_revision": "12",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000104"
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "closed",
+          "revision": "2",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:50:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "status": "open",
+          "revision": "1",
+          "created_at": "2026-11-19T03:45:00+00:00",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_live_band_without_slots_refused": {
+    "steps": [
+      {
+        "status": 403,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You do not have access to this.",
+            "fields": {
+              "levelRestriction": "This session has no advanced slots."
+            }
+          }
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [],
+      "queue_sessions (removed)": [],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "session_join_requests": [],
+      "session_join_requests (removed)": [],
+      "club_players": [],
+      "club_players (removed)": [],
+      "club_player_private_inputs": [],
+      "club_player_private_inputs (removed)": [],
+      "shared_player_entries": [],
+      "shared_player_entries (removed)": [],
+      "player_id_counters": [],
+      "player_id_counters (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "admin_audit_events": [],
+      "admin_audit_events (removed)": []
+    }
+  },
+  "level_prepared_restriction_not_checked": {
+    "steps": [
+      {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "id": "a7000000-0000-4000-8000-000000000001",
+          "sessionId": "a3000000-0000-4000-8000-000000000001",
+          "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+          "nameSnapshot": "Hal Guest",
+          "nicknameSnapshot": null,
+          "clubNickname": null,
+          "present": false,
+          "presentChangedAt": "2026-11-15T01:00:00.000Z",
+          "level": "advanced_low",
+          "levelLockedAt": null,
+          "confirmedAt": "2026-11-15T01:00:00.000Z",
+          "gamesAdjustment": 0,
+          "handicapSpots": [],
+          "selfCheckedInAt": null,
+          "leftAt": null,
+          "revision": "3"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 40,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000001",
+          "present": false,
+          "revision": "3",
+          "joined_at": "2026-11-15T01:00:00+00:00",
+          "created_at": "2026-11-15T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-15T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 6,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-15T01:00:00+00:00",
+          "assessment_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_players (removed)": [
+        {
+          "id": "a7000000-0000-4000-8000-000000000001",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-15T01:00:00+00:00",
+          "created_at": "2026-11-15T01:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-15T01:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-15T01:00:00+00:00",
+          "name_snapshot": "Hal Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "handicap_spots": [],
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 3,
+          "level_locked_at": null,
+          "games_adjustment": 0,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-15T01:00:00+00:00",
+          "assessment_operation_id": "a0300000-0000-4000-8000-000000000101"
+        }
+      ],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "skill_level_id": 6,
+          "accepted_revision": "5",
+          "session_player_id": "a7000000-0000-4000-8000-000000000001",
+          "source_operation_id": "b1000000-0000-4000-8000-000000000001",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": "a0300000-0000-4000-8000-000000000101"
+        }
+      ],
       "club_assessments (removed)": [],
       "session_waitlist": [],
       "session_waitlist (removed)": [],

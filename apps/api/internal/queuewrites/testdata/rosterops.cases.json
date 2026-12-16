@@ -17,6 +17,12 @@
   "kai_not_waiting": [
    "DELETE FROM session_waitlist WHERE id = 'a3300000-0000-4000-8000-000000000002'"
   ],
+  "una_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/una' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
+  ],
+  "eve_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"
+  ],
   "s3_full": [
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
@@ -35,6 +41,15 @@
   "s1_per_level_hal_released": [
    "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000001'",
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-16 00:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000001'"
+  ],
+  "s3_beginners": [
+   "UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_per_level_three_intermediate": [
+   "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 3, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_per_level_two_intermediate": [
+   "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 2, intermediate_slots = 2, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000003'"
   ],
   "s1_beginners_intermediate_two_free": [
    "UPDATE queue_sessions SET level_restriction = 'beginners_intermediate' WHERE id = 'a3000000-0000-4000-8000-000000000001'",
@@ -1326,6 +1341,170 @@
      "method": "POST",
      "path": "/api/sessions/a3000000-0000-4000-8000-000000000007/roster/a7000000-0000-4000-8000-000000000001/level",
      "who": "c7000000-0000-4000-8000-000000000002",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_outside_levels_refused",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_outside_levels_allowed",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_allow_outside_levels_must_be_true",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_inside_the_restriction",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "beginner_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_retry_is_not_checked_again",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": true
+     },
+     "snapshot": true
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_own_entry_left_out_of_its_band",
+   "scenario": "s3_per_level_three_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_into_a_full_band_refused",
+   "scenario": "s3_per_level_two_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_into_a_full_band_allowed",
+   "scenario": "s3_per_level_two_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid",
+      "allowOutsideLevels": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_band_without_slots_refused",
+   "scenario": "s3_per_level_three_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_prepared_restriction_not_checked",
+   "scenario": "s1_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster/a7000000-0000-4000-8000-000000000001/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
      "body": {
       "operationId": "b1000000-0000-4000-8000-000000000001",
       "level": "advanced_low"

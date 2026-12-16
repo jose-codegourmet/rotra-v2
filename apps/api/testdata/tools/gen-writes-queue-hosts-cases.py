@@ -344,6 +344,18 @@ SCEN['trusted_s6_full'] = TRUSTED + [
     f"VALUES ('a7000000-0000-4000-8000-00000000006{n}', '{CLUB1}', '{S[6]}', '{CP(c)}', '{name}', false, {NOW}, 3, {NOW}, {NOW}, {NOW}, {NOW}, 1)"
     for n, c, name in ((1, GUS + 1, 'Gail Guest'), (2, HAL, 'Hal Guest'), (3, LEE, 'Lee Guest'), (4, 9, 'Jo Guest'))]
 
+# ---- Reserved slots (D-2026-12-03-01): a host takes an ordinary open slot only, never a reserved one
+RESERVED = lambda session, n: f"UPDATE queue_sessions SET reserved_slots = {n} WHERE id = '{S[session]}'"
+# Prep Open: one court of two, Hal on the roster, its one free slot reserved.
+SCEN['trusted_s1_one_reserved'] = TRUSTED + [RESERVED(1, 1)]
+# Noon Break: one court of four, nobody on the roster, three reserved: one ordinary open slot.
+SCEN['trusted_s6_three_reserved'] = TRUSTED + [RESERVED(6, 3)]
+case('host_add_with_a_level_waits_when_the_free_slot_is_reserved', add_host(S[1], CP(IVY)), scenario='trusted_s1_one_reserved', redact=RAND)
+case('host_add_with_no_level_waits_when_the_free_slot_is_reserved', add_host(S[1], CP(GUS)), scenario='trusted_s1_one_reserved', redact=RAND)
+case('host_add_with_a_level_takes_the_one_ordinary_open_slot', add_host(S[6], CP(IVY)), scenario='trusted_s6_three_reserved', redact=RAND)
+case('host_add_with_no_level_takes_the_one_ordinary_open_slot', add_host(S[6], CP(GUS)), scenario='trusted_s6_three_reserved', redact=RAND)
+case('host_add_two_with_one_ordinary_open_slot', [add_host(S[6], CP(IVY)), add_host(S[6], CP(GUS))], scenario='trusted_s6_three_reserved', redact=RAND)
+
 # ---------------------------------------------------------------- snapshot
 SNAPSHOT = [dict(s) for s in BASE['snapshot'] if s['name'] in
             ('queue_sessions', 'session_players', 'club_assessments', 'session_waitlist', 'session_match_requests', 'player_notifications')]

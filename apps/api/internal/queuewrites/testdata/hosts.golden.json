@@ -9453,5 +9453,511 @@
       "session_hosts": [],
       "session_hosts (removed)": []
     }
+  },
+  "host_add_with_a_level_waits_when_the_free_slot_is_reserved": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 0,
+            "waitlisted": 1
+          },
+          "message": "Ivy Guest added as a host · 1 host waitlisted"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 40,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [
+        {
+          "id": "<redacted>",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "revision": "1",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "demoted_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "skill_level_id": 4,
+          "demoted_confirmed_at": null
+        }
+      ],
+      "session_waitlist (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "club_trusted_hosts": [],
+      "club_trusted_hosts (removed)": [],
+      "session_hosts": [
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ivy Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008"
+        }
+      ],
+      "session_hosts (removed)": []
+    }
+  },
+  "host_add_with_no_level_waits_when_the_free_slot_is_reserved": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 0,
+            "waitlisted": 1
+          },
+          "message": "Gus Guest added as a host · 1 host waitlisted"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "6",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 40,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000001",
+          "state": "prepared",
+          "revision": "5",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [
+        {
+          "id": "<redacted>",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "revision": "1",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "demoted_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "skill_level_id": null,
+          "demoted_confirmed_at": null
+        }
+      ],
+      "session_waitlist (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "club_trusted_hosts": [],
+      "club_trusted_hosts (removed)": [],
+      "session_hosts": [
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000001",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Gus Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_hosts (removed)": []
+    }
+  },
+  "host_add_with_a_level_takes_the_one_ordinary_open_slot": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 1,
+            "waitlisted": 0
+          },
+          "message": "Ivy Guest added as a host · 1 host registered"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "2",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 13,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "1",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "<redacted>",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ivy Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 4,
+          "level_locked_at": null,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "<redacted>"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "skill_level_id": 4,
+          "accepted_revision": "1",
+          "session_player_id": "<redacted>",
+          "source_operation_id": "<redacted>",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "club_trusted_hosts": [],
+      "club_trusted_hosts (removed)": [],
+      "session_hosts": [
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ivy Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008"
+        }
+      ],
+      "session_hosts (removed)": []
+    }
+  },
+  "host_add_with_no_level_takes_the_one_ordinary_open_slot": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 1,
+            "waitlisted": 0
+          },
+          "message": "Gus Guest added as a host · 1 host registered"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "2",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 13,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "1",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "<redacted>",
+          "present": false,
+          "revision": "1",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Gus Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": null,
+          "level_locked_at": null,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": null
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [],
+      "club_assessments (removed)": [],
+      "session_waitlist": [],
+      "session_waitlist (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "club_trusted_hosts": [],
+      "club_trusted_hosts (removed)": [],
+      "session_hosts": [
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Gus Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "session_hosts (removed)": []
+    }
+  },
+  "host_add_two_with_one_ordinary_open_slot": {
+    "steps": [
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 1,
+            "waitlisted": 0
+          },
+          "message": "Ivy Guest added as a host · 1 host registered"
+        }
+      },
+      {
+        "status": 201,
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-type": "application/json",
+          "vary": "Cookie"
+        },
+        "body": {
+          "registration": {
+            "registered": 0,
+            "waitlisted": 1
+          },
+          "message": "Gus Guest added as a host · 1 host waitlisted"
+        }
+      }
+    ],
+    "db": {
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "3",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "minimum_games": 13,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000006",
+          "state": "prepared",
+          "revision": "1",
+          "updated_at": "2026-11-10T00:00:00+00:00",
+          "minimum_games": 0,
+          "queue_revision": "1"
+        }
+      ],
+      "session_players": [
+        {
+          "id": "<redacted>",
+          "present": false,
+          "revision": "2",
+          "joined_at": "2026-11-19T04:00:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "no_show_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "released_at": null,
+          "confirmed_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ivy Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "over_budget_at": null,
+          "release_reason": null,
+          "skill_level_id": 4,
+          "level_locked_at": null,
+          "player_id_at_entry": null,
+          "present_changed_at": "2026-11-19T04:00:00+00:00",
+          "assessment_operation_id": "<redacted>"
+        }
+      ],
+      "session_players (removed)": [],
+      "club_assessments": [
+        {
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "assessed_at": "2026-11-19T04:00:00+00:00",
+          "received_at": "2026-11-19T04:00:00+00:00",
+          "actor_club_id": "c9000000-0000-4000-8000-000000000001",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "skill_level_id": 4,
+          "accepted_revision": "1",
+          "session_player_id": "<redacted>",
+          "source_operation_id": "<redacted>",
+          "player_id_at_assessment": null,
+          "supersedes_operation_id": null
+        }
+      ],
+      "club_assessments (removed)": [],
+      "session_waitlist": [
+        {
+          "id": "<redacted>",
+          "added_at": "2026-11-19T04:00:00+00:00",
+          "revision": "1",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "demoted_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "skill_level_id": null,
+          "demoted_confirmed_at": null
+        }
+      ],
+      "session_waitlist (removed)": [],
+      "player_notifications": [],
+      "player_notifications (removed)": [],
+      "session_match_requests": [],
+      "session_match_requests (removed)": [],
+      "club_trusted_hosts": [],
+      "club_trusted_hosts (removed)": [],
+      "session_hosts": [
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Gus Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "1",
+          "frozen_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000006",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "assigned_at": "2026-11-19T04:00:00+00:00",
+          "name_snapshot": "Ivy Guest",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008"
+        }
+      ],
+      "session_hosts (removed)": []
+    }
   }
 }

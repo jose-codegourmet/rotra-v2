@@ -70,8 +70,8 @@ type adminPlayerDTO struct {
 	ArchivedAt            *string         `json:"archivedAt"`
 	Revision              string          `json:"revision"`
 	RemovalReason         string          `json:"removalReason"`
-	// Gender is public and set by the player, read-only for Admin (D-2026-11-19-01): null for a player with none given, and absent
-	// on a record that is not a player.
+	// Gender is null when none is given (D-2026-11-19-01): a player's own, or for an unclaimed person with no player row the
+	// club record's (club_players.gender, which Admin › Set gender writes on every current record of that person).
 	Gender json.RawMessage `json:"gender,omitempty"`
 	// Verification is the derived status of a registered player with an account (D-2026-11-23-07); null for every other row.
 	Verification *playerVerificationDTO `json:"verification"`
@@ -202,10 +202,7 @@ func (s *server) adminPlayerDirectory(ctx context.Context, q *sqlcgen.Queries, i
 			LevelBand: levelBandOf(p.LevelOrder), RecentStandardMatches: p.RecentStandardMatchCount.Int32,
 			Revision: httpapi.ToDecimalString(p.Revision), RemovalReason: notConnectedNote,
 		}
-		d.Gender = json.RawMessage("null")
-		if p.Gender.Valid {
-			d.Gender, _ = json.Marshal(string(p.Gender.PlayerGender))
-		}
+		d.Gender = genderJSON(p.Gender)
 		if claimed && p.HasAccount {
 			v, byAdmin, steps := answers.Verification(p.GoogleEmail.String, p.Email.String, p.PhoneE164.String, p.VerifiedOverride)
 			d.Verification = &playerVerificationDTO{Verified: v, VerifiedByAdmin: byAdmin, CompletedSteps: steps}
@@ -268,8 +265,13 @@ func (s *server) sharedEntryRows(ctx context.Context, q *sqlcgen.Queries, id pgt
 		nicks := make([]pgtype.Text, len(recs))
 		clubs := make([]playerClubDTO, 0, len(recs))
 		var phone *string
+		// Set gender writes every current record of the person alike; the first one set is read.
+		gender := json.RawMessage("null")
 		for i, rec := range recs {
 			nicks[i] = rec.Nickname
+			if rec.Gender.Valid && string(gender) == "null" {
+				gender = genderJSON(rec.Gender)
+			}
 			c := playerClubDTO{ClubID: rec.ClubID.String(), Name: rec.ClubName, AddedAt: rec.AddedAt.Time.UnixMilli(), Identity: "unclaimed"}
 			if several {
 				c.SavedAs = addr(rec.DisplayName)
@@ -285,10 +287,19 @@ func (s *server) sharedEntryRows(ctx context.Context, q *sqlcgen.Queries, id pgt
 			RegisteredPlace: placeDTO{Code: e.CityCode, Name: e.CityName}, Phone: phone, Email: optText(e.Email),
 			DetailsRequired: addr(false), Clubs: clubs, RecentStandardMatches: 0,
 			RankStatus: rankStatusDTO{Kind: "none", Text: "No rank yet"}, Revision: httpapi.ToDecimalString(e.Revision),
-			RemovalReason: clubOnlyRemoval,
+			RemovalReason: clubOnlyRemoval, Gender: gender,
 		})
 	}
 	return out, nil
+}
+
+// genderJSON is a gender on the wire: "male", "female", or null when none is given.
+func genderJSON(g sqlcgen.NullPlayerGender) json.RawMessage {
+	if !g.Valid {
+		return json.RawMessage("null")
+	}
+	out, _ := json.Marshal(string(g.PlayerGender))
+	return out
 }
 
 // clubOnlyRows is readClubOnlyRecords: a club's older record with a phone and no global player, listed under its
@@ -307,7 +318,7 @@ func clubOnlyRows(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID) ([]ad
 			Phone: optText(r.PhoneE164), Email: optText(r.Email), DetailsRequired: addr(true),
 			Clubs:      []playerClubDTO{{ClubID: r.ClubID.String(), Name: r.ClubName, AddedAt: r.AddedAt.Time.UnixMilli(), Identity: "unclaimed"}},
 			RankStatus: rankStatusDTO{Kind: "none", Text: "No rank yet"}, Revision: httpapi.ToDecimalString(r.Revision),
-			RemovalReason: clubOnlyRemoval,
+			RemovalReason: clubOnlyRemoval, Gender: genderJSON(r.Gender),
 		})
 	}
 	return out, nil

@@ -256,3 +256,29 @@ UPDATE shared_player_entries SET email = @email, revision = revision + 1, update
 
 -- name: BumpSharedEntryRevision :exec
 UPDATE shared_player_entries SET revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- ---- Set gender (PATCH /api/players/gender) ----
+
+-- name: LockPlayerForGender :one
+-- setAdminPlayersGender: locks the player row, then reads the name, the gender and whether an RTR ID is allocated.
+SELECT p.full_name, p.gender, EXISTS (SELECT 1 FROM player_id_allocations a WHERE a.player_id = p.id)::boolean AS allocated
+FROM players p WHERE p.id = @id FOR UPDATE;
+
+-- name: FindOpenSharedEntryForGender :one
+-- setUnclaimedGender: tx.sharedPlayerEntry.findFirst, no lock.
+SELECT id FROM shared_player_entries WHERE id = @id AND claimed_player_id IS NULL AND retired_at IS NULL;
+
+-- name: ListGenderRecordsOfEntry :many
+-- setUnclaimedGender: the current, unlinked club records of an open shared entry.
+SELECT id, display_name, gender FROM club_players
+WHERE shared_entry_id = @entry_id AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC;
+
+-- name: ListGenderRecordOfClubOnly :many
+-- setUnclaimedGender: the one club-only record (no shared entry, no player). No phone check, like the TypeScript.
+SELECT id, display_name, gender FROM club_players
+WHERE id = @id AND shared_entry_id IS NULL AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC;
+
+-- name: SetClubPlayerGender :exec
+UPDATE club_players SET gender = sqlc.narg('gender')::player_gender, revision = revision + 1, updated_at = @now WHERE id = @id;

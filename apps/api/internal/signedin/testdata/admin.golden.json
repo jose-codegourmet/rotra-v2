@@ -6161,6 +6161,7 @@
           "id": "a6000000-0000-4000-8000-000000000007",
           "name": "Una Alonzo",
           "nickname": "Uni",
+          "gender": null,
           "rtrId": "RTR-PH-CEB-102926-0007",
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-10-29",
@@ -6207,6 +6208,7 @@
           "id": "a6000000-0000-4000-8000-000000000008",
           "name": "Uri Beltran",
           "nickname": "Uri",
+          "gender": null,
           "rtrId": "RTR-PH-MNL-103026-0008",
           "createdByClubId": "c9000000-0000-4000-8000-000000000002",
           "createdOn": "2026-10-30",
@@ -6244,6 +6246,7 @@
           "id": "a6000000-0000-4000-8000-000000000012",
           "name": "Dan Uy",
           "nickname": null,
+          "gender": null,
           "rtrId": "RTR-PH-CEB-102926-0004",
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-10-29",
@@ -6281,6 +6284,7 @@
           "id": "c6000000-0000-4000-8000-000000000021",
           "name": "Cory Only",
           "nickname": "Cor",
+          "gender": null,
           "rtrId": null,
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-11-01",
@@ -6318,6 +6322,7 @@
           "id": "c6000000-0000-4000-8000-000000000022",
           "name": "Dina Davao",
           "nickname": null,
+          "gender": null,
           "rtrId": null,
           "createdByClubId": "c9000000-0000-4000-8000-000000000003",
           "createdOn": "2026-11-02",
@@ -6567,6 +6572,7 @@
           "id": "a6000000-0000-4000-8000-000000000007",
           "name": "Una Alonzo",
           "nickname": "Uni",
+          "gender": null,
           "rtrId": "RTR-PH-CEB-102926-0007",
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-10-29",
@@ -6613,6 +6619,7 @@
           "id": "a6000000-0000-4000-8000-000000000008",
           "name": "Uri Beltran",
           "nickname": "Uri",
+          "gender": null,
           "rtrId": "RTR-PH-MNL-103026-0008",
           "createdByClubId": "c9000000-0000-4000-8000-000000000002",
           "createdOn": "2026-10-30",
@@ -6650,6 +6657,7 @@
           "id": "a6000000-0000-4000-8000-000000000012",
           "name": "Dan Uy",
           "nickname": null,
+          "gender": null,
           "rtrId": "RTR-PH-CEB-102926-0004",
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-10-29",
@@ -6687,6 +6695,7 @@
           "id": "c6000000-0000-4000-8000-000000000021",
           "name": "Cory Only",
           "nickname": "Cor",
+          "gender": null,
           "rtrId": null,
           "createdByClubId": "c9000000-0000-4000-8000-000000000001",
           "createdOn": "2026-11-01",
@@ -6724,6 +6733,7 @@
           "id": "c6000000-0000-4000-8000-000000000022",
           "name": "Dina Davao",
           "nickname": null,
+          "gender": null,
           "rtrId": null,
           "createdByClubId": "c9000000-0000-4000-8000-000000000003",
           "createdOn": "2026-11-02",
@@ -7223,6 +7233,7 @@
         "id": "a6000000-0000-4000-8000-000000000007",
         "name": "Una Alonzo",
         "nickname": "Uni",
+        "gender": null,
         "rtrId": "RTR-PH-CEB-102926-0007",
         "createdByClubId": "c9000000-0000-4000-8000-000000000001",
         "createdOn": "2026-10-29",
@@ -7300,6 +7311,7 @@
         "id": "a6000000-0000-4000-8000-000000000008",
         "name": "Uri Beltran",
         "nickname": "Uri",
+        "gender": null,
         "rtrId": "RTR-PH-MNL-103026-0008",
         "createdByClubId": "c9000000-0000-4000-8000-000000000002",
         "createdOn": "2026-10-30",
@@ -7410,6 +7422,7 @@
         "id": "c6000000-0000-4000-8000-000000000021",
         "name": "Cory Only",
         "nickname": "Cor",
+        "gender": null,
         "rtrId": null,
         "createdByClubId": "c9000000-0000-4000-8000-000000000001",
         "createdOn": "2026-11-01",
@@ -7478,6 +7491,7 @@
         "id": "c6000000-0000-4000-8000-000000000022",
         "name": "Dina Davao",
         "nickname": null,
+        "gender": null,
         "rtrId": null,
         "createdByClubId": "c9000000-0000-4000-8000-000000000003",
         "createdOn": "2026-11-02",
@@ -7841,17 +7855,17 @@
               ],
               "partnerPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "name": "Carla Dizon",
                   "picture": "character:a",
-                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "name": "Bob Santos",
                   "picture": null,
-                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "sessionGameNumber": 1
                 },
                 {
@@ -7908,15 +7922,15 @@
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "name": "Alice Reyes",
                   "picture": "https://example.test/alice.png",
-                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "sessionGameNumber": 1
                 },
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "name": "Carla Dizon",
                   "picture": "character:a",
-                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "sessionGameNumber": 1
                 }
               ],
@@ -7959,17 +7973,17 @@
               ],
               "partnerPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "name": "Alice Reyes",
                   "picture": "https://example.test/alice.png",
-                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "name": "Bob Santos",
                   "picture": null,
-                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "sessionGameNumber": 1
                 },
                 {
@@ -8054,23 +8068,23 @@
               ],
               "partnerPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "name": "Bob Santos",
                   "picture": null,
-                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "name": "Alice Reyes",
                   "picture": "https://example.test/alice.png",
-                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "sessionGameNumber": 1
                 },
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "name": "Carla Dizon",
                   "picture": "character:a",
-                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "sessionGameNumber": 1
                 }
               ],
@@ -8099,9 +8113,9 @@
               "partnerPlayers": [],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "name": "Alice Reyes",
                   "picture": "https://example.test/alice.png",
-                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "sessionGameNumber": 1
                 }
               ],
@@ -8153,9 +8167,9 @@
               "partnerPlayers": [],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "name": "Alice Reyes",
                   "picture": "https://example.test/alice.png",
-                  "playerId": "d4000000-0000-4000-8000-000000000001",
                   "sessionGameNumber": 2
                 }
               ],
@@ -8311,17 +8325,17 @@
               ],
               "partnerPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "name": "Carla Dizon",
                   "picture": "character:a",
-                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "name": "Bob Santos",
                   "picture": null,
-                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "sessionGameNumber": 1
                 },
                 {
@@ -8444,17 +8458,17 @@
               ],
               "partnerPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "name": "Carla Dizon",
                   "picture": "character:a",
-                  "playerId": "d4000000-0000-4000-8000-000000000003",
                   "sessionGameNumber": 1
                 }
               ],
               "opponentPlayers": [
                 {
+                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "name": "Bob Santos",
                   "picture": null,
-                  "playerId": "d4000000-0000-4000-8000-000000000002",
                   "sessionGameNumber": 1
                 },
                 {

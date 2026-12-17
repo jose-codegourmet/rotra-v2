@@ -55,7 +55,7 @@ func SessionLengthMs(s TurnSession) int64 {
 
 // PresentMsOf is presentMsOf: time Present so far, since the later of the session start (started, else planned) and the
 // last presence change; 0 while not Present. The roster keeps no presence history, so a player who left and came back is
-// measured from their return only (D-2026-12-03-01, limit).
+// measured from their return only (D-2026-12-03-02, limit).
 func PresentMsOf(p TurnPlayer, s TurnSession, now int64) int64 {
 	if !p.Present {
 		return 0
@@ -77,7 +77,7 @@ func BelowFairShare(games, minimumGames, presentMs, sessionMs int64) bool {
 }
 
 // InProgressCount is inProgressCount: On court or Playing matches with the player in them. They count toward games in a
-// row, so the fair-share test counts them as games too (D-2026-12-03-01).
+// row, so the fair-share test counts them as games too (D-2026-12-03-02).
 func InProgressCount(id string, matches []model.Match) int {
 	n := 0
 	for _, m := range matches {
@@ -88,7 +88,7 @@ func InProgressCount(id string, matches []model.Match) int {
 	return n
 }
 
-// RestedForTurn is restedForTurn (D-2026-11-25-01 as changed by D-2026-12-03-01): rested unless exhausted (games in a row,
+// RestedForTurn is restedForTurn (D-2026-11-25-01 as changed by D-2026-12-03-02): rested unless exhausted (games in a row,
 // substituted-in matches included with or without credit, at least RestAfter) and at or above fair share.
 func RestedForTurn(in TurnInput, now int64) bool {
 	p := in.Player

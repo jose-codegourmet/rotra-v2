@@ -77,7 +77,7 @@ export const sessionLengthMs = (s: Pick<TurnSession, 'scheduledStartAt' | 'sched
   s.scheduledStartAt
 
 /**
- * Time Present so far, in ms (D-2026-12-03-01): since the later of the session start (started, else
+ * Time Present so far, in ms (D-2026-12-03-02): since the later of the session start (started, else
  * planned) and the player's last presence change; 0 while not Present. Limit: the roster keeps no
  * presence history, so a player who left and came back is measured from their return only. Their
  * fair share is undercounted and they get the fair-share priority later than a true count would.
@@ -93,7 +93,7 @@ export function presentMsOf(
 }
 
 /**
- * Below fair share (D-2026-12-03-01): games < minimum × time Present ÷ session length, not floored.
+ * Below fair share (D-2026-12-03-02): games < minimum × time Present ÷ session length, not floored.
  * Compared in whole numbers (games × length < minimum × Present) so every copy agrees exactly.
  */
 export const belowFairShare = (
@@ -105,7 +105,7 @@ export const belowFairShare = (
 
 /**
  * Games in progress: On court or Playing matches with the player in them. They count toward games
- * in a row (`streakOf`), so the fair-share test counts them as games too (D-2026-12-03-01): a
+ * in a row (`streakOf`), so the fair-share test counts them as games too (D-2026-12-03-02): a
  * player in their second game in a row is not one game short of their share.
  */
 export const inProgressCount = (id: string, matches: readonly Match[]) =>
@@ -114,7 +114,7 @@ export const inProgressCount = (id: string, matches: readonly Match[]) =>
   ).length
 
 /**
- * Rested for the turn order (shared rule, D-2026-11-25-01 as changed by D-2026-12-03-01). A player
+ * Rested for the turn order (shared rule, D-2026-11-25-01 as changed by D-2026-12-03-02). A player
  * is ranked as rested unless they are exhausted (games in a row ≥ `restAfter`) AND their games are at
  * or above their fair share: an exhausted player below fair share still counts as rested. Games
  * in a row include a match the player was substituted into, with or without credit. `planned` are

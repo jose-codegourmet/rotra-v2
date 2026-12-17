@@ -173,7 +173,7 @@ Owner request, November 7, 2026 (#474).
 
 ### One session at a time across clubs
 
-*Owner decision, November 29, 2026 ([D-2026-11-29-01](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-01)). Not built.*
+*Owner decision, November 29, 2026 ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)). Not built.*
 
 A player can be in only one session at a time, across all clubs. When a player wants to join sessions that overlap, the first one is accepted and the rest are declined. "First" is the first one the player requested, not the first one a Queue Master accepted. The refusal belongs at joining, not only at the match.
 

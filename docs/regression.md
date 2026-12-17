@@ -43,13 +43,13 @@ gets their fair share of games when real-life disruptions happen. Decisions:
 ## Pass rules
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
-  games ([D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01)). Uncounted minutes are the
+  games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
   minutes the player spent in matches that counted for nobody for them: an invalid match, or a match
   they were in under a substitution that gave them no credit (from its start or their substitution in,
   to its end or their substitution out). The failure line shows them as `uncountedMinutes=Nm`, and the
   player table has an `uncountedMin` column.
 - Players Present for the whole session differ by at most 2 **matches played**
-  ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)): every decided match they took part
+  ([D-2026-12-03-04](mvp/decisions/2026-12-03.md#d-2026-12-03-04)): every decided match they took part
   in, including those that gave them no game (invalid, or a substitution not credited to them). The
   failure line says "counting matches played (uncounted included)", and the player table has a
   `played` column. The floor above stays on counted games.
@@ -146,7 +146,7 @@ club (three at once) sent about 470,000 `GET /api/sync` calls, the Go API answer
 proxy 503, and the run never got past the roster. Not investigated yet: it may be the app's sync
 retry, or the browsers' installed clock.
 
-**One player, two clubs (REG-38).** The rule is [D-2026-11-29-01](mvp/decisions/2026-11-29.md#d-2026-11-29-01):
+**One player, two clubs (REG-38).** The rule is [D-2026-11-29-02](mvp/decisions/2026-11-29.md#d-2026-11-29-02):
 a player is in one session at a time, the first is accepted and overlapping ones are declined, at
 joining. It is not built, so REG-38 holds the app to what it does today:
 
@@ -254,14 +254,14 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
 - **Resolved (Small, low-end disruptions; REG-09 random mix #2):** a Small session (seed 1972098231)
   left P12 at 3 games against a floor of 4, and REG-09 random mix #2 left P07 at 4 against 5. Both had
   lost games to an invalid match and an uncredited substitution, and the Exhaustion rule had held them
-  back for players with more games. Settled by [D-2026-12-03-01](mvp/decisions/2026-12-03.md#d-2026-12-03-01):
+  back for players with more games. Settled by [D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02):
   below fair share beats Exhaustion, and the floor drops for uncounted minutes. REG-37's Small session
   runs the full mix again.
-- **Settled, REG-09 random mix #2 (seed 2139104660, ordinary test):** after D-2026-12-03-01 it passed
+- **Settled, REG-09 random mix #2 (seed 2139104660, ordinary test):** after D-2026-12-03-02 it passed
   the floor but failed the fairness rule on counted games, spread 4 (P01=7, P05=P06=11). P01 had lost 3
   games: two substitutions the sim made with P01 coming in, credited to nobody (#5, #19), and the
   invalid #23; matches played ranged 9–11. The owner decided that the fairness check counts matches
-  played ([D-2026-12-03-03](mvp/decisions/2026-12-03.md#d-2026-12-03-03)).
+  played ([D-2026-12-03-04](mvp/decisions/2026-12-03.md#d-2026-12-03-04)).
 
 ### Match-request defects
 

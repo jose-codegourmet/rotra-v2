@@ -28,11 +28,11 @@ export type Outcome = {
  *   cross-checked against this run's own tally of what it did;
  * - the minimum: the session's own `minimumGames` (never computed here).
  *
- * 1. PASS RULE (owner decisions, D-2026-12-03-01): everyone reaches
+ * 1. PASS RULE (owner decisions, D-2026-12-03-02): everyone reaches
  *    floor(minimum × (minutesPresent − uncountedMinutes) ÷ sessionMinutes), where uncountedMinutes are
  *    the minutes the player spent in matches that counted for nobody for them (an invalid match, or a
  *    match they were in under a substitution that gave them no credit).
- * 2. Fairness (owner decision, D-2026-12-03-03): among players Present the whole session, matches
+ * 2. Fairness (owner decision, D-2026-12-03-04): among players Present the whole session, matches
  *    played differ by at most 2. Matches played include those that gave the player no game (invalid,
  *    or a substitution not credited to them). A check of the simulation only.
  * 3. The done-review's below-minimum list is exactly the players with counted games < minimum.

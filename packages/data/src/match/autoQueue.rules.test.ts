@@ -224,11 +224,11 @@ describe('Catch Up', () => {
 })
 
 // Saved states rebuilt from regression session logs (the unit-2 replay): the state just before one
-// Generate matches call. D-2026-12-03-01: an exhausted player below fair share (minimum × time
+// Generate matches call. D-2026-12-03-02: an exhausted player below fair share (minimum × time
 // Present ÷ session length, not floored) ranks as rested; at or above it, after rested players.
 // Go has no turn order, so these first-draft checks run against the TypeScript generator only; the
 // rested-for-turn test itself is a shared rule (`match/restedForTurn` cases, both languages).
-describe('Whose turn on saved regression states (D-2026-12-03-01)', () => {
+describe('Whose turn on saved regression states (D-2026-12-03-02)', () => {
   type Saved = (typeof savedStates)[keyof typeof savedStates]
   const run = (s: Saved) => {
     const session = {
@@ -271,7 +271,7 @@ describe('Whose turn on saved regression states (D-2026-12-03-01)', () => {
 })
 
 // Plan Ahead's pool has players still on a court. Their game in progress counts toward games in a
-// row, so it counts as a game in the fair-share test too (D-2026-12-03-01): casual, 120 min, minimum
+// row, so it counts as a game in the fair-share test too (D-2026-12-03-02): casual, 120 min, minimum
 // 4, minute 60. Zoe, Amy, Ben and Dan played 30–45 and are Playing since 46 (2 in a row, 1 counted
 // + 1 in progress = 2, at their share of 4 × 60 ÷ 120 = 2): exhausted. R1–R4 played twice early and
 // rested since: they go first, though their load (2) is above the players on court (1).

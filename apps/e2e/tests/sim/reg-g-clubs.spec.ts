@@ -47,7 +47,7 @@ test('REG-37 three clubs live at once, each with disruptions (low end)', async (
       id: 'REG-37b',
       scenario: 'three clubs disrupted, Small',
       shape: SHAPES.small,
-      // The full mix again (D-2026-12-03-01): the Small session's P12 finding (3 against 4, seed
+      // The full mix again (D-2026-12-03-02): the Small session's P12 finding (3 against 4, seed
       // 1972098231) came from the Exhaustion rule outranking fair share, and from a floor that
       // ignored minutes in matches that counted for nobody.
       plugins: disrupted([20, 90]),
@@ -62,7 +62,7 @@ test('REG-37 three clubs live at once, each with disruptions (low end)', async (
 })
 
 /**
- * One registered player on two clubs' rosters, both sessions Active. The rule (D-2026-11-29-01) is
+ * One registered player on two clubs' rosters, both sessions Active. The rule (D-2026-11-29-02) is
  * one session at a time, refused at joining, and it is not built. Today both clubs may save and
  * roster the player; the refusal comes when the second club would put them in a match while the
  * first has them On court or Playing. This holds the app to that.

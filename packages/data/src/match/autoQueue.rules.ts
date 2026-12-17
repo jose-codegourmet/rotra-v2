@@ -360,7 +360,7 @@ export function generateAutoQueueMatches({
       }
   }
   for (const m of retained) planDraft(m)
-  // Exhausted and at or above fair share (D-2026-12-03-01): the same test as `restedForTurn`, on the
+  // Exhausted and at or above fair share (D-2026-12-03-02): the same test as `restedForTurn`, on the
   // batch's running streak and load, plus games in progress (Plan Ahead's pool has players still on a
   // court; their game counts toward the streak, so it counts as a game here too). An exhausted player
   // below fair share still ranks as rested.

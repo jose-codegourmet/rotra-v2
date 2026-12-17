@@ -17,14 +17,14 @@
   "kai_not_waiting": [
    "DELETE FROM session_waitlist WHERE id = 'a3300000-0000-4000-8000-000000000002'"
   ],
-  "s3_full": [
-   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
-  ],
   "una_has_a_link": [
    "UPDATE shared_player_entries SET social_key = 'facebook.com/una' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
   ],
   "eve_has_a_link": [
    "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"
+  ],
+  "s3_full": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
   "club_has_a_name_change": [
    "INSERT INTO club_name_change_requests (id, club_id, requested_name, requested_name_key, requested_at, state, source_command_id, created_at, updated_at, revision) VALUES ('b4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'Pending Name', 'pending name', TIMESTAMPTZ '2026-11-19 02:00:00+00', 'pending', 'b3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)"
@@ -85,6 +85,29 @@
    "UPDATE session_players SET present = true WHERE id = 'a7000000-0000-4000-8000-000000000004'",
    "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, source_operation_id, placed_at, started_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'waiting', 'singles', 1, 'manual', 'a4100000-0000-4000-8000-000000000001', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000004', 'A', 1, 'a4300000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "archived_people": [
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')"
+  ],
+  "archived_people_eve_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')"
+  ],
+  "archived_people_una_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/una' WHERE id = 'a6000000-0000-4000-8000-000000000007'",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')"
+  ],
+  "archived_people_gus_everywhere": [
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000020', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000001', 'Gus Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000101', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000001', 3, TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO session_join_requests (id, club_id, session_id, name, stated_band, placement, status, requested_at, club_player_id, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000030', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'Gus Guest', 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-19 02:00:00+00', 'c6000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO club_player_claim_links (id, club_id, club_player_id, token_digest, state, issued_at, expires_at, created_at, updated_at, revision) VALUES ('a8000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000001', decode('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff', 'hex'), 'active', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-26 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000005', 'c6000000-0000-4000-8000-000000000001', 'Gus Old', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-15 01:00:00+00', TIMESTAMPTZ '2026-11-16 00:00:00+00', 'removed', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')"
   ]
  },
  "snapshot": [
@@ -3486,6 +3509,232 @@
      "method": "DELETE",
      "path": "/api/club/name-change",
      "who": "c7000000-0000-4000-8000-000000000002"
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_registered_player",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "playerId": "d4000000-0000-4000-8000-000000000006"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_already_saved_player",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "playerId": "d4000000-0000-4000-8000-000000000002"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_deleted_record_is_not_restored",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "playerId": "d4000000-0000-4000-8000-000000000003"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_unclaimed_person",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "playerId": "a6000000-0000-4000-8000-000000000008",
+      "name": "Uri B."
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_saved_unclaimed_person",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "playerId": "a6000000-0000-4000-8000-000000000007",
+      "name": "Una"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_registered_players_email",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Gil Again",
+      "email": "gil@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_an_open_entrys_email",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Eve Open",
+      "email": "eve@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_saved_entrys_email",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Una Again",
+      "email": "una@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_link_of_an_open_entry",
+   "scenario": "archived_people_eve_has_a_link",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Eve Open",
+      "socialLink": "https://facebook.com/eve.open"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_link_of_an_open_entry_and_an_email",
+   "scenario": "archived_people_eve_has_a_link",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Eve Open",
+      "email": "someone.else@example.test",
+      "socialLink": "facebook.com/eve.open"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_saved_link",
+   "scenario": "archived_people_una_has_a_link",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Una Again",
+      "socialLink": "facebook.com/una"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_with_a_link_and_a_registered_players_email_makes_a_new_entry",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b2000000-0000-4000-8000-000000000001",
+      "name": "Link Newbie",
+      "email": "gil@example.test",
+      "socialLink": "facebook.com/link.newbie"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_move_into_the_saved_player_with_that_email",
+   "scenario": "archived_people_gus_everywhere",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players/c6000000-0000-4000-8000-000000000001/move",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "intoClubPlayerId": "c6000000-0000-4000-8000-000000000005",
+      "email": "una@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_move_into_a_registered_player",
+   "scenario": "archived_people_gus_everywhere",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/club/players/c6000000-0000-4000-8000-000000000001/move",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "intoClubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "email": "ben@example.test"
+     }
     }
    ]
   }

@@ -71,14 +71,14 @@ VALUES (@id, @club_id, @session_id, @inventory_item_id, @tubes, @position);
 
 -- name: ListMoneyLiveRoster :many
 -- liveRoster: the entries not released and not marked No show, in slot order.
-SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id
+SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id, discount_type, discount_value
 FROM session_players
 WHERE session_id = @session_id AND released_at IS NULL AND no_show_at IS NULL
 ORDER BY confirmed_at ASC, id ASC;
 
 -- name: GetMoneySessionPlayer :one
 -- The roster entry of a club player in a session (released ones too).
-SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id
+SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id, discount_type, discount_value
 FROM session_players
 WHERE session_id = @session_id AND club_player_id = @club_player_id;
 
@@ -98,3 +98,8 @@ DELETE FROM session_payment_marks WHERE session_id = @session_id AND session_pla
 -- name: ListQueueSeriesSessionIDs :many
 -- The sessions of a repeating series in the order the sessions list has them (start, then id).
 SELECT id FROM queue_sessions WHERE club_id = @club_id AND series_id = @series_id ORDER BY scheduled_start_at ASC, id ASC;
+
+-- name: SetSessionPlayerDiscount :exec
+-- setPlayerDiscount (#1215): the entry's discount, or none (both null). Prisma stamps updated_at with the clock and leaves the revision
+-- alone.
+UPDATE session_players SET discount_type = sqlc.narg(discount_type), discount_value = sqlc.narg(discount_value), updated_at = @now WHERE id = @id;

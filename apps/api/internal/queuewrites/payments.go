@@ -11,6 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/sessioncost"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/slotledger"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
@@ -33,6 +34,7 @@ func (s *server) registerPayments(rt *signedin.Router) {
 	rt.Handle("POST /api/sessions/{sessionId}/payments/mark-all", club, s.club(s.markAllPaid))
 	rt.Handle("POST /api/sessions/{sessionId}/payments/free", club, s.club(s.setPlayerFree))
 	rt.Handle("POST /api/sessions/{sessionId}/payments/refunds", club, s.club(s.recordSessionRefund))
+	rt.Handle("POST /api/sessions/{sessionId}/payments/discount", club, s.club(s.setPlayerDiscount))
 }
 
 // noFeeTick is what a paid tick with no fee set is refused with (#245): it is not recorded as a null or zero amount.
@@ -76,11 +78,12 @@ type moneyEntry = sqlcgen.GetMoneySessionPlayerRow
 
 func offRoster(e moneyEntry) bool { return e.ReleasedAt.Valid || e.NoShowAt.Valid }
 
-// applyMark is applyMark: one tick or untick inside the transaction. A tick records the amount due now as the amount received, under
+// applyMark is applyMark: one tick or untick inside the transaction. A tick records the entry's own amount due now (fee, the session fee,
+// less their discount #1215) as the amount received, under
 // the operation id; a mark that exists is answered as it is (so a duplicate applies once, and a later fee change never rewrites it).
 // Unticking deletes the mark. Checks run in this order: a refunded entry, a slot that came by transfer (#1013) or whose mark is frozen
 // into one, the mark that exists, the player off the roster, no fee set.
-func (t *txn) applyMark(entry moneyEntry, operation pgtype.UUID, paid bool, amount *int64) (paidResult, error) {
+func (t *txn) applyMark(entry moneyEntry, operation pgtype.UUID, paid bool, fee *int64) (paidResult, error) {
 	mark, err := t.q.GetPaymentMark(t.ctx, sqlcgen.GetPaymentMarkParams{SessionID: entry.SessionID, SessionPlayerID: entry.ID})
 	has := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -118,6 +121,7 @@ func (t *txn) applyMark(entry moneyEntry, operation pgtype.UUID, paid bool, amou
 	if offRoster(entry) {
 		return paidResult{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"player": "Player not in this session."})
 	}
+	amount := payment.AmountDueFor(fee, entryDiscount(entry.DiscountType, entry.DiscountValue))
 	if amount == nil {
 		return paidResult{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"fee": noFeeTick})
 	}
@@ -281,7 +285,7 @@ func (s *server) setPaymentAmount(r *http.Request, club pgtype.UUID) (writes.Res
 	return writes.Result{Body: out}, err
 }
 
-// markAllPaid is POST .../payments/mark-all, markAllPaid: ticks every live unpaid roster entry at the current amount, once. It is refused
+// markAllPaid is POST .../payments/mark-all, markAllPaid: ticks every live unpaid roster entry at its own current amount due, once. It is refused
 // with no fee set while any entry is unpaid (#245). The operation id of each mark is derived from the roster entry's id.
 func (s *server) markAllPaid(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
@@ -463,10 +467,12 @@ func (s *server) recordSessionRefund(r *http.Request, club pgtype.UUID) (writes.
 		if entry.ReleasedAt.Valid || entry.NoShowAt.Valid {
 			return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"player": "Player not in this session."})
 		}
-		due, err := t.amountDue()
+		fee, err := t.amountDue()
 		if err != nil {
 			return nil, err
 		}
+		// #1215: the player's own amount due, with their discount.
+		due := payment.AmountDueFor(fee, entryDiscount(entry.DiscountType, entry.DiscountValue))
 		amount := slotledger.FullRefund(ledger.PaymentOf(entry.ID, due).Received(due))
 		if amount <= 0 {
 			return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"refund": slotledger.RefundNothingToRefund})

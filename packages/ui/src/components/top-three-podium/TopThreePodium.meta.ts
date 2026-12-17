@@ -9,6 +9,7 @@ export const topThreePodiumMeta = {
     'Pass every player in places 1 to 3 as places; the list below starts at place 4.',
     'Pass the record line as each player’s stat ("7 wins", "3 W · 1 L"); a shared place adds " each".',
     'onOpenPlayer opens a one-player place; onOpenPlace opens PodiumPlaceDialog for a shared place. Omit both for a podium that opens nothing; set canOpen false on a profile the viewer may not open.',
+    'onShare adds Share podium to the right of the head (public session page only); opens ShareDialog with PodiumShareCard.',
     'Leaderboards never mask names or pictures (D-2026-11-25-04).',
   ],
   prototype: {
@@ -19,6 +20,6 @@ export const topThreePodiumMeta = {
     'docs/screens/product/modules/player-information/ranking-history.md',
     'docs/screens/product/modules/queue/leaderboards.md',
   ],
-  variants: ['single', 'stacked', 'empty'],
-  related: ['PixelFire', 'PodiumPlaceDialog', 'LeaderboardList', 'LeaderboardPeriodSwitch'],
+  variants: ['single', 'stacked', 'empty', 'shareable'],
+  related: ['PixelFire', 'PodiumPlaceDialog', 'PodiumShareCard', 'LeaderboardList'],
 } satisfies ComponentMeta

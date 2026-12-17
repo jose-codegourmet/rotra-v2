@@ -2,6 +2,7 @@ import { PLAYING_LEVELS } from '../player/player.types'
 import type { QueueSession } from '../queue-session/queueSession.types'
 import { queueMasterName } from '../session-roster/sessionRoster.rules'
 import type { SessionPlayer } from '../session-roster/sessionRoster.types'
+import { beforeStart, generatorRoster, NOT_ENOUGH_FREE_PLAYERS } from './beforeStart.rules'
 import {
   activeMatchFor,
   allPlayers,
@@ -134,7 +135,11 @@ export function splitTeams(
     option = easy ? options.at(-1) : options[0]
   return { format, teamA: option?.teamA ?? [], teamB: option?.teamB ?? [] }
 }
-/** Reference heuristic from the prototype; the final strength model, mode weights and default run size are open decisions (business open-decisions › Queue generation). */
+/**
+ * Reference heuristic from the prototype; the final strength model, mode weights and default run size are open decisions (business open-decisions › Queue generation).
+ * Before Start (#1218) it draws from every confirmed player with a level, present or not, and leaves
+ * out players already in a prepared match.
+ */
 export function generateMatches(
   session: QueueSession,
   roster: SessionPlayer[],
@@ -147,8 +152,11 @@ export function generateMatches(
    */
   levelOf?: (p: SessionPlayer) => number,
 ): { matches: MatchLineup[]; error: null } | { matches: never[]; error: string } {
-  const present = roster.filter((p) => p.sessionId === session.id && p.present),
-    games = matches.filter((m) => m.sessionId === session.id)
+  const games = matches.filter((m) => m.sessionId === session.id),
+    prepared = beforeStart(session),
+    present = generatorRoster(session, roster).filter(
+      (p) => p.sessionId === session.id && p.present && !(prepared && queuedCount(p.id, games)),
+    )
   if (!session.allowSingles && !session.allowDoubles)
     return {
       matches: [],
@@ -177,7 +185,9 @@ export function generateMatches(
     if (present.length < size)
       return {
         matches: [],
-        error: `Only ${present.length} player${present.length === 1 ? ' is' : 's are'} present. ${format === 'doubles' ? 'Doubles' : 'Singles'} needs ${size}. Mark arrivals present in Players.`,
+        error: prepared
+          ? NOT_ENOUGH_FREE_PLAYERS
+          : `Only ${present.length} player${present.length === 1 ? ' is' : 's are'} present. ${format === 'doubles' ? 'Doubles' : 'Singles'} needs ${size}. Mark arrivals present in Players.`,
       }
     const pick = [...present]
       .sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0))

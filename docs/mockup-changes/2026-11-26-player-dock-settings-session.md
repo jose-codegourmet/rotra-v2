@@ -9,7 +9,7 @@ Screen ID: all P- screens (top bar and dock), P-SETTINGS (new)
 Artifact: https://claude.ai/artifact/FhosJSGnngPse4r1xGj6jN
 Components: top bar, mobile dock, settings list (new)
 Supersedes: none (builds on 2026-11-19-player-mobile-dock.md)
-Superseded by: none
+Superseded by: 2026-11-28-player-remove-session-slot.md (the session slot)
 
 ## What changed
 - Signed in, the main navigation (top bar on wide screens, bottom dock on phones) is now

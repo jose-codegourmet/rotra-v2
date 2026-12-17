@@ -174,6 +174,10 @@ export const slotCapacity = (courts: number, playersPerCourt: number) =>
   run<number>('roster/slotCapacity', { courts, playersPerCourt })
 export const openSlots = (capacity: number, rosterCount: number) =>
   run<number>('roster/openSlots', { capacity, rosterCount })
+export const ordinaryOpenSlots = (capacity: number, rosterCount: number, reservedSlots: number) =>
+  run<number>('roster/ordinaryOpenSlots', { capacity, rosterCount, reservedSlots })
+export const rankedAtFinish = ({ courts, players }: { courts: number; players: number }) =>
+  run<boolean>('roster/rankedAtFinish', { courts, players })
 /** The shapes of @rotra/schema/level-restriction, kept local so the wrapper has no schema dependency. */
 export type LevelBand = 'beginner' | 'intermediate' | 'advanced'
 export type LevelSlots = Record<LevelBand, number>

@@ -10,7 +10,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE club_id = @club_id AND id = @id FOR UPDATE;
 
 -- name: GetQueueSession :one
@@ -20,7 +20,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE id = @id;
 
 -- name: TouchQueueSession :exec
@@ -156,12 +156,16 @@ VALUES (@id, @club_id, @player_id, @shared_entry_id, @display_name, @now, @now, 
 
 -- name: GetDirectoryPlayerForRoster :one
 -- clubPlayerForProfile: a registered (claimed) player with an RTR ID allocation, or no row.
-SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation
+SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation, p.archived_at
 FROM players p LEFT JOIN player_id_allocations a ON a.player_id = p.id
 WHERE p.id = @id;
 
 -- name: GetOpenSharedEntryByID :one
-SELECT id FROM shared_player_entries WHERE id = @entry_id AND claimed_player_id IS NULL AND retired_at IS NULL;
+SELECT id, archived_at FROM shared_player_entries WHERE id = @entry_id AND claimed_player_id IS NULL AND retired_at IS NULL;
+
+-- name: GetPlayerArchivedAt :one
+-- refuseArchivedPlayer: when the Admin archived the player (null: current).
+SELECT archived_at FROM players WHERE id = @id;
 
 -- name: InsertSharedPlayerEntry :exec
 -- createSharedEntry: the entry and its RTR ID. allocated_at is passed (the TypeScript sets it).

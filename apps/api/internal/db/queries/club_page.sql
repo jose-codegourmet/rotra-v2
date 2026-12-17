@@ -11,12 +11,21 @@ WHERE c.id = @club_id;
 
 -- Registered members: current club players linked to a claimed profile that is not hidden from the directory.
 -- Guests and unclaimed profiles never appear. The TypeScript has no ORDER BY (the database decides ties), so
--- the id is the tie-break here. A masked member carries no level (B-55), so none is read.
+-- the id is the tie-break here. The level is the latest club assessment; a masked member is sent without it (B-55).
 -- name: ListClubPageMembers :many
 SELECT cp.id,
        cp.display_name,
+       p.id AS player_id,
        p.full_name,
+       p.nickname,
        p.avatar_ref,
+       p.profile_visibility,
+       COALESCE((SELECT a.skill_level_id
+                 FROM club_assessments a
+                 WHERE a.club_id = cp.club_id
+                   AND a.club_player_id = cp.id
+                 ORDER BY a.assessed_at DESC
+                 LIMIT 1), -1)::smallint AS skill_level_id,
        pb.id    AS banner_row_id,
        pb.image AS banner_image
 FROM club_players cp

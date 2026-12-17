@@ -568,6 +568,155 @@ SCEN['court3_held_by_a_match'] = match_on_court(1, CT(3))
 SCEN['s3_on_court_match'] = match_on_court(1, CT(3), state='on_court', started=False)
 SCEN['court4_opened_early_held'] = [*SCEN['court4_opened_early_start_ahead'], *match_on_court(1, CT(4), state='on_court', started=False)]
 
+# ---- Reserved slots (D-2026-12-03-01): held on create and edit, released by the route or at Start, filled from the waitlist
+# The snapshot has no reserved_slots column (adding one would change every case): a later step reads the count back instead (the edit
+# and Start answers carry reservedSlots, and Release all answers how many were held).
+REL = lambda s: f'/api/sessions/{s}/reserved-slots/release'
+REL_OP = 'a3500000-0000-4000-8000-000000000001'
+
+
+def release(session, count, op=REL_OP, **kw):
+    body = {'count': count}
+    if op is not None:
+        body['operationId'] = op
+    return req('POST', REL(session), body, **kw)
+
+
+NEW1 = derived_id('cmd-1', 'session-id:0')
+S2_FORM = dict(title='Prep Full', playersPerCourt=2, scheduledStartAt='2026-11-23T02:00:00.000Z', scheduledEndAt='2026-11-23T03:30:00.000Z')
+S2_TWO_COURTS = [{'id': CT(2), 'label': 'Court 1'}, {'label': 'Court 2'}]
+S1_TWO_COURTS = [{'id': CT(1), 'label': 'Court 1'}, {'label': 'Court 2'}]
+# create
+case('create_reserved_slots_held', [create(1, form(playersPerCourt=4, reservedSlots=3)), release(NEW1, 'all')])
+case('create_reserved_slots_clamped_to_the_slot_capacity', [create(1, form(playersPerCourt=2, reservedSlots=9)), release(NEW1, 'all')])
+case('create_reserved_slots_zero', [create(1, form(reservedSlots=0)), release(NEW1, 'all')])
+case('create_reserved_slots_left_out_is_zero', [create(1, form()), release(NEW1, 'all')])
+case('create_reserved_slots_fraction', create(1, form(reservedSlots=1.5)))
+case('create_reserved_slots_negative', create(1, form(reservedSlots=-1)))
+case('create_reserved_slots_text', create(1, form(reservedSlots='2')))
+case('create_reserved_slots_null', create(1, form(reservedSlots=None)))
+case('create_reserved_slots_a_series_holds_them_on_every_date', [create(1, form(playersPerCourt=4, reservedSlots=2, repeat='weekly', occurrences=2)),
+                                                                   release(derived_id('cmd-1', 'session-id:1'), 'all')])
+case('create_reserved_slots_lower_the_per_level_room', create(1, form(**PL2, reservedSlots=1, **LR(kind='per-level', slots={'beginner': 2, 'intermediate': 1, 'advanced': 1}))))
+case('create_reserved_slots_per_level_slots_fit_what_is_left', [create(1, form(**PL2, reservedSlots=1, **LR(kind='per-level', slots={'beginner': 1, 'intermediate': 1, 'advanced': 1}))),
+                                                                 release(NEW1, 'all')])
+# edit: Prep Open has one court of two and Hal on the roster (one slot free)
+case('edit_reserved_slots_set', edit(S[1], s1_form(reservedSlots=1), '5'))
+case('edit_reserved_slots_clamped_to_the_free_room', edit(S[1], s1_form(reservedSlots=5), '5'))
+case('edit_reserved_slots_with_a_new_court', edit(S[1], s1_form(courts=S1_TWO_COURTS, reservedSlots=3), '5'))
+case('edit_reserved_slots_left_out_keeps_the_stored_count', edit(S[1], s1_form(courts=S1_TWO_COURTS), '5'), scenario='s1_two_reserved_two_courts')
+case('edit_reserved_slots_left_out_clamps_the_stored_count', edit(S[1], s1_form(), '5'), scenario='s1_two_reserved_two_courts')
+case('edit_reserved_slots_zero_frees_them', edit(S[1], s1_form(courts=S1_TWO_COURTS, reservedSlots=0), '5'), scenario='s1_two_reserved_two_courts')
+case('edit_reserved_slots_negative', edit(S[1], s1_form(reservedSlots=-1), '5'))
+case('edit_reserved_slots_fraction', edit(S[1], s1_form(reservedSlots=0.5), '5'))
+case('edit_reserved_slots_lower_the_per_level_room', edit(S[1], s1_form(courts=S1_TWO_COURTS, reservedSlots=1, **LR(kind='per-level', slots={'beginner': 2, 'intermediate': 2, 'advanced': 0})), '5'))
+case('edit_reserved_slots_per_level_slots_fit_what_is_left', edit(S[1], s1_form(courts=S1_TWO_COURTS, reservedSlots=2, **LR(kind='per-level', slots={'beginner': 1, 'intermediate': 1, 'advanced': 0})), '5'))
+# Prep Full: one court of two, Hal and Ivy on the roster, Ann waiting. A second court opens two slots.
+case('edit_capacity_up_fills_only_the_ordinary_open_slots', edit(S[2], s1_form(**S2_FORM, courts=S2_TWO_COURTS, reservedSlots=1), '9007199254740993'))
+case('edit_capacity_up_all_new_slots_reserved_fills_none', edit(S[2], s1_form(**S2_FORM, courts=S2_TWO_COURTS, reservedSlots=2), '9007199254740993'))
+case('edit_capacity_up_with_reserved_slots_skips_a_waiter_without_a_level', edit(S[2], s1_form(**S2_FORM, courts=S2_TWO_COURTS, reservedSlots=1), '9007199254740993'),
+     scenario='s2_unleveled_gus_then_ann_then_gail')
+# release: Prep Full with two courts (four slots), two on the roster and two reserved; Gus (no level), Ann and Gail wait in that order
+case('release_signed_out', release(S[2], 1, who=None), scenario='s2_two_reserved')
+case('release_one_fills_the_front_of_the_waitlist', release(S[2], 1), scenario='s2_two_reserved_waiters')
+case('release_all_fills_from_the_waitlist', release(S[2], 'all'), scenario='s2_two_reserved_waiters')
+case('release_more_than_held_releases_what_is_held', release(S[2], 5), scenario='s2_two_reserved_waiters')
+case('release_one_with_nobody_waiting', release(S[2], 1), scenario='s2_two_reserved_nobody_waits')
+case('release_none_held', release(S[1], 1))
+case('release_none_held_still_fills_an_ordinary_open_slot', release(S[2], 1), scenario='s2_two_courts_ann_waits')
+case('release_one_then_all', [release(S[2], 1), release(S[2], 'all', op='a3500000-0000-4000-8000-000000000002')], scenario='s2_two_reserved_waiters')
+case('release_repeat_with_the_same_operation', [release(S[2], 1), release(S[2], 1)], scenario='s2_two_reserved_waiters')
+case('release_without_an_operation_id', release(S[2], 1, op=None), scenario='s2_two_reserved_nobody_waits')
+case('release_count_zero', release(S[2], 0), scenario='s2_two_reserved')
+case('release_count_negative', release(S[2], -1), scenario='s2_two_reserved')
+case('release_count_fraction', release(S[2], 1.5), scenario='s2_two_reserved')
+case('release_count_text', release(S[2], '1'), scenario='s2_two_reserved')
+case('release_count_other_text', release(S[2], 'everything'), scenario='s2_two_reserved')
+case('release_count_missing', req('POST', REL(S[2]), {'operationId': REL_OP}), scenario='s2_two_reserved')
+case('release_body_not_json', req('POST', REL(S[2]), rawBody='nope'), scenario='s2_two_reserved')
+case('release_count_is_checked_before_the_session', release('a3000000-0000-4000-8000-0000000000ff', 0))
+case('release_on_a_live_session', release(S[3], 1), scenario='s3_two_reserved')
+case('release_on_a_closed_session', release(S[4], 1))
+case('release_lapsed_club_prepared', release(S[7], 1, who=LAPSED))
+case('release_unknown_session', release('a3000000-0000-4000-8000-0000000000ff', 1))
+case('release_other_clubs_session', release(S[9], 1))
+case('release_malformed_session', release('nope', 1))
+# Start releases every reserved slot and fills the freed slots from the front of the waitlist
+case('start_releases_reserved_slots_and_fills_from_the_waitlist', req('POST', ST(S[2]), {'expectedRevision': '9007199254740993'}), scenario='s2_today_two_reserved_waiters')
+case('start_releases_reserved_slots_with_nobody_waiting', req('POST', ST(S[1]), {'expectedRevision': '5'}), scenario='s1_today_one_reserved')
+case('start_without_reserved_slots_fills_nobody', req('POST', ST(S[2]), {'expectedRevision': '9007199254740993'}), scenario='s2_today_two_courts_ann_waits')
+case('start_retry_after_releasing_reserved_slots', [req('POST', ST(S[2]), {'expectedRevision': '9007199254740993'}), req('POST', ST(S[2]), {'expectedRevision': '9007199254740993'})],
+     scenario='s2_today_two_reserved_waiters')
+
+# Placing a player: an ordinary slot only when one is open beyond the reserved ones; `useReservedSlot` takes a reserved one (prepared only,
+# one must be left). Prep Full with two courts: Hal and Ivy on the roster, Ann (a3300000-...-01) waiting.
+ROSTER = lambda s: f'/api/sessions/{s}/roster'
+GIVE = lambda s, w: f'/api/sessions/{s}/waitlist/{w}/slot'
+FILL = lambda s: f'/api/sessions/{s}/waitlist/fill'
+CONFIRM = lambda rq: f'/api/join-requests/{rq}/confirm'
+ANN_WAITS = 'a3300000-0000-4000-8000-000000000001'
+LVL = 'intermediate_low'
+OP = lambda n: f'a3500000-0000-4000-8000-0000000001{n:02d}'
+GUS_CP = 'c6000000-0000-4000-8000-000000000001'
+
+
+def add_saved(cp, n=1, **kw):
+    return req('POST', ROSTER(S[2]), {'source': 'saved', 'operationId': OP(n), 'clubPlayerId': cp, 'level': LVL, **kw})
+
+
+case('add_saved_waits_when_the_open_slots_are_reserved', add_saved(GUS_CP), scenario='s2_two_reserved')
+case('add_saved_takes_the_one_ordinary_open_slot', add_saved(GUS_CP), scenario='s2_one_reserved')
+case('add_saved_uses_a_reserved_slot', [add_saved(GUS_CP, useReservedSlot=True), release(S[2], 'all')], scenario='s2_two_reserved')
+case('add_saved_use_reserved_slot_when_none_is_left', add_saved(GUS_CP, useReservedSlot=True), scenario='s2_two_courts_ann_waits')
+case('add_saved_use_reserved_slot_not_true_does_not_count', add_saved(GUS_CP, useReservedSlot='true'), scenario='s2_two_reserved')
+case('add_saved_to_waitlist_beats_use_reserved_slot', [add_saved(GUS_CP, useReservedSlot=True, toWaitlist=True), release(S[2], 'all')], scenario='s2_two_reserved')
+case('add_saved_overfill_with_the_open_slots_reserved', [add_saved(GUS_CP, allowOverfill=True), release(S[2], 'all')], scenario='s2_two_reserved')
+case('add_new_uses_a_reserved_slot', [req('POST', ROSTER(S[2]), {'operationId': OP(1), 'name': 'Rita Reserve', 'level': LVL, 'useReservedSlot': True}), release(S[2], 'all')],
+     scenario='s2_two_reserved')
+case('add_use_reserved_slot_on_a_live_session', req('POST', ROSTER(S[3]), {'source': 'saved', 'operationId': OP(1), 'clubPlayerId': GUS_CP, 'level': LVL, 'useReservedSlot': True}),
+     scenario='s3_two_reserved')
+case('give_slot_uses_a_reserved_slot', [req('POST', GIVE(S[2], ANN_WAITS), {'operationId': OP(1), 'useReservedSlot': True}), release(S[2], 'all')], scenario='s2_two_reserved')
+case('give_slot_use_reserved_slot_when_none_is_left', req('POST', GIVE(S[2], ANN_WAITS), {'operationId': OP(1), 'useReservedSlot': True}), scenario='s2_two_courts_ann_waits')
+case('give_slot_without_a_reserved_slot_is_within_budget', [req('POST', GIVE(S[2], ANN_WAITS), {'operationId': OP(1)}), release(S[2], 'all')], scenario='s2_two_reserved')
+case('fill_leaves_the_reserved_slots_held', [req('POST', FILL(S[2]), {'operationId': OP(1)}), release(S[2], 'all')], scenario='s2_two_reserved')
+case('fill_takes_the_ordinary_open_slot', req('POST', FILL(S[2]), {'operationId': OP(1)}), scenario='s2_one_reserved')
+case('confirm_from_waitlist_when_the_open_slots_are_reserved', req('POST', CONFIRM('a3400000-0000-4000-8000-000000000006'), {'operationId': OP(1), 'level': LVL}),
+     scenario='s2_two_reserved')
+case('confirm_from_waitlist_takes_the_ordinary_open_slot', req('POST', CONFIRM('a3400000-0000-4000-8000-000000000006'), {'operationId': OP(1), 'level': LVL}),
+     scenario='s2_one_reserved')
+case('confirm_slot_request_waits_when_the_open_slots_are_reserved', req('POST', CONFIRM('a3400000-0000-4000-8000-000000000007'), {'operationId': OP(1), 'level': LVL}),
+     scenario='s2_two_reserved')
+
+S2_COURT2 = f"INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('{CT(12)}', '{CLUB1}', '{S[2]}', 'Court 2', 2, {NOW}, {NOW})"
+
+
+def waiter_sql(n, session, cp, level, added):
+    return (f"INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES "
+            f"('a3300000-0000-4000-8000-0000000000{n:02d}', '{CLUB1}', '{S[session]}', 'c6000000-0000-4000-8000-0000000000{cp:02d}', {level}, "
+            f"TIMESTAMPTZ '{added}', TIMESTAMPTZ '{added}', TIMESTAMPTZ '{added}')")
+
+
+def reserved(session, n):
+    return upd('queue_sessions', f'reserved_slots = {n}', f"id = '{S[session]}'")
+
+
+# Gus (no level) waits before Ann (2026-11-16); Gail (level 2) after her.
+WAITERS = [waiter_sql(30, 2, 1, 'NULL', '2026-11-15 00:00:00+00'), waiter_sql(31, 2, 2, 2, '2026-11-17 00:00:00+00')]
+S2_TODAY = [S3_GONE, upd('queue_sessions', TODAY, f"id = '{S[2]}'")]
+SCEN.update({
+    's1_two_reserved_two_courts': [SCEN['s1_two_courts'][0], reserved(1, 2)],
+    's1_today_one_reserved': [*s1_today, reserved(1, 1)],
+    's2_two_reserved': [S2_COURT2, reserved(2, 2)],
+    's2_one_reserved': [S2_COURT2, reserved(2, 1)],
+    's2_two_reserved_waiters': [S2_COURT2, reserved(2, 2), *WAITERS],
+    's2_two_reserved_nobody_waits': [S2_COURT2, reserved(2, 2), "DELETE FROM session_waitlist WHERE session_id = '%s'" % S[2]],
+    's2_two_courts_ann_waits': [S2_COURT2],
+    's2_unleveled_gus_then_ann_then_gail': WAITERS,
+    's3_two_reserved': [reserved(3, 2)],
+    's2_today_two_reserved_waiters': [*S2_TODAY, S2_COURT2, reserved(2, 2), *WAITERS],
+    's2_today_two_courts_ann_waits': [*S2_TODAY, S2_COURT2],
+})
+
 SNAPSHOT = []
 for s in BASE['snapshot']:
     s = dict(s)

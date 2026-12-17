@@ -122,6 +122,7 @@ SELECT to_jsonb(r)::jsonb AS row FROM public.rotra_sales_club_months(@club_id::u
 -- name: ListAdminPlayerRows :many
 -- readAdminPlayerDirectory, the players with an allocated RTR ID. A null id lists them all.
 SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.profile_state, p.hide_phone_from_clubs, p.revision, p.gender,
+       p.archived_at,
        (pc.player_id IS NOT NULL)::boolean AS has_contact, pc.phone_e164, pc.email,
        acc.claimed_at, (acc.player_id IS NOT NULL)::boolean AS has_account, acc.google_email,
        COALESCE(p.verification_override = 'verified', false)::boolean AS verified_override,
@@ -149,7 +150,7 @@ ORDER BY cp.added_at ASC, cp.id ASC;
 
 -- name: ListAdminSharedEntries :many
 -- The open shared entries of unclaimed people (readSharedEntryRows). A null id lists them all.
-SELECT e.id, e.email, e.rtr_id, e.creating_club_id, e.city_code, e.revision, e.allocated_at,
+SELECT e.id, e.email, e.rtr_id, e.creating_club_id, e.city_code, e.revision, e.allocated_at, e.archived_at,
        loc.display_name AS city_name
 FROM shared_player_entries e
 JOIN location_codes loc ON loc.id = e.location_code_id
@@ -158,7 +159,7 @@ WHERE e.claimed_player_id IS NULL AND e.retired_at IS NULL
 ORDER BY e.allocated_at ASC, e.id ASC;
 
 -- name: ListAdminSharedEntryRecords :many
-SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, c.name AS club_name,
+SELECT cp.shared_entry_id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, c.name AS club_name,
        pi.phone_e164
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
@@ -168,7 +169,7 @@ ORDER BY cp.added_at ASC, cp.id ASC;
 
 -- name: ListAdminClubOnlyRecords :many
 -- readClubOnlyRecords: a club record with a phone, no email entry, no player. A null id lists them all.
-SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.added_at, cp.revision, c.name AS club_name,
+SELECT cp.id, cp.club_id, cp.display_name, cp.nickname, cp.gender, cp.added_at, cp.revision, cp.archived_at, c.name AS club_name,
        loc.city_code, loc.display_name AS city_name, pi.phone_e164, pi.email
 FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id

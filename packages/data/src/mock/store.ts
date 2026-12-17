@@ -18,6 +18,7 @@ import { featureFlags } from '../fixtures/featureFlags'
 import { createFinancialFixtures } from '../fixtures/financials'
 import { inventoryItems } from '../fixtures/inventory'
 import { seedLeaderboardHistory } from '../fixtures/leaderboardHistory'
+import { seedOtherClubSession } from '../fixtures/otherClubSession'
 import { claimLinks, playerAccounts } from '../fixtures/playerAccounts'
 import { playerAwardHistory } from '../fixtures/playerAwardHistory'
 import { createPlayerNotificationFixtures } from '../fixtures/playerNotifications'
@@ -239,7 +240,7 @@ function keepCourtOrder(state: MockState) {
 }
 function seedState(): MockState {
   const now = Date.now(),
-    { sessions, courts, roster, history, requests } = createQueueFixtures(now),
+    { sessions, courts, roster, history, requests, upcoming } = createQueueFixtures(now),
     publicationFixtures = createSessionPublicationFixtures(now),
     financials = createFinancialFixtures([...roster, ...history.roster], now)
   // The seeded completed history sessions carry the snapshot their finalization `slides` stage
@@ -308,8 +309,9 @@ function seedState(): MockState {
     sessionHosts: createSessionHostFixtures(now),
     sessions,
     courts,
-    roster: [...roster, ...history.roster],
-    waitlist: [],
+    roster: [...roster, ...upcoming.roster, ...history.roster],
+    // D-2026-12-03-01: the two upcoming reserved-slot sessions' waiters; tonight starts with none.
+    waitlist: [...upcoming.waitlist],
     joinRequests: requests.joinRequests,
     dropOutNotices: requests.dropOutNotices,
     matchRequests: requests.matchRequests,
@@ -346,6 +348,7 @@ function seedState(): MockState {
   seedAdminPlayerManagement(state)
   seedLeaderboardHistory(state)
   seedUnclaimedPlayers(state, now)
+  seedOtherClubSession(state, now)
   keepCourtOrder(state)
   return state
 }

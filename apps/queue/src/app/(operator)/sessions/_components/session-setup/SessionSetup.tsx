@@ -19,6 +19,7 @@ import {
   type QueueSessionInput,
   type RequestFormats,
   recordsGames,
+  reservedSlotsOf,
   sessionLevelRestriction,
   sessionScoring,
 } from '@rotra/data/queue-session/types'
@@ -34,6 +35,7 @@ import {
 import { useSessionCostEstimate } from '@rotra/data/session-cost/useSessionCostEstimate'
 import { hostPlacement } from '@rotra/data/session-host/rules'
 import { useSessionHosts } from '@rotra/data/session-host/useSessionHosts'
+import { useSessionPayments } from '@rotra/data/session-payment/useSessionPayments'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { useAddTrustedHost } from '@rotra/data/trusted-host/useAddTrustedHost'
 import { useTrustedHosts } from '@rotra/data/trusted-host/useTrustedHosts'
@@ -176,6 +178,11 @@ export function SessionSetup(props: SessionSetupProps) {
     router.push('/inventory?from=setup')
   }
   const roster = useSessionRoster(editing ?? '')
+  // #1215: the saved session's discounts count in what you'd collect while its fees are edited.
+  const payments = useSessionPayments(editing ?? '')
+  const discounts = payments.data?.players.flatMap((p) =>
+    !p.free && p.discount ? [p.discount] : [],
+  )
   const sessionHosts = useSessionHosts(editing ?? '')
   const isEdit = props.mode === 'edit'
   const returnToSettings = props.mode === 'edit' && props.returnToSettings
@@ -244,6 +251,8 @@ export function SessionSetup(props: SessionSetupProps) {
       minimumIsCalculated: values.minimumIsCalculated,
       expectedPlayers: values.expectedPlayers,
       playersPerCourt: values.playersPerCourt,
+      // D-2026-12-03-01: the Reserved slots count, clamped again by the store to the free slots.
+      reservedSlots: values.reservedSlots,
       courts: values.courtLabels.map((label, i) => ({
         label,
         startsAt: courts[i]?.startsAt ?? start,
@@ -357,6 +366,7 @@ export function SessionSetup(props: SessionSetupProps) {
         ),
         courtEnds: s.courts.map((c) => (c.openUntil === null ? '' : hhmm(c.openUntil))),
         playersPerCourt: s.playersPerCourt,
+        reservedSlots: reservedSlotsOf(s),
         allowSingles: s.allowSingles,
         allowDoubles: s.allowDoubles,
         requestFormats: allowedRequestFormats(s),
@@ -449,7 +459,8 @@ export function SessionSetup(props: SessionSetupProps) {
               entranceFee: v.entranceFeeMinor,
             })),
             clubDefaultEntranceFee: club.data?.defaultEntranceFeeMinor,
-            computeEstimate: estimateSessionCost,
+            computeEstimate: (values, context) =>
+              estimateSessionCost(values, { ...context, discounts }),
             onManageInventory: manageInventory,
           }}
           initialValues={initial}

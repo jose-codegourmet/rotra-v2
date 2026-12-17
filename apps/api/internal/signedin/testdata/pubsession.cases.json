@@ -13,7 +13,12 @@
   "reset": [
     "INSERT INTO feature_flags (key, name, description, value, updated_at) VALUES ('player_google_sign_in', 'Google sign-in for players', 'x', false, now()) ON CONFLICT DO NOTHING",
     "UPDATE feature_flags SET value = false WHERE key = 'player_google_sign_in'",
-    "DELETE FROM session_slot_transfers"
+    "DELETE FROM session_slot_transfers",
+    "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a1000000-0000-4000-8000-000000000004'",
+    "UPDATE queue_sessions SET state = 'active' WHERE id = 'a1000000-0000-4000-8000-000000000001'",
+    "UPDATE matches SET queue_position = match_no WHERE session_id = 'a1000000-0000-4000-8000-000000000004'",
+    "UPDATE club_players SET gender = NULL WHERE gender IS NOT NULL",
+    "UPDATE players SET gender = NULL WHERE gender IS NOT NULL"
   ],
   "scenarios": {
     "base": [],
@@ -70,6 +75,19 @@
     ],
     "big_transfer_other_entry": [
       "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000004', 'b1000000-0000-4000-8000-000000000012', 'e1000000-0000-4000-8000-00000000000f', 'd1000000-0000-4000-8000-000000000003', 'd1000000-0000-4000-8000-000000000002', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+    ],
+    "big_alice_first": [
+      "UPDATE matches SET queue_position = 3 - match_no WHERE session_id = 'a1000000-0000-4000-8000-000000000004'"
+    ],
+    "big_started": [
+      "UPDATE queue_sessions SET state = 'prepared' WHERE id = 'a1000000-0000-4000-8000-000000000001'",
+      "UPDATE queue_sessions SET state = 'active', started_at = TIMESTAMPTZ '2026-11-19 03:00:00+00' WHERE id = 'a1000000-0000-4000-8000-000000000004'"
+    ],
+    "live_guest_genders": [
+      "UPDATE players SET gender = 'female' WHERE id = 'd1000000-0000-4000-8000-000000000005'",
+      "UPDATE players SET gender = 'male' WHERE id = 'd1000000-0000-4000-8000-000000000002'",
+      "UPDATE club_players SET gender = 'male' WHERE id IN ('e1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000009')",
+      "UPDATE club_players SET gender = 'female' WHERE id = 'e1000000-0000-4000-8000-000000000008'"
     ]
   },
   "approved": [
@@ -1435,6 +1453,62 @@
       "player": "f1000000-0000-4000-8000-000000000001",
       "scenario": "base",
       "origin": "https://evil.example"
+    },
+    {
+      "name": "access_alice_big_alice_first",
+      "path": "/api/public-sessions/big-night/access",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "big_alice_first",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "access_ben_big_alice_first",
+      "path": "/api/public-sessions/big-night/access",
+      "player": "f1000000-0000-4000-8000-000000000002",
+      "scenario": "big_alice_first",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "night_alice_big_alice_first",
+      "path": "/api/public-sessions/big-night/my-night",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "big_alice_first",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "access_alice_big_started",
+      "path": "/api/public-sessions/big-night/access",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "big_started",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "access_ben_big_started",
+      "path": "/api/public-sessions/big-night/access",
+      "player": "f1000000-0000-4000-8000-000000000002",
+      "scenario": "big_started",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "night_alice_big_started",
+      "path": "/api/public-sessions/big-night/my-night",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "big_started",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "access_alice_live_guest_genders",
+      "path": "/api/public-sessions/live-now/access",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "live_guest_genders",
+      "origin": "http://localhost:9000"
+    },
+    {
+      "name": "access_ben_live_guest_genders",
+      "path": "/api/public-sessions/live-now/access",
+      "player": "f1000000-0000-4000-8000-000000000002",
+      "scenario": "live_guest_genders",
+      "origin": "http://localhost:9000"
     }
   ]
 }

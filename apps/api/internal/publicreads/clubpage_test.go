@@ -114,10 +114,10 @@ func TestClubPageAndLibraryMatchRouteHandlers(t *testing.T) {
 			}
 			gotBody, wantBody := decode(t, rec.Body.Bytes()), decode(t, want.Body)
 			if strings.HasPrefix(c.Path, "/api/clubs/") {
-				// With no viewer every name is masked, so members that share a masked name are not told apart by
-				// anything but their order, and the TypeScript leaves that to the database. Go orders them by their
-				// club player id (asserted in TestClubPageMembersWithTheSameNameAreOrderedByID); everything else,
-				// including the order of the different names, must match.
+				// With no viewer Private and Always private members are masked, so members that share a shown name
+				// are not told apart by anything but their order, and the TypeScript leaves that to the database. Go
+				// orders them by their club player id; everything else, including the order of the different names,
+				// must match.
 				if g, w := memberNames(gotBody), memberNames(wantBody); !reflect.DeepEqual(g, w) {
 					t.Errorf("member order\n got %q\nwant %q", g, w)
 				}
@@ -179,9 +179,14 @@ func canonicalMembers(body any) {
 }
 
 // A masked member has no stable key (B-55): the key is only the place in the list, so the order of members that share
-// a masked name (the TypeScript leaves it to the database) is not visible on the wire.
+// a masked name (the TypeScript leaves it to the database) is not visible on the wire. Club B's members are made
+// Private here, so a visitor sees every one of them masked (D-2026-12-15-01).
 func TestClubPageMaskedMembersHaveOnlyPlaceKeysAndNoLevel(t *testing.T) {
 	pool := openSeededWith(t, "clubpage.seed.sql")
+	if _, err := pool.Raw().Exec(context.Background(), `UPDATE players SET profile_visibility = 'private'
+		WHERE id IN (SELECT player_id FROM club_players WHERE club_id = 'a1000000-0000-4000-8000-000000000002')`); err != nil {
+		t.Fatal(err)
+	}
 	h := server(publicreads.Deps{Pool: pool.Raw(), Limiter: httpapi.NewRateLimiter(1_000_000, nil)})
 	rec := get(h, "/api/clubs/a1000000-0000-4000-8000-000000000002", "198.51.100.1")
 	if rec.Code != http.StatusOK {

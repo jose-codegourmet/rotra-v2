@@ -2,6 +2,7 @@ package queuewrites
 
 import (
 	"net/http"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -10,6 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/courtfill"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/model"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -43,11 +45,39 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 	if err != nil {
 		return nil, err
 	}
-	placements := courtfill.AutoFillPlacements(state.rules(t.s.at().UnixMilli()), courtfill.FillOptions{
-		ExceptMatchID: opts.exceptMatchID, OnlyCourtIDs: opts.onlyCourtIDs, ExceptCourtIDs: opts.exceptCourtIDs,
-	})
+	ctx := state.rules(t.s.at().UnixMilli())
+	options := courtfill.FillOptions{ExceptMatchID: opts.exceptMatchID, OnlyCourtIDs: opts.onlyCourtIDs, ExceptCourtIDs: opts.exceptCourtIDs}
+	placements := courtfill.AutoFillPlacements(ctx, options)
 	if len(placements) == 0 {
 		return placed, nil
+	}
+	// D-2026-11-29-02: a match with a player held by another session's match is skipped and stays in the queue, so the command that
+	// triggered the fill is never refused for it.
+	players := make([]pgtype.UUID, len(state.stored))
+	for i, e := range state.stored {
+		players[i] = e.PlayerIDAtEntry
+	}
+	elsewhere, err := t.heldElsewhere(players)
+	if err != nil {
+		return nil, err
+	}
+	if len(elsewhere) > 0 {
+		away := map[string]bool{}
+		for _, e := range state.stored {
+			if _, held := elsewhere[e.PlayerIDAtEntry]; e.PlayerIDAtEntry.Valid && held {
+				away[e.ID.String()] = true
+			}
+		}
+		matches := []model.Match{}
+		for _, m := range ctx.Matches {
+			if m.State != "waiting" || !slices.ContainsFunc(slices.Concat(m.TeamA, m.TeamB), func(id string) bool { return away[id] }) {
+				matches = append(matches, m)
+			}
+		}
+		ctx.Matches = matches
+		if placements = courtfill.AutoFillPlacements(ctx, options); len(placements) == 0 {
+			return placed, nil
+		}
 	}
 	now := t.stamp()
 	for _, p := range placements {

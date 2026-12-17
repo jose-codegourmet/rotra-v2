@@ -156,7 +156,7 @@ FROM players p
 JOIN player_id_allocations a ON a.player_id = p.id
 LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = ANY ($1::uuid[])
+WHERE p.id = ANY ($1::uuid[]) AND p.archived_at IS NULL
 `
 
 type ListBoardPlayersRow struct {
@@ -176,6 +176,7 @@ type ListBoardPlayersRow struct {
 
 // The players of those facts that have a permanent RTR ID. For an unclaimed player the clubs that currently save
 // them are counted (one club: that club's name and nickname stand in for them; more: they do not qualify).
+// Admin Archive takes the player off the leaderboard; their facts stay.
 func (q *Queries) ListBoardPlayers(ctx context.Context, ids []pgtype.UUID) ([]ListBoardPlayersRow, error) {
 	rows, err := q.db.Query(ctx, listBoardPlayers, ids)
 	if err != nil {

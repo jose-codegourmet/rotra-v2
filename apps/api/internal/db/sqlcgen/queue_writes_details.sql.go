@@ -91,20 +91,26 @@ func (q *Queries) GetClubPlayerPresetFields(ctx context.Context, clubPlayerID pg
 }
 
 const getOpenSharedEntryBySocialKey = `-- name: GetOpenSharedEntryBySocialKey :one
-SELECT id, email, rtr_id FROM shared_player_entries WHERE social_key = $1 AND claimed_player_id IS NULL AND retired_at IS NULL LIMIT 1
+SELECT id, email, rtr_id, archived_at FROM shared_player_entries WHERE social_key = $1 AND claimed_player_id IS NULL AND retired_at IS NULL LIMIT 1
 `
 
 type GetOpenSharedEntryBySocialKeyRow struct {
-	ID    pgtype.UUID
-	Email pgtype.Text
-	RtrID string
+	ID         pgtype.UUID
+	Email      pgtype.Text
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
 }
 
 // openEntryBySocialKey: the open (unclaimed, not retired) shared entry whose link key it is.
 func (q *Queries) GetOpenSharedEntryBySocialKey(ctx context.Context, key pgtype.Text) (GetOpenSharedEntryBySocialKeyRow, error) {
 	row := q.db.QueryRow(ctx, getOpenSharedEntryBySocialKey, key)
 	var i GetOpenSharedEntryBySocialKeyRow
-	err := row.Scan(&i.ID, &i.Email, &i.RtrID)
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.RtrID,
+		&i.ArchivedAt,
+	)
 	return i, err
 }
 

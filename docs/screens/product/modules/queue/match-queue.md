@@ -1,6 +1,6 @@
 # Shared match queue and generation
 
-**Last verified:** 2026-11-11 for Bagging mode in Q-AUTO ([D-2026-11-11-11](../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
+**Last verified:** 2026-12-15 for [before Start](#before-start-prepared-matches) (#1218); 2026-11-11 for Bagging mode in Q-AUTO ([D-2026-11-11-11](../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)); 2026-11-06 for the rest.
 
 > **Name change, November 6, 2026.** The draft generator was formerly called Auto Queue; renamed **Generate matches** on 2026-11-06 ([log](../../../../mockup-changes/2026-11-06-queue-on-court-and-sub-credit.md)). **Auto Queue** now names the court-fill switch on [Q-COURTS](session-console.md#q-courts--court-cards). The screen ID `Q-AUTO` and code names (`AutoQueueWorkspace`, `AutoQueueMode`, `AutoQueueCount`) are unchanged until the real-app ticket.
 
@@ -58,6 +58,16 @@ Reordering works by pointer drag (mouse and touch) on the ⠿ handle, or from th
 
 Protected cards still show attention problems; protection only affects regeneration.
 
+### Before Start: prepared matches
+
+[D-2026-12-15-04](../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218 ([log](../../../../mockup-changes/2026-12-15-queue-prepared-matches.md)). Preparation's **Main Queue** tab shows this screen and its sheets with these differences:
+
+- Context line: “These matches wait in the Main Queue when you start the session.”
+- Cards have no **Put on court** and no status line, except **Needs attention** for an incomplete lineup or someone no longer on the roster. The help leaves out “Any card marked ready…”.
+- Q-MANUAL and Q-PICK-PLAYER list every confirmed player with their level; no Show filter, no “Not present”, no “Playing”.
+- Q-SUGGEST and Q-AUTO draw on the confirmed roster, present or not, without players already in a prepared match or without a level. Q-AUTO has no **Plan Ahead** tab; Available Players reads “Matches from the confirmed roster, present or not.” and, when too few are left, “Not enough free players.” The bagging list is titled “Confirmed players”.
+- D-CLEAR-QUEUE's muted line is only “You can add or generate matches again afterwards.”
+
 ## Q-MANUAL — Add match / Edit lineup
 
 Sheet titled **Add match** or **Edit lineup**.
@@ -85,7 +95,7 @@ Sheet **Suggested match**: format chip and “MODE mode” chip, then **Team A**
 - “Kat and Jo are below the minimum (Kat 2/6, Jo 3/6).” or “Everyone here has met the minimum; they have the fewest games among present players.”
 - “Teams are split by win chance to suit MODE mode.”
 
-Actions: **Skip suggestion** (shows a new one), **Edit then add** (opens Q-MANUAL; saving protects it), **Add to queue** (adds as Suggested, unprotected unless players were switched). Under the teams: “Drag a player onto someone on the other team to switch sides.” No win probabilities or fatigue scores.
+Actions: **Generate again** and **Clear** at the top right, **← Back** and **Add to queue** in the footer (adds as Suggested, unprotected unless players were switched, replaced or picked by hand). **Skip suggestion** and **Edit then add** were removed on November 26, 2026; **Reshuffle** was renamed **Generate again** on December 14, 2026 (details in [session-console.md](session-console.md), Suggested match). Under the teams: “Tap a player to replace them. Drag a player onto someone on the other team to switch sides.”, or “Tap an empty spot to choose a player.” while a slot is empty. No fatigue scores.
 
 When no lineup is possible, the sheet shows the reason (both formats off, or “Only N players are present. Doubles needs 4. Mark arrivals present in Players.”) with **Close**.
 

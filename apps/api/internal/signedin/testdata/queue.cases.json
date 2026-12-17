@@ -75,6 +75,23 @@
    "UPDATE shared_player_entries SET social_key = 'facebook.com/uri.b' WHERE id = 'a6000000-0000-4000-8000-000000000008'",
    "UPDATE shared_player_entries SET social_key = 'instagram.com/una_a' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
   ],
+  "search_people": [
+   "INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at) VALUES ('d4000000-0000-4000-8000-000000000041', 'Andrea Cruz', 'Andy', NULL, 'public', 'claimed', true, 1, now())",
+   "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES ('d4000000-0000-4000-8000-000000000041', 'RTR-PH-CEB-120126-0041', 'c9000000-0000-4000-8000-000000000001', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', 41)",
+   "INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at) VALUES ('d4000000-0000-4000-8000-000000000043', 'Marco Andrade', NULL, NULL, 'public', 'claimed', false, 1, now())",
+   "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES ('d4000000-0000-4000-8000-000000000043', 'RTR-PH-CEB-120126-0043', 'c9000000-0000-4000-8000-000000000001', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', 43)",
+   "INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at) VALUES ('d4000000-0000-4000-8000-000000000044', 'Jos\u00e9 Dela Rosa', 'Pepe', NULL, 'public', 'claimed', false, 1, now())",
+   "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES ('d4000000-0000-4000-8000-000000000044', 'RTR-PH-CEB-120126-0044', 'c9000000-0000-4000-8000-000000000001', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', 44)",
+   "INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at, hidden_from_directory) VALUES ('d4000000-0000-4000-8000-000000000042', 'Hidden Han', NULL, NULL, 'public', 'claimed', false, 1, now(), true)",
+   "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES ('d4000000-0000-4000-8000-000000000042', 'RTR-PH-CEB-120126-0042', 'c9000000-0000-4000-8000-000000000001', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', 42)",
+   "INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at, archived_at) VALUES ('d4000000-0000-4000-8000-000000000045', 'Archie Vale', NULL, NULL, 'public', 'claimed', false, 1, now(), TIMESTAMPTZ '2026-12-02 00:00:00+00')",
+   "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES ('d4000000-0000-4000-8000-000000000045', 'RTR-PH-CEB-120126-0045', 'c9000000-0000-4000-8000-000000000001', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', 45)",
+   "INSERT INTO shared_player_entries (id, email, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, allocated_at, claimed_player_id, claimed_at, retired_at, revision, updated_at) VALUES ('a6000000-0000-4000-8000-000000000041', 'entry41@example.test', 'RTR-PH-MNL-120126-0141', 'c9000000-0000-4000-8000-000000000002', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'MNL'), 'PH', 'MNL', DATE '2026-12-01', 141, TIMESTAMPTZ '2026-12-01 00:00:00+00', NULL, NULL, NULL, 1, now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, nickname, shared_entry_id, added_at, removed_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000002', NULL, 'Ana Belen', 'Bel', 'a6000000-0000-4000-8000-000000000041', TIMESTAMPTZ '2026-12-01 01:00:00+00', NULL, 1, now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, nickname, shared_entry_id, added_at, removed_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000003', NULL, 'Annie B', 'Nini', 'a6000000-0000-4000-8000-000000000041', TIMESTAMPTZ '2026-12-01 02:00:00+00', NULL, 1, now())",
+   "INSERT INTO shared_player_entries (id, email, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, allocated_at, claimed_player_id, claimed_at, retired_at, revision, updated_at, archived_at) VALUES ('a6000000-0000-4000-8000-000000000042', 'entry42@example.test', 'RTR-PH-MNL-120126-0142', 'c9000000-0000-4000-8000-000000000002', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'MNL'), 'PH', 'MNL', DATE '2026-12-01', 142, TIMESTAMPTZ '2026-12-01 00:00:00+00', NULL, NULL, NULL, 1, now(), TIMESTAMPTZ '2026-12-02 00:00:00+00')",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, nickname, shared_entry_id, added_at, removed_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000002', NULL, 'Archived Ava', NULL, 'a6000000-0000-4000-8000-000000000042', TIMESTAMPTZ '2026-12-01 03:00:00+00', NULL, 1, now())"
+  ],
   "alice_hidden": [
    "UPDATE players SET hidden_from_directory = true WHERE id = 'd4000000-0000-4000-8000-000000000001'"
   ],
@@ -577,6 +594,78 @@
   "money_transfers_sender_released": [
    "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000007', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-19 00:00:00+00', release_reason = 'removed' WHERE id = 'a7000000-0000-4000-8000-000000000021'"
+  ],
+  "money_discounts": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000011'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 83400 WHERE id = 'a7000000-0000-4000-8000-000000000018'"
+  ],
+  "money_discounts_custom": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000011'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 83400 WHERE id = 'a7000000-0000-4000-8000-000000000018'",
+   "UPDATE session_cost_estimates SET payment_mode = 'custom', custom_fee_per_head_minor = 100000 WHERE session_id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "money_discount_one_small": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 100 WHERE id = 'a7000000-0000-4000-8000-000000000014'",
+   "UPDATE session_cost_estimates SET payment_mode = 'custom', custom_fee_per_head_minor = 100000 WHERE session_id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "money_discount_on_a_free_player": [
+   "UPDATE session_players SET is_free = true WHERE id IN ('a7000000-0000-4000-8000-000000000015', 'a7000000-0000-4000-8000-000000000018')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000011'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 83400 WHERE id = 'a7000000-0000-4000-8000-000000000018'"
+  ],
+  "money_discount_above_a_lower_fee": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000011'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 83400 WHERE id = 'a7000000-0000-4000-8000-000000000018'",
+   "UPDATE session_cost_estimates SET court_fee_per_court_hour_minor = 5000 WHERE session_id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "money_discount_no_estimate": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000011'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 83400 WHERE id = 'a7000000-0000-4000-8000-000000000018'",
+   "DELETE FROM session_cost_estimates WHERE session_id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "money_discount_legacy_mark": [
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000015'",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('a3000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000015', 'c9000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-19 02:40:00+00', 'a3900000-0000-4000-8000-0000000000c5', 'c9000000-0000-4000-8000-000000000001')"
+  ],
+  "money_discount_carried_by_a_transfer": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000031', 'c9000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000007', 'Gina Claimed No Contact', TIMESTAMPTZ '2026-11-19 00:00:00+00', 1, now())",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, updated_at) SELECT 'a7000000-0000-4000-8000-000000000090', club_id, session_id, 'c6000000-0000-4000-8000-000000000031', 'd4000000-0000-4000-8000-000000000007', 'Gina Claimed No Contact', present, present_changed_at, skill_level_id, confirmed_at, joined_at, now() FROM session_players WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "UPDATE session_players SET level_locked_at = NULL, assessment_id = NULL, released_at = TIMESTAMPTZ '2026-11-19 02:30:00+00', release_reason = 'transferred' WHERE id = 'a7000000-0000-4000-8000-000000000012'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, recipient_club_player_id, recipient_session_player_id, recipient_was_waitlisted, status, requested_at, decided_at, amount_due_minor, amount_paid_minor, prior_waived_minor, waived_minor, currency) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000012', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000007', 'c6000000-0000-4000-8000-000000000031', 'a7000000-0000-4000-8000-000000000090', false, 'approved', TIMESTAMPTZ '2026-11-19 02:10:00+00', TIMESTAMPTZ '2026-11-19 02:20:00+00', 83400, 40000, 0, 43400, 'PHP')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000090'"
+  ],
+  "money_discount_cancelled": [
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 70000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'a3900000-0000-4000-8000-0000000000b1', 'c9000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000022', 'c9000000-0000-4000-8000-000000000001', 30000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'a3900000-0000-4000-8000-0000000000b2', 'c9000000-0000-4000-8000-000000000001')",
+   "UPDATE queue_sessions SET state = 'cancelled', cancelled_at = TIMESTAMPTZ '2026-11-19 01:30:00+00', cancel_reason = 'Rain' WHERE id = 'a3000000-0000-4000-8000-000000000009'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id IN ('a7000000-0000-4000-8000-000000000021', 'a7000000-0000-4000-8000-000000000023')"
+  ],
+  "money_transfers_pending_discounted_sender": [
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000007', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id) VALUES ('a3000000-0000-4000-8000-000000000009', 'a7000000-0000-4000-8000-000000000021', 'c9000000-0000-4000-8000-000000000001', 30000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'a3900000-0000-4000-8000-0000000000b1', 'c9000000-0000-4000-8000-000000000001')",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000021'"
+  ],
+  "archived_people": [
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008')",
+   "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('c6000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000004')"
+  ],
+  "archived_people_with_links": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/uri.b' WHERE id = 'a6000000-0000-4000-8000-000000000008'",
+   "UPDATE shared_player_entries SET social_key = 'instagram.com/una_a' WHERE id = 'a6000000-0000-4000-8000-000000000007'",
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008')",
+   "UPDATE club_players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('c6000000-0000-4000-8000-000000000021', 'c6000000-0000-4000-8000-000000000004')"
   ]
  },
  "cases": [
@@ -1657,6 +1746,132 @@
    "path": "/api/players?q=an",
    "who": "c7000000-0000-4000-8000-000000000001",
    "scenario": "base"
+  },
+  {
+   "name": "lookup-club1-search-first-letter",
+   "path": "/api/players?q=a",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-middle-of-a-name",
+   "path": "/api/players?q=dre",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-nickname-exact",
+   "path": "/api/players?q=Pepe",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-nickname-and-name-start",
+   "path": "/api/players?q=and",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-whole-name-first",
+   "path": "/api/players?q=Andrea%20Cruz",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-two-words",
+   "path": "/api/players?q=dela%20rosa",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-two-words-any-order",
+   "path": "/api/players?q=rosa%20dela",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-unaccented-query-accented-name",
+   "path": "/api/players?q=jose",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-accented-query",
+   "path": "/api/players?q=Jos\u00e9",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-rtr-id-part",
+   "path": "/api/players?q=0041",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-registered-and-unclaimed",
+   "path": "/api/players?q=an",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-second-clubs-nickname",
+   "path": "/api/players?q=nini",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-words-split-across-two-clubs-records",
+   "path": "/api/players?q=annie%20bel",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-hidden-player",
+   "path": "/api/players?q=hidden",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-archived-people",
+   "path": "/api/players?q=archi",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-upper-case-nickname",
+   "path": "/api/players?q=ANDY",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-every-word-somewhere",
+   "path": "/api/players?q=a%20z",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club1-search-one-word-matches-nothing",
+   "path": "/api/players?q=a%20qq",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club3-search-first-letter",
+   "path": "/api/players?q=a",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club3-search-saved-elsewhere-only",
+   "path": "/api/players?q=bel",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "search_people"
+  },
+  {
+   "name": "lookup-club2-search-saved-unclaimed-left-out",
+   "path": "/api/players?q=ana",
+   "who": "c7000000-0000-4000-8000-000000000002",
+   "scenario": "search_people"
   },
   {
    "name": "lookup-club1-no-q",
@@ -4262,6 +4477,198 @@
    "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/requests",
    "who": "c7000000-0000-4000-8000-000000000001",
    "scenario": "money_transfers_sender_released"
+  },
+  {
+   "name": "payments-club1-s1-discounts",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discounts"
+  },
+  {
+   "name": "cost-club1-s1-discounts-break-even-shows-a-loss",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discounts"
+  },
+  {
+   "name": "payments-club1-s1-discounts-custom",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discounts_custom"
+  },
+  {
+   "name": "cost-club1-s1-discounts-custom",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discounts_custom"
+  },
+  {
+   "name": "cost-club1-s1-discount-custom-still-a-profit",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_one_small"
+  },
+  {
+   "name": "payments-club1-s1-discount-on-a-free-player",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_on_a_free_player"
+  },
+  {
+   "name": "cost-club1-s1-discount-on-a-free-player",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_on_a_free_player"
+  },
+  {
+   "name": "payments-club1-s1-discount-above-a-lower-fee",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_above_a_lower_fee"
+  },
+  {
+   "name": "cost-club1-s1-discount-above-a-lower-fee",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_above_a_lower_fee"
+  },
+  {
+   "name": "payments-club1-s1-discount-no-estimate",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_no_estimate"
+  },
+  {
+   "name": "payments-club1-s1-discount-legacy-mark",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_legacy_mark"
+  },
+  {
+   "name": "payments-club1-s1-discount-carried-by-a-transfer",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_carried_by_a_transfer"
+  },
+  {
+   "name": "payments-club1-s9-discount-cancelled",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/payments",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_cancelled"
+  },
+  {
+   "name": "cost-club1-s9-discount-cancelled",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/cost",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_discount_cancelled"
+  },
+  {
+   "name": "requests-club1-s9-transfer-pending-discounted-sender",
+   "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/requests",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "money_transfers_pending_discounted_sender"
+  },
+  {
+   "name": "players-club1-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "players-club2-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000002",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "players-club3-archived-people",
+   "path": "/api/club/players",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-bob-email-saved",
+   "path": "/api/players?q=bob%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-bob-rtr-saved",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0002",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-una-email-saved",
+   "path": "/api/players?q=una%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-email",
+   "path": "/api/players?q=uri%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-rtr",
+   "path": "/api/players?q=RTR-PH-MNL-103026-0008",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-name-uri",
+   "path": "/api/players?q=Uri",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-name-una",
+   "path": "/api/players?q=Una",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-alice-rtr",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0001",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-alice-email",
+   "path": "/api/players?q=alice%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-una-email",
+   "path": "/api/players?q=una%40example.test",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-una-rtr",
+   "path": "/api/players?q=RTR-PH-CEB-102926-0007",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club3-archived-name-alice",
+   "path": "/api/players?q=Alice",
+   "who": "c7000000-0000-4000-8000-000000000003",
+   "scenario": "archived_people"
+  },
+  {
+   "name": "lookup-club1-archived-uri-link",
+   "path": "/api/players?q=facebook.com/uri.b",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people_with_links"
+  },
+  {
+   "name": "lookup-club1-archived-una-link-saved",
+   "path": "/api/players?q=instagram.com/una_a",
+   "who": "c7000000-0000-4000-8000-000000000001",
+   "scenario": "archived_people_with_links"
   }
  ]
 }

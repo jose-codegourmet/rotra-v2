@@ -9,7 +9,7 @@ Screen ID: all P- screens with navigation
 Artifact: none (owner supplied a screenshot in chat)
 Components: player-nav
 Supersedes: 2026-11-26-player-session-button-options.md (desktop top-bar style only)
-Superseded by: none
+Superseded by: 2026-11-28-player-remove-session-slot.md (the session slot)
 
 ## What changed
 - The wide-screen top bar's Play, Ready or Next up session link uses the earlier green pill style, with normal navigation type. It keeps the same destination and accessible name.

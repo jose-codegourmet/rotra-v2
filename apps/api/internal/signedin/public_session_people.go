@@ -30,7 +30,8 @@ type faceDTO struct {
 }
 
 // shownPerson is one roster entry as a signed-in Player sees it (peopleFor): a registered (claimed) player's full name
-// and nickname, guests and unclaimed profiles masked, an always-private player masked for everyone but themselves.
+// and nickname, guests and unclaimed profiles by their roster name (D-2026-12-09-02), an always-private player masked
+// for everyone but themselves.
 // The picture stays public.
 type shownPerson struct {
 	name       string
@@ -78,11 +79,12 @@ func peopleFor(ctx context.Context, q *sqlcgen.Queries, entries []sqlcgen.ListSe
 		registered := found && isClaimed(club)
 		isViewer := found && club.PlayerID.Valid && club.PlayerID == viewerID
 		alwaysPrivate := registered && club.ProfileVisibility.Valid && club.ProfileVisibility.ProfileVisibility == sqlcgen.ProfileVisibilityAlwaysPrivate
-		showFull := registered && (!alwaysPrivate || isViewer)
+		// D-2026-12-09-02: every name for a signed-in Player; only always-private stays masked.
+		showFull := !alwaysPrivate || isViewer
 		p := shownPerson{name: e.NameSnapshot, masked: !showFull, isViewer: isViewer}
 		if !showFull {
 			p.name = publicreads.MaskPublicName(e.NameSnapshot)
-		} else {
+		} else if registered {
 			p.nickname = publicreads.TextPtr(club.PlayerNickname)
 		}
 		if found {

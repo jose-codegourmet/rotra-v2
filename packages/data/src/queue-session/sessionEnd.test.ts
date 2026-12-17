@@ -150,7 +150,7 @@ describe('mock commands', () => {
     await expect(startSession({ sessionId, newEndAt: now })).rejects.toThrow(END_AFTER_NOW_ERROR)
     const newEndAt = now + 3 * HOUR
     const result = await startSession({ sessionId, newEndAt })
-    expect(result.message).toMatch(/^Session started · levels locked · ends /)
+    expect(result.message).toMatch(/^Session started · ends /)
     expect(saved()).toMatchObject({ state: 'active', startedAt: now, scheduledEndAt: newEndAt })
   })
 
@@ -158,7 +158,7 @@ describe('mock commands', () => {
     setClock(start)
     load({ state: 'prepared', startedAt: null })
     const result = await startSession({ sessionId, newEndAt: start + HOUR })
-    expect(result.message).toMatch(/^Session started · levels locked/)
+    expect(result.message).toMatch(/^Session started/)
     expect(saved()).toMatchObject({ state: 'active', scheduledEndAt: end })
   })
 })

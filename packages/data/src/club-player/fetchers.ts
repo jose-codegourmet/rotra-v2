@@ -12,12 +12,12 @@ import { isRealDataMode } from '../real/mode'
 import { realCreatePlayerInvite, realGetClubPlayers } from '../real/queue'
 import type { ClubPlayer } from './clubPlayer.types'
 import { clubPictureState, joinedViaOf } from './clubPlayerPicture.rules'
-import { deriveSavedPlayerStats } from './savedPlayerStats.rules'
+import { addedThisWeek, deriveSavedPlayerStats } from './savedPlayerStats.rules'
 export type ClubPlayerFilters = {
   search?: string
   band?: string
   city?: string
-  added?: 'any' | '7' | '30' | '90' | 'older'
+  added?: 'any' | 'week' | '7' | '30' | '90' | 'older'
   /** `details` = Details required: an older unclaimed record with a phone and no email */
   account?: 'all' | 'registered' | 'unclaimed' | 'details' | 'guest' | 'pending'
   rightNow?: 'all' | 'playing' | 'waiting' | 'session'
@@ -100,7 +100,8 @@ function filterAndGroup(
   const rows = views
     .filter((p) => {
       const now = rightNowOf(p)
-      const age = Date.now() - p.addedAt
+      const nowMs = Date.now()
+      const age = nowMs - p.addedAt
       return (
         (!q ||
           [p.fullName, p.nickname, p.clubNickname, p.rtrId].some((v) =>
@@ -119,9 +120,11 @@ function filterAndGroup(
             : (p.identity === 'pending' ? 'guest' : p.identity) === filters.account)) &&
         (!filters.added ||
           filters.added === 'any' ||
-          (filters.added === 'older'
-            ? age > 90 * 86400000
-            : age <= Number(filters.added) * 86400000)) &&
+          (filters.added === 'week'
+            ? addedThisWeek(p.addedAt, nowMs)
+            : filters.added === 'older'
+              ? age > 90 * 86400000
+              : age <= Number(filters.added) * 86400000)) &&
         (!filters.rightNow ||
           filters.rightNow === 'all' ||
           (!!now &&

@@ -86,8 +86,9 @@ type accessDTO struct {
 
 // readSessionAccess is readPlayerSessionAccess: what the signed-in Player sees of the session page (D-2026-11-09-02).
 // A registered (claimed) player shows their full name, nickname and RTR ID; an unclaimed player saved with an email
-// shows in full with the club's own name and nickname (D-2026-11-16-04); guests stay masked, and an always-private
-// player is masked for everyone but themselves. Courts now and the queue show first names only.
+// shows in full with the club's own name and nickname (D-2026-11-16-04); guests show their roster name too
+// (D-2026-12-09-02), and an always-private player is masked for everyone but themselves. Courts now and the queue show
+// first names only; before Start there is no queue (#1218).
 func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who viewer) (any, error) {
 	ctx := r.Context()
 	ls, err := loadSession(ctx, q, r.PathValue("slug"))
@@ -147,7 +148,9 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		alwaysPrivate := registered && club.ProfileVisibility.Valid && club.ProfileVisibility.ProfileVisibility == sqlcgen.ProfileVisibilityAlwaysPrivate
 		// An unclaimed player (saved with an email, so an RTR ID) is public, with this club's own name and nickname.
 		unclaimed := !registered && found && club.HasSharedEntry && !club.SharedClaimedPlayerID.Valid && !club.SharedRetiredAt.Valid
-		showFull := unclaimed || (registered && (!alwaysPrivate || isViewer))
+		// D-2026-12-09-02: a signed-in Player sees every name, guests and older records included; only an always-private
+		// player stays masked (for everyone but themselves).
+		showFull := !alwaysPrivate || isViewer
 		var chosenID, chosenImage pgtype.Text
 		if registered {
 			chosenID, chosenImage = club.BannerID, club.BannerImage
@@ -158,13 +161,28 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		if showFull {
 			p.Name = nameSnapshot
 		}
+		// A guest's nickname is the one this club saved, like an unclaimed record's.
+		switch {
+		case !showFull:
+		case registered:
+			p.Nickname = publicreads.TextPtr(club.PlayerNickname)
+		default:
+			p.Nickname = publicreads.TextPtr(club.ClubNickname)
+		}
 		switch {
 		case unclaimed:
-			p.Nickname, p.RtrID, p.Profile = publicreads.TextPtr(club.ClubNickname), publicreads.TextPtr(club.SharedRtrID), "unclaimed"
-		case showFull:
-			p.Nickname, p.RtrID, p.Profile = publicreads.TextPtr(club.PlayerNickname), publicreads.TextPtr(club.PlayerRtrID), "registered"
-		case alwaysPrivate:
+			p.RtrID = publicreads.TextPtr(club.SharedRtrID)
+		case registered && showFull:
+			p.RtrID = publicreads.TextPtr(club.PlayerRtrID)
+		}
+		// The card rule is unchanged: a guest's full name still opens the Not on ROTRA yet card.
+		switch {
+		case registered && showFull:
+			p.Profile = "registered"
+		case registered:
 			p.Profile = "private"
+		case unclaimed:
+			p.Profile = "unclaimed"
 		default:
 			p.Profile = "guest"
 		}
@@ -275,14 +293,22 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		if !ok {
 			return ""
 		}
-		if g := linked[e.ClubPlayerID].Gender; g.Valid {
+		// A registered player's gender is their ROTRA profile's; a guest's or unclaimed record's is the one saved on the club
+		// record (Admin Set gender). Anyone with none counts as not given, which makes the match Genderless.
+		club := linked[e.ClubPlayerID]
+		g := club.ClubGender
+		if club.PlayerID.Valid {
+			g = club.Gender
+		}
+		if g.Valid {
 			return string(g.PlayerGender)
 		}
 		return ""
 	}
+	// None before Start: prepared matches are the Queue Master's only (#1218, D-2026-12-15-04).
 	waiting := make([]int, 0)
 	for i, m := range ls.matches {
-		if m.State == model.StateWaiting {
+		if m.State == model.StateWaiting && (ls.row.State == sqlcgen.QueueSessionStateActive || ls.row.State == sqlcgen.QueueSessionStateFinalizing) {
 			waiting = append(waiting, i)
 		}
 	}
@@ -535,9 +561,10 @@ func (s *server) readMyNight(r *http.Request, q *sqlcgen.Queries, who viewer) (a
 				night.Games, night.Won, night.Lost = row.Games, row.Wins, row.Losses
 			}
 		}
+		// Before Start the player learns nothing about prepared matches (#1218, D-2026-12-15-04).
 		var queued []model.Match
 		for _, m := range ls.matches {
-			if m.State == model.StateWaiting {
+			if isLive && m.State == model.StateWaiting {
 				queued = append(queued, m)
 			}
 		}

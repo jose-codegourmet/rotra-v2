@@ -5,6 +5,7 @@ export const swapPickerSheetMeta = {
   description:
     'The player picker for Replace (before and during play) and Substitute. Opens compact (about 620 px, one column): the title, Who\'s coming out/off (the match\'s players, 4 per row), Suggestion (seven free players with the fewest games, longest rest first, plus a dashed "+ Other · All players" tile), the extra choice and the one primary action. Other shows All players — a full-width search, a skill-level filter, a sort that reverses on a second tap (Longest/Shortest wait, Fewest/Most games, Name A–Z/Z–A) and pages of 24, free players first and the rest greyed out with Away / Playing / On court.',
   usage: [
+    'statusText on a player replaces "rest Nm" while they are free: the level before Start (#1218).',
     'Each tile (owner, November 25, 2026): the picture has the level ring and the games badge, like the Main Queue faces, and the line under the name is the status alone (no "N/M ·"); a free player\'s "rest Nm" is warning from 10 min and error from 16 (StatusPill\'s thresholds).',
     "Name stack (owner, November 26, 2026, D-2026-11-26-09): give each player nickname and clubNickname (null counts; name is the full name) and the tile's name becomes the stack, the first present of club nickname, nickname, full name on top and the others in smaller lines; without them it shows shortName. The ring, the games badge and the rest tones stay.",
     '900 px and wider: Other widens the dialog to about 75% of the screen with All players as an edge-to-edge panel on the right; the tile becomes "− Hide".',

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/slotledger"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/slotmoney"
 )
@@ -94,7 +95,13 @@ func (s *server) pendingSlotTransferViews(ctx context.Context, q *sqlcgen.Querie
 				level = pgtype.Int2{Int16: l, Valid: true}
 			}
 		}
-		snap := slotledger.SnapshotOf(amountDue, slotledger.HoldingOf(ledger.PaymentOf(t.SenderSessionPlayerID, amountDue), amountDue))
+		// #1215: the slot owes the sender's own amount due, with their discount.
+		var discount *payment.Discount
+		if t.SenderDiscountType.Valid && t.SenderDiscountValue.Valid {
+			discount = &payment.Discount{Type: string(t.SenderDiscountType.PlayerDiscountType), Value: int64(t.SenderDiscountValue.Int32)}
+		}
+		due := payment.AmountDueFor(amountDue, discount)
+		snap := slotledger.SnapshotOf(due, slotledger.HoldingOf(ledger.PaymentOf(t.SenderSessionPlayerID, due), due))
 		rtr := ""
 		if t.RecipientRtrID.Valid {
 			rtr = t.RecipientRtrID.String

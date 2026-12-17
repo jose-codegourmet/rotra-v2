@@ -1,4 +1,4 @@
-// `make check`: lint, type-check, build, then the decided-math tests.
+// `make check`: lint, tutorial content, type-check, build, then the decided-math tests.
 // Each step runs quietly; the first failure prints the tail of its output and exits non-zero.
 // Run through `make check` so nvm has already picked the Node version from .nvmrc.
 import { spawnSync } from 'node:child_process'
@@ -47,6 +47,9 @@ checkRulesFingerprint()
 
 const STEPS = [
   ['lint', 'pnpm', ['lint', '--output-logs=errors-only']],
+  // Tutorial content (#1228): generated.ts matches docs/tutorials and every published step has
+  // both pictures in apps/queue/public/tutorials; then the content shape test.
+  ['tutorials', 'pnpm', ['--filter', '@rotra/data', 'tutorials:check']],
   ['type-check', 'pnpm', ['type-check', '--output-logs=errors-only']],
   ['build', 'pnpm', ['build', '--output-logs=errors-only']],
   [

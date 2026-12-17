@@ -34,7 +34,7 @@ type GetAdminRankingPolicyByIDRow struct {
 }
 
 // One version with the admin's display name (include createdBy). The id is text: an audit event of another kind of
-// target has a target id that is no UUID, and that is an unexpected error in the TypeScript, as here.
+// target has a target id that is no UUID, which the caller answers `not_found` before it asks, as the TypeScript does.
 func (q *Queries) GetAdminRankingPolicyByID(ctx context.Context, id string) (GetAdminRankingPolicyByIDRow, error) {
 	row := q.db.QueryRow(ctx, getAdminRankingPolicyByID, id)
 	var i GetAdminRankingPolicyByIDRow

@@ -14,16 +14,22 @@ import { type MatchLineupTeam, TeamLineup, type TeamLineupPlayer } from '@rotra/
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
-/** The one lineup the sheet shows, with each player's games so the reason can be explained. */
+/**
+ * The one lineup the sheet shows, with each player's games so the reason can be explained. A null
+ * is an empty spot (after Clear); the format keeps the team sizes.
+ */
 export type SuggestedLineup = {
   format: MatchFormat
-  teamA: TeamLineupPlayer[]
-  teamB: TeamLineupPlayer[]
+  teamA: (TeamLineupPlayer | null)[]
+  teamB: (TeamLineupPlayer | null)[]
 }
 
 export type SuggestedMatchSheetProps = {
   open: boolean
-  /** Win chance (D-2026-11-27-02): a chip beside each team's label; none when missing */
+  /**
+   * Win chance (D-2026-11-27-02): a chip beside each team's label; none when missing or any spot is
+   * empty
+   */
   winChance?: WinChance
   /** Makes the chips buttons that open WinChanceDialog */
   onOpenWinChance?: () => void
@@ -37,21 +43,37 @@ export type SuggestedMatchSheetProps = {
   minimumGames: number
   /** Opens the player's profile from their picture; its footer is Back to suggestion */
   onSelectPlayer: (playerId: string, team: MatchLineupTeam) => void
-  /** Switch the players at the two slots (drag or ← / →); only the shown lineup changes */
+  /**
+   * Switch the players at the two slots (drag or ← / →); only the shown lineup changes. `to` can be
+   * an empty spot on the other team: the player moves there and their old spot empties.
+   */
   onSwap: (from: SwapSlot, to: SwapSlot) => void
-  /** Reshuffle: the owner draws a different fair lineup; the sheet deals it in */
-  onReshuffle: () => void
+  /**
+   * Generate again: the owner draws a different fair lineup (every spot filled); the sheet deals it
+   * in
+   */
+  onGenerateAgain: () => void
+  /**
+   * Clear: the owner empties every spot and keeps the format; disabled when every spot is already
+   * empty
+   */
+  onClear: () => void
+  /** An empty spot was tapped: the owner opens the player picker for that team and spot */
+  onPickEmpty: (team: MatchLineupTeam, index: number) => void
   /** A player card was tapped: opens Replace a player in the suggested match with them chosen */
   onReplace: (playerId: string, team: MatchLineupTeam) => void
   /** ← Back: returns to the dialog this one was opened from */
   onBack: () => void
   /**
-   * Changes whenever Reshuffle draws a new lineup (a counter or id). The faces and VS deal back in
-   * with a short staggered flip each time it changes after the first render; reduced motion shows
-   * the new lineup without moving.
+   * Changes whenever Generate again draws a new lineup (a counter or id). The faces and VS deal back
+   * in with a short staggered flip each time it changes after the first render; reduced motion
+   * shows the new lineup without moving.
    */
   dealKey?: number | string
-  /** Adds it as Suggested, unprotected unless players were switched */
+  /**
+   * Adds it as Suggested, unprotected unless players were switched; disabled while any spot is
+   * empty
+   */
   onAdd: () => void
   /** The add is running: Add to queue cannot fire twice */
   isPending?: boolean
@@ -102,10 +124,12 @@ function dealIn(root: HTMLElement) {
 }
 
 /**
- * Q-SUGGEST: one suggested lineup with the format and mode chips, Reshuffle, Team A VS Team B (tap a
- * player to replace them; switch sides by dragging or with the arrow keys), and the Why this
- * lineup card. Footer: ← Back and Add to queue. No win probabilities or fatigue scores. When
- * nothing can be suggested, the reason is shown with Close.
+ * Q-SUGGEST: one suggested lineup with the format and mode chips, Generate again and Clear, Team A
+ * VS Team B (tap a player to replace them; switch sides by dragging or with the arrow keys; tap an
+ * empty spot to choose a player), and the Why this lineup card. Footer: ← Back and Add to queue.
+ * While any spot is empty there are no win chance chips and no Why this lineup card, and Add to
+ * queue is disabled. No win probabilities or fatigue scores. When nothing can be suggested, the
+ * reason is shown with Close.
  */
 export function SuggestedMatchSheet({
   open,
@@ -118,7 +142,9 @@ export function SuggestedMatchSheet({
   minimumGames,
   onSelectPlayer,
   onSwap,
-  onReshuffle,
+  onGenerateAgain,
+  onClear,
+  onPickEmpty,
   onReplace,
   onBack,
   dealKey,
@@ -147,7 +173,10 @@ export function SuggestedMatchSheet({
       </Sheet>
     )
   }
-  const below = [...lineup.teamA, ...lineup.teamB].filter((p) => p.games < minimumGames)
+  const slots = [...lineup.teamA, ...lineup.teamB]
+  const filled = slots.filter((p): p is TeamLineupPlayer => p !== null)
+  const complete = filled.length === slots.length
+  const below = filled.filter((p) => p.games < minimumGames)
   return (
     <Sheet
       open={open}
@@ -162,26 +191,32 @@ export function SuggestedMatchSheet({
             <Icon name="back" />
             Back
           </Button>
-          <Button variant="primary" loading={isPending} onClick={onAdd}>
+          <Button variant="primary" loading={isPending} disabled={!complete} onClick={onAdd}>
             Add to queue
           </Button>
         </>
       }
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Chip tone="solid">{FORMAT_LABEL[lineup.format]}</Chip>
           <Chip>{mode} mode</Chip>
         </div>
-        <Button size="sm" disabled={isPending} onClick={onReshuffle}>
-          <Icon name="swap" />
-          Reshuffle
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={isPending} onClick={onGenerateAgain}>
+            <Icon name="swap" />
+            Generate again
+          </Button>
+          <Button size="sm" disabled={isPending || filled.length === 0} onClick={onClear}>
+            <Icon name="x" />
+            Clear
+          </Button>
+        </div>
       </div>
       <div ref={dealRef}>
         <TeamLineup
-          winChance={winChance}
-          onOpenWinChance={onOpenWinChance}
+          winChance={complete ? winChance : undefined}
+          onOpenWinChance={complete ? onOpenWinChance : undefined}
           teamA={lineup.teamA}
           teamB={lineup.teamB}
           minimumGames={minimumGames}
@@ -189,26 +224,31 @@ export function SuggestedMatchSheet({
           onOpenProfile={onSelectPlayer}
           playerActionLabel="Replace"
           onSwap={onSwap}
+          onPickEmpty={onPickEmpty}
         />
       </div>
       <p className="m-0 text-[13px] text-fg2">
-        Tap a player to replace them. Drag a player onto someone on the other team to switch sides.
+        {complete
+          ? 'Tap a player to replace them. Drag a player onto someone on the other team to switch sides.'
+          : 'Tap an empty spot to choose a player.'}
       </p>
-      <Card className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold tracking-[0.5px] text-fg2 uppercase">
-          Why this lineup
-        </span>
-        <p className="m-0 text-[13px]">
-          {below.length
-            ? `${listNames(below.map((p) => p.shortName))} ${below.length > 1 ? 'are' : 'is'} below the minimum (${below
-                .map((p) => `${p.shortName} ${p.games}/${minimumGames}`)
-                .join(', ')}).`
-            : 'Everyone here has met the minimum; they have the fewest games among present players.'}
-        </p>
-        <p className="m-0 text-[13px] text-fg2">
-          Teams are split by win chance to suit {mode} mode.
-        </p>
-      </Card>
+      {complete ? (
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold tracking-[0.5px] text-fg2 uppercase">
+            Why this lineup
+          </span>
+          <p className="m-0 text-[13px]">
+            {below.length
+              ? `${listNames(below.map((p) => p.shortName))} ${below.length > 1 ? 'are' : 'is'} below the minimum (${below
+                  .map((p) => `${p.shortName} ${p.games}/${minimumGames}`)
+                  .join(', ')}).`
+              : 'Everyone here has met the minimum; they have the fewest games among present players.'}
+          </p>
+          <p className="m-0 text-[13px] text-fg2">
+            Teams are split by win chance to suit {mode} mode.
+          </p>
+        </Card>
+      ) : null}
     </Sheet>
   )
 }

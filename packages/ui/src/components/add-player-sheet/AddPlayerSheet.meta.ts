@@ -12,6 +12,7 @@ export const addPlayerSheetMeta = {
     'Player Information is an exact lookup (D-2026-11-16-04): the placeholder reads "Full RTR ID or email" and the list is empty until one matches. Report the query with onDirectorySearch, pass directoryResults and directoryLoading (Skeleton rows; end it yourself, it never spins forever). directorySavedName says "NAME is already in your saved players." when the exact RTR ID or email is a saved player; otherwise a query with no result reads "No ROTRA player has that RTR ID or email." offline swaps the tab for the reconnect notice (add them as a new player with their email).',
     'Another club\'s unclaimed player comes back with ownNameRequired: the row reads "Not registered yet" with the RTR ID and no name, picture or level. Picking it always opens the card with a required "Full or display name" (this club\'s own name); onConfirm then carries it as input.name. A candidate with detailsRequired (an older unclaimed record with no email) shows the warn "Details required" chip and line.',
     'New player has Email (optional) in place of Phone. newPlayerEmailSavedAs shows "That email is already NAME in your saved players." under the field.',
+    'Reserved slots (D-2026-12-03-01, #1216): pass reservedSlots with openSlots as the ordinary open count. Prepared, with openSlots 0 and reserved slots left, the sheet warns "All 20 ordinary slots are taken · 4 reserved. Use a reserved slot, or add to the waitlist as #N." and the card and the New player tab end in Add to waitlist and the primary Use a reserved slot; onConfirm and onSubmitNewPlayer then carry { useReservedSlot: true } or { toWaitlist: true } (a reserved slot skips the level bands, lowers the count; toast "NAME added · LEVEL · reserved slot · 3 reserved left"). A saved player with a level shows the card first in this state. With no reserved slot the sheet is unchanged.',
     'onConfirm receives the picked candidate, its source and the level. Any pick with a level (its suggestion) is added in one tap at that level; a pick without one opens PlayerConfirmCard for the level. There is no identity check (withdrawn November 11, 2026, D-2026-11-11-03); onSubmitNewPlayer receives the New player form values.',
     'Saved players rows show the RTR ID, "Details required" for an unclaimed record without one, or "Guest".',
     'Candidates never carry a phone number or an email; phoneHidden only shows the hidden-phone line.',
@@ -31,6 +32,6 @@ export const addPlayerSheetMeta = {
     'docs/business_logic/product/queue/modules/players/README.md#slots-and-waitlist',
   ],
   // Active sessions admit directly; the planning budget stays advisory.
-  variants: ['prepared', 'active', 'full', 'over-plan', 'pending', 'error'],
+  variants: ['prepared', 'active', 'full', 'reserved', 'over-plan', 'pending', 'error'],
   related: ['PlayerConfirmCard', 'NewPlayerForm', 'SegmentedControl', 'Sheet', 'SlotMeter'],
 } satisfies ComponentMeta

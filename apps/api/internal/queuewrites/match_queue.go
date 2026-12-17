@@ -65,7 +65,7 @@ func lineupOf(value any) (model.Lineup, error) {
 
 // queueSession is the session as generation reads it.
 func (t *txn) queueSession() queuegen.Session {
-	return queuegen.Session{ID: t.sess.ID.String(), Mode: string(t.sess.SessionMode), AllowSingles: t.sess.AllowSingles, AllowDoubles: t.sess.AllowDoubles}
+	return queuegen.Session{ID: t.sess.ID.String(), Mode: string(t.sess.SessionMode), AllowSingles: t.sess.AllowSingles, AllowDoubles: t.sess.AllowDoubles, State: string(t.sess.State)}
 }
 
 // addedAlready is addedAlready: a retried add (its operation already made the match) returns as it was, with no Auto Queue.
@@ -143,7 +143,7 @@ func (s *server) addMatch(r *http.Request, club pgtype.UUID) (writes.Result, err
 		}
 	}
 	var placed []signedin.Match
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) { return run(t, &placed) })
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) { return run(t, &placed) })
 	return writes.Result{Status: http.StatusCreated, Body: placedReply(done, placed)}, err
 }
 
@@ -352,7 +352,7 @@ func (s *server) autoQueue(r *http.Request, club pgtype.UUID) (writes.Result, er
 		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"n": "Choose 2, 3, 4 or 6 matches."})
 	}
 	var placed []signedin.Match
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) {
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) {
 		return t.generate(op, queueRev, int(n), "auto", &placed, nil)
 	})
 	return writes.Result{Status: http.StatusCreated, Body: placedReply(done, placed)}, err
@@ -504,7 +504,7 @@ func (s *server) updateWaitingLineup(r *http.Request, club pgtype.UUID) (writes.
 	if err != nil {
 		return writes.Result{}, err
 	}
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) {
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) {
 		if err := requireRevision(t.sess.QueueRevision, queueRev); err != nil {
 			return nil, err
 		}
@@ -545,7 +545,7 @@ func (s *server) removeWaitingMatch(r *http.Request, club pgtype.UUID) (writes.R
 		return writes.Result{}, err
 	}
 	queueRev, hasRev := body["expectedQueueRevision"].(string)
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) {
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) {
 		if hasRev {
 			if err := requireRevision(t.sess.QueueRevision, queueRev); err != nil {
 				return nil, err
@@ -579,7 +579,7 @@ func (s *server) moveMatch(r *http.Request, club pgtype.UUID) (writes.Result, er
 	if !isInteger(toIndex) {
 		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"position": "Choose a queue position."})
 	}
-	done, err := s.matchCommand(matchRequestOf(r, club), func(t *txn) (any, error) {
+	done, err := s.matchCommand(queueOpenRequestOf(r, club), func(t *txn) (any, error) {
 		if err := requireRevision(t.sess.QueueRevision, queueRev); err != nil {
 			return nil, err
 		}

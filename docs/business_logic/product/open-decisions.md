@@ -3,7 +3,7 @@
 > **November 8, 2026:** The owner decisions in [Offline operation and recovery](queue/modules/offline/README.md) supersede conflicting earlier offline, device, finalization, payment and conflict rules below. Late-record recovery and implementation details remain open.
 
 
-**Last verified:** 2026-11-29 for one session at a time across clubs ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)); 2026-11-18 for the open scoring mode details ([D-2026-11-18-04](../../mvp/decisions/2026-11-18.md#d-2026-11-18-04)); 2026-11-16 for the player statuses ([D-2026-11-16-04](../../mvp/decisions/2026-11-16.md#d-2026-11-16-04)); 2026-11-12 for the round-2 answers ([D-2026-11-12-01](../../mvp/decisions/2026-11-12.md#d-2026-11-12-01)); 2026-11-07 for player login mapping and claim-link rules (#244); 2026-11-06 for the On court step, court filling, substitution game credit, times and days, and the connection rules for Cancel session and the court switch; 2026-10-28 for profile sync timing and confirmed guest-history linkage.
+**Last verified:** 2026-12-03 for reserved slots ([D-2026-12-03-01](../../mvp/decisions/2026-12-03.md#d-2026-12-03-01)); 2026-11-29 for one session at a time across clubs ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)); 2026-11-18 for the open scoring mode details ([D-2026-11-18-04](../../mvp/decisions/2026-11-18.md#d-2026-11-18-04)); 2026-11-16 for the player statuses ([D-2026-11-16-04](../../mvp/decisions/2026-11-16.md#d-2026-11-16-04)); 2026-11-12 for the round-2 answers ([D-2026-11-12-01](../../mvp/decisions/2026-11-12.md#d-2026-11-12-01)); 2026-11-07 for player login mapping and claim-link rules (#244); 2026-11-06 for the On court step, court filling, substitution game credit, times and days, and the connection rules for Cancel session and the court switch; 2026-10-28 for profile sync timing and confirmed guest-history linkage.
 
 **Status:** Deliberately unresolved. These are not additional approved requirements and are not a new questionnaire. Updated October 26, 2026: items the [ROTRA Queue prototype](../../../apps/mockup/queue-app/rotra-queue.html) settled are listed under [Settled by the prototype](#settled-by-the-prototype). Updated October 27, 2026: items the platform owner settled with the [ROTRA Admin prototype](../../../apps/mockup/admin-app/rotra-admin.html) are listed under [Settled by the Admin prototype](#settled-by-the-admin-prototype).
 
@@ -13,7 +13,7 @@ The product direction is sufficiently defined for documentation. Resolve the rel
 
 | Area | What remains unresolved | What is already fixed |
 |---|---|---|
-| One session at a time across clubs | Nothing | **Decided November 29, 2026 ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)):** a player is in one session at a time; the first one requested is their session and overlapping ones are declined, at joining. "First" is the first request sent; overlap is by planned times; a later request is declined when sent; a waitlist place holds the player like a request; Add player warns with Add anyway; guests are not covered; players already double-rostered are left as they are. Not built |
+| One session at a time across clubs | Nothing | **Decided November 29, 2026 ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)):** a player is in one session at a time; the first one requested is their session and overlapping ones are declined, at joining. "First" is the first request sent; overlap is by planned times; a later request is declined when sent; a waitlist place holds the player like a request; Add player warns with Add anyway; guests are not covered; players already double-rostered are left as they are. Built; status in the decision record |
 | Numerical ranking | Rating constants (band edges, step sizes) and worked examples, #247 | **Settled November 11, 2026 ([D-2026-11-11-05](../../mvp/decisions/2026-11-11.md#d-2026-11-11-05)):** rating by wins weighted by who you beat; seeded from the first level for the night; assessments have zero influence after that; Provisional ~10 games; 90 rolling days, Asia/Manila midnight; recompute on settings save; score margin ignored |
 | Player leaderboards | Admin eligibility labels and club share images remain open; with shared places, who is in the top 50 when players share the 50th place (the mockup lists them all) | **Settled November 18, 2026.** Calendar periods start at midnight in Manila on January 1, month day 1 and Monday. Order by wins, win rate, account nickname (full name fallback), then player ID. Skill-rank progress is independent. Recompute previous places using original playing dates, including late sync. [D-2026-11-16-05](../../mvp/decisions/2026-11-16.md#d-2026-11-16-05). **Amended November 25, 2026 ([D-2026-11-25-04](../../mvp/decisions/2026-11-25.md#d-2026-11-25-04)):** four periods (quarters from January 1, April 1, July 1, October 1), the same on club leaderboards; the same wins and win rate share a place (1, 1, 2), nickname then ID only order a shared place; the podium is always shown with shared places stacked; every leaderboard shows full names and pictures; the Queue session leaderboard is one list for the current session |
 | Queue generation | Nothing for v1 | **Settled November 11, 2026 (D-05):** the prototype's draft weights are the official v1 pairing rule; operator picks 2/3/4/6 per run; minimum-game priority; manual overrides |
@@ -140,7 +140,7 @@ owner asked for example sessions on the Queue dashboard; the cancelled example n
 
 | Area | Decision |
 |---|---|
-| Live preparation access (#323) | Option 1: read-only Session settings with links to existing live controls. Mode, formats, minimum and levels remain fixed after start. Mid-session editing remains unresolved above. |
+| Live preparation access (#323) | Option 1: read-only Session settings with links to existing live controls. Mode, formats and minimum remain fixed after start (levels can change during play from Edit player since December 14, 2026, [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)). Mid-session editing remains unresolved above. |
 
 ## Settled by the product owner on October 28, 2026
 
@@ -176,6 +176,7 @@ These were open or unspecified before October 26, 2026.
 | Payment per player | The full amount each player pays: break-even by default, or a custom amount; the estimate shows profit or loss |
 | Entrance fee | A misc per-head cost listed for transparency and included in the total; never the amount a player owes |
 | Budget changes in preparation | First come, first served: players beyond a reduced budget move to the end of the waitlist in the order they joined (D-2026-11-23-06); added slots fill from the waitlist |
+| Reserved slots | The Queue Master alone holds back a count of the budget in setup; ordinary open slots = slots − roster − reserved; a reserved slot is assigned through Add player or Give a reserved slot (ignoring the level bands, whose counts add up to budget − reserved), released one or all by hand, and every unassigned one is released at Start, filled from the front of the waitlist ([D-2026-12-03-01](../../mvp/decisions/2026-12-03.md#d-2026-12-03-01), #1216) |
 | Identity check when adding | Registered (claimed) profiles are added in one tap at their Player Information level. The RTR ID / QR / phone confirmation for unclaimed profiles was withdrawn on November 11, 2026; whether it returns for another club's unclaimed player is open ([D-2026-11-16-04](../../mvp/decisions/2026-11-16.md#d-2026-11-16-04)) |
 | Club password | The club changes it with the current password; the platform owner resets a forgotten one |
 | Club settings offline | Unavailable offline |
@@ -206,7 +207,7 @@ Decided by the platform owner on October 27, 2026, while reviewing the [ROTRA Ad
 - Results and invalid-match decisions are permanent after confirmation, including for Admin.
 - No reconstructing permanently lost offline results.
 - No session finalization or final result slides offline.
-- Reassessment occurs during roster preparation; no mid-session level changes.
+- Reassessment occurs during roster preparation; no mid-session level changes. *Replaced December 14, 2026 by [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01): the Queue Master can also change a level during play from the live Edit player sheet.*
 - Off Day is private unless explicitly shared.
 - Expiry deletion affects public pages, not player match history/earned rankings.
 - Do not import old MMR, EXP, six-dimension peer-rating, cost-splitting, or umpire rules as defaults.

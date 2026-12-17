@@ -69,7 +69,10 @@ export type PostInput = {
   courts: { label: string; startsAt?: number; openUntil?: number | null }[]
   roster: { name: string; nickname: string | null }[]
   waitlist: { name: string }[]
+  /** The ordinary open slots (D-2026-12-03-01): budget − roster − reserved slots */
   openSlots: number
+  /** Reserved slots still held by the Queue Master; the waitlist key adds "· R reserved" */
+  reservedSlots?: number
   /** The public session page URL, e.g. https://host/s/abc123 */
   joinUrl?: string
   mode: 'chill' | 'fair' | 'hard'
@@ -127,7 +130,7 @@ export function buildPostValues(input: PostInput): Record<string, string> {
       : 'No players yet',
     waitlist: waitlist.length
       ? waitlist.map((p, i) => `${i + 1}. ${p.name}`).join('\n')
-      : `None yet. ${input.openSlots} slot${input.openSlots === 1 ? '' : 's'} left.`,
+      : `None yet. ${input.openSlots} slot${input.openSlots === 1 ? '' : 's'} left${input.reservedSlots ? ` · ${input.reservedSlots} reserved` : ''}.`,
     mode: mode[input.mode],
     minimum: `${input.minimum} games per player`,
     fee_per_head: finance?.feePerHeadMinor ? `${peso(finance.feePerHeadMinor)} per head` : 'Free',
@@ -164,6 +167,8 @@ export function composeFacebookPost(input: {
     sessionMode: PostInput['mode']
     minimumGames: number
     publicSlug?: string
+    /** Reserved slots (D-2026-12-03-01); missing reads 0 */
+    reservedSlots?: number
   }
   courts: PostInput['courts']
   roster: PostInput['roster']
@@ -176,7 +181,11 @@ export function composeFacebookPost(input: {
     courts,
     roster,
     waitlist,
-    openSlots: Math.max(0, courts.length * session.playersPerCourt - roster.length),
+    openSlots: Math.max(
+      0,
+      courts.length * session.playersPerCourt - roster.length - (session.reservedSlots ?? 0),
+    ),
+    reservedSlots: session.reservedSlots ?? 0,
     joinUrl: session.publicSlug
       ? sessionLinkUrl(session.publicSlug, sessionLinkOrigin())
       : undefined,

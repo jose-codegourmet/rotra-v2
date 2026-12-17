@@ -177,6 +177,7 @@ SELECT e.id,
        pl.id                  AS player_id,
        pl.avatar_ref,
        pl.profile_visibility,
+       pl.profile_state,
        (a.player_id IS NOT NULL)::bool AS has_rtr_id
 FROM session_players e
 LEFT JOIN players pl ON pl.id = e.player_id_at_entry
@@ -275,3 +276,27 @@ FROM club_players cp
 JOIN clubs c ON c.id = cp.club_id
 WHERE cp.shared_entry_id = @entry_id AND cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL
 ORDER BY cp.added_at ASC, cp.id ASC;
+
+-- The current club records of an open unclaimed shared entry, by the entry's id: the games read of an unclaimed player
+-- (readPlayerMatchHistory). The TypeScript has no order; the club player id is the order here.
+-- name: ListOpenEntryRecordsByID :many
+SELECT cp.id, cp.club_id
+FROM shared_player_entries e
+JOIN club_players cp ON cp.shared_entry_id = e.id AND cp.removed_at IS NULL
+WHERE e.id = @entry_id
+  AND e.claimed_player_id IS NULL
+  AND e.retired_at IS NULL
+ORDER BY cp.id ASC;
+
+-- requireProfileAccess: who may open a profile, read for any players row (with or without an RTR ID). saver_count is
+-- the clubs that currently save an unclaimed player (PUBLIC_PLAYER_SELECT.clubPlayers); 0 for a claimed one.
+-- name: GetProfileAccess :one
+SELECT p.profile_state,
+       p.profile_visibility,
+       (SELECT count(*)
+        FROM club_players cp
+        WHERE cp.player_id = p.id
+          AND cp.removed_at IS NULL
+          AND p.profile_state = 'unclaimed')::int AS saver_count
+FROM players p
+WHERE p.id = @player_id;

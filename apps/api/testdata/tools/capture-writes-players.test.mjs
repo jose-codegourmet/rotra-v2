@@ -4,6 +4,7 @@
 //   playerverify   PATCH /api/players/{playerId}/verification
 //   playercreate   POST  /api/players                      (Add player)
 //   playeredit     PATCH /api/players/{playerId}           (Edit: profile, RTR ID, email, password; shared entries)
+//   playerarchive  PATCH /api/players/archive              (Archive / Restore; gen-writes-admin-archive-cases.py)
 //
 //   docker run -d --rm --name rotra-capture-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55461:5432 postgres:16-alpine
 //   source ~/.nvm/nvm.sh && nvm use
@@ -82,7 +83,7 @@ afterAll(async () => {
   await capture?.close()
 })
 
-for (const name of ['playerverify', 'playercreate', 'playeredit']) {
+for (const name of ['playerverify', 'playercreate', 'playeredit', 'playerarchive']) {
   test(name, async () => {
     await captureWrites({ db: capture.db, testdata, name, apiDir })
   })

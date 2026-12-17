@@ -35,6 +35,9 @@ schema/command-case.schema.json  JSON Schema for a command case file (go-writes-
   committed JSON Schema files match the Zod shapes in `@rotra/schema/rule-cases`.
 - Go tests read it through the `rulecases` helper (track phase 4).
 
-**Go copy pending.** None now: every rule with cases has its Go copy (`GoCopyPending` in `apps/api/internal/rulecases` and `GO_COPY_PENDING` in `packages/rules-wasm/test/rulesWasm.test.ts` are empty). A new rule written in TypeScript first lists itself there until its Go copy lands.
+**Go copy pending.** None now: every rule with cases has its Go copy (`GoCopyPending` in `apps/api/internal/rulecases`
+and `GO_COPY_PENDING` in `packages/rules-wasm/test/rulesWasm.test.ts` are empty). `v1/roster/ordinaryOpenSlots.json`
+(#1216, D-2026-12-03-01) and `v1/roster/rankedAtFinish.json` (D-2026-12-14-02) were the last two. A new rule written in
+TypeScript first lists itself there until its Go copy lands.
 
 Editing a case: change the JSON in the same PR as the rule change (`v1` is edited in place until the swap).

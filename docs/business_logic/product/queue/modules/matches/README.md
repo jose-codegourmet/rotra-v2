@@ -56,6 +56,8 @@ Getting a match going takes two operator steps:
 
 No participant can be in two On court or Playing matches at once. Players in an On court match count as **busy**: they cannot be put on another court or start elsewhere, and the reason names the court ("Migs is on Court 1").
 
+A player who is On court or Playing **at another club** can't be put on court here either ([D-2026-11-29-02](../../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1222): putting the match on court, swapping it on, or bringing the player in is refused with "Migs is playing at another club right now." and nothing changes. The match stays in the queue, and Auto Queue skips it. This covers registered players; it needs internet, because a device can't see another club's courts.
+
 While a match is On court the operator can:
 
 - switch sides or partners, and replace a player (a lineup change);

@@ -1,0 +1,47 @@
+{
+  "kind": "rule",
+  "rule": "rankedAtFinish",
+  "version": 1,
+  "cases": [
+    {
+      "name": "16 players on 2 courts is ranked",
+      "input": {
+        "courts": 2,
+        "players": 16
+      },
+      "expected": true
+    },
+    {
+      "name": "15 players on 2 courts is not ranked",
+      "input": {
+        "courts": 2,
+        "players": 15
+      },
+      "expected": false
+    },
+    {
+      "name": "16 players on 1 court is not ranked",
+      "input": {
+        "courts": 1,
+        "players": 16
+      },
+      "expected": false
+    },
+    {
+      "name": "20 players on 3 courts is ranked",
+      "input": {
+        "courts": 3,
+        "players": 20
+      },
+      "expected": true
+    },
+    {
+      "name": "no players and no courts is not ranked",
+      "input": {
+        "courts": 0,
+        "players": 0
+      },
+      "expected": false
+    }
+  ]
+}

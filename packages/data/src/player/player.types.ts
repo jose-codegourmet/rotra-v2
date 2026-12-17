@@ -87,8 +87,8 @@ export type PlayerGame = {
   /**
    * Faces on the game court (2026-11-13 game row log), in the order of `partners` / `opponents`.
    * `playerId` is null for a guest or someone with no ROTRA profile. Set by both the mock and the
-   * real read (an always-private player's name is masked there, the picture stays); when missing
-   * the court draws names only.
+   * real read, with names and ids already projected for the viewer (D-2026-12-15-01; the picture
+   * stays); when missing the court draws names only.
    */
   partnerPlayers?: PlayerGamePlayer[]
   opponentPlayers?: PlayerGamePlayer[]
@@ -107,11 +107,14 @@ export type PlayerGame = {
   upset?: boolean
 }
 /**
- * One person on a game court: the picture follows the profile privacy rules (null when masked);
+ * One person on a game court, as this viewer may see them (`projectPlayerName`, D-2026-12-15-01).
+ * `playerId` is null for a guest, and for a masked player a visitor may not open: those also carry
+ * `opensProfile: false`, and the face is not a button. The picture always shows.
  * `sessionGameNumber` is that person's games in the session up to and including this game.
  */
 export type PlayerGamePlayer = PlayerShareParticipant & {
   playerId?: string | null
+  opensProfile?: false
   sessionGameNumber?: number
 }
 export type PlayerSessionRecord = {

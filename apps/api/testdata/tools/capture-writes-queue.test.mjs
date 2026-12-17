@@ -3,12 +3,14 @@
 // Postgres. The harness is capture-writes-base.mjs; the Go side is apps/api/internal/writetest. Groups so far:
 //   roster     POST /api/sessions/{sessionId}/roster/batch   (the offline contract: ordered replay, repeat-safe on operationId)
 //   rosterops  the single roster operations (add, remove, level, no show, move to waitlist, games, presence, waitlist)
+//   othersession  POST /api/sessions/{sessionId}/roster/other-session (one session at a time; cases from gen-writes-queue-onesession-cases.py)
 //   club       the club's writes (invite link, venues, settings, saved players: add, delete, move, club nickname, registration link)
 //   prep       session preparation and courts (create, edit, join switches, start, delete, the court commands); run with TZ=UTC
 //   match      match control and the queue of waiting matches (place, start, send back, move, swap, replace, substitute, result, invalid, add, edit, remove, reorder, Auto queue, Regenerate)
 //   transfers  plays free, Record refund, Reject and Reject and refund of a slot transfer, payments on a slot with a history; run with TZ=UTC
 //   approve    Approve of a slot transfer (task 5.5); run with TZ=UTC
 //   slottransfer  the Player's seven slot-transfer routes (app player, task 5.5)
+//   discount   one player's discount on payments and the discounted amount due in the other money writes; run with TZ=UTC
 //   money      inventory, the payment switches and the cost estimate saved beside a session (Create session, Edit preparation); run with TZ=UTC
 //   visitor    the Queue visitor routes: join-request and my-request (the receipt cookie); visitor-nosecret is the same with no secret set
 //   finalize   Session done and its projection jobs (result snapshot, player history, player rank), POST and GET
@@ -65,6 +67,11 @@ test('roster', async () => {
 
 test('rosterops', async () => {
   await captureWrites({ db: capture.db, testdata, name: 'rosterops', apiDir })
+})
+
+// One session at a time (D-2026-11-29-02): the warning asked before an add or a confirm, POST /api/sessions/{id}/roster/other-session.
+test('othersession', async () => {
+  await captureWrites({ db: capture.db, testdata, name: 'othersession', apiDir })
 })
 
 // Run this group with TZ=UTC (the servers' zone): the clash texts and the dates of a repeating series read the zone.
@@ -149,6 +156,11 @@ test('slottransfer', async () => {
   } finally {
     delete process.env.ROTRA_CAPTURE_ORIGIN
   }
+})
+
+// One player's discount on payments (#1215): the discount route and the discounted amount due in the other money writes. Run with TZ=UTC too.
+test('discount', async () => {
+  await captureWrites({ db: capture.db, testdata, name: 'discount', apiDir })
 })
 
 test('money', async () => {

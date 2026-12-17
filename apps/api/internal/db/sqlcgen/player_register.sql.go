@@ -62,7 +62,7 @@ func (q *Queries) GetClubInviteName(ctx context.Context, arg GetClubInviteNamePa
 }
 
 const getOpenSharedEntryByEmail = `-- name: GetOpenSharedEntryByEmail :one
-SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence
+SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, archived_at
 FROM shared_player_entries
 WHERE email = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 `
@@ -76,6 +76,7 @@ type GetOpenSharedEntryByEmailRow struct {
 	CityCode       string
 	SyncDate       pgtype.Date
 	Sequence       int32
+	ArchivedAt     pgtype.Timestamptz
 }
 
 // openEntryByEmail: the open (not claimed, not retired) shared entry for this email.
@@ -91,6 +92,7 @@ func (q *Queries) GetOpenSharedEntryByEmail(ctx context.Context, email pgtype.Te
 		&i.CityCode,
 		&i.SyncDate,
 		&i.Sequence,
+		&i.ArchivedAt,
 	)
 	return i, err
 }

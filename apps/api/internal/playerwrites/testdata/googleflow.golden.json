@@ -532,6 +532,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -541,6 +542,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -551,6 +553,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -560,6 +563,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -570,6 +574,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -579,6 +584,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -1249,6 +1255,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -1258,6 +1265,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -1268,6 +1276,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -1277,6 +1286,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -1287,6 +1297,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -1296,6 +1307,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -1964,6 +1976,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -1973,6 +1986,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -1983,6 +1997,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -1992,6 +2007,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -2002,6 +2018,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -2011,6 +2028,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -2681,6 +2699,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -2690,6 +2709,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -2700,6 +2720,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -2709,6 +2730,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -2719,6 +2741,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -2728,6 +2751,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -3392,6 +3416,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -3401,6 +3426,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -3411,6 +3437,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -3420,6 +3447,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -3430,6 +3458,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -3439,6 +3468,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -4103,6 +4133,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -4112,6 +4143,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -4122,6 +4154,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -4131,6 +4164,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -4141,6 +4175,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -4150,6 +4185,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -4814,6 +4850,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -4823,6 +4860,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -4833,6 +4871,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -4842,6 +4881,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -4852,6 +4892,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -4861,6 +4902,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -5537,6 +5579,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -5546,6 +5589,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -5556,6 +5600,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -5565,6 +5610,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -5575,6 +5621,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -5584,6 +5631,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -6255,6 +6303,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -6264,6 +6313,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -6274,6 +6324,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -6283,6 +6334,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -6293,6 +6345,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -6302,6 +6355,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -6973,6 +7027,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -6982,6 +7037,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -6992,6 +7048,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -7001,6 +7058,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -7011,6 +7069,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -7020,6 +7079,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -7691,6 +7751,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -7700,6 +7761,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -7710,6 +7772,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -7719,6 +7782,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -7729,6 +7793,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -7738,6 +7803,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -8408,6 +8474,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -8417,6 +8484,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -8427,6 +8495,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -8436,6 +8505,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -8446,6 +8516,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -8455,6 +8526,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -9168,6 +9240,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -9177,6 +9250,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -9187,6 +9261,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -9196,6 +9271,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -9206,6 +9282,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -9215,6 +9292,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -9225,6 +9303,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -9234,6 +9313,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -9244,6 +9324,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -9253,6 +9334,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -9277,6 +9359,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -9944,6 +10027,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -9953,6 +10037,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -9963,6 +10048,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -9972,6 +10058,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -9982,6 +10069,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -9991,6 +10079,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -10662,6 +10751,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -10671,6 +10761,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -10681,6 +10772,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -10690,6 +10782,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -10700,6 +10793,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -10709,6 +10803,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -11375,6 +11470,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -11384,6 +11480,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -11394,6 +11491,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -11403,6 +11501,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -11413,6 +11512,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -11422,6 +11522,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -12088,6 +12189,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -12097,6 +12199,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -12107,6 +12210,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -12116,6 +12220,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -12126,6 +12231,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -12135,6 +12241,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -12800,6 +12907,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -12809,6 +12917,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -12819,6 +12928,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -12828,6 +12938,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -12838,6 +12949,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -12847,6 +12959,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -13518,6 +13631,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -13527,6 +13641,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -13537,6 +13652,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -13546,6 +13662,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -13556,6 +13673,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -13565,6 +13683,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -14236,6 +14355,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -14245,6 +14365,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -14255,6 +14376,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -14264,6 +14386,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -14274,6 +14397,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -14283,6 +14407,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -14954,6 +15079,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -14963,6 +15089,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -14973,6 +15100,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -14982,6 +15110,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -14992,6 +15121,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -15001,6 +15131,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -15671,6 +15802,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -15680,6 +15812,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -15690,6 +15823,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -15699,6 +15833,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -15709,6 +15844,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -15718,6 +15854,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -16388,6 +16525,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -16397,6 +16535,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -16407,6 +16546,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -16416,6 +16556,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -16426,6 +16567,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -16435,6 +16577,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -17105,6 +17248,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -17114,6 +17258,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -17124,6 +17269,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -17133,6 +17279,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -17143,6 +17290,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -17152,6 +17300,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -17822,6 +17971,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -17831,6 +17981,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -17841,6 +17992,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -17850,6 +18002,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -17860,6 +18013,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -17869,6 +18023,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -18539,6 +18694,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -18548,6 +18704,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -18558,6 +18715,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -18567,6 +18725,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -18577,6 +18736,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -18586,6 +18746,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -19256,6 +19417,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -19265,6 +19427,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -19275,6 +19438,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -19284,6 +19448,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -19294,6 +19459,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -19303,6 +19469,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -20010,6 +20177,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -20019,6 +20187,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -20029,6 +20198,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -20038,6 +20208,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -20048,6 +20219,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -20057,6 +20229,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -20067,6 +20240,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -20076,6 +20250,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -20086,6 +20261,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -20095,6 +20271,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -20119,6 +20296,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -20822,6 +21000,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -20831,6 +21010,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -20841,6 +21021,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -20850,6 +21031,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -20860,6 +21042,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -20869,6 +21052,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -20879,6 +21063,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -20888,6 +21073,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -20898,6 +21084,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -20907,6 +21094,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -20931,6 +21119,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -21591,6 +21780,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -21600,6 +21790,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -21610,6 +21801,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -21619,6 +21811,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -21629,6 +21822,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -21638,6 +21832,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -21648,6 +21843,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -21657,6 +21853,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -21667,6 +21864,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -21676,6 +21874,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -21700,6 +21899,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -22360,6 +22560,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -22369,6 +22570,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -22379,6 +22581,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -22388,6 +22591,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -22398,6 +22602,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -22407,6 +22612,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -22417,6 +22623,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -22426,6 +22633,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -22436,6 +22644,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -22445,6 +22654,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -22469,6 +22679,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -23129,6 +23340,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -23138,6 +23350,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -23148,6 +23361,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -23157,6 +23371,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -23167,6 +23382,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -23176,6 +23392,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -23922,6 +24139,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -23931,6 +24149,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -23941,6 +24160,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -23950,6 +24170,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -23960,6 +24181,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": null,
@@ -23969,6 +24191,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": "+639175550401",
           "saved_level_at": null,
@@ -23979,6 +24202,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -23988,6 +24212,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -24749,6 +24974,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -24758,6 +24984,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -24768,6 +24995,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -24777,6 +25005,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -24787,6 +25016,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": null,
@@ -24796,6 +25026,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": "+639175550401",
           "saved_level_at": null,
@@ -24806,6 +25037,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -24815,6 +25047,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -25585,6 +25818,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -25594,6 +25828,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -25604,6 +25839,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -25613,6 +25849,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -25623,6 +25860,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-09T00:00:00+00:00",
           "nickname": null,
@@ -25632,6 +25870,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gary Guest",
           "contact_phone": "+639175550302",
           "saved_level_at": null,
@@ -25642,6 +25881,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -25651,6 +25891,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -25661,6 +25902,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -25670,6 +25912,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -26355,6 +26598,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -26364,6 +26608,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -26374,6 +26619,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -26383,6 +26629,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -26393,6 +26640,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-09T00:00:00+00:00",
           "nickname": null,
@@ -26402,6 +26650,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gary Guest",
           "contact_phone": null,
           "saved_level_at": null,
@@ -26412,6 +26661,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -26421,6 +26671,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -26431,6 +26682,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -26440,6 +26692,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -27196,6 +27449,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -27205,6 +27459,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -27215,6 +27470,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -27224,6 +27480,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -27234,6 +27491,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -27243,6 +27501,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -27253,6 +27512,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": null,
@@ -27262,6 +27522,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": "+639175550303",
           "saved_level_at": null,
@@ -27272,6 +27533,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -27281,6 +27543,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -27291,6 +27554,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": null,
@@ -27300,6 +27564,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": "+639175550303",
           "saved_level_at": null,
@@ -27353,6 +27618,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -28090,6 +28356,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -28099,6 +28366,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -28109,6 +28377,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -28118,6 +28387,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -28128,6 +28398,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -28137,6 +28408,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -28147,6 +28419,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": null,
@@ -28156,6 +28429,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": "+639175550303",
           "saved_level_at": null,
@@ -28166,6 +28440,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -28175,6 +28450,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -28185,6 +28461,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": null,
@@ -28194,6 +28471,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": "+639175550303",
           "saved_level_at": null,
@@ -28247,6 +28525,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -28913,6 +29192,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -28922,6 +29202,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -28932,6 +29213,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -28941,6 +29223,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -28951,6 +29234,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -28960,6 +29244,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -28970,6 +29255,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": "Shary",
@@ -28979,6 +29265,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": null,
           "saved_level_at": null,
@@ -28989,6 +29276,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -28998,6 +29286,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -29008,6 +29297,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": "SP",
@@ -29017,6 +29307,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": null,
           "saved_level_at": null,
@@ -29070,6 +29361,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -29732,6 +30024,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -29741,6 +30034,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -29751,6 +30045,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -29760,6 +30055,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -29770,6 +30066,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -29779,6 +30076,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -29789,6 +30087,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -29798,6 +30097,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -30479,6 +30779,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -30488,6 +30789,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -30498,6 +30800,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -30507,6 +30810,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -30517,6 +30821,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -30526,6 +30831,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -30536,6 +30842,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -30545,6 +30852,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -31226,6 +31534,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -31235,6 +31544,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -31245,6 +31555,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -31254,6 +31565,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -31264,6 +31576,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -31273,6 +31586,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -31283,6 +31597,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -31292,6 +31607,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -31977,6 +32293,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -31986,6 +32303,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -31996,6 +32314,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -32005,6 +32324,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -32015,6 +32335,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -32024,6 +32345,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -32034,6 +32356,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -32043,6 +32366,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -32728,6 +33052,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -32737,6 +33062,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -32747,6 +33073,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -32756,6 +33083,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -32766,6 +33094,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-07T00:00:00+00:00",
           "nickname": "Ri",
@@ -32775,6 +33104,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Rita Record",
           "contact_phone": null,
           "saved_level_at": null,
@@ -32785,6 +33115,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -32794,6 +33125,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -33574,6 +33906,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -33583,6 +33916,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -33593,6 +33927,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -33602,6 +33937,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -33612,6 +33948,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-11-20T04:00:00+00:00",
           "nickname": null,
@@ -33621,6 +33958,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gina Google",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -33631,6 +33969,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -33640,6 +33979,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -34405,6 +34745,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -34414,6 +34755,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -34424,6 +34766,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -34433,6 +34776,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -34443,6 +34787,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-11-20T04:00:00+00:00",
           "nickname": "Gigi",
@@ -34452,6 +34797,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gina Q. Google",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -34462,6 +34808,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -34471,6 +34818,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -35144,6 +35492,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -35153,6 +35502,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -35163,6 +35513,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -35172,6 +35523,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -35182,6 +35534,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -35191,6 +35544,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -35861,6 +36215,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -35870,6 +36225,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -35880,6 +36236,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -35889,6 +36246,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -35899,6 +36257,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -35908,6 +36267,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -36672,6 +37032,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -36681,6 +37042,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -36691,6 +37053,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -36700,6 +37063,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -36710,6 +37074,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": null,
@@ -36719,6 +37084,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -36729,6 +37095,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -36738,6 +37105,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -36748,6 +37116,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": null,
@@ -36757,6 +37126,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -36781,6 +37151,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -37447,6 +37818,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -37456,6 +37828,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -37466,6 +37839,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -37475,6 +37849,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -37485,6 +37860,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -37494,6 +37870,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -38164,6 +38541,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -38173,6 +38551,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -38183,6 +38562,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -38192,6 +38572,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -38202,6 +38583,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -38211,6 +38593,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -38993,6 +39376,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -39002,6 +39386,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -39012,6 +39397,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -39021,6 +39407,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -39031,6 +39418,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-11-20T04:00:00+00:00",
           "nickname": null,
@@ -39040,6 +39428,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gina Google",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -39050,6 +39439,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -39059,6 +39449,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -39824,6 +40215,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -39833,6 +40225,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -39843,6 +40236,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -39852,6 +40246,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -39862,6 +40257,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -39871,6 +40267,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -40636,6 +41033,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -40645,6 +41043,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -40655,6 +41054,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -40664,6 +41064,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -40674,6 +41075,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -40683,6 +41085,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -41353,6 +41756,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -41362,6 +41766,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -41372,6 +41777,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -41381,6 +41787,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -41391,6 +41798,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -41400,6 +41808,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -42070,6 +42479,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -42079,6 +42489,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -42089,6 +42500,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -42098,6 +42510,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -42108,6 +42521,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -42117,6 +42531,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -42787,6 +43202,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -42796,6 +43212,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -42806,6 +43223,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -42815,6 +43233,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -42825,6 +43244,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -42834,6 +43254,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -43598,6 +44019,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -43607,6 +44029,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -43617,6 +44040,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -43626,6 +44050,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -43636,6 +44061,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-10-05T00:00:00+00:00",
           "nickname": null,
@@ -43645,6 +44071,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared Person",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -43655,6 +44082,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -43664,6 +44092,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -43674,6 +44103,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000004",
           "added_at": "2026-10-06T00:00:00+00:00",
           "nickname": null,
@@ -43683,6 +44113,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Shared P.",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -43707,6 +44138,7 @@
           "retired_at": null,
           "social_key": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "allocated_at": "2026-11-01T00:00:00+00:00",
           "country_code": "PH",
           "creating_club_id": "c9000000-0000-4000-8000-000000000001",
@@ -44367,6 +44799,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -44376,6 +44809,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -44386,6 +44820,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -44395,6 +44830,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -44405,6 +44841,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -44414,6 +44851,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -45084,6 +45522,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -45093,6 +45532,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -45103,6 +45543,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -45112,6 +45553,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -45122,6 +45564,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -45131,6 +45574,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -45801,6 +46245,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -45810,6 +46255,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -45820,6 +46266,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -45829,6 +46276,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -45839,6 +46287,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -45848,6 +46297,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -46630,6 +47080,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -46639,6 +47090,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -46649,6 +47101,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -46658,6 +47111,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -46668,6 +47122,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -46677,6 +47132,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -47459,6 +47915,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -47468,6 +47925,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -47478,6 +47936,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -47487,6 +47946,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -47497,6 +47957,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-11-20T04:00:00+00:00",
           "nickname": null,
@@ -47506,6 +47967,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-20T04:00:00+00:00",
+          "archived_at": null,
           "display_name": "Gina Google",
           "contact_phone": "+639175550305",
           "saved_level_at": null,
@@ -47516,6 +47978,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -47525,6 +47988,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -48192,6 +48656,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -48201,6 +48666,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -48211,6 +48677,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -48220,6 +48687,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -48230,6 +48698,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -48239,6 +48708,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -49004,6 +49474,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -49013,6 +49484,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -49023,6 +49495,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -49032,6 +49505,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -49042,6 +49516,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -49051,6 +49526,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -49716,6 +50192,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -49725,6 +50202,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -49735,6 +50213,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -49744,6 +50223,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -49754,6 +50234,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -49763,6 +50244,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -50428,6 +50910,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -50437,6 +50920,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -50447,6 +50931,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -50456,6 +50941,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -50466,6 +50952,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -50475,6 +50962,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -51139,6 +51627,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -51148,6 +51637,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -51158,6 +51648,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -51167,6 +51658,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -51177,6 +51669,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -51186,6 +51679,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -51856,6 +52350,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -51865,6 +52360,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -51875,6 +52371,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -51884,6 +52381,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -51894,6 +52392,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -51903,6 +52402,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -52573,6 +53073,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -52582,6 +53083,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -52592,6 +53094,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -52601,6 +53104,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -52611,6 +53115,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -52620,6 +53125,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -53290,6 +53796,7 @@
       "club_players": [
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-01-02T00:00:00+00:00",
           "nickname": "Ace",
@@ -53299,6 +53806,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Alice Reyes",
           "contact_phone": "+639175550001",
           "saved_level_at": null,
@@ -53309,6 +53817,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000001",
           "added_at": "2026-03-01T00:00:00+00:00",
           "nickname": "Danny",
@@ -53318,6 +53827,7 @@
           "created_at": "<redacted>",
           "removed_at": null,
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,
@@ -53328,6 +53838,7 @@
         },
         {
           "id": "<redacted>",
+          "gender": null,
           "club_id": "c9000000-0000-4000-8000-000000000002",
           "added_at": "2026-03-02T00:00:00+00:00",
           "nickname": null,
@@ -53337,6 +53848,7 @@
           "created_at": "<redacted>",
           "removed_at": "2026-05-01T00:00:00+00:00",
           "updated_at": "2026-11-01T00:00:00+00:00",
+          "archived_at": null,
           "display_name": "Dan Uy",
           "contact_phone": "+639175550004",
           "saved_level_at": null,

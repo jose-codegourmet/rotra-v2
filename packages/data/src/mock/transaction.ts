@@ -9,6 +9,17 @@ import { type MockState, mockStore } from './store'
 export function requireClubAccess() {
   if (getMockDevState().licenseExpired) throw new MockError('permission', 'Your license has ended.')
 }
+/**
+ * Any club's session. For the pure helpers the public page and the Player's own commands share with
+ * Queue, and for those only: they check no club, so a Queue command that uses them checks with
+ * `sessionIn` (or `queueMutation`'s `sessionId`) first.
+ */
+export function anySessionIn(state: MockState, id: string) {
+  const session = state.sessions.find((s) => s.id === id)
+  if (!session) throw new MockError('permission', 'Session not available.')
+  return session
+}
+/** The Queue club's own session: every Queue read and write starts here. */
 export function sessionIn(state: MockState, id: string) {
   const session = state.sessions.find((s) => s.id === id && s.clubId === DEMO_CLUB_ID)
   if (!session) throw new MockError('permission', 'Session not available.')

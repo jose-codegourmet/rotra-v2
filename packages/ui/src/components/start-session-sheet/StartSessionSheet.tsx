@@ -32,6 +32,8 @@ export type StartSessionSheetProps = {
   rosterCount: number
   presentCount: number
   waitlistCount: number
+  /** Prepared matches waiting in the Main Queue (#1218): adds the Main Queue row when above 0 */
+  preparedMatchCount?: number
   offline?: boolean
   isPending?: boolean
   /** The start was refused (another session started meanwhile, a save failure) */
@@ -66,6 +68,7 @@ export function StartSessionSheet({
   rosterCount,
   presentCount,
   waitlistCount,
+  preparedMatchCount = 0,
   offline,
   isPending,
   error,
@@ -140,12 +143,20 @@ export function StartSessionSheet({
                 label: 'Roster',
                 value: `${rosterCount} confirmed · ${presentCount} present${waitlistCount ? ` · ${waitlistCount} on the waitlist` : ''}`,
               },
+              ...(preparedMatchCount
+                ? [
+                    {
+                      label: 'Main Queue',
+                      value: `${preparedMatchCount} prepared match${preparedMatchCount === 1 ? '' : 'es'}`,
+                    },
+                  ]
+                : []),
             ]}
           />
           {offline ? <Notice tone="warn">Starting needs an internet connection.</Notice> : null}
         </>
       }
-      consequence="Every player's level locks now. Players you add later get a level when you add them, and it locks too."
+      consequence="Every player has a level now. You can still change a player's level during play from Edit player."
     />
   )
 }

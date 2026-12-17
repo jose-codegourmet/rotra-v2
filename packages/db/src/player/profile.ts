@@ -21,6 +21,8 @@ import { isMasked } from './masking'
 
 type Db = Prisma.TransactionClient | typeof prisma
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 const SOCIAL: SocialProvider[] = ['facebook', 'instagram', 'youtube', 'linkedin']
 
 /**
@@ -208,18 +210,56 @@ async function profileWithBanner(db: Db, row: PublicPlayerRow, viewerId: string 
 }
 
 /**
- * Loads the profile for this viewer. A private profile, or an unclaimed one saved by more than one
- * club, needs a signed-in viewer. Always private (B-63): `refuse` answers forbidden to everyone but
- * the owner; `mask` lets the masked profile through (`publicProfileDto` masks it).
+ * Refuses a viewer who may not open this profile: 401 sign in to see it (a private profile, or an
+ * unclaimed one saved by more than one club, and no signed-in viewer). Always private (B-63):
+ * `refuse` answers 403 to everyone but the owner; `mask` lets the masked profile through
+ * (`publicProfileDto` masks it).
  */
+function requireProfileAudience(
+  row: Pick<PublicPlayerRow, 'id' | 'profileState' | 'profileVisibility'> & {
+    clubPlayers: unknown[]
+  },
+  viewerId: string | null,
+  alwaysPrivate: 'refuse' | 'mask',
+) {
+  if (viewerId === row.id) return
+  if (row.profileState === 'unclaimed' && row.clubPlayers.length === 1) return
+  const hidden = row.profileVisibility === 'always_private'
+  if (hidden && alwaysPrivate === 'refuse') throw new ServiceError('forbidden')
+  if (
+    !viewerId &&
+    (row.profileState === 'unclaimed' || (!hidden && row.profileVisibility === 'private'))
+  )
+    throw new ServiceError('unauthenticated')
+}
+
+/**
+ * The same refusal as the profile page read (`readPublicProfile`, `mask`) for a read beside the
+ * profile that carries the player's name (the rank read, D-2026-12-15-01): an always-private player
+ * passes and that read masks them (B-63). An id with no `players` row passes: the read answers for it.
+ */
+export async function requireProfileAccess(playerId: string, viewerId: string | null) {
+  if (viewerId === playerId || !UUID.test(playerId)) return
+  const row = await prisma.player.findUnique({
+    where: { id: playerId },
+    select: {
+      id: true,
+      profileState: true,
+      profileVisibility: true,
+      clubPlayers: PUBLIC_PLAYER_SELECT.clubPlayers,
+    },
+  })
+  if (row) requireProfileAudience(row, viewerId, 'mask')
+}
+
+/** Loads the profile for this viewer, refused or masked per `requireProfileAudience`. */
 async function loadProfile(
   playerId: string,
   viewerId: string | null,
   alwaysPrivate: 'refuse' | 'mask',
 ) {
   // A URL segment that is not a UUID can name no player.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(playerId))
-    throw new ServiceError('not_found')
+  if (!UUID.test(playerId)) throw new ServiceError('not_found')
   const row = await prisma.player.findUnique({
     where: { id: playerId },
     select: PUBLIC_PLAYER_SELECT,
@@ -228,17 +268,7 @@ async function loadProfile(
   // `players` row: its id is the entry's (D-2026-11-16-04, D-2026-11-23-01).
   if (!row) return readEntryProfile(playerId, viewerId)
   if (!row.idAllocation) throw new ServiceError('not_found')
-  const own = viewerId === playerId
-  const singleClub = row.profileState === 'unclaimed' && row.clubPlayers.length === 1
-  if (!own && !singleClub) {
-    const hidden = row.profileVisibility === 'always_private'
-    if (hidden && alwaysPrivate === 'refuse') throw new ServiceError('forbidden')
-    if (
-      !viewerId &&
-      (row.profileState === 'unclaimed' || (!hidden && row.profileVisibility === 'private'))
-    )
-      throw new ServiceError('unauthenticated')
-  }
+  requireProfileAudience(row, viewerId, alwaysPrivate)
   const dto = await profileWithBanner(prisma, row, viewerId)
   if (!dto) throw new ServiceError('not_found')
   return dto

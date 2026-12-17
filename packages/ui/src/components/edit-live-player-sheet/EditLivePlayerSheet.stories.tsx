@@ -1,3 +1,4 @@
+import { BEGINNERS_ONLY_ERROR } from '@rotra/data/session-roster/levelRestriction.rules'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { EditLivePlayerSheet } from './EditLivePlayerSheet'
@@ -23,7 +24,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Registered: Club nickname (their club's label), Tonight and Handicap */
+/** Registered: Club nickname (their club's label), Tonight (Level, Games played, Availability) and Handicap */
 export const Registered: Story = {}
 
 /** Unclaimed: Club nickname is their only nickname */
@@ -58,6 +59,26 @@ export const Guest: Story = {
 }
 
 export const RegisteredLight: Story = { globals: { theme: 'light' } }
+
+/**
+ * Level during play (D-2026-12-14-01) in a beginners-only session: pick an Intermediate or Advanced
+ * level and press Save changes; the reason shows once and the primary becomes Change anyway.
+ */
+export const LevelOutsideSessionLevels: Story = {
+  args: {
+    shownName: 'Jom',
+    fullName: 'Jomar Dela Cruz',
+    kind: 'unclaimed',
+    level: 'beginner_high',
+    clubNickname: 'Jom',
+    accountNickname: null,
+    levelBlockFor: (level) => (level.startsWith('beginner') ? null : BEGINNERS_ONLY_ERROR),
+  },
+}
+export const LevelOutsideSessionLevelsLight: Story = {
+  ...LevelOutsideSessionLevels,
+  globals: { theme: 'light' },
+}
 
 /** Preparing (Roster and levels pencil): Club nickname and Handicap only */
 export const Preparing: Story = {

@@ -78,6 +78,11 @@ LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_private_contacts pc ON pc.player_id = p.id
 LEFT JOIN player_id_allocations ida ON ida.player_id = p.id
 WHERE cp.club_id = @club_id AND cp.removed_at IS NULL
+  -- Admin Archive hides the person from Saved players (clubPlayerNotArchived); their history stays.
+  AND cp.archived_at IS NULL
+  AND ((cp.player_id IS NOT NULL AND p.archived_at IS NULL)
+    OR (cp.player_id IS NULL AND cp.shared_entry_id IS NULL)
+    OR (cp.player_id IS NULL AND se.id IS NOT NULL AND se.archived_at IS NULL))
 ORDER BY cp.display_name ASC, cp.id ASC;
 
 -- name: GetQueueClubPlayerEditable :one
@@ -121,12 +126,12 @@ WHERE m.state::text = ANY(@states::text[])
 -- Player lookup: the open shared entry for an RTR ID or an email, the registered player for either, and what this
 -- club already saved of them.
 -- name: GetOpenEntryByRtrID :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE rtr_id = @rtr_id AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1;
 
 -- name: GetOpenEntryByEmail :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE email = @email AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1;
 
@@ -162,7 +167,7 @@ SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = @player_id AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory;
+WHERE p.id = @player_id AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL;
 
 -- name: GetFirstRecordOfEntry :one
 -- firstRecordOf: the club record that saved an unclaimed person first (its name and picture are the ones Player lookup shows).
@@ -170,22 +175,44 @@ SELECT display_name, avatar_ref FROM club_players
 WHERE shared_entry_id = @entry_id AND removed_at IS NULL AND linked_to_club_player_id IS NULL AND player_id IS NULL
 ORDER BY added_at ASC, id ASC LIMIT 1;
 
--- name: ListUnclaimedEntriesByName :many
--- unclaimedByName: open unclaimed people whose name at any club contains the query (case-insensitive, the query taken literally),
--- leaving out anyone the club already saved. At most 100 records are read, 20 people are shown.
-SELECT e.id, e.rtr_id
-FROM (
-  SELECT cp.shared_entry_id AS id, min(cp.added_at) AS first_added
-  FROM club_players cp
-  JOIN shared_player_entries se ON se.id = cp.shared_entry_id
-  WHERE cp.display_name ILIKE '%' || replace(replace(replace(@query::text, '\', '\\'), '%', '\%'), '_', '\_') || '%'
-    AND cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL AND cp.player_id IS NULL
-    AND se.claimed_player_id IS NULL AND se.retired_at IS NULL
-  GROUP BY cp.shared_entry_id
-) found
-JOIN shared_player_entries e ON e.id = found.id
-WHERE NOT EXISTS (
-  SELECT 1 FROM club_players mine WHERE mine.club_id = @club_id AND mine.removed_at IS NULL AND mine.shared_entry_id = e.id
-)
-ORDER BY found.first_added ASC, e.id ASC
-LIMIT 20;
+-- name: SearchRegisteredPlayersByName :many
+-- searchPlayersByName, registered side: claimed, not archived players with an RTR ID who did not choose Hide me from Player Information, where every
+-- typed word is in the account name, the nickname or the RTR ID (contains, case-insensitive, the word taken literally). At most 100.
+SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida.rtr_id, rc.skill_level_id
+FROM players p
+JOIN player_id_allocations ida ON ida.player_id = p.id
+LEFT JOIN player_rank_current rc ON rc.player_id = p.id
+WHERE p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM unnest(@terms::text[]) AS t(term)
+    WHERE (
+      p.full_name ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR p.nickname ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR ida.rtr_id ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+    ) IS NOT TRUE
+  )
+LIMIT 100;
+
+-- name: SearchUnclaimedRecordsByName :many
+-- searchPlayersByName, unclaimed side: the club records of open, not archived unclaimed people (no guests, no linked records) where every typed word
+-- is in that club's name or nickname for them or in the RTR ID (contains, case-insensitive, the word taken literally). At most 200.
+SELECT cp.display_name, cp.nickname, se.id AS entry_id, se.rtr_id
+FROM club_players cp
+JOIN shared_player_entries se ON se.id = cp.shared_entry_id
+WHERE cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL AND cp.player_id IS NULL
+  AND se.claimed_player_id IS NULL AND se.retired_at IS NULL AND se.archived_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM unnest(@terms::text[]) AS t(term)
+    WHERE (
+      cp.display_name ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR cp.nickname ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR se.rtr_id ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+    ) IS NOT TRUE
+  )
+LIMIT 200;
+
+-- name: ListClubSavedAmong :many
+-- searchPlayersByName: which of the found registered players and unclaimed people this club already saved.
+SELECT player_id, shared_entry_id FROM club_players
+WHERE club_id = @club_id AND removed_at IS NULL
+  AND (player_id = ANY(@player_ids::uuid[]) OR shared_entry_id = ANY(@entry_ids::uuid[]));

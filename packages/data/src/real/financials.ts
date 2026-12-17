@@ -1,15 +1,21 @@
 import { formatPeso } from '@rotra/schema/money'
+import { type PlayerDiscount, playerDiscountLabel } from '@rotra/schema/player-discount'
 import type {
   SessionCostEstimate,
   SessionCostInput,
   SessionCostResult,
   SessionShuttlePlanLine,
 } from '../session-cost/sessionCost.types'
-import { type PaymentTotals, paymentStatus } from '../session-payment/sessionPayment.rules'
+import {
+  amountDueFor,
+  type PaymentTotals,
+  paymentStatus,
+} from '../session-payment/sessionPayment.rules'
 import type {
   RecordSessionRefundInput,
   SetPaymentAmountInput,
   SetPaymentMarksInput,
+  SetPlayerDiscountInput,
   SetPlayerFreeInput,
 } from '../session-payment/sessionPayment.types'
 import type { SlotPaymentTransfer } from '../slot-transfer/slotTransfer.types'
@@ -61,6 +67,8 @@ export type WirePayments = {
     name: string
     /** Plays free (D-2026-11-27-01); missing on older servers means false */
     free?: boolean
+    /** The Queue Master's discount (#1215); missing or null means none */
+    discount?: PlayerDiscount | null
     /** Own cash plus cash an approved slot transfer carried in (#1013); `at` the latest of them */
     paid: { amount: WireMoney; at: string } | null
     /** The slot came by approved transfer (#1013): waivers and the chain; missing or null otherwise */
@@ -106,20 +114,24 @@ export async function realGetSessionPayments(sessionId: string) {
             refundedMinor: player.refund ? (minorOf(player.refund.amount) ?? 0) : 0,
           }
         : null
+      // #1215: the same rule as the server, from the session fee and this player's discount.
+      const amountDue = amountDueFor(payments.amountDue, player.discount)
       return {
         sessionPlayerId: player.sessionPlayerId,
         clubPlayerId: player.clubPlayerId,
         name: player.name,
         free: !!player.free,
+        discount: player.discount ?? null,
+        amountDue,
         // Saved data has no player pictures on this read yet.
         picture: undefined as string | undefined,
         paid: player.paid
           ? {
-              amount: mark?.amountMinor ?? payments.amountDue ?? 0,
+              amount: mark?.amountMinor ?? amountDue ?? 0,
               at: msOf(player.paid.at),
             }
           : undefined,
-        status: paymentStatus(mark, payments.amountDue),
+        status: paymentStatus(mark, amountDue),
         transfer: slotPaymentTransferOf(player.transfer),
         refund: player.refund
           ? { amount: minorOf(player.refund.amount) ?? 0, at: msOf(player.refund.at) }
@@ -210,6 +222,27 @@ export async function realSetPlayerFree({
     body: { operationId, clubPlayerId, free },
   })
   return accepted({ free }, free ? `${name} plays free` : `${name} pays again`)
+}
+
+/** #1215 · one player's discount for this session; null removes it. Amounts received never change. */
+export async function realSetPlayerDiscount({
+  sessionId,
+  clubPlayerId,
+  discount,
+  operationId = crypto.randomUUID() as string,
+}: SetPlayerDiscountInput & { operationId?: string }) {
+  const current = await realGetSessionPayments(sessionId)
+  const name = current?.players.find((p) => p.clubPlayerId === clubPlayerId)?.name ?? 'Player'
+  const saved = await realRequest<{ discount: PlayerDiscount | null }>(
+    sessionPath(sessionId, 'payments/discount'),
+    { method: 'POST', body: { operationId, clubPlayerId, discount } },
+  )
+  return accepted(
+    { discount: saved.discount },
+    saved.discount
+      ? `${name}: ${playerDiscountLabel(saved.discount)}`
+      : `${name}: discount removed`,
+  )
 }
 
 export async function realMarkAllPaid(

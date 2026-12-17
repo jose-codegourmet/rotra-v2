@@ -1,0 +1,2324 @@
+{
+ "now": "2026-11-19T04:00:00.000Z",
+ "app": "club",
+ "snapshotDiff": true,
+ "seed": "queue.seed.sql",
+ "scenarios": {
+  "base": [],
+  "s3_even": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)"
+  ],
+  "s3_custom": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)"
+  ],
+  "s3_even_hal_paid": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)"
+  ],
+  "s3_no_fee": [],
+  "s3_even_hal_released": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "s3_even_hal_no_show": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET no_show_at = TIMESTAMPTZ '2026-11-19 02:00:00+00' WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "s3_even_cancelled": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE queue_sessions SET state = 'cancelled', started_at = NULL, cancelled_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', cancel_reason = 'Rain' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_even_invalid": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE queue_sessions SET state = 'invalid', invalid_reason = 'Wrong night' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_even_finalizing": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE queue_sessions SET state = 'finalizing' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "t6_pending_one": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000005', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "t6_approved": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000040', 'c9000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000045', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000040', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:04:00+00', TIMESTAMPTZ '2026-11-18 00:04:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', release_reason = 'transferred' WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at, recipient_club_player_id, recipient_session_player_id, recipient_was_waitlisted, amount_due_minor, amount_paid_minor, prior_waived_minor, waived_minor, currency) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', NULL, NULL, 'approved', TIMESTAMPTZ '2026-11-19 01:30:00+00', TIMESTAMPTZ '2026-11-19 01:05:00+00', 'c6000000-0000-4000-8000-000000000040', 'a7000000-0000-4000-8000-000000000045', false, 90000, 50000, 0, 40000, 'PHP')"
+  ],
+  "t6_refunded_live": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000005', NULL, NULL, 'rejected', TIMESTAMPTZ '2026-11-19 01:30:00+00', TIMESTAMPTZ '2026-11-19 01:20:00+00')",
+   "INSERT INTO session_payment_refunds (id, club_id, session_id, session_player_id, reason, slot_transfer_id, amount_minor, refunded_at) VALUES ('a3e00000-0000-4000-8000-000000000002', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'transfer_rejected', 'a3d00000-0000-4000-8000-000000000001', 50000, TIMESTAMPTZ '2026-11-19 01:20:00+00')"
+  ],
+  "d3_custom_hal": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_custom_hal_percent": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 20 WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_even_hal_paid": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 25 WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_custom_three": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000004'",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 33 WHERE id = 'a7000000-0000-4000-8000-000000000005'",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 90000 WHERE id = 'a7000000-0000-4000-8000-000000000006'"
+  ],
+  "d3_no_fee_hal": [
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_even_hal_free": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET is_free = true WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_lower_fee_hal": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 5000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000004'"
+  ],
+  "d3_cancelled_legacy_hal": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000903', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000004'",
+   "UPDATE queue_sessions SET state = 'cancelled', started_at = NULL, cancelled_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', cancel_reason = 'Rain' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "d3_cancelled_paid_hal": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 30000 WHERE id = 'a7000000-0000-4000-8000-000000000004'",
+   "UPDATE queue_sessions SET state = 'cancelled', started_at = NULL, cancelled_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', cancel_reason = 'Rain' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "d3_completed": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 35000, 6000, 'break_even', NULL, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000003', 'a7000000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 120000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE queue_sessions SET state = 'completed', finalized_at = TIMESTAMPTZ '2026-11-19 02:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "d6_ann_discounted_pending": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 40000 WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000005', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "d6_ann_discounted_to_gil": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 40000 WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "d6_ann_percent_to_gil": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "d6_cy_discounted_to_gil": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 10 WHERE id = 'a7000000-0000-4000-8000-000000000043'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000043', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "d6_ann_legacy_pending": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', NULL, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "UPDATE session_players SET discount_type = 'percent', discount_value = 50 WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000005', NULL, NULL, 'pending', TIMESTAMPTZ '2026-11-19 01:30:00+00', NULL)"
+  ],
+  "d6_approved_gil_discounted": [
+   "INSERT INTO session_cost_estimates (session_id, club_id, court_fee_per_court_hour_minor, entrance_fee_per_head_minor, payment_mode, custom_fee_per_head_minor, currency, created_at, updated_at, revision) VALUES ('a3000000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', NULL, NULL, 'custom', 90000, 'PHP', TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000004', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:01:00+00', TIMESTAMPTZ '2026-11-18 00:01:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000043', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000010', 'd4000000-0000-4000-8000-000000000003', 'Cy Dela Cruz', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 4, TIMESTAMPTZ '2026-11-18 00:02:00+00', TIMESTAMPTZ '2026-11-18 00:02:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000044', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', NULL, 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:03:00+00', TIMESTAMPTZ '2026-11-18 00:03:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000011', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000005', 2, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at, revision) VALUES ('a3300000-0000-4000-8000-000000000013', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 3, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c9000000-0000-4000-8000-000000000001', 50000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000911', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO session_payment_marks (session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id) VALUES ('a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000042', 'c9000000-0000-4000-8000-000000000001', 90000, 'PHP', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'b0000000-0000-4000-8000-000000000912', 'c9000000-0000-4000-8000-000000000001', NULL)",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, revision, updated_at) VALUES ('c6000000-0000-4000-8000-000000000040', 'c9000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000045', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000040', 'd4000000-0000-4000-8000-000000000006', 'Gil Gomez', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:04:00+00', TIMESTAMPTZ '2026-11-18 00:04:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-19 02:00:00+00', release_reason = 'transferred' WHERE id = 'a7000000-0000-4000-8000-000000000041'",
+   "INSERT INTO session_slot_transfers (id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, link_token_digest, claimed_at, status, requested_at, decided_at, recipient_club_player_id, recipient_session_player_id, recipient_was_waitlisted, amount_due_minor, amount_paid_minor, prior_waived_minor, waived_minor, currency) VALUES ('a3d00000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'a7000000-0000-4000-8000-000000000041', 'c6000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000006', NULL, NULL, 'approved', TIMESTAMPTZ '2026-11-19 01:30:00+00', TIMESTAMPTZ '2026-11-19 01:05:00+00', 'c6000000-0000-4000-8000-000000000040', 'a7000000-0000-4000-8000-000000000045', false, 90000, 50000, 0, 40000, 'PHP')",
+   "UPDATE session_players SET discount_type = 'fixed', discount_value = 10000 WHERE id = 'a7000000-0000-4000-8000-000000000045'"
+  ]
+ },
+ "snapshot": [
+  {
+   "name": "session_players",
+   "sql": "SELECT id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, (SELECT a.source_operation_id FROM club_assessments a WHERE a.id = session_players.assessment_id) AS assessment_operation_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, no_show_at, games_adjustment, revision::text AS revision, created_at, updated_at FROM session_players ORDER BY id"
+  },
+  {
+   "name": "session_payment_marks",
+   "sql": "SELECT session_id, session_player_id, club_id, amount_minor, currency, marked_at, source_operation_id, actor_club_id, device_id FROM session_payment_marks ORDER BY session_id, session_player_id"
+  },
+  {
+   "name": "session_payment_refunds",
+   "sql": "SELECT id, club_id, session_id, session_player_id, reason::text AS reason, slot_transfer_id, amount_minor, currency, refunded_at, CASE WHEN created_at > TIMESTAMPTZ '2026-11-19 12:00:00+00' THEN 'database now()' ELSE created_at::text END AS created_at FROM session_payment_refunds ORDER BY id"
+  },
+  {
+   "name": "session_slot_transfers",
+   "sql": "SELECT id, club_id, session_id, sender_session_player_id, sender_club_player_id, sender_player_id, recipient_player_id, recipient_club_player_id, recipient_session_player_id, recipient_was_waitlisted, status::text AS status, requested_at, decided_at, amount_due_minor, amount_paid_minor, prior_waived_minor, waived_minor, currency FROM session_slot_transfers ORDER BY id"
+  },
+  {
+   "name": "session_players_discount",
+   "sql": "SELECT id, discount_type::text AS discount_type, discount_value, updated_at, revision::text AS revision FROM session_players ORDER BY id"
+  }
+ ],
+ "cases": [
+  {
+   "name": "disc_signed_out",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": null,
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_body_not_json",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "rawBody": "nope"
+    }
+   ]
+  },
+  {
+   "name": "disc_operation_missing",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_operation_not_a_uuid",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "nope",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_operation_is_checked_before_the_player",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "nope",
+      "clubPlayerId": "nope",
+      "discount": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_operation_is_checked_before_the_session",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "nope",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_player_missing",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_player_not_a_uuid",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "nope",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_player_is_checked_before_the_session",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "nope",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_unknown_session",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_session_is_checked_before_the_discount",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_lapsed_club_live_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000008/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000002",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000020",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_lapsed_club_prepared_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000007/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000002",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000020",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_unknown_player",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000099",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_saved_player_not_in_the_session",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_released_player",
+   "scenario": "s3_even_hal_released",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_no_show",
+   "scenario": "s3_even_hal_no_show",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_player_is_checked_before_the_discount",
+   "scenario": "s3_even_hal_released",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": "x"
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_cancelled_session",
+   "scenario": "s3_even_cancelled",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_invalid_session",
+   "scenario": "s3_even_invalid",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_finalizing_session",
+   "scenario": "s3_even_finalizing",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_completed_session",
+   "scenario": "d3_completed",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_missing",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007"
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_text",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": "ten"
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_number",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": 10000
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_boolean",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_list",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": [
+       {
+        "type": "fixed",
+        "value": 10000
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_an_empty_object",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {}
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_type_unknown",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "amount",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_type_upper_case",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "FIXED",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_type_is_checked_before_the_value",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "amount",
+       "value": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_value_missing",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_value_text",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": "10000"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_value_null",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_value_beyond_a_double",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "rawBody": "{\"operationId\": \"b0000000-0000-4000-8000-000000000001\", \"clubPlayerId\": \"c6000000-0000-4000-8000-000000000007\", \"discount\": {\"type\": \"fixed\", \"value\": 1e400}}"
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_beyond_a_double",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "rawBody": "{\"operationId\": \"b0000000-0000-4000-8000-000000000001\", \"clubPlayerId\": \"c6000000-0000-4000-8000-000000000007\", \"discount\": {\"type\": \"percent\", \"value\": 1e400}}"
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_over_100",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 101
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_below_0",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_a_fraction",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 12.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_100",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 100
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_percent_written_as_a_float",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 20.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_not_whole_pesos",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10050
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_zero",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_below_zero",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": -10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_a_fraction",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 100.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_over_the_fee",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 90100
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_beyond_a_safe_integer",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 9007199254740993
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_the_whole_fee",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 90000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_fixed_over_a_break_even_fee",
+   "scenario": "s3_even",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 99500
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_extra_fields_are_dropped",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000,
+       "note": "friend"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_no_fee_set",
+   "scenario": "s3_no_fee",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_no_fee_set_percent",
+   "scenario": "s3_no_fee",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_no_fee_set_the_percent_is_checked_first",
+   "scenario": "s3_no_fee",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 101
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_no_fee_set_zero_percent_is_no_discount",
+   "scenario": "s3_no_fee",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_no_fee_set_removing_one_that_is_there",
+   "scenario": "d3_no_fee_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": null
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_set_fixed",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_set_percent",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 20
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_set_percent_rounds_up_to_a_peso",
+   "scenario": "s3_even",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 25
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_set_on_a_paid_player_keeps_the_amount_received",
+   "scenario": "s3_even_hal_paid",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 30000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_change_fixed_to_percent",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 20
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_change_the_value",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 20000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_clear",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": null
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_zero_percent_clears",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_same_value_changes_nothing",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_same_percent_changes_nothing",
+   "scenario": "d3_custom_hal_percent",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_clear_with_none_set_changes_nothing",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_set_twice",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_set_then_clear",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_three_players",
+   "scenario": "s3_even",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000008",
+      "discount": {
+       "type": "percent",
+       "value": 33
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000003",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000009",
+      "discount": {
+       "type": "fixed",
+       "value": 90000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_a_free_player_keeps_it",
+   "scenario": "d3_even_hal_free",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_a_fee_lowered_under_the_discount_owes_nothing",
+   "scenario": "d3_lower_fee_hal",
+   "steps": [
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "disc_a_fee_lowered_under_the_discount_refuses_the_same_value",
+   "scenario": "d3_lower_fee_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_the_same_value_twice_at_once",
+   "scenario": "s3_custom",
+   "steps": [
+    {
+     "parallel": [
+      {
+       "method": "POST",
+       "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+       "who": "c7000000-0000-4000-8000-000000000001",
+       "body": {
+        "operationId": "b0000000-0000-4000-8000-000000000001",
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "discount": {
+         "type": "fixed",
+         "value": 10000
+        }
+       }
+      },
+      {
+       "method": "POST",
+       "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+       "who": "c7000000-0000-4000-8000-000000000001",
+       "body": {
+        "operationId": "b0000000-0000-4000-8000-000000000002",
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "discount": {
+         "type": "fixed",
+         "value": 10000
+        }
+       }
+      }
+     ],
+     "snapshot": true
+    }
+   ]
+  },
+  {
+   "name": "disc_a_slot_that_came_by_transfer",
+   "scenario": "t6_approved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000040",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_slot_that_came_by_transfer_the_same_value",
+   "scenario": "d6_approved_gil_discounted",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000040",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_slot_that_came_by_transfer_cleared",
+   "scenario": "d6_approved_gil_discounted",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000040",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_refunded_player",
+   "scenario": "t6_refunded_live",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_a_sender_with_a_pending_transfer",
+   "scenario": "t6_pending_one",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+      "discount": {
+       "type": "fixed",
+       "value": 10000
+      }
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "tick_records_the_players_own_amount",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "paid": true
+       },
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000008",
+        "paid": true
+       }
+      ]
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "tick_a_percent_discount",
+   "scenario": "d3_custom_hal_percent",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "paid": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "tick_a_player_who_owes_nothing_records_zero",
+   "scenario": "d3_custom_three",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000009",
+        "paid": true
+       }
+      ]
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "tick_a_discount_over_a_lowered_fee_records_zero",
+   "scenario": "d3_lower_fee_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "paid": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "tick_with_no_fee_set_is_still_refused",
+   "scenario": "d3_no_fee_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "paid": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "free_a_discounted_player_keeps_the_discount",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/free",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "free": true
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "free_a_discounted_paid_player_deletes_the_mark",
+   "scenario": "d3_even_hal_paid",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/free",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "free": true
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "unfree_a_discounted_player_owes_their_own_amount",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/free",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "free": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/free",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000003",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "free": false
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "amount_below_the_players_own_amount_is_partial",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/amount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "amountMinor": 50000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "amount_of_the_players_own_amount_is_paid",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/amount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "amountMinor": 80000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "amount_above_the_players_own_amount_is_paid_with_cash_over",
+   "scenario": "d3_custom_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/amount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "amountMinor": 90000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "mark_all_records_each_players_own_amount",
+   "scenario": "d3_custom_three",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/mark-all",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002"
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "set_then_tick",
+   "scenario": "s3_even",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": {
+       "type": "percent",
+       "value": 33
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000002",
+      "marks": [
+       {
+        "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+        "paid": true
+       }
+      ]
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "refund_a_legacy_mark_at_the_players_own_amount",
+   "scenario": "d3_cancelled_legacy_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/refunds",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "sessionPlayerId": "a7000000-0000-4000-8000-000000000004",
+      "expectedAmountMinor": 45000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "refund_a_legacy_mark_at_the_session_fee_is_refused",
+   "scenario": "d3_cancelled_legacy_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/refunds",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "sessionPlayerId": "a7000000-0000-4000-8000-000000000004",
+      "expectedAmountMinor": 90000
+     }
+    }
+   ]
+  },
+  {
+   "name": "refund_cash_paid_is_refunded_whole",
+   "scenario": "d3_cancelled_paid_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/refunds",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "sessionPlayerId": "a7000000-0000-4000-8000-000000000004",
+      "expectedAmountMinor": 90000
+     }
+    }
+   ]
+  },
+  {
+   "name": "disc_on_a_cancelled_session_is_refused",
+   "scenario": "d3_cancelled_paid_hal",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/payments/discount",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b0000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+      "discount": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "approve_a_discounted_sender_paid_in_full",
+   "scenario": "d6_ann_discounted_to_gil",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/approve",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "level": "intermediate_low",
+      "expectedWaiverMinor": 0
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "approve_a_discounted_sender_with_the_waiver_of_the_full_fee",
+   "scenario": "d6_ann_discounted_to_gil",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/approve",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "level": "intermediate_low",
+      "expectedWaiverMinor": 40000
+     }
+    }
+   ]
+  },
+  {
+   "name": "approve_a_percent_discounted_sender_who_paid_more",
+   "scenario": "d6_ann_percent_to_gil",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/approve",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "level": "intermediate_low"
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "approve_an_unpaid_discounted_sender_waives_their_own_amount",
+   "scenario": "d6_cy_discounted_to_gil",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000003/approve",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "level": "intermediate_low",
+      "expectedWaiverMinor": 81000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "approve_an_unpaid_discounted_sender_with_the_waiver_of_the_full_fee",
+   "scenario": "d6_cy_discounted_to_gil",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000003/approve",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "level": "intermediate_low",
+      "expectedWaiverMinor": 90000
+     }
+    }
+   ]
+  },
+  {
+   "name": "reject_and_refund_a_discounted_legacy_mark",
+   "scenario": "d6_ann_legacy_pending",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/refund",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRefundMinor": 45000
+     },
+     "snapshot": true
+    },
+    {
+     "method": "GET",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/payments",
+     "who": "c7000000-0000-4000-8000-000000000001"
+    }
+   ]
+  },
+  {
+   "name": "reject_and_refund_a_discounted_legacy_mark_at_the_session_fee_is_refused",
+   "scenario": "d6_ann_legacy_pending",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/refund",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRefundMinor": 90000
+     }
+    }
+   ]
+  },
+  {
+   "name": "reject_and_refund_a_discounted_sender_who_paid_cash",
+   "scenario": "d6_ann_discounted_pending",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/requests/transfers/a3d00000-0000-4000-8000-000000000001/refund",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRefundMinor": 50000
+     }
+    }
+   ]
+  }
+ ]
+}

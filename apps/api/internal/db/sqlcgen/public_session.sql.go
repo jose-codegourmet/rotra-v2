@@ -34,6 +34,7 @@ SELECT s.id,
        s.beginner_slots,
        s.intermediate_slots,
        s.advanced_slots,
+       s.reserved_slots,
        s.updated_at,
        s.public_slug,
        c.id   AS club_id,
@@ -73,6 +74,7 @@ type GetPublicSessionBySlugRow struct {
 	BeginnerSlots        pgtype.Int4
 	IntermediateSlots    pgtype.Int4
 	AdvancedSlots        pgtype.Int4
+	ReservedSlots        int32
 	UpdatedAt            pgtype.Timestamptz
 	PublicSlug           string
 	ClubID               pgtype.UUID
@@ -113,6 +115,7 @@ func (q *Queries) GetPublicSessionBySlug(ctx context.Context, slug string) (GetP
 		&i.BeginnerSlots,
 		&i.IntermediateSlots,
 		&i.AdvancedSlots,
+		&i.ReservedSlots,
 		&i.UpdatedAt,
 		&i.PublicSlug,
 		&i.ClubID,

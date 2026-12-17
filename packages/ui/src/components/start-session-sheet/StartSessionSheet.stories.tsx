@@ -47,6 +47,9 @@ export const ScoringBestOfThreeLight: Story = {
   ...ScoringBestOfThree,
   globals: { theme: 'light' },
 }
+/** Prepared matches (#1218): the Main Queue row, only when there are any. */
+export const PreparedMatches: Story = { args: { preparedMatchCount: 4 } }
+export const PreparedMatchesLight: Story = { ...PreparedMatches, globals: { theme: 'light' } }
 export const Phone: Story = { globals: { viewport: { value: 'phone' } } }
 
 /** On time: the planned window is today and not over, so no New end is asked for. */

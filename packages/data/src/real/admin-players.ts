@@ -123,13 +123,29 @@ export async function realCreateAdminPlayer(values: AdminPlayerCreateValues): Pr
   return playerOf(player)
 }
 
-/** Set gender for the selected players: one result per player, saved on `players.gender`. */
+/**
+ * Set gender for the selected players: one result per player, saved on `players.gender`, or on
+ * `club_players.gender` for an unclaimed person with no player row.
+ */
 export async function realSetAdminPlayersGender(input: {
   ids: string[]
   gender: 'male' | 'female' | null
 }): Promise<AdminPlayerBulkResult[]> {
   const { results } = await realRequest<{ results: AdminPlayerBulkResult[] }>(
     '/api/players/gender',
+    { method: 'PATCH', body: input },
+  )
+  return results
+}
+
+/** Archive or Restore the selected players: one result per player (player management). */
+export async function realSetAdminPlayersArchived(input: {
+  ids: string[]
+  action: 'archive' | 'restore'
+  reason: string
+}): Promise<AdminPlayerBulkResult[]> {
+  const { results } = await realRequest<{ results: AdminPlayerBulkResult[] }>(
+    '/api/players/archive',
     { method: 'PATCH', body: input },
   )
   return results

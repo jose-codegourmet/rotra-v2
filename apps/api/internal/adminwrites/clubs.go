@@ -60,7 +60,7 @@ func utf16Len(s string) int { return len(utf16.Encode([]rune(s))) }
 // login (the provider failed) is resumed: the sign-in is made now with the password sent now.
 //
 // A password is 8 characters or more as the route says, and at most 1024 (the hash limit of the shared password rules; the
-// TypeScript has none). A command ID that is no UUID is `invalid` here, a 500 there. A price beyond the 32-bit column is
+// TypeScript has none). A command ID that is no UUID is `not_found`, as the route answers a malformed id. A price beyond the 32-bit column is
 // an unexpected error in both.
 func (s *server) createClub(r *http.Request, p session.Principal) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
@@ -105,7 +105,7 @@ func (s *server) createClub(r *http.Request, p session.Principal) (writes.Result
 		}
 	}
 	if !commandOK {
-		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, nil)
+		return writes.Result{}, writes.Fail(httpapi.ErrNotFound, nil)
 	}
 	// The password is hashed once, before the transaction: the hash costs far more than a statement and must not hold
 	// a connection and the locks of the transaction.

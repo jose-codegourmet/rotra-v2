@@ -22,8 +22,8 @@ import (
 // admin_audit_events (R1: club.created, then club.account_provisioned) and the player_notifications. Generated IDs are
 // redacted by name; the audit events show their club by name.
 //
-// Where Go answers differently on purpose the case has "goExpects": a missing or malformed command ID makes the Route
-// Handler crash with a 500 (Prisma refuses it); Go answers 422 invalid. The deviations are in the plan's deviations log.
+// Where Go answers differently on purpose the case has "goExpects": a former or unknown admin is 401 here, 403 there.
+// The deviations are in the plan's deviations log.
 func TestAddClubMatchesRouteHandler(t *testing.T) {
 	writetest.Replay(t, "testdata", "clubs", build)
 }

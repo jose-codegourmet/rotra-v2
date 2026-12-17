@@ -33,6 +33,7 @@ import {
   sessionScoring,
 } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
+import { playingElsewhereText } from '@rotra/data/session-roster/otherSessionCheck'
 import type { SessionPlayer } from '@rotra/data/session-roster/types'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { SCORING } from '@rotra/schema/scoring'
@@ -429,7 +430,7 @@ function OpenActiveMatch({
         },
         onError: (err) => {
           if (isRecheckFailure(err)) {
-            setMessage('Something changed. Review the match again.')
+            setMessage(playingElsewhereText(err) ?? 'Something changed. Review the match again.')
             onRefresh()
           } else onFailure(err)
         },

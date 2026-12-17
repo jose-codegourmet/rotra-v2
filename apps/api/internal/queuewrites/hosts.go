@@ -371,7 +371,7 @@ func (t *txn) assignOneHost(player sqlcgen.GetQueueHostPlayerRow, operationID st
 		return result, err
 	}
 	if hasLevel {
-		placed, err := t.place(clubPlayer, pgtype.Int2{Int16: level, Valid: true}, placeID, at, false, false, true)
+		placed, err := t.place(clubPlayer, pgtype.Int2{Int16: level, Valid: true}, placeID, at, false, false, true, false, true, nil)
 		if err != nil {
 			return result, err
 		}
@@ -382,16 +382,13 @@ func (t *txn) assignOneHost(player sqlcgen.GetQueueHostPlayerRow, operationID st
 		}
 		return result, nil
 	}
-	// No saved level: the same placement, with the level left for Roster and levels.
-	rosterCount, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+	// No saved level: the same placement, with the level left for Roster and levels. An ordinary open slot only (D-2026-12-03-01): reserved
+	// slots stay held.
+	open, err := t.ordinaryOpenOf()
 	if err != nil {
 		return result, err
 	}
-	capacity, err := t.capacityOf()
-	if err != nil {
-		return result, err
-	}
-	if int64(rosterCount) < capacity {
+	if open > 0 {
 		if hasEntry {
 			if err := t.q.ReactivateHostSessionPlayer(t.ctx, sqlcgen.ReactivateHostSessionPlayerParams{At: at, Now: t.stamp(), ID: entry.ID}); err != nil {
 				return result, err

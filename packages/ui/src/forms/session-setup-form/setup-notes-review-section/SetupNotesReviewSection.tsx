@@ -15,6 +15,7 @@ import {
   formatsLabel,
   MODE_OPTIONS,
   REPEAT_LABEL,
+  recordGamesAllowed,
   recordGamesLabel,
   slotBudget,
 } from '../SessionSetupForm.helpers'
@@ -30,6 +31,8 @@ export type SetupNotesReviewSectionProps = {
   costsReviewLine?: string
   /** Q-SETUP › Hosts (#1004): the hosts' names in order; omitted hides the Hosts row */
   hostNames?: string[]
+  /** The session has started: Record games reads as saved, whatever the court count */
+  recordGamesLocked?: boolean
 }
 
 /** Page 3 › Notes and review: the optional notes and the review list with Edit links. */
@@ -40,6 +43,7 @@ export function SetupNotesReviewSection({
   onEditPage,
   costsReviewLine,
   hostNames,
+  recordGamesLocked = false,
 }: SetupNotesReviewSectionProps) {
   const form = useFormContext<SessionSetupInput>()
   const values = useWatch({ control: form.control }) as SessionSetupInput
@@ -111,7 +115,14 @@ export function SetupNotesReviewSection({
     { label: 'Scoring', value: row(scoringMode(values.scoring).label, 1) },
     {
       label: 'Record games',
-      value: row(recordGamesLabel(values.recordGames !== false), 1),
+      value: row(
+        recordGamesLabel(
+          // D-2026-12-14-02: before Start, fewer than 2 courts saves Record games off.
+          values.recordGames !== false &&
+            (recordGamesLocked || recordGamesAllowed(values.courtLabels.length)),
+        ),
+        1,
+      ),
     },
     {
       label: 'Minimum',

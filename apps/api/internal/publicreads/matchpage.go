@@ -40,6 +40,7 @@ type beforeGameDTO struct {
 
 type matchPlayerDTO struct {
 	PlayerID          *string        `json:"playerId"`
+	OpensProfile      *bool          `json:"opensProfile,omitempty"`
 	Name              string         `json:"name"`
 	Picture           *string        `json:"picture"`
 	SkillGroup        *string        `json:"skillGroup"`
@@ -253,7 +254,9 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		return identity{playerID: e.PlayerID, visibility: visibility}
 	}
-	// face is projectMatchFace: the name masked per matchFaceAccess; a guest has no picture or id.
+	// face is projectMatchFace: the name masked per matchFaceAccess; a guest has no picture or id. A registered player
+	// a visitor sees masked opens nothing: no id and opensProfile false (projectPlayerName, D-2026-12-15-01). Signed
+	// in, the face keeps its id even when the name is masked (it opens the private card).
 	face := func(entry pgtype.UUID) courtPlayerDTO {
 		e := byEntry[entry]
 		who := identityOf(entry)
@@ -264,6 +267,9 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		if who.guest {
 			return courtPlayerDTO{Name: name}
+		}
+		if masked && !v.ok {
+			return courtPlayerDTO{Name: name, Picture: textPtr(e.AvatarRef), OpensProfile: opensNothing()}
 		}
 		pid := who.playerID.String()
 		return courtPlayerDTO{Name: name, Picture: textPtr(e.AvatarRef), PlayerID: &pid}
@@ -357,7 +363,7 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		all := factsOf[entry]
 		at := slices.IndexFunc(all, func(f sqlcgen.ListSessionMatchFactsRow) bool { return f.MatchID == matchID })
 		fc := face(entry)
-		out := matchPlayerDTO{PlayerID: fc.PlayerID, Name: fc.Name, Picture: fc.Picture, SessionGameNumber: at + 1, EarlierGames: []gameDTO{}}
+		out := matchPlayerDTO{PlayerID: fc.PlayerID, OpensProfile: fc.OpensProfile, Name: fc.Name, Picture: fc.Picture, SessionGameNumber: at + 1, EarlierGames: []gameDTO{}}
 		if !levelHidden && own != nil {
 			out.SkillGroup, _ = PublicLevel(levelCode(own.SkillLevelSnapshotID))
 		}

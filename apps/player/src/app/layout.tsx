@@ -1,5 +1,6 @@
 import { getThemeScript } from '@rotra/ui/theme-provider/script'
 import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { PlayerShell } from '@/app/_components/player-shell/PlayerShell'
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </PlayerFlagsProvider>
         </AppProviders>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )

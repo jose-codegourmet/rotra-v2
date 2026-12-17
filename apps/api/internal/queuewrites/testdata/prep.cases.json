@@ -26,6 +26,22 @@
   "s3_full": [
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
+  "os_ann_on_s9_after_her_request": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000905', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000905', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000905', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-19 03:00:00+00', 3, TIMESTAMPTZ '2026-11-19 03:00:00+00', TIMESTAMPTZ '2026-11-19 03:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-19 03:00:00+00', TIMESTAMPTZ '2026-11-19 03:00:00+00', 1)"
+  ],
+  "os_ann_on_s9_before_her_request": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000905', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000905', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000905', 'd4000000-0000-4000-8000-000000000001', 'Ann Reyes', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_ben_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_eve_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000904', 'c9000000-0000-4000-8000-000000000003', NULL, 'Eve', 'a6000000-0000-4000-8000-000000000009', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000904', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000904', NULL, 'Eve', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
   "s1_beginners_only": [
    "UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = 'a3000000-0000-4000-8000-000000000001'"
   ],
@@ -176,6 +192,57 @@
    "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, source_operation_id, placed_at, started_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'on_court', 'singles', 1, 'manual', 'a4100000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO match_court_usage (id, club_id, session_id, match_id, court_id, acquired_at, acquire_operation_id) VALUES ('a4500000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a2c00000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-11-19 02:00:00+00', 'a4600000-0000-4000-8000-000000000001')",
    "INSERT INTO active_court_holds (court_id, club_id, session_id, match_id, held_at) VALUES ('a2c00000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "s1_two_reserved_two_courts": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'Court 2', 2, TIMESTAMPTZ '2026-11-10 00:00:01+00', TIMESTAMPTZ '2026-11-10 00:00:01+00')",
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "s1_today_one_reserved": [
+   "UPDATE queue_sessions SET state = 'invalid', invalid_reason = 'Test night' WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-19 03:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-19 07:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000001'",
+   "UPDATE queue_sessions SET reserved_slots = 1 WHERE id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "s2_two_reserved": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000002'"
+  ],
+  "s2_one_reserved": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "UPDATE queue_sessions SET reserved_slots = 1 WHERE id = 'a3000000-0000-4000-8000-000000000002'"
+  ],
+  "s2_two_reserved_waiters": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000002'",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000030', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00')",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000031', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000002', 2, TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00')"
+  ],
+  "s2_two_reserved_nobody_waits": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000002'",
+   "DELETE FROM session_waitlist WHERE session_id = 'a3000000-0000-4000-8000-000000000002'"
+  ],
+  "s2_two_courts_ann_waits": [
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "s2_unleveled_gus_then_ann_then_gail": [
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000030', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00')",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000031', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000002', 2, TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00')"
+  ],
+  "s3_two_reserved": [
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s2_today_two_reserved_waiters": [
+   "UPDATE queue_sessions SET state = 'invalid', invalid_reason = 'Test night' WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-19 03:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-19 07:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000002'",
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "UPDATE queue_sessions SET reserved_slots = 2 WHERE id = 'a3000000-0000-4000-8000-000000000002'",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000030', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000001', NULL, TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00', TIMESTAMPTZ '2026-11-15 00:00:00+00')",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000031', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'c6000000-0000-4000-8000-000000000002', 2, TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00', TIMESTAMPTZ '2026-11-17 00:00:00+00')"
+  ],
+  "s2_today_two_courts_ann_waits": [
+   "UPDATE queue_sessions SET state = 'invalid', invalid_reason = 'Test night' WHERE id = 'a3000000-0000-4000-8000-000000000003'",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-19 03:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-19 07:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000002'",
+   "INSERT INTO session_courts (id, club_id, session_id, label, position, created_at, updated_at) VALUES ('a2c00000-0000-4000-8000-000000000012', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'Court 2', 2, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
   ]
  },
  "snapshot": [
@@ -8700,6 +8767,1761 @@
      "who": "c7000000-0000-4000-8000-000000000001",
      "body": {
       "expectedRevision": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_held",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 4,
+       "reservedSlots": 3
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/e8289c83-0600-8b58-bed1-d621d5ce4f50/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_clamped_to_the_slot_capacity",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 9
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/e8289c83-0600-8b58-bed1-d621d5ce4f50/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_zero",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "reservedSlots": 0
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/e8289c83-0600-8b58-bed1-d621d5ce4f50/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_left_out_is_zero",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/e8289c83-0600-8b58-bed1-d621d5ce4f50/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_fraction",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "reservedSlots": 1.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_negative",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "reservedSlots": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_text",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "reservedSlots": "2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_null",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "reservedSlots": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_a_series_holds_them_on_every_date",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 4,
+       "reservedSlots": 2,
+       "repeat": "weekly",
+       "occurrences": 2
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/c2cf78ad-3611-89bb-af0e-52df4c3209ce/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_lower_the_per_level_room",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1,
+       "levelRestriction": {
+        "kind": "per-level",
+        "slots": {
+         "beginner": 2,
+         "intermediate": 1,
+         "advanced": 1
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_reserved_slots_per_level_slots_fit_what_is_left",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "cmd-1",
+      "input": {
+       "title": "Saturday Smash",
+       "notes": "Bring shuttles",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-12-05T01:00:00.000Z",
+       "scheduledEndAt": "2026-12-05T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 2,
+       "minimumIsCalculated": false,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1,
+       "levelRestriction": {
+        "kind": "per-level",
+        "slots": {
+         "beginner": 1,
+         "intermediate": 1,
+         "advanced": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/e8289c83-0600-8b58-bed1-d621d5ce4f50/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_set",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_clamped_to_the_free_room",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_with_a_new_court",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_left_out_keeps_the_stored_count",
+   "scenario": "s1_two_reserved_two_courts",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_left_out_clamps_the_stored_count",
+   "scenario": "s1_two_reserved_two_courts",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        }
+       ],
+       "playersPerCourt": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_zero_frees_them",
+   "scenario": "s1_two_reserved_two_courts",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_negative",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_fraction",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 0.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_lower_the_per_level_room",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1,
+       "levelRestriction": {
+        "kind": "per-level",
+        "slots": {
+         "beginner": 2,
+         "intermediate": 2,
+         "advanced": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_reserved_slots_per_level_slots_fit_what_is_left",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "5",
+      "input": {
+       "title": "Prep Open",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-20T01:00:00.000Z",
+       "scheduledEndAt": "2026-11-20T05:00:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000001",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 2,
+       "levelRestriction": {
+        "kind": "per-level",
+        "slots": {
+         "beginner": 1,
+         "intermediate": 1,
+         "advanced": 0
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_capacity_up_fills_only_the_ordinary_open_slots",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "9007199254740993",
+      "input": {
+       "title": "Prep Full",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-23T02:00:00.000Z",
+       "scheduledEndAt": "2026-11-23T03:30:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000002",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_capacity_up_all_new_slots_reserved_fills_none",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "9007199254740993",
+      "input": {
+       "title": "Prep Full",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-23T02:00:00.000Z",
+       "scheduledEndAt": "2026-11-23T03:30:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000002",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit_capacity_up_with_reserved_slots_skips_a_waiter_without_a_level",
+   "scenario": "s2_unleveled_gus_then_ann_then_gail",
+   "steps": [
+    {
+     "method": "PATCH",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "commandId": "edit-1",
+      "expectedRevision": "9007199254740993",
+      "input": {
+       "title": "Prep Full",
+       "notes": "",
+       "venueId": "a5000000-0000-4000-8000-000000000001",
+       "scheduledStartAt": "2026-11-23T02:00:00.000Z",
+       "scheduledEndAt": "2026-11-23T03:30:00.000Z",
+       "sessionMode": "fair",
+       "allowSingles": true,
+       "allowDoubles": true,
+       "minimumGames": 0,
+       "minimumIsCalculated": true,
+       "expectedPlayers": null,
+       "courts": [
+        {
+         "id": "a2c00000-0000-4000-8000-000000000002",
+         "label": "Court 1"
+        },
+        {
+         "label": "Court 2"
+        }
+       ],
+       "playersPerCourt": 2,
+       "reservedSlots": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_signed_out",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": null,
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_one_fills_the_front_of_the_waitlist",
+   "scenario": "s2_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_all_fills_from_the_waitlist",
+   "scenario": "s2_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_more_than_held_releases_what_is_held",
+   "scenario": "s2_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 5,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_one_with_nobody_waiting",
+   "scenario": "s2_two_reserved_nobody_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_none_held",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_none_held_still_fills_an_ordinary_open_slot",
+   "scenario": "s2_two_courts_ann_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_one_then_all",
+   "scenario": "s2_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000002"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_repeat_with_the_same_operation",
+   "scenario": "s2_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_without_an_operation_id",
+   "scenario": "s2_two_reserved_nobody_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_zero",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 0,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_negative",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": -1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_fraction",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1.5,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_text",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "1",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_other_text",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "everything",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_count_missing",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_body_not_json",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "rawBody": "nope"
+    }
+   ]
+  },
+  {
+   "name": "release_count_is_checked_before_the_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 0,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_on_a_live_session",
+   "scenario": "s3_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_on_a_closed_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000004/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_lapsed_club_prepared",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000007/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000002",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_unknown_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-0000000000ff/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_other_clubs_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000009/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "release_malformed_session",
+   "scenario": "base",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/nope/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": 1,
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "start_releases_reserved_slots_and_fills_from_the_waitlist",
+   "scenario": "s2_today_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/start",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRevision": "9007199254740993"
+     }
+    }
+   ]
+  },
+  {
+   "name": "start_releases_reserved_slots_with_nobody_waiting",
+   "scenario": "s1_today_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/start",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRevision": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "start_without_reserved_slots_fills_nobody",
+   "scenario": "s2_today_two_courts_ann_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/start",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRevision": "9007199254740993"
+     }
+    }
+   ]
+  },
+  {
+   "name": "start_retry_after_releasing_reserved_slots",
+   "scenario": "s2_today_two_reserved_waiters",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/start",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRevision": "9007199254740993"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/start",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "expectedRevision": "9007199254740993"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_waits_when_the_open_slots_are_reserved",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_takes_the_one_ordinary_open_slot",
+   "scenario": "s2_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_uses_a_reserved_slot",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "useReservedSlot": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_use_reserved_slot_when_none_is_left",
+   "scenario": "s2_two_courts_ann_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "useReservedSlot": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_use_reserved_slot_not_true_does_not_count",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "useReservedSlot": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_to_waitlist_beats_use_reserved_slot",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "useReservedSlot": true,
+      "toWaitlist": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_saved_overfill_with_the_open_slots_reserved",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "allowOverfill": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_new_uses_a_reserved_slot",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "name": "Rita Reserve",
+      "level": "intermediate_low",
+      "useReservedSlot": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "add_use_reserved_slot_on_a_live_session",
+   "scenario": "s3_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low",
+      "useReservedSlot": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "give_slot_uses_a_reserved_slot",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/waitlist/a3300000-0000-4000-8000-000000000001/slot",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "useReservedSlot": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "give_slot_use_reserved_slot_when_none_is_left",
+   "scenario": "s2_two_courts_ann_waits",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/waitlist/a3300000-0000-4000-8000-000000000001/slot",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "useReservedSlot": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "give_slot_without_a_reserved_slot_is_within_budget",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/waitlist/a3300000-0000-4000-8000-000000000001/slot",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "fill_leaves_the_reserved_slots_held",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/waitlist/fill",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/reserved-slots/release",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "count": "all",
+      "operationId": "a3500000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "fill_takes_the_ordinary_open_slot",
+   "scenario": "s2_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/waitlist/fill",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confirm_from_waitlist_when_the_open_slots_are_reserved",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/join-requests/a3400000-0000-4000-8000-000000000006/confirm",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confirm_from_waitlist_takes_the_ordinary_open_slot",
+   "scenario": "s2_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/join-requests/a3400000-0000-4000-8000-000000000006/confirm",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "confirm_slot_request_waits_when_the_open_slots_are_reserved",
+   "scenario": "s2_two_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/join-requests/a3400000-0000-4000-8000-000000000007/confirm",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "a3500000-0000-4000-8000-000000000101",
+      "level": "intermediate_low"
      }
     }
    ]

@@ -12,6 +12,7 @@ export const publicParticipantTileMeta = {
     'isViewer adds the You pill (accent background, --on-accent text, 12 px uppercase) and turns the picture ring accent.',
     'waitlistPosition is one-based and supplies both the visible badge and the accessible queue position.',
     'levelLabel is a hover label and accessible text only; contacts and private fields never belong here.',
+    'PublicPlaceholderTile (same file) is the empty slot: kind "open" (dashed --border-strong ring, muted "Open") or "reserved" (D-2026-12-03-01, #1216: the ring with a lock glyph in --fg3 and "Reserved"). Decorative (aria-hidden); PublicParticipants draws one per open, then per reserved slot.',
   ],
   prototype: {
     file: 'apps/mockup/queue-app/rotra-queue.html',

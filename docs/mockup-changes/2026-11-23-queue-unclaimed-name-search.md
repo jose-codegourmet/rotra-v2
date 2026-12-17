@@ -8,7 +8,7 @@ Route: /queue/players (Saved players › Add player); /queue/sessions/s-tonight/
 Screen ID: Q-ADD-PLAYER
 Components: add-player-sheet, player-confirm-card
 Supersedes: 2026-11-16-queue-unclaimed-email-lookup.md (in part: exact lookup only; "Not registered yet" with no name or picture)
-Superseded by: none
+Superseded by: 2026-12-09-queue-player-information-name-search.md (name search for registered players too, from the first letter)
 
 ## What changed
 - **Search Player Information** placeholder “RTR ID, email, social link or name”; hint “Enter the full RTR ID, email or

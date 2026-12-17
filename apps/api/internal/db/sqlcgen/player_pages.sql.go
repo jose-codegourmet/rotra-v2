@@ -214,6 +214,33 @@ func (q *Queries) GetPlayerVisibility(ctx context.Context, playerID pgtype.UUID)
 	return profile_visibility, err
 }
 
+const getProfileAccess = `-- name: GetProfileAccess :one
+SELECT p.profile_state,
+       p.profile_visibility,
+       (SELECT count(*)
+        FROM club_players cp
+        WHERE cp.player_id = p.id
+          AND cp.removed_at IS NULL
+          AND p.profile_state = 'unclaimed')::int AS saver_count
+FROM players p
+WHERE p.id = $1
+`
+
+type GetProfileAccessRow struct {
+	ProfileState      PlayerProfileState
+	ProfileVisibility ProfileVisibility
+	SaverCount        int32
+}
+
+// requireProfileAccess: who may open a profile, read for any players row (with or without an RTR ID). saver_count is
+// the clubs that currently save an unclaimed player (PUBLIC_PLAYER_SELECT.clubPlayers); 0 for a claimed one.
+func (q *Queries) GetProfileAccess(ctx context.Context, playerID pgtype.UUID) (GetProfileAccessRow, error) {
+	row := q.db.QueryRow(ctx, getProfileAccess, playerID)
+	var i GetProfileAccessRow
+	err := row.Scan(&i.ProfileState, &i.ProfileVisibility, &i.SaverCount)
+	return i, err
+}
+
 const getPublicClubsVisibility = `-- name: GetPublicClubsVisibility :one
 SELECT p.profile_visibility
 FROM players p
@@ -563,6 +590,43 @@ func (q *Queries) ListMatchPageEntries(ctx context.Context, arg ListMatchPageEnt
 	return items, nil
 }
 
+const listOpenEntryRecordsByID = `-- name: ListOpenEntryRecordsByID :many
+SELECT cp.id, cp.club_id
+FROM shared_player_entries e
+JOIN club_players cp ON cp.shared_entry_id = e.id AND cp.removed_at IS NULL
+WHERE e.id = $1
+  AND e.claimed_player_id IS NULL
+  AND e.retired_at IS NULL
+ORDER BY cp.id ASC
+`
+
+type ListOpenEntryRecordsByIDRow struct {
+	ID     pgtype.UUID
+	ClubID pgtype.UUID
+}
+
+// The current club records of an open unclaimed shared entry, by the entry's id: the games read of an unclaimed player
+// (readPlayerMatchHistory). The TypeScript has no order; the club player id is the order here.
+func (q *Queries) ListOpenEntryRecordsByID(ctx context.Context, entryID pgtype.UUID) ([]ListOpenEntryRecordsByIDRow, error) {
+	rows, err := q.db.Query(ctx, listOpenEntryRecordsByID, entryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOpenEntryRecordsByIDRow
+	for rows.Next() {
+		var i ListOpenEntryRecordsByIDRow
+		if err := rows.Scan(&i.ID, &i.ClubID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPlayerClubs = `-- name: ListPlayerClubs :many
 SELECT c.id, c.name, c.logo_ref
 FROM club_players cp
@@ -742,6 +806,7 @@ SELECT e.id,
        pl.id                  AS player_id,
        pl.avatar_ref,
        pl.profile_visibility,
+       pl.profile_state,
        (a.player_id IS NOT NULL)::bool AS has_rtr_id
 FROM session_players e
 LEFT JOIN players pl ON pl.id = e.player_id_at_entry
@@ -756,6 +821,7 @@ type ListSessionEntriesRow struct {
 	PlayerID          pgtype.UUID
 	AvatarRef         pgtype.Text
 	ProfileVisibility NullProfileVisibility
+	ProfileState      NullPlayerProfileState
 	HasRtrID          bool
 }
 
@@ -775,6 +841,7 @@ func (q *Queries) ListSessionEntries(ctx context.Context, sessionIds []pgtype.UU
 			&i.PlayerID,
 			&i.AvatarRef,
 			&i.ProfileVisibility,
+			&i.ProfileState,
 			&i.HasRtrID,
 		); err != nil {
 			return nil, err

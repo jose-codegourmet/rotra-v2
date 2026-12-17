@@ -65,8 +65,9 @@ const pickError = "Choose which levels can take a slot."
 
 // Input is levelRestrictionInput: the columns to write from a request body's levelRestriction, and whether to write them at all
 // (a body that leaves it out, or sends null, keeps the stored pick). When the body is refused it answers the message the 422 carries
-// under the field "levelRestriction". courts is the session's court count and perCourt its players per court.
-func Input(value any, courts int, perCourt int16) (cols Columns, set bool, refused string) {
+// under the field "levelRestriction". courts is the session's court count, perCourt its players per court and reserved its reserved slots
+// (D-2026-12-03-01: a reserved slot ignores the bands, so the counts add up to the slots minus the reserved ones).
+func Input(value any, courts int, perCourt int16, reserved int64) (cols Columns, set bool, refused string) {
 	if value == nil {
 		return Columns{}, false, ""
 	}
@@ -107,15 +108,20 @@ func Input(value any, courts int, perCourt int16) (cols Columns, set bool, refus
 	if !slotsPresent {
 		counts = [3]float64{} // slots missing read as 0 each: the sum then differs from the session's slots
 	}
-	// levelSlotsError: the counts must add up to the session's slots.
+	// levelSlotsError: the counts must add up to the session's slots minus its reserved slots.
 	sum := counts[0] + counts[1] + counts[2]
-	capacity := courts * int(perCourt)
+	reserved = max(0, reserved)
+	capacity := max(0, int64(courts)*int64(perCourt)-reserved)
 	if sum != float64(capacity) {
 		plural := "s"
 		if courts == 1 {
 			plural = ""
 		}
-		return Columns{}, false, fmt.Sprintf("The slots add up to %s; this session has %d (%d court%s × %d).", strconv.FormatFloat(sum, 'f', -1, 64), capacity, courts, plural, perCourt)
+		minus := ""
+		if reserved > 0 {
+			minus = fmt.Sprintf(" − %d reserved", reserved)
+		}
+		return Columns{}, false, fmt.Sprintf("The slots add up to %s; this session has %d (%d court%s × %d%s).", strconv.FormatFloat(sum, 'f', -1, 64), capacity, courts, plural, perCourt, minus)
 	}
 	return Columns{
 		Kind: sqlcgen.LevelRestrictionSlotsPerBand, Beginner: pgtype.Int4{Int32: int32(counts[0]), Valid: true},

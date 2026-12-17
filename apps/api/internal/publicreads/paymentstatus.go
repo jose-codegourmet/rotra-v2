@@ -12,6 +12,7 @@ import (
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/collate"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/sessioncost"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/slotmoney"
 )
@@ -20,13 +21,43 @@ import (
 // readPublicPaymentStatus in packages/db/src/queue/financials.ts: amounts per confirmed roster person with the name masked here, so a
 // full name never leaves the server. Roster only (no waitlist, no no-shows); no contacts, ids, times or costs. A cancelled or invalid
 // session reads `paymentStatus: null`; an unknown slug or a removed page is not found. A free player (D-2026-11-27-01) owes nothing, so
-// the share leaves them out. The answer is not shared between visitors: it is built for each read.
+// the share leaves them out. A discounted person (#1215) is listed by status only, with no amounts. The answer is not shared between visitors: it is built for each read.
 
+// paymentStatusRow is PaymentShareRow. A discounted person's row (#1215, amountlessShareRow) has the name, a null receivedMinor and the
+// status alone: no waiver and no transfer flag, so nothing on it can be worked back to the discount.
 type paymentStatusRow struct {
 	Name          string `json:"name"`
 	ReceivedMinor *int64 `json:"receivedMinor"`
-	WaivedMinor   int64  `json:"waivedMinor"`
-	ViaTransfer   bool   `json:"viaTransfer"`
+	WaivedMinor   *int64 `json:"waivedMinor,omitempty"`
+	ViaTransfer   *bool  `json:"viaTransfer,omitempty"`
+	Status        string `json:"status,omitempty"`
+}
+
+// shareGroup is paymentShareEntry(row, amountDue).group for a row with amounts: "paid", "partial" or "unpaid".
+func shareGroup(received *int64, waivedMinor int64, viaTransfer bool, due *int64) string {
+	got := int64(0)
+	if received != nil {
+		got = max(*received, 0)
+	}
+	waived := max(waivedMinor, 0)
+	if due == nil {
+		// No fee set: any payment (or a slot taken over by transfer) counts as paid, no balance.
+		if got > 0 || viaTransfer {
+			return "paid"
+		}
+		return "unpaid"
+	}
+	var mark *payment.Mark
+	if got > 0 || waived > 0 {
+		mark = &payment.Mark{Amount: &got, Waived: waived}
+	}
+	switch payment.StatusOf(mark, due).Kind {
+	case payment.Partial:
+		return "partial"
+	case payment.Unpaid:
+		return "unpaid"
+	}
+	return "paid"
 }
 
 type paymentStatusDTO struct {
@@ -100,17 +131,30 @@ func buildPaymentStatus(ctx context.Context, q *sqlcgen.Queries, slug string) (*
 	}
 	rows := []paymentStatusRow{}
 	for _, e := range roster {
-		pay := ledger.PaymentOf(e.ID, amountDue)
+		var discount *payment.Discount
+		if e.DiscountType.Valid && e.DiscountValue.Valid {
+			discount = &payment.Discount{Type: string(e.DiscountType.PlayerDiscountType), Value: int64(e.DiscountValue.Int32)}
+		}
+		due := payment.AmountDueFor(amountDue, discount)
+		pay := ledger.PaymentOf(e.ID, due)
 		if e.IsFree && pay.Mark == nil {
 			continue
 		}
-		row := paymentStatusRow{Name: maskPublicName(e.NameSnapshot), ViaTransfer: len(pay.Chain) > 0}
+		viaTransfer := len(pay.Chain) > 0
+		var received *int64
+		var waived int64
 		if pay.Mark != nil {
 			// A legacy mark with no amount counts as paid in full at today's amount due (#479).
-			v := pay.Received(amountDue)
-			row.ReceivedMinor, row.WaivedMinor = &v, pay.Mark.Waived
+			v := pay.Received(due)
+			received, waived = &v, pay.Mark.Waived
 		}
-		rows = append(rows, row)
+		name := maskPublicName(e.NameSnapshot)
+		if discount != nil {
+			// #1215: the status alone, against the person's own amount due.
+			rows = append(rows, paymentStatusRow{Name: name, Status: shareGroup(received, waived, viaTransfer, due)})
+			continue
+		}
+		rows = append(rows, paymentStatusRow{Name: name, ReceivedMinor: received, WaivedMinor: &waived, ViaTransfer: &viaTransfer})
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return collate.Compare(rows[i].Name, rows[j].Name) < 0 })
 	return &paymentStatusDTO{AmountDue: amountDue, Rows: rows}, nil

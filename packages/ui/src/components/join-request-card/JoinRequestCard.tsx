@@ -59,6 +59,12 @@ type AvailabilityProps = {
   member?: boolean
   /** The club's name for the member sentence */
   clubName?: string
+  /**
+   * One session at a time (D-2026-11-29-02, #1223): the signed-in player's last tap was declined
+   * because another session holds them at this time. `text` shows as it is in a notice above the
+   * button, which stays so they can try again; `sessionHref` adds **Open that session**.
+   */
+  heldJoin?: { text: string; sessionHref?: string | null } | null
 }
 
 export const PLACEMENT_LABEL = 'How do you want to join?'
@@ -70,14 +76,20 @@ export const PLACEMENT_FULL_HINT =
 export type JoinRequestCardProps = CommonProps &
   (
     | ({
-        /** Slots are open: "N slots left" and Request to join */
+        /** Ordinary slots are open: "N slots left" (· "R reserved", D-2026-12-03-01) and Request to join */
         variant: 'open'
         openSlots: number
         capacity: number
+        /** Reserved slots the Queue Master holds (D-2026-12-03-01); omitted or 0 reads as before */
+        reservedSlots?: number
       } & AvailabilityProps)
     | ({
-        /** Every slot is taken: confirmed guests join the waitlist; Request to join stays */
+        /**
+         * Every ordinary slot is taken: confirmed guests join the waitlist; Request to join stays.
+         * With reservedSlots (D-2026-12-03-01) the status reads "All open slots taken · R reserved".
+         */
         variant: 'full'
+        reservedSlots?: number
       } & AvailabilityProps)
     | ({
         /**
@@ -239,9 +251,16 @@ export function JoinRequestCard(props: JoinRequestCardProps) {
               <span className="text-[13px] text-fg2">
                 <b className="text-xl tabular-nums text-accent">{props.openSlots}</b>{' '}
                 {props.openSlots === 1 ? 'slot' : 'slots'} left
+                {props.reservedSlots ? ` · ${props.reservedSlots} reserved` : ''}
               </span>
             ) : props.variant === 'full' ? (
-              <span className="text-[13px] font-semibold text-warn">All slots taken</span>
+              // D-2026-12-03-01: reserved slots are never open to a join; the page says so instead
+              // of reading as full.
+              <span className="text-[13px] font-semibold text-warn">
+                {props.reservedSlots
+                  ? `All open slots taken · ${props.reservedSlots} reserved`
+                  : 'All slots taken'}
+              </span>
             ) : (
               <span className="text-[13px] text-fg2">Additional players can be admitted</span>
             )}
@@ -286,6 +305,20 @@ export function JoinRequestCard(props: JoinRequestCardProps) {
                 {full ? PLACEMENT_FULL_HINT : PLACEMENT_HINT}
               </span>
             </div>
+          ) : null}
+          {props.heldJoin ? (
+            <Notice
+              tone="warn"
+              action={
+                props.heldJoin.sessionHref ? (
+                  <Button asChild size="sm">
+                    <a href={props.heldJoin.sessionHref}>Open that session</a>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {props.heldJoin.text}
+            </Notice>
           ) : null}
           <Button
             variant="primary"

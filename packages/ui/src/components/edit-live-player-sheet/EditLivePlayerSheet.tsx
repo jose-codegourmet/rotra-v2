@@ -12,11 +12,12 @@ import { CountStepper } from '@rotra/ui/count-stepper'
 import { Field } from '@rotra/ui/field'
 import { HandicapPicker } from '@rotra/ui/handicap-picker'
 import { levelLabel } from '@rotra/ui/level-pill'
+import { LevelSelect } from '@rotra/ui/level-select'
 import { Notice } from '@rotra/ui/notice'
 import { SegmentedControl } from '@rotra/ui/segmented-control'
 import { Sheet } from '@rotra/ui/sheet'
 import { TextInput } from '@rotra/ui/text-input'
-import { type ReactNode, useEffect, useId } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { editLivePlayerDefaultValues } from './EditLivePlayerSheet.defaultValues'
 import {
@@ -32,7 +33,8 @@ export type EditLivePlayerKind = 'registered' | 'unclaimed' | 'guest'
 export type EditLivePlayerSheetProps = {
   open: boolean
   /**
-   * `live` (default): the Players card during the session: Profile, Tonight and Handicap.
+   * `live` (default): the Players card during the session: Profile, Tonight (Level, Games played,
+   * Availability) and Handicap.
    * `preparing` (mockup change 2026-11-27): the Roster and levels card before Start: Profile and
    * Handicap only, no Tonight section and no tonight chip; games and presence are left as they are.
    */
@@ -42,8 +44,17 @@ export type EditLivePlayerSheetProps = {
   /** The player's full name; shown under the shown name when it differs */
   fullName: string
   kind: EditLivePlayerKind
-  /** The level locked for this session; null draws the neutral ring and "No level yet" */
+  /**
+   * Tonight's level; null draws the neutral ring and "No level yet". Live only: the Level line
+   * changes it (D-2026-12-14-01).
+   */
   level: PlayingLevel | null
+  /**
+   * Live only: why a new level is outside the session's levels (its restriction, or a full band with
+   * this player not counted), or null when it is allowed. Saving such a level warns once; the
+   * primary then reads Change anyway and saves it.
+   */
+  levelBlockFor?: (level: PlayingLevel) => string | null
   /** Picture URL for the header (the level ring is drawn around it) */
   photoUrl?: string
   /** Tonight's state chip: in a match (Playing / On court) or off court (Present / Not here follows `present`) */
@@ -81,6 +92,8 @@ const RING = {
 const NO_SPOTS: readonly HandicapSpot[] = []
 const KIND_LABEL = { registered: 'Registered', unclaimed: 'Unclaimed', guest: 'Guest' } as const
 const GAMES_COPY = 'Auto Queue, Catch Up and fewest-games sorting use the new count right away.'
+const LEVEL_COPY =
+  'Matches on court or in the queue keep their teams. Make match and Generate use the new level from now on.'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -100,11 +113,13 @@ function Section({ id, title, children }: { id: string; title: string; children:
  * D-EDIT-LIVE-PLAYER (owner comments, November 19, 2026): **Edit NAME** from the pencil on a live
  * Players card. A header (picture in its level ring, the shown name, the full name when it
  * differs, chips for level, account kind and tonight's state), a **Profile** section with the Club
- * nickname, a **Tonight** section (Games played with "Now N", Availability Present · Not here) and a
+ * nickname, a **Tonight** section (Level with "Now LEVEL" and the level select, D-2026-12-14-01;
+ * Games played with "Now N"; Availability Present · Not here) and a
  * **Handicap · tonight** section (D-2026-11-25-03: HandicapPicker). Mockup change 2026-11-27: the
- * Queue Master edits only these four; the full name and picture are not edited here. In the
+ * Queue Master edits only these; the full name and picture are not edited here. In the
  * `preparing` mode (Roster and levels pencil) the Tonight section and chip are left out.
- * Cancel / Save changes; no confirmation step.
+ * Cancel / Save changes; no confirmation step, except a level outside the session's levels: Save
+ * shows the reason once and the primary becomes Change anyway.
  */
 export function EditLivePlayerSheet({
   open,
@@ -113,6 +128,7 @@ export function EditLivePlayerSheet({
   fullName,
   kind,
   level,
+  levelBlockFor,
   photoUrl,
   match = null,
   clubNickname = null,
@@ -131,9 +147,13 @@ export function EditLivePlayerSheet({
   const nightId = useId()
   const handicapId = useId()
   const gamesLabelId = useId()
+  const levelLabelId = useId()
+  /** The new level whose restriction warning was shown: the next press saves it (Change anyway) */
+  const [warnedLevel, setWarnedLevel] = useState<PlayingLevel | null>(null)
   const form = useForm<EditLivePlayerFormInput, unknown, EditLivePlayerFormValues>({
     resolver: zodResolver(editLivePlayerSchema),
     defaultValues: editLivePlayerDefaultValues({
+      level,
       clubNickname,
       games,
       present,
@@ -142,20 +162,25 @@ export function EditLivePlayerSheet({
   })
   // Start from the player's current values each time the sheet opens.
   useEffect(() => {
-    if (open)
-      form.reset(
-        editLivePlayerDefaultValues({
-          clubNickname,
-          games,
-          present,
-          spots: handicapSpots,
-        }),
-      )
-  }, [open, clubNickname, games, present, handicapSpots, form.reset])
+    if (!open) return
+    setWarnedLevel(null)
+    form.reset(
+      editLivePlayerDefaultValues({
+        level,
+        clubNickname,
+        games,
+        present,
+        spots: handicapSpots,
+      }),
+    )
+  }, [open, level, clubNickname, games, present, handicapSpots, form.reset])
 
   const band = level ? (level.split('_')[0] as 'beginner' | 'intermediate' | 'advanced') : 'none'
   const watched = form.watch()
   const nicknameError = form.formState.errors.nickname?.message
+  const newLevel = live && watched.level && watched.level !== level ? watched.level : null
+  const levelBlock = newLevel ? (levelBlockFor?.(newLevel) ?? null) : null
+  const changeAnyway = levelBlock != null && warnedLevel === newLevel
   const tonight = !live ? null : match ? (
     <Chip tone="accent">
       {match.status === 'oncourt' ? 'On court' : 'Playing'} · {match.courtLabel}
@@ -181,7 +206,7 @@ export function EditLivePlayerSheet({
             Cancel
           </Button>
           <Button type="submit" form={formId} variant="primary" loading={isPending}>
-            Save changes
+            {changeAnyway ? 'Change anyway' : 'Save changes'}
           </Button>
         </>
       }
@@ -192,8 +217,13 @@ export function EditLivePlayerSheet({
         className="flex min-w-0 flex-col gap-3.5"
         onSubmit={form.handleSubmit((values) => {
           if (isPending) return
-          // Preparing: games and presence are not on the sheet, so they stay as they are.
-          onSave(live ? values : { ...values, games, present })
+          // A level outside the session's levels warns once; the next press saves it.
+          if (levelBlock && warnedLevel !== newLevel) {
+            setWarnedLevel(newLevel)
+            return
+          }
+          // Preparing: the level, games and presence are not on the sheet, so they stay as they are.
+          onSave(live ? values : { ...values, level, games, present })
         })}
       >
         <div className={cn('flex min-w-0 items-center gap-3.5', RING[band])}>
@@ -253,6 +283,41 @@ export function EditLivePlayerSheet({
 
         {live ? (
           <Section id={nightId} title="Tonight">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <b id={levelLabelId} className="text-sm">
+                  Level
+                </b>
+                <span className="text-[13px] text-fg2">
+                  Now {levelLabel(level)}
+                  {newLevel ? ` · will be ${levelLabel(newLevel)}` : ''}
+                </span>
+              </div>
+              <Controller
+                control={form.control}
+                name="level"
+                render={({ field }) => (
+                  <LevelSelect
+                    ref={field.ref}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    aria-label={`Level for ${shownName}`}
+                    disabled={isPending}
+                  />
+                )}
+              />
+            </div>
+            <span className="-mt-1.5 text-xs text-fg2">{LEVEL_COPY}</span>
+            {levelBlock && newLevel ? (
+              <Notice tone="warn">
+                {levelBlock}
+                {changeAnyway
+                  ? ` Press Change anyway to give ${shownName} ${levelLabel(newLevel)}.`
+                  : ` You can still give ${shownName} this level.`}
+              </Notice>
+            ) : null}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <b id={gamesLabelId} className="text-sm">

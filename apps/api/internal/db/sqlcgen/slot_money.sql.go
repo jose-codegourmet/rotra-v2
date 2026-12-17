@@ -94,16 +94,18 @@ func (q *Queries) GetSavedPlayerLatestLevel(ctx context.Context, arg GetSavedPla
 }
 
 const getSessionPlayerForTransfer = `-- name: GetSessionPlayerForTransfer :one
-SELECT id, club_id, session_id, name_snapshot, released_at, no_show_at FROM session_players WHERE id = $1
+SELECT id, club_id, session_id, name_snapshot, released_at, no_show_at, discount_type, discount_value FROM session_players WHERE id = $1
 `
 
 type GetSessionPlayerForTransferRow struct {
-	ID           pgtype.UUID
-	ClubID       pgtype.UUID
-	SessionID    pgtype.UUID
-	NameSnapshot string
-	ReleasedAt   pgtype.Timestamptz
-	NoShowAt     pgtype.Timestamptz
+	ID            pgtype.UUID
+	ClubID        pgtype.UUID
+	SessionID     pgtype.UUID
+	NameSnapshot  string
+	ReleasedAt    pgtype.Timestamptz
+	NoShowAt      pgtype.Timestamptz
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
 }
 
 func (q *Queries) GetSessionPlayerForTransfer(ctx context.Context, id pgtype.UUID) (GetSessionPlayerForTransferRow, error) {
@@ -116,6 +118,8 @@ func (q *Queries) GetSessionPlayerForTransfer(ctx context.Context, id pgtype.UUI
 		&i.NameSnapshot,
 		&i.ReleasedAt,
 		&i.NoShowAt,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }
@@ -280,6 +284,45 @@ func (q *Queries) ListLedgerRefunds(ctx context.Context, sessionID pgtype.UUID) 
 	return items, nil
 }
 
+const listMoneyDiscountedRoster = `-- name: ListMoneyDiscountedRoster :many
+SELECT id, is_free, discount_type::player_discount_type AS discount_type, discount_value::int4 AS discount_value FROM session_players
+WHERE session_id = $1 AND released_at IS NULL AND no_show_at IS NULL AND discount_type IS NOT NULL AND discount_value IS NOT NULL
+`
+
+type ListMoneyDiscountedRosterRow struct {
+	ID            pgtype.UUID
+	IsFree        bool
+	DiscountType  PlayerDiscountType
+	DiscountValue int32
+}
+
+// #1215: the live roster entries with a discount (both columns set), and whether they play free (the estimate leaves a free player's
+// discount out; the Payments read applies each entry's own).
+func (q *Queries) ListMoneyDiscountedRoster(ctx context.Context, sessionID pgtype.UUID) ([]ListMoneyDiscountedRosterRow, error) {
+	rows, err := q.db.Query(ctx, listMoneyDiscountedRoster, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListMoneyDiscountedRosterRow
+	for rows.Next() {
+		var i ListMoneyDiscountedRosterRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.IsFree,
+			&i.DiscountType,
+			&i.DiscountValue,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listMoneyFreeRoster = `-- name: ListMoneyFreeRoster :many
 SELECT id FROM session_players
 WHERE session_id = $1 AND released_at IS NULL AND no_show_at IS NULL AND is_free
@@ -307,18 +350,20 @@ func (q *Queries) ListMoneyFreeRoster(ctx context.Context, sessionID pgtype.UUID
 }
 
 const listPaymentStatusRoster = `-- name: ListPaymentStatusRoster :many
-SELECT id, name_snapshot, is_free FROM session_players
+SELECT id, name_snapshot, is_free, discount_type, discount_value FROM session_players
 WHERE session_id = $1 AND released_at IS NULL AND no_show_at IS NULL
 ORDER BY confirmed_at ASC, id ASC
 `
 
 type ListPaymentStatusRosterRow struct {
-	ID           pgtype.UUID
-	NameSnapshot string
-	IsFree       bool
+	ID            pgtype.UUID
+	NameSnapshot  string
+	IsFree        bool
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
 }
 
-// liveRoster for the public payment status: the live entries in slot order.
+// liveRoster for the public payment status: the live entries in slot order, with their discount (#1215: never sent, only its status).
 func (q *Queries) ListPaymentStatusRoster(ctx context.Context, sessionID pgtype.UUID) ([]ListPaymentStatusRosterRow, error) {
 	rows, err := q.db.Query(ctx, listPaymentStatusRoster, sessionID)
 	if err != nil {
@@ -328,7 +373,13 @@ func (q *Queries) ListPaymentStatusRoster(ctx context.Context, sessionID pgtype.
 	var items []ListPaymentStatusRosterRow
 	for rows.Next() {
 		var i ListPaymentStatusRosterRow
-		if err := rows.Scan(&i.ID, &i.NameSnapshot, &i.IsFree); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.NameSnapshot,
+			&i.IsFree,
+			&i.DiscountType,
+			&i.DiscountValue,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -341,7 +392,8 @@ func (q *Queries) ListPaymentStatusRoster(ctx context.Context, sessionID pgtype.
 
 const listPendingTransferViews = `-- name: ListPendingTransferViews :many
 SELECT t.id, t.sender_session_player_id, t.requested_at, (t.link_token_digest IS NOT NULL)::bool AS via_link,
-       se.name_snapshot AS sender_name, scp.nickname AS sender_nickname,
+       se.name_snapshot AS sender_name, scp.nickname AS sender_nickname, se.discount_type AS sender_discount_type,
+       se.discount_value AS sender_discount_value,
        rp.id AS recipient_id, rp.full_name AS recipient_name, a.rtr_id AS recipient_rtr_id
 FROM session_slot_transfers t
 JOIN session_players se ON se.id = t.sender_session_player_id AND se.released_at IS NULL AND se.no_show_at IS NULL
@@ -359,6 +411,8 @@ type ListPendingTransferViewsRow struct {
 	ViaLink               bool
 	SenderName            string
 	SenderNickname        pgtype.Text
+	SenderDiscountType    NullPlayerDiscountType
+	SenderDiscountValue   pgtype.Int4
 	RecipientID           pgtype.UUID
 	RecipientName         string
 	RecipientRtrID        pgtype.Text
@@ -381,6 +435,8 @@ func (q *Queries) ListPendingTransferViews(ctx context.Context, sessionID pgtype
 			&i.ViaLink,
 			&i.SenderName,
 			&i.SenderNickname,
+			&i.SenderDiscountType,
+			&i.SenderDiscountValue,
 			&i.RecipientID,
 			&i.RecipientName,
 			&i.RecipientRtrID,

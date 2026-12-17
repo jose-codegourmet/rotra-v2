@@ -6,20 +6,17 @@ import { cookies } from 'next/headers'
 
 /**
  * P-MATCH-HISTORY read: valid finalized sessions only, grouped by session. A masked player has no
- * game history and masked faces carry no player ID (B-54), so the answer is per viewer and never
- * cached. `?limit=` (1 to 50 sessions) and `?offset=` page it, newest first, and add `nextOffset`; without
- * `limit` the whole history is sent as before. Each game court carries its win chance
- * (D-2026-11-27-03), which only this ROTRA Player read asks for.
+ * game history (B-54); the other faces' names and links follow the viewer (D-2026-12-15-01), so the
+ * answer is per viewer and never cached. `?limit=` (1 to 50 sessions) and `?offset=` page it, newest
+ * first, and add `nextOffset`; without `limit` the whole history is sent as before. Each game court
+ * carries its win chance (D-2026-11-27-03), which only this ROTRA Player read asks for.
  */
 export async function GET(request: Request, ctx: RouteContext<'/api/players/[playerId]/games'>) {
   const { playerId } = await ctx.params
   const page = parseGamesPage(new URL(request.url).searchParams)
+  const store = routeCookieAdapter(await cookies())
   return handleVisitorRequest('player.match-history', async () => {
-    const games = await readPublicMatchHistory(
-      playerId,
-      await optionalPlayerId(routeCookieAdapter(await cookies())),
-      true,
-    )
+    const games = await readPublicMatchHistory(playerId, await optionalPlayerId(store), true)
     return { body: page ? pageGames(games, page) : { games } }
   })
 }

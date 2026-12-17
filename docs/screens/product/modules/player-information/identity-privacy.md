@@ -20,7 +20,7 @@ Two sections on **Privacy and contact**, directly above Phone privacy ([D-2026-1
 
 **Profile visibility** is a three-choice radio group with helper text under each choice; the default is **Private**:
 
-- **Public**: “Visitors and signed-in ROTRA players see your profile.” (wording not in the ticket; added for completeness).
+- **Public**: “Let anyone see my name and profile, even when they're not signed in.” ([D-2026-12-15-01](../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-01)).
 - **Private**: “Visitors see your name masked. Signed-in ROTRA players see your profile.”
 - **Always private**: “Everyone sees your name masked; your picture and banner stay visible. Only the Queue Master of a session you join sees your name.” *The first sentence conflicts with the decision, which keeps the picture and banner public; the helper text is to be corrected to the decision (see the [mockup log](../../../../mockup-changes/2026-11-11-player-profile-visibility-hide-from-directory.md)).*
 

@@ -187,6 +187,28 @@
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000062', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000007', 'Hal Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000063', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000064', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000006', 'c6000000-0000-4000-8000-000000000009', 'Jo Guest', false, TIMESTAMPTZ '2026-11-19 02:00:00+00', 3, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)"
+  ],
+  "trusted_s1_one_reserved": [
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-11-10 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-10 00:00:00+00', TIMESTAMPTZ '2026-11-10 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000002', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-11-11 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-11 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-12 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-12 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000008', TIMESTAMPTZ '2026-11-13 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-13 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000005', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000011', TIMESTAMPTZ '2026-11-14 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-14 00:00:00+00', TIMESTAMPTZ '2026-11-14 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000008', TIMESTAMPTZ '2026-11-08 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-08 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000007', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000006', TIMESTAMPTZ '2026-11-09 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000008', 'c9000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000030', TIMESTAMPTZ '2026-11-09 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET reserved_slots = 1 WHERE id = 'a3000000-0000-4000-8000-000000000001'"
+  ],
+  "trusted_s6_three_reserved": [
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-11-10 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-10 00:00:00+00', TIMESTAMPTZ '2026-11-10 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000002', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-11-11 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-11 00:00:00+00', TIMESTAMPTZ '2026-11-11 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-12 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-12 00:00:00+00', TIMESTAMPTZ '2026-11-12 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000004', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000008', TIMESTAMPTZ '2026-11-13 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-13 00:00:00+00', TIMESTAMPTZ '2026-11-13 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000005', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000011', TIMESTAMPTZ '2026-11-14 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-14 00:00:00+00', TIMESTAMPTZ '2026-11-14 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000006', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000008', TIMESTAMPTZ '2026-11-08 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-08 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000007', 'c9000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000006', TIMESTAMPTZ '2026-11-09 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, created_at, updated_at, revision) VALUES ('a5100000-0000-4000-8000-000000000008', 'c9000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000030', TIMESTAMPTZ '2026-11-09 00:00:00+00', NULL, TIMESTAMPTZ '2026-11-09 00:00:00+00', TIMESTAMPTZ '2026-11-09 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET reserved_slots = 3 WHERE id = 'a3000000-0000-4000-8000-000000000006'"
   ]
  },
  "snapshot": [
@@ -3883,6 +3905,179 @@
      }
     }
    ]
+  },
+  {
+   "name": "host_add_with_a_level_waits_when_the_free_slot_is_reserved",
+   "scenario": "trusted_s1_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000008"
+     }
+    }
+   ],
+   "redact": {
+    "session_hosts": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "session_player_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "host_add_with_no_level_waits_when_the_free_slot_is_reserved",
+   "scenario": "trusted_s1_one_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001"
+     }
+    }
+   ],
+   "redact": {
+    "session_hosts": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "session_player_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "host_add_with_a_level_takes_the_one_ordinary_open_slot",
+   "scenario": "trusted_s6_three_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000008"
+     }
+    }
+   ],
+   "redact": {
+    "session_hosts": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "session_player_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "host_add_with_no_level_takes_the_one_ordinary_open_slot",
+   "scenario": "trusted_s6_three_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001"
+     }
+    }
+   ],
+   "redact": {
+    "session_hosts": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "session_player_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
+  },
+  {
+   "name": "host_add_two_with_one_ordinary_open_slot",
+   "scenario": "trusted_s6_three_reserved",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000008"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000006/hosts",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000001"
+     }
+    }
+   ],
+   "redact": {
+    "session_hosts": [
+     "id"
+    ],
+    "session_players": [
+     "id",
+     "assessment_operation_id"
+    ],
+    "club_assessments": [
+     "source_operation_id",
+     "session_player_id"
+    ],
+    "session_waitlist": [
+     "id"
+    ],
+    "player_notifications": [
+     "source_id"
+    ]
+   }
   }
  ]
 }

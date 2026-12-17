@@ -75,6 +75,11 @@ func int64Ptr(v *int32) *int64 {
 // estimateSessionCost is estimateSessionCost (rules/sessioncost): the DTO of the estimate of an input, the courts and minutes it is for,
 // the players and the club's prices.
 func estimateSessionCost(in costInput, courts, durationMinutes, players, free int64, price map[string]int32) costResult {
+	return estimateSessionCostWith(in, courts, durationMinutes, players, free, nil, price)
+}
+
+// estimateSessionCostWith is estimateSessionCost with the paying players' discounts (#1215).
+func estimateSessionCostWith(in costInput, courts, durationMinutes, players, free int64, discounts []payment.Discount, price map[string]int32) costResult {
 	input := sessioncost.Input{
 		CourtFeePerCourtHour: int64Ptr(in.CourtFeePerCourtHour), EntranceFeePerHead: int64Ptr(in.EntranceFeePerHead),
 		PaymentMode: in.PaymentMode, CustomFeePerHead: int64Ptr(in.CustomFeePerHead),
@@ -86,7 +91,7 @@ func estimateSessionCost(in costInput, courts, durationMinutes, players, free in
 	for _, line := range in.Shuttles {
 		input.Shuttles = append(input.Shuttles, sessioncost.ShuttleLine{InventoryItemID: line.InventoryItemID, Tubes: int64(line.Tubes)})
 	}
-	r := sessioncost.Estimate(input, sessioncost.Context{Courts: courts, DurationMinutes: durationMinutes, Players: players, FreePlayers: free, Items: items})
+	r := sessioncost.Estimate(input, sessioncost.Context{Courts: courts, DurationMinutes: durationMinutes, Players: players, FreePlayers: free, Discounts: discounts, Items: items})
 	return costResult{
 		Players: r.Players, Payers: r.Payers, Court: r.Court, Shuttle: r.Shuttle, Entrance: r.Entrance, EntranceFeePerHead: r.EntranceFeePerHead, Total: r.Total,
 		BreakEven: r.BreakEven, PerHead: r.PerHead, IsCustom: r.IsCustom, Collect: r.Collect, Result: costResultKind{Kind: r.Outcome.Kind, Amount: r.Outcome.Amount},
@@ -164,7 +169,18 @@ func (s *server) estimateForCtx(ctx context.Context, q *sqlcgen.Queries, club pg
 	if err != nil {
 		return none, err
 	}
-	result := estimateSessionCost(in, n, duration, players, int64(free), price)
+	// #1215: the club absorbs the paying players' discounts.
+	discounted, err := q.ListMoneyDiscountedRoster(ctx, sess.ID)
+	if err != nil {
+		return none, err
+	}
+	var discounts []payment.Discount
+	for _, d := range discounted {
+		if !d.IsFree {
+			discounts = append(discounts, payment.Discount{Type: string(d.DiscountType), Value: int64(d.DiscountValue)})
+		}
+	}
+	result := estimateSessionCostWith(in, n, duration, players, int64(free), discounts, price)
 	rev := httpapi.ToDecimalString(est.Revision)
 	out := costEstimate{Input: &in, Estimate: &result, Revision: &rev, Courts: n, DurationMinutes: duration, ShuttleLines: []shuttleLineOut{}}
 	for _, l := range in.Shuttles {
@@ -207,6 +223,7 @@ type paymentPlayer struct {
 	ClubPlayerID    string              `json:"clubPlayerId"`
 	Name            string              `json:"name"`
 	Free            bool                `json:"free"`
+	Discount        *payment.Discount   `json:"discount"` // #1215: Queue Master only; this read is never public
 	Paid            *paidMark           `json:"paid"`
 	Transfer        *slotmoney.Transfer `json:"transfer"`
 	Refund          *refundMark         `json:"refund"`
@@ -234,7 +251,16 @@ type paymentTotalsDTO struct {
 
 // paymentTotals is paymentTotals (rules/payment): marks holds one entry per marked player (cash net of a refund, waivers, the refund).
 func paymentTotals(marks []payment.Mark, total int64, amountDue *int64, cost *int64, free int64) paymentTotalsDTO {
-	t := payment.ComputeTotals(marks, total, amountDue, cost, free)
+	return totalsDTO(payment.ComputeTotals(marks, total, amountDue, cost, free))
+}
+
+// rosterPaymentTotals is rosterPaymentTotals (rules/payment): one entry per live roster player (its mark, cash net of a refund, waivers
+// and the refund; whether it plays free; its discount).
+func rosterPaymentTotals(entries []payment.RosterEntry, amountDue *int64, cost *int64) paymentTotalsDTO {
+	return totalsDTO(payment.RosterTotals(entries, amountDue, cost))
+}
+
+func totalsDTO(t payment.Totals) paymentTotalsDTO {
 	return paymentTotalsDTO{
 		Paid: t.Paid, Partial: t.Partial, Total: t.Total, Collected: t.Collected, Waived: t.Waived, Refunded: t.Refunded, StillDue: t.StillDue,
 		ToReimburse: t.ToReimburse, AgainstCosts: t.AgainstCosts, Cost: t.Cost, Free: t.Free,
@@ -287,6 +313,14 @@ func (s *server) queuePayments(r *http.Request, q *sqlcgen.Queries, club pgtype.
 	for _, id := range freeRows {
 		isFree[id] = true
 	}
+	discountRows, err := q.ListMoneyDiscountedRoster(ctx, row.ID)
+	if err != nil {
+		return nil, err
+	}
+	discountOf := map[pgtype.UUID]*payment.Discount{}
+	for _, d := range discountRows {
+		discountOf[d.ID] = &payment.Discount{Type: string(d.DiscountType), Value: int64(d.DiscountValue)}
+	}
 	// #1013: each live entry's own mark (unless frozen into a transfer it sent) plus the cash and waivers an approved transfer carried
 	// into it. Senders are off the roster: cash counts once.
 	ledger, err := slotmoney.Load(ctx, q, row.ID)
@@ -302,21 +336,16 @@ func (s *server) queuePayments(r *http.Request, q *sqlcgen.Queries, club pgtype.
 		if e.NoShowAt.Valid {
 			continue // off the live roster
 		}
-		entries = append(entries, entry{e, ledger.PaymentOf(e.ID, amountDue)})
+		entries = append(entries, entry{e, ledger.PaymentOf(e.ID, payment.AmountDueFor(amountDue, discountOf[e.ID]))})
 	}
 	players := []paymentPlayer{}
-	var marks []payment.Mark
-	var total, free int64
+	var totals []payment.RosterEntry
 	for _, en := range entries {
 		e, pay := en.e, en.payment
 		// D-2026-11-27-01: plays free (owes nothing, left out of the split and the totals) while no cash was recorded.
 		isFreeNow := isFree[e.ID] && pay.Mark == nil
-		p := paymentPlayer{SessionPlayerID: e.ID.String(), ClubPlayerID: e.ClubPlayerID.String(), Name: e.NameSnapshot, Free: isFreeNow}
-		if isFreeNow {
-			free++
-		} else {
-			total++
-		}
+		p := paymentPlayer{SessionPlayerID: e.ID.String(), ClubPlayerID: e.ClubPlayerID.String(), Name: e.NameSnapshot, Free: isFreeNow, Discount: discountOf[e.ID]}
+		rosterEntry := payment.RosterEntry{Free: isFree[e.ID], Discount: discountOf[e.ID]}
 		if pay.Mark != nil {
 			var own *slotmoney.Mark
 			if !pay.Frozen {
@@ -339,8 +368,9 @@ func (s *server) queuePayments(r *http.Request, q *sqlcgen.Queries, club pgtype.
 			}
 			p.Paid = &paidMark{Amount: moneyOfPtr(pay.Mark.Amount, currency), At: isoOfMillis(at)}
 			p.Transfer = transfer
-			marks = append(marks, payment.Mark{Amount: pay.Mark.Amount, Waived: pay.Mark.Waived, Refunded: pay.Refunded})
+			rosterEntry.Mark = &payment.Mark{Amount: pay.Mark.Amount, Waived: pay.Mark.Waived, Refunded: pay.Refunded}
 		}
+		totals = append(totals, rosterEntry)
 		if rf, ok := ledger.RefundOf(e.ID); ok {
 			p.Refund = &refundMark{Amount: &httpapi.Money{AmountMinor: rf.Amount, Currency: rf.Currency}, At: httpapi.ToIso(rf.RefundedAt.Time)}
 		}
@@ -360,7 +390,7 @@ func (s *server) queuePayments(r *http.Request, q *sqlcgen.Queries, club pgtype.
 		DueBasis         string           `json:"dueBasis"`
 		EntranceIncluded *int64           `json:"entranceFeeIncluded"`
 		Totals           paymentTotalsDTO `json:"totals"`
-	}{players, amountDue, basis, entranceIncluded, paymentTotals(marks, total, amountDue, cost, free)}}, nil
+	}{players, amountDue, basis, entranceIncluded, rosterPaymentTotals(totals, amountDue, cost)}}, nil
 }
 
 func moneyOfPtr(amount *int64, currency string) *httpapi.Money {

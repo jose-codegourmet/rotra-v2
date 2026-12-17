@@ -21,7 +21,7 @@ Four statuses (owner, November 16, 2026, [D-2026-11-16-04](../../../../../mvp/de
 
 **A club can never edit the email.** To fix a mistyped email the Queue Master deletes the record and adds the player again; the mistaken RTR ID is retired and never reused. Admin can edit the email.
 
-**Player lookup** (Queue › Add player › Player Information, and Saved players › Add player) is by **exact RTR ID or exact email only**, for registered and unclaimed players alike, plus an **exact social link for unclaimed players only** (#1019). *Since [D-2026-11-23-01](../../../../../mvp/decisions/2026-11-23.md#d-2026-11-23-01):* unclaimed players are also found by part of their name, and results show the name and picture of the club that saved them first; the adding club still keeps its own name for them (prefilled). There is no name search there; names are searched only within the club's own Saved players. A guest is never found by another club.
+**Player lookup** (Queue › Add player › Player Information, and Saved players › Add player) finds registered and unclaimed players by **any part of their name or nickname** as it is typed, best match first ([D-2026-12-09-01](../../../../../mvp/decisions/2026-12-09.md#d-2026-12-09-01)); a full RTR ID or email returns that one player, plus an **exact social link for unclaimed players only** (#1019). *Since [D-2026-11-23-01](../../../../../mvp/decisions/2026-11-23.md#d-2026-11-23-01):* unclaimed results show the name and picture of the club that saved them first; the adding club still keeps its own name for them (prefilled). A registered player who chose Hide me from Player Information is not found. A guest is never found by another club.
 
 **On registration** the person keeps the RTR ID, and every club's record under that email joins the account with its games, with no Queue Master tap. When more than one club saved the email, a dialog shows each club's version as a card and the person picks one as their starting profile; every club's record joins whichever they pick.
 
@@ -144,15 +144,24 @@ Registered players may hide their phone number from club operators. Phone/email 
 
 | Level | Who sees the profile |
 |---|---|
-| **Public** | Visitors and signed-in ROTRA players see name, level, games and the profile |
+| **Public** | Anyone sees name, level, games and the profile, even when they're not signed in |
 | **Private** (default) | Visitors who aren't signed in see a masked name; signed-in ROTRA players see the profile. On leaderboards the full name and picture show to everyone and the leaderboard's name search finds them (see below); the row doesn't open the profile for a visitor, RTR ID search doesn't find them, and a shared link shows "Log in with ROTRA to see this profile." Guests are treated the same way |
 | **Always private** | Nobody but the player sees their **name, level and games**, signed in or not, except the Queue Master of a session the player joins. The **picture and banner stay public**. A profile card or page for them shows the picture, the banner, a masked name and a **Private profile** note; there is no sign-in button, because signing in would not change what is shown. Leaderboards are the exception: they show the full name and picture (see below) |
 
 Visibility changes nothing about phone privacy.
 
+**One name and link rule for signed-out visitors** ([D-2026-12-15-01](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-01); #937). On every Player Information surface (the profile, Recent games, Recent sessions, the game page, the club Members card and the full members list):
+
+- A **Public** player shows their name, and the name or picture opens their profile.
+- A **Private** or **Always private** player shows a masked name and opens nothing. The server sends no player ID, full name or nickname for them.
+- Pictures and banners still show for masked players.
+- Guests and unclaimed players keep the handling each surface already has.
+
+Signed in, nothing changes: Private players show, and Always private players stay masked for everyone but themselves. Leaderboards (below) and the public session page keep their own rules. These reads differ by viewer, so they are never cached.
+
 **Leaderboards show every full name and picture** ([D-2026-11-25-04](../../../../../mvp/decisions/2026-11-25.md#d-2026-11-25-04); owner, November 25, 2026: "please do not hide the full name"). On every leaderboard (the ROTRA leaderboard, a club leaderboard and a session leaderboard, podium and list) each player's full name, nickname and picture show to everyone, signed in or not, whatever the player's visibility level, and the leaderboard's name search finds them. This overrides the masking rule for leaderboards only: profiles and profile cards, club member lists, session participants, search outside the leaderboard and share images keep the rules in this section. A leaderboard row or podium place of a profile the viewer may not open shows the name and picture and opens nothing.
 
-**Always private, what is exposed.** Face and banner are the only parts of an always-private player that others can see: the picture (photo, character or initials as the player chose) and the profile banner. The name is masked as "first letter of each word followed by `***`" everywhere another person would see it (club member lists, session participants, share images), except on leaderboards, which show the full name (above). Level, games and stats stay hidden. The player themselves always sees everything about their own profile.
+**Always private, what is exposed.** Face and banner are the only parts of an always-private player that others can see: the picture (photo, character or initials as the player chose) and the profile banner. The name is masked as "first letter of each word followed by `***`" everywhere another person would see it (club member lists, session participants, share images), except on leaderboards and the [Share podium image](../../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-02) of a published session, which show the full name (above). Level, games and stats stay hidden. The player themselves always sees everything about their own profile.
 
 **Hide from Player Information** ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11)). A separate switch, off by default, in the Player Information card of Privacy and contact. When on, clubs can't find the player in Queue's **Add player › Player Information** lookup (by RTR ID or email), and the player is left out of the member list of a [public club page](../../README.md#public-club-page-737-epic-p07). It does not hide them from a club's **Saved players**, from Admin or from the public session page, and a club that already saved the player can still add them from Saved players. The player joins sessions themselves (a club link or a session link), so they only join a queue when they intend to (owner, November 11, 2026). It is independent of profile visibility and of phone privacy.
 

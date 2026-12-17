@@ -13,6 +13,7 @@ import {
   deuceHint,
   MODE_OPTIONS,
   pointsOf,
+  recordGamesAllowed,
   recordGamesHint,
   SCORING_HINT,
   SCORING_LOCKED_HINT,
@@ -37,7 +38,7 @@ const REQUEST_FORMATS: { value: MatchFormat; label: string }[] = [
   { value: 'fun_5v5', label: '5 v 5' },
 ]
 export type SetupFormatsSectionProps = {
-  /** The session has started: Record games is a read-only On / Off chip, not a switch */
+  /** The session has started: Record games is a read-only On / Off chip, not a switch (with fewer than 2 courts before Start it is Off and disabled) */
   recordGamesLocked?: boolean
   /** The session has started: Scoring is read-only with "Scoring can't change after Start." */
   scoringLocked?: boolean
@@ -126,6 +127,10 @@ export function SetupFormatsSection({
   const doubles = useWatch({ control: form.control, name: 'allowDoubles' })
   // A value that is missing (a session saved before Record games) reads as on.
   const recordGames = useWatch({ control: form.control, name: 'recordGames' }) !== false
+  // D-2026-12-14-02: fewer than 2 courts can't be ranked, so the switch shows Off and is disabled
+  // (the field keeps its value; the save maps it to false).
+  const courtCount = useWatch({ control: form.control, name: 'courtLabels' })?.length ?? 0
+  const enoughCourts = recordGamesAllowed(courtCount)
   return (
     <>
       {FORMATS.map(([name, label, text]) => (
@@ -225,7 +230,8 @@ export function SetupFormatsSection({
               name="recordGames"
               render={({ field }) => (
                 <Switch
-                  checked={field.value !== false}
+                  checked={enoughCourts && field.value !== false}
+                  disabled={!enoughCourts}
                   onChange={field.onChange}
                   aria-label="Record games"
                 />
@@ -233,7 +239,9 @@ export function SetupFormatsSection({
             />
           )}
         </div>
-        <span className="text-xs text-fg2">{recordGamesHint(recordGames, recordGamesLocked)}</span>
+        <span className="text-xs text-fg2">
+          {recordGamesHint(recordGames, recordGamesLocked, enoughCourts)}
+        </span>
       </div>
     </>
   )

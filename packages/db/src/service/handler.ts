@@ -27,9 +27,19 @@ function respond(status: number, body: unknown, headers: Record<string, string>)
 
 /** Prisma's code and the database's own code (SQLSTATE), wherever the driver adapter puts it. */
 function errorCodes(error: unknown) {
-  const e = error as { code?: unknown; meta?: { code?: unknown }; cause?: { code?: unknown } }
+  const e = error as {
+    code?: unknown
+    // P2039 ("Database error") keeps the SQLSTATE in the adapter error's cause, e.g. XX000 for the
+    // pooler's EMAXCONN.
+    meta?: { code?: unknown; driverAdapterError?: { cause?: { originalCode?: unknown } } }
+    cause?: { code?: unknown }
+  }
   const code = typeof e?.code === 'string' ? e.code : undefined
-  const dbCode = [e?.meta?.code, e?.cause?.code].find((c): c is string => typeof c === 'string')
+  const dbCode = [
+    e?.meta?.code,
+    e?.cause?.code,
+    e?.meta?.driverAdapterError?.cause?.originalCode,
+  ].find((c): c is string => typeof c === 'string')
   return { code, dbCode }
 }
 
@@ -113,8 +123,6 @@ export const PUBLIC_READS = [
   'public-session.page',
   /** Share payment status (#1010): masked names and amounts of the confirmed roster only */
   'public-session.payment-status',
-  'player.public-profile',
-  'player.match-history',
   'player.public-clubs',
   'ranking.settings',
   'profile-character.shown',
@@ -160,7 +168,7 @@ export const VISITOR_COMMANDS = [
   'player.club-page',
   'leaderboard.list',
   'player.public-profile',
-  /** P-MATCH-HISTORY: masked per viewer (B-54), so private and no-store */
+  /** P-MATCH-HISTORY: masked per viewer (B-54), names and links per viewer (D-2026-12-15-01), so private and no-store */
   'player.match-history',
   /** Google sign-in (#922): start, outcome, link, registration and claim; each checks the flag */
   'player.google-sign-in',

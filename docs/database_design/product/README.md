@@ -65,7 +65,7 @@ This is an overview, not every FK. In particular, an assessment belongs to a clu
 
 1. **Authentication account versus player identity.** A profile may exist unclaimed, with no login. Club credentials do not require a fictional player profile.
 2. **Club player versus global player.** A name-only guest has a durable club identity and session history but no global profile.
-3. **Current rank versus session level.** Rank evolves; the level used for a player's session is locked.
+3. **Current rank versus session level.** Rank evolves; the level used for a player's session is the one the session entry points at, which the Queue Master can change during play (a new assessment each time); the level at Session done is the night's level ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)).
 4. **Waiting match versus court assignment.** The queue is shared. Courts are acquired only when a match starts.
 5. **Raw offline operation versus accepted result.** Replayed uploads cannot silently overwrite a confirmed result.
 6. **Session finalization versus publication.** Rank updates do not wait for slide publication.

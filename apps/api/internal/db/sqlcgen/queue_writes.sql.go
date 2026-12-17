@@ -179,7 +179,7 @@ func (q *Queries) GetClubAssessmentByOperation(ctx context.Context, operationID 
 }
 
 const getClubPlayerByID = `-- name: GetClubPlayerByID :one
-SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id FROM club_players WHERE id = $1
+SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id, gender, archived_at FROM club_players WHERE id = $1
 `
 
 func (q *Queries) GetClubPlayerByID(ctx context.Context, id pgtype.UUID) (ClubPlayer, error) {
@@ -202,12 +202,14 @@ func (q *Queries) GetClubPlayerByID(ctx context.Context, id pgtype.UUID) (ClubPl
 		&i.AvatarPreviousRef,
 		&i.SavedLevelAt,
 		&i.SavedSkillLevelID,
+		&i.Gender,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
 
 const getClubPlayerOfPlayer = `-- name: GetClubPlayerOfPlayer :one
-SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id FROM club_players WHERE club_id = $1 AND player_id = $2 ORDER BY id LIMIT 1
+SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id, gender, archived_at FROM club_players WHERE club_id = $1 AND player_id = $2 ORDER BY id LIMIT 1
 `
 
 type GetClubPlayerOfPlayerParams struct {
@@ -236,12 +238,14 @@ func (q *Queries) GetClubPlayerOfPlayer(ctx context.Context, arg GetClubPlayerOf
 		&i.AvatarPreviousRef,
 		&i.SavedLevelAt,
 		&i.SavedSkillLevelID,
+		&i.Gender,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
 
 const getClubPlayerOfSharedEntry = `-- name: GetClubPlayerOfSharedEntry :one
-SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id FROM club_players WHERE club_id = $1 AND shared_entry_id = $2 ORDER BY id LIMIT 1
+SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id, gender, archived_at FROM club_players WHERE club_id = $1 AND shared_entry_id = $2 ORDER BY id LIMIT 1
 `
 
 type GetClubPlayerOfSharedEntryParams struct {
@@ -269,12 +273,14 @@ func (q *Queries) GetClubPlayerOfSharedEntry(ctx context.Context, arg GetClubPla
 		&i.AvatarPreviousRef,
 		&i.SavedLevelAt,
 		&i.SavedSkillLevelID,
+		&i.Gender,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
 
 const getDirectoryPlayerForRoster = `-- name: GetDirectoryPlayerForRoster :one
-SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation
+SELECT p.full_name, p.profile_state, (a.player_id IS NOT NULL)::bool AS has_allocation, p.archived_at
 FROM players p LEFT JOIN player_id_allocations a ON a.player_id = p.id
 WHERE p.id = $1
 `
@@ -283,29 +289,52 @@ type GetDirectoryPlayerForRosterRow struct {
 	FullName      string
 	ProfileState  PlayerProfileState
 	HasAllocation bool
+	ArchivedAt    pgtype.Timestamptz
 }
 
 // clubPlayerForProfile: a registered (claimed) player with an RTR ID allocation, or no row.
 func (q *Queries) GetDirectoryPlayerForRoster(ctx context.Context, id pgtype.UUID) (GetDirectoryPlayerForRosterRow, error) {
 	row := q.db.QueryRow(ctx, getDirectoryPlayerForRoster, id)
 	var i GetDirectoryPlayerForRosterRow
-	err := row.Scan(&i.FullName, &i.ProfileState, &i.HasAllocation)
+	err := row.Scan(
+		&i.FullName,
+		&i.ProfileState,
+		&i.HasAllocation,
+		&i.ArchivedAt,
+	)
 	return i, err
 }
 
 const getOpenSharedEntryByID = `-- name: GetOpenSharedEntryByID :one
-SELECT id FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
+SELECT id, archived_at FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 `
 
-func (q *Queries) GetOpenSharedEntryByID(ctx context.Context, entryID pgtype.UUID) (pgtype.UUID, error) {
+type GetOpenSharedEntryByIDRow struct {
+	ID         pgtype.UUID
+	ArchivedAt pgtype.Timestamptz
+}
+
+func (q *Queries) GetOpenSharedEntryByID(ctx context.Context, entryID pgtype.UUID) (GetOpenSharedEntryByIDRow, error) {
 	row := q.db.QueryRow(ctx, getOpenSharedEntryByID, entryID)
-	var id pgtype.UUID
-	err := row.Scan(&id)
-	return id, err
+	var i GetOpenSharedEntryByIDRow
+	err := row.Scan(&i.ID, &i.ArchivedAt)
+	return i, err
+}
+
+const getPlayerArchivedAt = `-- name: GetPlayerArchivedAt :one
+SELECT archived_at FROM players WHERE id = $1
+`
+
+// refuseArchivedPlayer: when the Admin archived the player (null: current).
+func (q *Queries) GetPlayerArchivedAt(ctx context.Context, id pgtype.UUID) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, getPlayerArchivedAt, id)
+	var archived_at pgtype.Timestamptz
+	err := row.Scan(&archived_at)
+	return archived_at, err
 }
 
 const getQueueClubPlayerOfClub = `-- name: GetQueueClubPlayerOfClub :one
-SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id FROM club_players WHERE club_id = $1 AND id = $2
+SELECT id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at, revision, removed_at, linked_to_club_player_id, shared_entry_id, avatar_ref, avatar_previous_ref, saved_level_at, saved_skill_level_id, gender, archived_at FROM club_players WHERE club_id = $1 AND id = $2
 `
 
 type GetQueueClubPlayerOfClubParams struct {
@@ -334,6 +363,8 @@ func (q *Queries) GetQueueClubPlayerOfClub(ctx context.Context, arg GetQueueClub
 		&i.AvatarPreviousRef,
 		&i.SavedLevelAt,
 		&i.SavedSkillLevelID,
+		&i.Gender,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -403,7 +434,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE id = $1
 `
 
@@ -449,6 +480,7 @@ type GetQueueSessionRow struct {
 	BeginnerSlots             pgtype.Int4
 	IntermediateSlots         pgtype.Int4
 	AdvancedSlots             pgtype.Int4
+	ReservedSlots             int32
 }
 
 // The session as it is now, with the columns of LockQueueSession (a write reads its session again after it changed it).
@@ -497,6 +529,7 @@ func (q *Queries) GetQueueSession(ctx context.Context, id pgtype.UUID) (GetQueue
 		&i.BeginnerSlots,
 		&i.IntermediateSlots,
 		&i.AdvancedSlots,
+		&i.ReservedSlots,
 	)
 	return i, err
 }
@@ -560,7 +593,7 @@ func (q *Queries) GetSavedRecordForPerson(ctx context.Context, arg GetSavedRecor
 }
 
 const getSessionPlayer = `-- name: GetSessionPlayer :one
-SELECT id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free FROM session_players WHERE id = $1
+SELECT id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free, discount_type, discount_value FROM session_players WHERE id = $1
 `
 
 func (q *Queries) GetSessionPlayer(ctx context.Context, id pgtype.UUID) (SessionPlayer, error) {
@@ -592,12 +625,14 @@ func (q *Queries) GetSessionPlayer(ctx context.Context, id pgtype.UUID) (Session
 		&i.LeftAt,
 		&i.HandicapSpots,
 		&i.IsFree,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }
 
 const getSessionPlayerOfClubPlayer = `-- name: GetSessionPlayerOfClubPlayer :one
-SELECT id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free FROM session_players WHERE session_id = $1 AND club_player_id = $2
+SELECT id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free, discount_type, discount_value FROM session_players WHERE session_id = $1 AND club_player_id = $2
 `
 
 type GetSessionPlayerOfClubPlayerParams struct {
@@ -634,6 +669,8 @@ func (q *Queries) GetSessionPlayerOfClubPlayer(ctx context.Context, arg GetSessi
 		&i.LeftAt,
 		&i.HandicapSpots,
 		&i.IsFree,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }
@@ -838,7 +875,7 @@ INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_
                              confirmed_at, joined_at, over_budget_at, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
         $8, $8, $9, $8, $8)
-RETURNING id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free
+RETURNING id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free, discount_type, discount_value
 `
 
 type InsertSessionPlayerParams struct {
@@ -893,6 +930,8 @@ func (q *Queries) InsertSessionPlayer(ctx context.Context, arg InsertSessionPlay
 		&i.LeftAt,
 		&i.HandicapSpots,
 		&i.IsFree,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }
@@ -987,7 +1026,7 @@ SELECT id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id
        expected_players, queue_revision, started_at, finalized_at, series_id, start_license_term_id, public_slug, accept_join_requests,
        always_require_request, court_fill_mode, record_games, request_formats::text[] AS request_formats, source_command_id,
        created_at, updated_at, revision, planned_start_before_start_at, planned_end_before_start_at,
-       level_restriction, beginner_slots, intermediate_slots, advanced_slots
+       level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots
 FROM queue_sessions WHERE club_id = $1 AND id = $2 FOR UPDATE
 `
 
@@ -1038,6 +1077,7 @@ type LockQueueSessionRow struct {
 	BeginnerSlots             pgtype.Int4
 	IntermediateSlots         pgtype.Int4
 	AdvancedSlots             pgtype.Int4
+	ReservedSlots             int32
 }
 
 // Queue writes (go-writes-queue): the session lock and the roster commands of packages/db/src/queue/session-roster.ts and
@@ -1090,6 +1130,7 @@ func (q *Queries) LockQueueSession(ctx context.Context, arg LockQueueSessionPara
 		&i.BeginnerSlots,
 		&i.IntermediateSlots,
 		&i.AdvancedSlots,
+		&i.ReservedSlots,
 	)
 	return i, err
 }
@@ -1143,7 +1184,7 @@ const reactivateSessionPlayer = `-- name: ReactivateSessionPlayer :one
 UPDATE session_players
 SET released_at = NULL, release_reason = NULL, confirmed_at = $1, present = $2, present_changed_at = $1,
     over_budget_at = $3, revision = revision + 1, updated_at = $1
-WHERE id = $4 RETURNING id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free
+WHERE id = $4 RETURNING id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, over_budget_at, released_at, release_reason, created_at, updated_at, revision, games_adjustment, no_show_at, self_checked_in_at, left_at, handicap_spots, is_free, discount_type, discount_value
 `
 
 type ReactivateSessionPlayerParams struct {
@@ -1188,6 +1229,8 @@ func (q *Queries) ReactivateSessionPlayer(ctx context.Context, arg ReactivateSes
 		&i.LeftAt,
 		&i.HandicapSpots,
 		&i.IsFree,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }

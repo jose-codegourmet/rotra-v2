@@ -1,3 +1,4 @@
+import { DEMO_CLUB_ID } from '../fixtures/clubs'
 import { delay } from '../mock/latency'
 import { readMockState } from '../mock/store'
 import { realGetDeviceDownloads } from '../real/device'
@@ -11,7 +12,7 @@ export async function getDeviceDownloads() {
   return (
     state.sessions
       // Only prepared and live sessions are offered; cancelled, finished and invalid ones never are.
-      .filter((s) => s.state === 'prepared' || s.state === 'active')
+      .filter((s) => s.clubId === DEMO_CLUB_ID && (s.state === 'prepared' || s.state === 'active'))
       .map((s) => ({
         sessionId: s.id,
         title: s.title,

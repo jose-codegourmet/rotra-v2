@@ -27,6 +27,12 @@ WHERE session_id = @session_id AND released_at IS NULL AND no_show_at IS NULL AN
 SELECT id FROM session_players
 WHERE session_id = @session_id AND released_at IS NULL AND no_show_at IS NULL AND is_free;
 
+-- name: ListMoneyDiscountedRoster :many
+-- #1215: the live roster entries with a discount (both columns set), and whether they play free (the estimate leaves a free player's
+-- discount out; the Payments read applies each entry's own).
+SELECT id, is_free, discount_type::player_discount_type AS discount_type, discount_value::int4 AS discount_value FROM session_players
+WHERE session_id = @session_id AND released_at IS NULL AND no_show_at IS NULL AND discount_type IS NOT NULL AND discount_value IS NOT NULL;
+
 -- name: SetSessionPlayerFree :exec
 -- setPlayerFree: Prisma stamps updated_at with the clock and leaves the revision alone.
 UPDATE session_players SET is_free = @free, updated_at = @now WHERE id = @id;
@@ -50,7 +56,7 @@ FOR UPDATE;
 UPDATE session_slot_transfers SET status = 'rejected', decided_at = @now WHERE id = @id;
 
 -- name: GetSessionPlayerForTransfer :one
-SELECT id, club_id, session_id, name_snapshot, released_at, no_show_at FROM session_players WHERE id = @id;
+SELECT id, club_id, session_id, name_snapshot, released_at, no_show_at, discount_type, discount_value FROM session_players WHERE id = @id;
 
 -- name: ReleaseSessionPlayerRefunded :exec
 UPDATE session_players SET released_at = @now, release_reason = 'refunded', revision = revision + 1, updated_at = @now WHERE id = @id;
@@ -64,15 +70,16 @@ UPDATE session_slot_transfers SET status = @status, decided_at = @now WHERE sess
 
 
 -- name: ListPaymentStatusRoster :many
--- liveRoster for the public payment status: the live entries in slot order.
-SELECT id, name_snapshot, is_free FROM session_players
+-- liveRoster for the public payment status: the live entries in slot order, with their discount (#1215: never sent, only its status).
+SELECT id, name_snapshot, is_free, discount_type, discount_value FROM session_players
 WHERE session_id = @session_id AND released_at IS NULL AND no_show_at IS NULL
 ORDER BY confirmed_at ASC, id ASC;
 
 -- name: ListPendingTransferViews :many
 -- pendingSlotTransferViews: the transfers a Queue Master can decide (a claimed or RTR ID one, sender still live), oldest first.
 SELECT t.id, t.sender_session_player_id, t.requested_at, (t.link_token_digest IS NOT NULL)::bool AS via_link,
-       se.name_snapshot AS sender_name, scp.nickname AS sender_nickname,
+       se.name_snapshot AS sender_name, scp.nickname AS sender_nickname, se.discount_type AS sender_discount_type,
+       se.discount_value AS sender_discount_value,
        rp.id AS recipient_id, rp.full_name AS recipient_name, a.rtr_id AS recipient_rtr_id
 FROM session_slot_transfers t
 JOIN session_players se ON se.id = t.sender_session_player_id AND se.released_at IS NULL AND se.no_show_at IS NULL

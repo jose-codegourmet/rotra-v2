@@ -171,6 +171,9 @@ case('cancel_another_clubs_session', cancel(S[9]))
 case('cancel_a_prepared_session_of_a_lapsed_club', cancel(S[7], who=LAPSED))
 case('cancel_a_reason_check_comes_before_the_session_lookup', cancel(UNKNOWN, {'reason': 'x' * 121}))
 case('cancel_two_at_once', {'parallel': [cancel(S[1], {'reason': 'Rain'})] * 2})
+# Prepared matches (#1218): they never start, so Cancel removes them from the queue (kept as removed drafts, numbers kept).
+case('cancel_drops_the_prepared_matches', cancel(S[3], {'reason': 'Rain'}), 'prep_s3_waiting')
+case('cancel_twice_drops_the_prepared_matches_once', [cancel(S[3]), cancel(S[3])], 'prep_s3_waiting')
 
 
 def invalid(sid, reason=None, who=SMASH, **kw):
@@ -208,6 +211,10 @@ case('invalid_two_at_once', {'parallel': [invalid(S[3], 'Wrong night')] * 2})
 
 cases[:] = [c for c in cases if c is not None]
 SNAPSHOT = list(BASE['snapshot'])
+# finish.golden.json was captured before match.cases.json snapshot matches.almost_done_at and session_courts.position; those two
+# columns stay out here so the captured cases keep their shape.
+for t in SNAPSHOT:
+    t['sql'] = t['sql'].replace(' almost_done_at,', '').replace(' label, position,', ' label,')
 SNAPSHOT.append({'name': 'club_session_reservations', 'sql': "SELECT club_id, session_id, acquired_at FROM club_session_reservations ORDER BY session_id"})
 doc = {'now': BASE['now'], 'app': 'club', 'snapshotDiff': True, 'seed': 'queue.seed.sql', 'scenarios': SCEN, 'snapshot': SNAPSHOT, 'cases': cases}
 

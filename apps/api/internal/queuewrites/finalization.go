@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -16,6 +17,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/liveupdates"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/collate"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
@@ -123,6 +125,15 @@ type finalizeReply struct {
 	Warnings struct {
 		BelowMinimum []signedin.Shortfall `json:"belowMinimum"`
 	} `json:"warnings"`
+	// RankedDowngraded is true only on the commit that turned Record games off (D-2026-12-14-02).
+	RankedDowngraded bool `json:"rankedDowngraded"`
+}
+
+// finalized is what finalizeSession answers: the belowMinimum warnings of a first commit (none for a status that already existed), and whether
+// that commit turned Record games off (D-2026-12-14-02).
+type finalized struct {
+	warnings         []signedin.Shortfall
+	rankedDowngraded bool
 }
 
 // finalizeRoute is POST finalization, keyed on `commandId` (one per open sheet). The commit happens once; a retry or a second command returns
@@ -141,7 +152,7 @@ func (s *server) finalizeRoute(r *http.Request, club pgtype.UUID) (writes.Result
 	if err != nil {
 		return writes.Result{}, err
 	}
-	warnings, err := s.finalizeSession(r.Context(), club, session, commandID)
+	committed, err := s.finalizeSession(r.Context(), club, session, commandID)
 	if err != nil {
 		return writes.Result{}, err
 	}
@@ -151,8 +162,8 @@ func (s *server) finalizeRoute(r *http.Request, club pgtype.UUID) (writes.Result
 	if err != nil {
 		return writes.Result{}, err
 	}
-	reply := finalizeReply{Status: status}
-	reply.Warnings.BelowMinimum = warnings
+	reply := finalizeReply{Status: status, RankedDowngraded: committed.rankedDowngraded}
+	reply.Warnings.BelowMinimum = committed.warnings
 	return writes.Result{Body: reply}, nil
 }
 
@@ -163,16 +174,17 @@ type manifestEntry struct {
 	Digest        *string `json:"digest"`
 }
 
-// finalizeSession is finalizeSession. It returns the belowMinimum warnings of a first commit (none for a status that already existed).
-func (s *server) finalizeSession(ctx context.Context, club, session pgtype.UUID, commandID string) ([]signedin.Shortfall, error) {
+// finalizeSession is finalizeSession. It returns the belowMinimum warnings of a first commit (none for a status that already existed) and
+// whether it turned Record games off.
+func (s *server) finalizeSession(ctx context.Context, club, session pgtype.UUID, commandID string) (finalized, error) {
 	cmd, ok := writes.ParseUUID(commandID)
 	if !ok {
-		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"commandId": "A confirmation ID is required."})
+		return finalized{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"commandId": "A confirmation ID is required."})
 	}
-	warnings := []signedin.Shortfall{}
+	out := finalized{warnings: []signedin.Shortfall{}}
 	_, err := s.lockedSession(ctx, club, session.String(), false, func(t *txn) (any, error) {
-		w, err := t.finalize(cmd)
-		warnings = w
+		f, err := t.finalize(cmd)
+		out = f
 		if err != nil {
 			return nil, err
 		}
@@ -185,53 +197,53 @@ func (s *server) finalizeSession(ctx context.Context, club, session pgtype.UUID,
 		return nil, nil
 	})
 	if err == nil {
-		return warnings, nil
+		return out, nil
 	}
 	var se *writes.Error
 	if errors.As(err, &se) {
-		return nil, err
+		return finalized{}, err
 	}
 	// A concurrent Session done, or a command used by another session, lost a unique key: the answer is the status of this session's own.
 	if writes.IsUniqueViolation(err) {
 		if _, err := s.readFinalizationStatus(ctx, club, session); err != nil {
-			return nil, err
+			return finalized{}, err
 		}
-		return []signedin.Shortfall{}, nil
+		return finalized{warnings: []signedin.Shortfall{}}, nil
 	}
-	return nil, mapDatabaseError(err)
+	return finalized{}, mapDatabaseError(err)
 }
 
 // finalize is the body of finalizeSession's transaction, on the locked session.
-func (t *txn) finalize(command pgtype.UUID) ([]signedin.Shortfall, error) {
+func (t *txn) finalize(command pgtype.UUID) (finalized, error) {
 	// A finalization that exists answers its status before any check: a retry, or another command for a finalized session.
 	_, err := t.q.GetSessionFinalization(t.ctx, t.sess.ID)
 	if err == nil {
-		return []signedin.Shortfall{}, nil
+		return finalized{warnings: []signedin.Shortfall{}}, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return nil, err
+		return finalized{}, err
 	}
 	if err := t.requireSessionAccess(); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if t.sess.State != sqlcgen.QueueSessionStateActive {
-		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"state": "Only a running session can be finished."})
+		return finalized{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"state": "Only a running session can be finished."})
 	}
 	now := t.stamp()
 	policy, blocking, err := t.barriers(now)
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if len(blocking) > 0 || !policy.ID.Valid {
 		fields := map[string]string{}
 		for _, b := range blocking {
 			fields[b] = b
 		}
-		return nil, writes.Fail(httpapi.ErrConflict, fields)
+		return finalized{}, writes.Fail(httpapi.ErrConflict, fields)
 	}
 	streams, err := t.q.ListSealedSessionStreams(t.ctx, t.sess.ID)
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	manifest := make([]manifestEntry, 0, len(streams))
 	for _, st := range streams {
@@ -244,21 +256,33 @@ func (t *txn) finalize(command pgtype.UUID) ([]signedin.Shortfall, error) {
 	}
 	manifestJSON, err := json.Marshal(manifest)
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	warnings, err := signedin.BelowMinimum(t.ctx, t.q, t.sess.ID, t.sess.MinimumGames)
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
+	// D-2026-12-14-02: short of 2 courts or 16 counted players, Record games turns off before anything is written, so the session finishes Not
+	// ranked (the trigger allows exactly true → false while the session is active).
+	downgraded, err := t.rankedDowngradeAtFinish()
+	if err != nil {
+		return finalized{}, err
+	}
+	if downgraded {
+		if err := t.q.TurnOffQueueSessionRecordGames(t.ctx, sqlcgen.TurnOffQueueSessionRecordGamesParams{Now: t.stamp(), ID: t.sess.ID}); err != nil {
+			return finalized{}, err
+		}
+	}
+	ranked := t.sess.RecordGames && !downgraded
 	// Record games off (D-2026-11-20-02): the facts, summaries, snapshot and history job are written as for any session; only the rank job is
 	// left out (the games never count toward rank).
 	facts, err := t.buildFacts()
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	digest, err := factsDigest(facts)
 	if err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	state, stage := sqlcgen.FinalizationStateCommitted, sqlcgen.FinalizationStagePlayerRecords
 	var completedAt pgtype.Timestamptz
@@ -267,51 +291,94 @@ func (t *txn) finalize(command pgtype.UUID) ([]signedin.Shortfall, error) {
 		SessionID: t.sess.ID, ClubID: t.club, CommandID: command, State: state, Stage: stage, StreamManifest: manifestJSON, ManifestDigest: manifestSum[:],
 		AcceptedSessionRevision: t.sess.Revision, PolicyVersionID: policy.ID, Now: now, CompletedAt: completedAt, FactsDigest: digest,
 	}); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	for _, f := range facts {
 		if err := t.insertFact(f); err != nil {
-			return nil, err
+			return finalized{}, err
 		}
 	}
 	if err := t.insertSummaries(facts, now); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if err := t.dropUnstarted(now, command); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	// Handicap · tonight is session only (D-2026-11-25-03): Session done clears it.
 	if err := t.q.ClearSessionHandicaps(t.ctx, t.sess.ID); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	// Finishing closes every open match request (kept on the record, hidden).
 	if err := t.closeSessionMatchRequests(now); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if err := t.q.CompleteQueueSession(t.ctx, sqlcgen.CompleteQueueSessionParams{Now: now, ID: t.sess.ID}); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if err := t.q.DeleteQueueSessionReservations(t.ctx, sqlcgen.DeleteQueueSessionReservationsParams{ClubID: t.club, SessionID: t.sess.ID}); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	// D-2026-11-26-01: the planned tubes come off the club's inventory, after the reservation is released and before the jobs (finalization.ts).
 	if err := t.q.DeductPlannedShuttles(t.ctx, sqlcgen.DeductPlannedShuttlesParams{ClubID: t.club, SessionID: t.sess.ID}); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	if err := t.insertJob(sqlcgen.ProjectionKindClubSessionSummaries, summaryVersion, sqlcgen.ProjectionJobStatusDone, now); err != nil {
-		return nil, err
+		return finalized{}, err
 	}
 	kinds := []sqlcgen.ProjectionKind{sqlcgen.ProjectionKindResultSnapshot, sqlcgen.ProjectionKindPlayerHistory}
 	// A not ranked session never moves the skill rank, so it enqueues no rank job.
-	if t.sess.RecordGames {
+	if ranked {
 		kinds = append(kinds, sqlcgen.ProjectionKindPlayerRank)
 	}
 	for _, kind := range kinds {
 		if err := t.insertJob(kind, 1, sqlcgen.ProjectionJobStatusPending, pgtype.Timestamptz{}); err != nil {
-			return nil, err
+			return finalized{}, err
 		}
 	}
-	return warnings, nil
+	return finalized{warnings: warnings, rankedDowngraded: downgraded}, nil
+}
+
+// rankedDowngradeAtFinish is rankedDowngradeAtFinish (D-2026-12-14-02): whether Session done turns Record games off. A Record games session
+// stays ranked only with 2+ live courts and 16+ counted players (presentPlayerCount): roster entries present at Finish (live, not released or No
+// show) or that took part in a started match. A participation counts when it was in at the start or still in after it (a pre-start swap does
+// not); a player who played and then left still counts.
+func (t *txn) rankedDowngradeAtFinish() (bool, error) {
+	if !t.sess.RecordGames {
+		return false, nil
+	}
+	courts, err := t.q.CountQueueLiveCourts(t.ctx, t.sess.ID)
+	if err != nil {
+		return false, err
+	}
+	entries, err := t.q.ListFinishRosterEntries(t.ctx, t.sess.ID)
+	if err != nil {
+		return false, err
+	}
+	parts, err := t.q.ListFinishStartedParticipations(t.ctx, t.sess.ID)
+	if err != nil {
+		return false, err
+	}
+	played := map[pgtype.UUID]bool{}
+	for _, p := range parts {
+		// JavaScript compares the two dates in whole milliseconds.
+		leftAfterStart := p.LeftAt.Valid && p.MatchStartedAt.Valid &&
+			p.LeftAt.Time.Truncate(time.Millisecond).After(p.MatchStartedAt.Time.Truncate(time.Millisecond))
+		if p.StartedWithMatch || !p.LeftAt.Valid || leftAfterStart {
+			played[p.SessionPlayerID] = true
+		}
+	}
+	// presentPlayerCount: each entry once, present on the live roster or in a started match.
+	players := int64(0)
+	for _, e := range entries {
+		if (e.Present && !e.ReleasedAt.Valid && !e.NoShowAt.Valid) || played[e.ID] {
+			players++
+		}
+	}
+	rs, err := rules.For(1)
+	if err != nil {
+		return false, err
+	}
+	return !rs.RankedAtFinish(int64(courts), players), nil
 }
 
 func (t *txn) insertJob(kind sqlcgen.ProjectionKind, version int32, status sqlcgen.ProjectionJobStatus, completed pgtype.Timestamptz) error {

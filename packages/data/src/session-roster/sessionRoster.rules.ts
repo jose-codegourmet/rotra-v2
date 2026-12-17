@@ -62,3 +62,7 @@ export function inUnfinishedMatch(
 export const stepDownBlockedText = (name: string) => `Finish or remove ${name}'s match first.`
 export const SELF_STEP_DOWN_BLOCKED =
   "You're in a match. Ask the Queue Master to finish or remove it first."
+
+/** The Release toast: "N reserved slot(s) released · M filled from the waitlist" (D-RELEASE-RESERVED). */
+export const releaseReservedToast = (released: number, filled: number) =>
+  `${released} reserved slot${released === 1 ? '' : 's'} released${filled ? ` · ${filled} filled from the waitlist` : ''}`

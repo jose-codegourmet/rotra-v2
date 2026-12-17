@@ -102,6 +102,10 @@ export const AllPresent: Story = { args: { initialFilter: 'present' } }
 /** Everyone: adds absent players, greyed with "Not present" */
 export const Everyone: Story = { args: { initialFilter: 'everyone' } }
 
+/** In Preparation (#1218): every confirmed player with their level, no Show filter or footnote */
+export const BeforeStart: Story = { args: { beforeStart: true } }
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }
+
 /** A fresh slot: nobody pressed, the other slots still disabled */
 export const EmptySlot: Story = { args: { team: 'B', slotIndex: 0, currentId: null } }
 

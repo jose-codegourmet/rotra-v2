@@ -17,6 +17,50 @@ export function slotCapacity(courts: number, playersPerCourt: number) {
 export function openSlots(capacity: number, rosterCount: number) {
   return Math.max(0, capacity - rosterCount)
 }
+/**
+ * Ordinary open slots (D-2026-12-03-01, #1216): the slots a join request, a member join, Fill N open
+ * slots, a host or a transfer may take: capacity − roster − the unassigned reserved slots, never
+ * below 0. Reserved slots are the Queue Master's alone (Use a reserved slot, Give a reserved slot).
+ */
+export function ordinaryOpenSlots(capacity: number, rosterCount: number, reservedSlots: number) {
+  return Math.max(0, capacity - rosterCount - reservedSlots)
+}
+/** Ranked sessions need at least this many counted players at Finish (D-2026-12-14-02). */
+export const RANKED_MIN_PLAYERS = 16
+/** Ranked sessions need at least this many courts at Finish (D-2026-12-14-02). */
+export const RANKED_MIN_COURTS = 2
+/**
+ * Ranked at Finish (D-2026-12-14-02): a Record games session stays ranked only with at least 2 courts
+ * (live, not removed) and at least 16 counted players (`presentPlayerCount`) when it finishes.
+ * Otherwise Session done sets `recordGames = false` before the player records are written, so it
+ * finishes Not ranked.
+ */
+export function rankedAtFinish({ courts, players }: { courts: number; players: number }) {
+  return courts >= RANKED_MIN_COURTS && players >= RANKED_MIN_PLAYERS
+}
+/**
+ * The players `rankedAtFinish` counts (D-2026-12-14-02): every roster entry of the session that is
+ * marked present at Finish or took part in any match of the session (played, then left, still
+ * counts). Each entry counts once.
+ */
+export function presentPlayerCount(
+  entries: readonly { id: string; present: boolean }[],
+  playedIds: ReadonlySet<string>,
+) {
+  return new Set(entries.filter((e) => e.present || playedIds.has(e.id)).map((e) => e.id)).size
+}
+/** The Session done toast's suffix when Finish ran a Record games session Not ranked (D-2026-12-14-02). */
+export function notRankedAtFinishNote(downgraded: boolean) {
+  return downgraded ? ` (fewer than ${RANKED_MIN_PLAYERS} players present)` : ''
+}
+/**
+ * The reserved count a session may hold: never more than the slots the confirmed roster leaves
+ * free (a shrinking budget clamps the reserved count first, D-2026-12-03-01), never below 0.
+ */
+export function clampReservedSlots(capacity: number, rosterCount: number, reservedSlots: number) {
+  const wanted = Math.max(0, Math.trunc(reservedSlots) || 0)
+  return Math.max(0, Math.min(wanted, capacity - rosterCount))
+}
 export function playersPerGame(singles: boolean, doubles: boolean) {
   return singles && doubles ? 10 / 3 : doubles ? 4 : 2
 }
@@ -82,6 +126,13 @@ export function cancelBlocker(session: Pick<QueueSession, 'state'>) {
 }
 export const timeLabel = (at: number) =>
   new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+/** Planned times intersect. Touching ends don't: one session may start as another ends. */
+export function plannedTimesOverlap(
+  a: { start: number; end: number },
+  b: { start: number; end: number },
+) {
+  return a.start < b.end && b.start < a.end
+}
 export function sessionOccurrences(
   draft: Pick<
     QueueSessionInput,
@@ -108,8 +159,7 @@ export function sessionOccurrences(
         (s) =>
           s.id !== draft.id &&
           countsForClash(s) &&
-          s.scheduledStartAt < end &&
-          start < s.scheduledEndAt,
+          plannedTimesOverlap({ start: s.scheduledStartAt, end: s.scheduledEndAt }, { start, end }),
       )
       .sort((a, b) => Number(b.venueId === draft.venueId) - Number(a.venueId === draft.venueId))[0]
     const venue = other?.venueId === draft.venueId
@@ -175,6 +225,16 @@ export function whenLabel(at: number, now: number) {
 /** The prototype's atWhen(): "at 9:30 PM" today, otherwise `whenLabel`. */
 export function atWhenLabel(at: number, now: number) {
   return clubDayDiff(now, at) === 0 ? `at ${clubTimeLabel(at)}` : whenLabel(at, now)
+}
+
+/**
+ * The Start toast's suffix when Start released unassigned reserved slots (D-2026-12-03-01):
+ * "· N reserved slots released, M filled from the waitlist" (no second part when nobody was filled).
+ */
+export function reservedReleasedNote(released: number, filled: number) {
+  return released > 0
+    ? ` · ${released} reserved slot${released === 1 ? '' : 's'} released${filled ? `, ${filled} filled from the waitlist` : ''}`
+    : ''
 }
 
 /** The Start toast's suffix when Start closed pending join requests (D-2026-11-11-11). */
@@ -317,16 +377,28 @@ export function startBlocker(
         now: ctx.now,
       })
 }
-/** Returns the FCFS partition; callers materialize promoted roster snapshots. */
+/**
+ * Returns the FCFS partition; callers materialize promoted roster snapshots. With reserved slots
+ * (D-2026-12-03-01) the reserved count is clamped first to what the kept roster leaves free, then
+ * the waitlist fills the ordinary open slots only; the clamped count comes back as `reservedSlots`.
+ */
 export function rebalanceSlots(
   roster: SessionPlayer[],
   waitlist: SessionWaitlistEntry[],
   capacity: number,
+  reservedSlots = 0,
 ) {
   const ordered = [...roster].sort((a, b) => a.confirmedAt - b.confirmedAt),
     kept = ordered.slice(0, capacity),
     movedOut = ordered.slice(capacity)
+  const reserved = clampReservedSlots(capacity, kept.length, reservedSlots)
   const waiting = [...waitlist].sort((a, b) => a.addedAt - b.addedAt),
-    movedIn = waiting.slice(0, Math.max(0, capacity - kept.length))
-  return { kept, movedOut, movedIn, waiting: waiting.slice(movedIn.length) }
+    movedIn = waiting.slice(0, ordinaryOpenSlots(capacity, kept.length, reserved))
+  return {
+    kept,
+    movedOut,
+    movedIn,
+    waiting: waiting.slice(movedIn.length),
+    reservedSlots: reserved,
+  }
 }

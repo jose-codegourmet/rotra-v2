@@ -375,3 +375,13 @@ export const WithWinChance: Story = {
     onOpenWinChance: fn(),
   },
 }
+
+/** In Preparation (#1218): no Plan Ahead, and Available Players draws on the confirmed roster. */
+export const BeforeStart: Story = {
+  args: { count: 2, beforeStart: true, exemption: exemptionArgs() },
+}
+export const BeforeStartLight: Story = { ...BeforeStart, globals: { theme: 'light' } }
+export const BeforeStartPhone: Story = {
+  ...BeforeStart,
+  globals: { viewport: { value: 'phone' } },
+}

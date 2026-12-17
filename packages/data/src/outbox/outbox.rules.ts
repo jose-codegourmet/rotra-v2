@@ -55,6 +55,26 @@ export function aliasArgs<T>(args: T, aliases: ReadonlyMap<string, string>): T {
 }
 
 /**
+ * An add or an accepted request that waited in the outbox already happened at the venue, and the
+ * device could not know about another session: the replay accepts it, so the one-session warning
+ * (D-2026-11-29-02) never holds up the outbox. Other commands pass unchanged.
+ */
+export function acceptOtherSession<T>(name: string, args: T): T {
+  if (!isRecord(args)) return args
+  if (name === 'roster.addSaved' || name === 'roster.addNew')
+    return { ...args, allowOtherSession: true }
+  if (name !== 'roster.batch' || !Array.isArray(args.operations)) return args
+  return {
+    ...args,
+    operations: args.operations.map((operation: unknown) =>
+      isRecord(operation) && (operation.op === 'add' || operation.op === 'acceptRequest')
+        ? { ...operation, allowOtherSession: true }
+        : operation,
+    ),
+  }
+}
+
+/**
  * Learns server ids by walking the local outcome and the server's reply side by side: wherever
  * the local value is an id the local apply created and the server has a string at the same place,
  * that pair is an alias. Shapes that differ are skipped, never guessed.

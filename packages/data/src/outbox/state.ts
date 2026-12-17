@@ -29,29 +29,28 @@ const notify = () => {
   for (const listener of listeners) listener()
 }
 
+const viewOf = () => JSON.stringify([loadedFor, commands])
+
 /**
  * Re-reads the account's outbox; unreadable storage keeps the last view rather than inventing one.
- * Subscribers are told only when the view may have changed: a notify invalidates the sync queries,
- * which read again through `ensureOutboxLoaded`, so notifying on no change loops forever.
+ * Subscribers are told only when the view changed: they invalidate the sync queries, which read the
+ * outbox again, so an unconditional notify was a refetch loop whenever no account resolved (it hit
+ * the pooler's connection limit with hundreds of /sync requests a second, December 13, 2026).
  */
 export async function refreshOutbox(): Promise<StoredCommand[]> {
+  const before = viewOf()
   const accountId = await resolveAccountId()
   if (!accountId) {
-    const changed = commands.length > 0 || loadedFor !== null
     commands = []
     loadedFor = null
-    if (changed) notify()
-    return commands
-  }
-  try {
-    commands = await readOutbox(accountId)
-    loadedFor = accountId
-  } catch (error) {
-    // The last view is kept, so nothing changed and nobody is told.
-    console.warn('[rotra] outbox not read', error)
-    return commands
-  }
-  notify()
+  } else
+    try {
+      commands = await readOutbox(accountId)
+      loadedFor = accountId
+    } catch (error) {
+      console.warn('[rotra] outbox not read', error)
+    }
+  if (viewOf() !== before) notify()
   return commands
 }
 

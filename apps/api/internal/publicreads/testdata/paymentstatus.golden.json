@@ -1640,5 +1640,658 @@
     "message": "Not found."
    }
   }
+ },
+ "open_night_discounted_people_are_listed_by_status_only": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 90000,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "partial"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     }
+    ]
+   }
+  }
+ },
+ "open_night_discounted_people_on_a_break_even_fee": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 43600,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     }
+    ]
+   }
+  }
+ },
+ "open_night_discounted_people_with_no_fee_set": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": null,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     }
+    ]
+   }
+  }
+ },
+ "open_night_a_partial_payment_that_covers_the_discounted_amount_is_paid": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 90000,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": 90000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": 90000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     }
+    ]
+   }
+  }
+ },
+ "open_night_a_discounted_free_player_is_left_out": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 90000,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "partial"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     }
+    ]
+   }
+  }
+ },
+ "open_night_a_discounted_slot_that_came_by_transfer": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 90000,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "V*** V***",
+      "receivedMinor": null,
+      "status": "paid"
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     }
+    ]
+   }
+  }
+ },
+ "open_night_a_discounted_refunded_player": {
+  "status": 200,
+  "headers": {
+   "cache-control": "public, max-age=0, must-revalidate",
+   "content-type": "application/json"
+  },
+  "body": {
+   "paymentStatus": {
+    "amountDue": 90000,
+    "rows": [
+     {
+      "name": "A*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "A*** R***",
+      "receivedMinor": 90000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "b*** s***",
+      "receivedMinor": null,
+      "status": "unpaid"
+     },
+     {
+      "name": "C*** D***",
+      "receivedMinor": 120000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "G*** G***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "J*** A***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "M*** J***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Player",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "S*** L***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Ü*** Ç***",
+      "receivedMinor": 90000,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "X***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "Z*** Z***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     },
+     {
+      "name": "日*** 太***",
+      "receivedMinor": null,
+      "waivedMinor": 0,
+      "viaTransfer": false
+     }
+    ]
+   }
+  }
  }
 }

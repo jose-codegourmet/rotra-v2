@@ -122,7 +122,7 @@ func (q *Queries) GetInventoryItem(ctx context.Context, id pgtype.UUID) (Invento
 }
 
 const getMoneySessionPlayer = `-- name: GetMoneySessionPlayer :one
-SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id
+SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id, discount_type, discount_value
 FROM session_players
 WHERE session_id = $1 AND club_player_id = $2
 `
@@ -133,14 +133,16 @@ type GetMoneySessionPlayerParams struct {
 }
 
 type GetMoneySessionPlayerRow struct {
-	ID           pgtype.UUID
-	ClubID       pgtype.UUID
-	SessionID    pgtype.UUID
-	ReleasedAt   pgtype.Timestamptz
-	NoShowAt     pgtype.Timestamptz
-	IsFree       bool
-	NameSnapshot string
-	ClubPlayerID pgtype.UUID
+	ID            pgtype.UUID
+	ClubID        pgtype.UUID
+	SessionID     pgtype.UUID
+	ReleasedAt    pgtype.Timestamptz
+	NoShowAt      pgtype.Timestamptz
+	IsFree        bool
+	NameSnapshot  string
+	ClubPlayerID  pgtype.UUID
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
 }
 
 // The roster entry of a club player in a session (released ones too).
@@ -156,6 +158,8 @@ func (q *Queries) GetMoneySessionPlayer(ctx context.Context, arg GetMoneySession
 		&i.IsFree,
 		&i.NameSnapshot,
 		&i.ClubPlayerID,
+		&i.DiscountType,
+		&i.DiscountValue,
 	)
 	return i, err
 }
@@ -320,21 +324,23 @@ func (q *Queries) InsertSessionShuttlePlanLine(ctx context.Context, arg InsertSe
 }
 
 const listMoneyLiveRoster = `-- name: ListMoneyLiveRoster :many
-SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id
+SELECT id, club_id, session_id, released_at, no_show_at, is_free, name_snapshot, club_player_id, discount_type, discount_value
 FROM session_players
 WHERE session_id = $1 AND released_at IS NULL AND no_show_at IS NULL
 ORDER BY confirmed_at ASC, id ASC
 `
 
 type ListMoneyLiveRosterRow struct {
-	ID           pgtype.UUID
-	ClubID       pgtype.UUID
-	SessionID    pgtype.UUID
-	ReleasedAt   pgtype.Timestamptz
-	NoShowAt     pgtype.Timestamptz
-	IsFree       bool
-	NameSnapshot string
-	ClubPlayerID pgtype.UUID
+	ID            pgtype.UUID
+	ClubID        pgtype.UUID
+	SessionID     pgtype.UUID
+	ReleasedAt    pgtype.Timestamptz
+	NoShowAt      pgtype.Timestamptz
+	IsFree        bool
+	NameSnapshot  string
+	ClubPlayerID  pgtype.UUID
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
 }
 
 // liveRoster: the entries not released and not marked No show, in slot order.
@@ -356,6 +362,8 @@ func (q *Queries) ListMoneyLiveRoster(ctx context.Context, sessionID pgtype.UUID
 			&i.IsFree,
 			&i.NameSnapshot,
 			&i.ClubPlayerID,
+			&i.DiscountType,
+			&i.DiscountValue,
 		); err != nil {
 			return nil, err
 		}
@@ -416,6 +424,29 @@ func (q *Queries) RemoveInventoryItem(ctx context.Context, arg RemoveInventoryIt
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const setSessionPlayerDiscount = `-- name: SetSessionPlayerDiscount :exec
+UPDATE session_players SET discount_type = $1, discount_value = $2, updated_at = $3 WHERE id = $4
+`
+
+type SetSessionPlayerDiscountParams struct {
+	DiscountType  NullPlayerDiscountType
+	DiscountValue pgtype.Int4
+	Now           pgtype.Timestamptz
+	ID            pgtype.UUID
+}
+
+// setPlayerDiscount (#1215): the entry's discount, or none (both null). Prisma stamps updated_at with the clock and leaves the revision
+// alone.
+func (q *Queries) SetSessionPlayerDiscount(ctx context.Context, arg SetSessionPlayerDiscountParams) error {
+	_, err := q.db.Exec(ctx, setSessionPlayerDiscount,
+		arg.DiscountType,
+		arg.DiscountValue,
+		arg.Now,
+		arg.ID,
+	)
+	return err
 }
 
 const stepInventoryStock = `-- name: StepInventoryStock :execrows

@@ -1,4 +1,5 @@
 import type { InventoryItem } from '../inventory/inventory.types'
+import { discountOff } from '../session-payment/sessionPayment.rules'
 import type { SessionCostContext, SessionCostInput, SessionCostResult } from './sessionCost.types'
 
 /** Money stays in integer centavos. Court division rounds to nearest centavo (owner decision). */
@@ -30,12 +31,16 @@ export function estimateSessionCost(
   const breakEven = Math.ceil(total / (payers * 100)) * 100
   const isCustom = values.paymentMode === 'custom'
   const perHead = isCustom ? (values.customFeePerHead ?? 0) : breakEven
-  const collect = perHead * payers
+  // #1215: the club absorbs the discounts, so break-even can now fall short (a loss).
+  const collect = (context.discounts ?? []).reduce(
+    (sum, discount) => sum - discountOff(perHead, discount),
+    perHead * payers,
+  )
   const diff = collect - total
   const kind =
     total === 0
       ? 'no_costs'
-      : !isCustom || diff === 0
+      : diff === 0 || (!isCustom && diff > 0)
         ? 'breaks_even'
         : diff > 0
           ? 'profit'
@@ -70,7 +75,10 @@ export function defaultShuttlePlan(
       ]
     : []
 }
-/** No saved estimate means no fee, including when paid ticks have been recorded. */
+/**
+ * The session fee per player. No saved estimate means no fee, including when paid ticks have been
+ * recorded. One player's own amount due is `amountDueFor(fee, discount)` (session-payment rules).
+ */
 export function amountDuePerHead(estimate: SessionCostResult | null): number | null {
   return estimate?.perHead ?? null
 }

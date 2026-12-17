@@ -13,18 +13,24 @@ import {
   validateResult,
 } from '@rotra/data/match/match.rules'
 import type { SubstitutionCredit } from '@rotra/data/match/types'
+import {
+  type OtherSession,
+  playingElsewhereError,
+} from '@rotra/data/session-roster/oneSession.rules'
 import type { ClubContext } from '../auth/account-context'
 import type { MatchDecision, QueueSession } from '../generated/prisma/client'
 import { appendLiveUpdateEvent, registeredPlayersOfMatch } from '../live/append-event'
 import { ServiceError } from '../service/errors'
 import { loadMatch, type MatchRow, matchCommand, matchContext, matchDto } from './match-store'
+import { shortNameOf } from './session-roster'
 import { derivedId, type Tx } from './session-store'
 
 /**
  * Match control (Q-MATCH). Each command is keyed on its operation ID. Holds are one row per court
  * and per roster player (and per known global player), taken when the match is put on court, so a
  * race to place two matches with the same player or court loses on the primary key inside the
- * transaction and nothing is half-held.
+ * transaction and nothing is half-held. A player held by a match of another club is refused by name
+ * (D-2026-11-29-02); Auto Queue leaves that match waiting and takes the next one.
  */
 
 function decisionDto(decision: MatchDecision) {
@@ -48,7 +54,7 @@ type Roster = Awaited<ReturnType<typeof matchContext>>['roster']
 /**
  * Takes the court holds (with their court usage rows, keyed on the operation) and one hold per
  * current lineup player. The match must already be on_court or active (the hold trigger checks).
- * A court or player already held elsewhere loses on the primary key and nothing commits.
+ * A court or player already held elsewhere is refused and nothing commits.
  */
 async function takeHolds(
   tx: Tx,
@@ -129,6 +135,70 @@ async function releaseCourts(
 }
 
 /**
+ * Takes one hold per roster entry. A hold that already exists is left alone by the insert, so the
+ * transaction is still usable to say why: someone on court at another club is named; anything else,
+ * such as a hold left in an earlier session of this club, stays the general conflict. Either way the
+ * command is refused and rolls back.
+ */
+async function insertPlayerHolds(
+  tx: Tx,
+  session: QueueSession,
+  matchId: string,
+  roster: Roster,
+  entryIds: string[],
+  now: Date,
+) {
+  if (!entryIds.length) return
+  const byId = new Map(roster.map((r) => [r.id, r]))
+  const { count } = await tx.activePlayerHold.createMany({
+    data: entryIds.map((sessionPlayerId) => ({
+      sessionPlayerId,
+      clubId: session.clubId,
+      sessionId: session.id,
+      matchId,
+      playerId: byId.get(sessionPlayerId)?.playerIdAtEntry ?? null,
+      heldAt: now,
+    })),
+    skipDuplicates: true,
+  })
+  if (count === entryIds.length) return
+  const elsewhere = await heldElsewhere(
+    tx,
+    session,
+    entryIds.map((id) => byId.get(id)?.playerIdAtEntry),
+  )
+  const entry = entryIds
+    .map((id) => byId.get(id))
+    .find((r) => r?.playerIdAtEntry && elsewhere.get(r.playerIdAtEntry) === 'other_club')
+  if (entry)
+    throw new ServiceError('conflict', {
+      playingElsewhere: playingElsewhereError(await shortNameOf(tx, entry)),
+    })
+  throw new ServiceError('conflict')
+}
+
+/**
+ * Which of these players a match of another session holds now, and whether that session is another
+ * club's (one lookup on the unique key).
+ */
+async function heldElsewhere(
+  tx: Tx,
+  session: QueueSession,
+  playerIds: (string | null | undefined)[],
+): Promise<Map<string | null, OtherSession>> {
+  const known = playerIds.filter((id): id is string => !!id)
+  const holds = known.length
+    ? await tx.activePlayerHold.findMany({
+        where: { playerId: { in: known }, sessionId: { not: session.id } },
+        select: { playerId: true, clubId: true },
+      })
+    : []
+  return new Map<string | null, OtherSession>(
+    holds.map((h) => [h.playerId, h.clubId === session.clubId ? 'own_club' : 'other_club']),
+  )
+}
+
+/**
  * Makes the player holds match the current lineup: a hold for every open segment, none for anyone
  * who left the lineup. At placement this takes them all; at Start match it reuses them.
  */
@@ -152,19 +222,14 @@ async function holdPlayers(
       where: { matchId: match.id, sessionPlayerId: { in: stale } },
     })
   const have = new Set(held.map((h) => h.sessionPlayerId))
-  const byId = new Map(roster.map((r) => [r.id, r]))
-  for (const sessionPlayerId of lineup)
-    if (!have.has(sessionPlayerId))
-      await tx.activePlayerHold.create({
-        data: {
-          sessionPlayerId,
-          clubId: session.clubId,
-          sessionId: session.id,
-          matchId: match.id,
-          playerId: byId.get(sessionPlayerId)?.playerIdAtEntry ?? null,
-          heldAt: now,
-        },
-      })
+  await insertPlayerHolds(
+    tx,
+    session,
+    match.id,
+    roster,
+    [...lineup].filter((id) => !have.has(id)),
+    now,
+  )
 }
 
 const conflict = () =>
@@ -205,8 +270,10 @@ export type AutoFillOptions = {
  * transaction: when the locked session runs in Auto, each free open court (or only
  * `onlyCourtIds`), in court order, gets the next eligible waiting match On court. Never starts a
  * match; skips 5v5, courts not open yet and `exceptMatchId` (Send back); a court whose booking
- * ended still fills. Each placement is keyed on an operation derived from the trigger's, so it is
- * as repeat-safe as the trigger, and bumps the queue revision. Returns the placed matches.
+ * ended still fills. A match with a player held by another session's match is skipped and stays in
+ * the queue (D-2026-11-29-02), so the command that triggered the fill is never refused for it. Each
+ * placement is keyed on an operation derived from the trigger's, so it is as repeat-safe as the
+ * trigger, and bumps the queue revision. Returns the placed matches.
  */
 export async function autoFillCourts(
   tx: Tx,
@@ -221,12 +288,28 @@ export async function autoFillCourts(
 ) {
   if (input.replay || session.state !== 'active' || session.courtFillMode !== 'auto') return []
   const { ctx, rows, roster } = await matchContext(tx, session)
-  const placements = autoFillPlacements(ctx, {
+  const options = {
     exceptMatchId: input.exceptMatchId,
     onlyCourtIds: input.onlyCourtIds,
     exceptCourtIds: input.exceptCourtIds,
-  })
+  }
+  let placements = autoFillPlacements(ctx, options)
   if (!placements.length) return []
+  const elsewhere = await heldElsewhere(
+    tx,
+    session,
+    roster.map((r) => r.playerIdAtEntry),
+  )
+  if (elsewhere.size) {
+    const away = new Set(
+      roster.filter((r) => r.playerIdAtEntry && elsewhere.has(r.playerIdAtEntry)).map((r) => r.id),
+    )
+    const matches = ctx.matches.filter(
+      (m) => m.state !== 'waiting' || ![...m.teamA, ...m.teamB].some((id) => away.has(id)),
+    )
+    placements = autoFillPlacements({ ...ctx, matches }, options)
+    if (!placements.length) return []
+  }
   const now = new Date()
   const placed = []
   for (const { matchId, courtId } of placements) {
@@ -822,16 +905,7 @@ export async function substitutePlayer(
         })
     }
     await tx.activePlayerHold.delete({ where: { sessionPlayerId: input.outId } })
-    await tx.activePlayerHold.create({
-      data: {
-        sessionPlayerId: input.inId,
-        clubId: session.clubId,
-        sessionId: session.id,
-        matchId: match.id,
-        playerId: roster.find((r) => r.id === input.inId)?.playerIdAtEntry ?? null,
-        heldAt: now,
-      },
-    })
+    await insertPlayerHolds(tx, session, match.id, roster, [input.inId], now)
     await tx.match.update({ where: { id: match.id }, data: { revision: { increment: 1 } } })
     return matchDto((await loadMatch(tx, session.id, match.id)) as MatchRow)
   })

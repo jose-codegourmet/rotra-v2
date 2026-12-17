@@ -365,10 +365,20 @@ export async function addSuggestedMatch(
   return withAutoPlaced(done, autoPlaced)
 }
 
+/**
+ * The stored batch a retried Auto queue or Regenerate returns. Each team lists its players by
+ * (player, segment), the unique index's order that this read gave before it was ordered and that
+ * the Go API repeats; with no orderBy the plan chose that order or the table's, so it varied.
+ */
 async function generationRows(tx: Tx, sessionId: string, generationId: string) {
   return tx.match.findMany({
     where: { sessionId, generationId },
-    include: { participations: true, courtHolds: true, courtUsage: true, decision: true },
+    include: {
+      participations: { orderBy: [{ sessionPlayerId: 'asc' }, { segmentNo: 'asc' }] },
+      courtHolds: true,
+      courtUsage: true,
+      decision: true,
+    },
     orderBy: { matchNo: 'asc' },
   })
 }

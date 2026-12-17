@@ -109,8 +109,7 @@ UPDATE matches SET removed_at = @now, queue_position = NULL, revision = revision
 UPDATE matches SET removed_at = @now, queue_position = NULL, revision = revision + 1, updated_at = @now WHERE id = @id;
 
 -- name: ListMatchSegmentPlayers :many
--- The players of a match's segments. Prisma's include with no orderBy (generationRows, the retry of Auto queue and Regenerate) read them in
--- index order, by player; a unique order here (player, segment) gives the same.
+-- The players of a match's segments, by (player, segment): the order generationRows (the retry of Auto queue and Regenerate) reads them in.
 SELECT session_player_id FROM match_participations WHERE match_id = @match_id ORDER BY session_player_id, segment_no;
 
 -- Session level (packages/db/src/queue/session-preparation.ts applySessionEnd, session-cancel.ts, finalization.ts invalidateSession).

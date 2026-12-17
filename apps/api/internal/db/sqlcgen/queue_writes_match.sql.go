@@ -772,8 +772,7 @@ const listMatchSegmentPlayers = `-- name: ListMatchSegmentPlayers :many
 SELECT session_player_id FROM match_participations WHERE match_id = $1 ORDER BY session_player_id, segment_no
 `
 
-// The players of a match's segments. Prisma's include with no orderBy (generationRows, the retry of Auto queue and Regenerate) read them in
-// index order, by player; a unique order here (player, segment) gives the same.
+// The players of a match's segments, by (player, segment): the order generationRows (the retry of Auto queue and Regenerate) reads them in.
 func (q *Queries) ListMatchSegmentPlayers(ctx context.Context, matchID pgtype.UUID) ([]pgtype.UUID, error) {
 	rows, err := q.db.Query(ctx, listMatchSegmentPlayers, matchID)
 	if err != nil {

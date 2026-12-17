@@ -26,9 +26,11 @@ import {
   PROFILE_PRIVATE_MESSAGE,
 } from '../player/visibility'
 import { resolveMockProfileBanner } from '../profile-banner/fetchers'
-import { slotCapacity } from '../queue-session/queueSession.rules'
+import { ordinaryOpenSlots, slotCapacity } from '../queue-session/queueSession.rules'
 import {
+  type QueueSession,
   recordsGames,
+  reservedSlotsOf,
   sessionLevelRestriction,
   sessionScoring,
 } from '../queue-session/queueSession.types'
@@ -47,8 +49,9 @@ import {
 import { sessionCostIn } from '../session-cost/fetchers'
 import { amountDuePerHead } from '../session-cost/sessionCost.rules'
 import { shownSessionHostRows } from '../session-host/sessionHost.history'
+import { amountlessShareRow, type PaymentShareRow } from '../session-payment/paymentShare.rules'
 import { receivedAmount } from '../session-payment/sessionPayment.rules'
-import { submitJoinRequest } from '../session-roster/mutations'
+import { submitPublicJoinRequest } from '../session-roster/mutations'
 import { slotPaymentsIn } from '../slot-transfer/slotPayments'
 import { mySlotTransfer } from '../slot-transfer/slotTransferViews'
 import { playerOrigin } from './context'
@@ -225,8 +228,8 @@ function publishedResults(
  * registered players' full name + nickname and their RTR ID for the profile link. An unclaimed
  * player (saved with an email, so they have an RTR ID) is public and shows like a registered player
  * who chose Public, with the club's own name, nickname and picture for them (D-2026-11-16-04).
- * Guests, and older records with no email, stay masked and never carry an RTR ID. `isViewer` only
- * on the signed-in side.
+ * Guests, and older records with no email, show their roster name too (D-2026-12-09-02) but never
+ * carry an RTR ID; only an always-private player stays masked. `isViewer` only on the signed-in side.
  */
 function publicPerson(
   state: MockState,
@@ -245,7 +248,9 @@ function publicPerson(
     !!p?.playerId &&
     state.playerProfiles.find((x) => x.playerId === p.playerId)?.profileVisibility ===
       'always_private'
-  const showFull = !!viewer && (unclaimed || (registered && (!alwaysPrivate || isViewer)))
+  // D-2026-12-09-02: a signed-in Player sees every name, guests and older unclaimed records
+  // included; only an always-private player stays masked (for everyone but themselves).
+  const showFull = !!viewer && (!alwaysPrivate || isViewer)
   // Guests and unclaimed profiles draw the default banner Admin picks (2026-11-13-queue-profile-stats-banner).
   const banner = resolveMockProfileBanner(
     registered && p?.playerId
@@ -254,18 +259,23 @@ function publicPerson(
   )
   // A photo only: the page draws picture URLs, and a chosen character is not one.
   const clubPicture = unclaimed && p ? clubPictureState(p, null) : null
-  const profile: ParticipantProfileKind = showFull
-    ? unclaimed
-      ? 'unclaimed'
-      : 'registered'
-    : registered && alwaysPrivate
+  // Which card the tile opens: the name rule above, the card rule unchanged (a guest's full name
+  // still opens the Not on ROTRA yet card).
+  const profile: ParticipantProfileKind = registered
+    ? alwaysPrivate && !isViewer
       ? 'private'
+      : 'registered'
+    : unclaimed
+      ? 'unclaimed'
       : 'guest'
   return {
     name: showFull ? names.fullName : maskPublicName(names.fullName),
     masked: !showFull,
     nickname: showFull ? names.nickname : null,
-    rtrId: showFull ? (state.players.find((x) => x.id === p?.playerId)?.rtrId ?? null) : null,
+    rtrId:
+      showFull && (registered || unclaimed)
+        ? (state.players.find((x) => x.id === p?.playerId)?.rtrId ?? null)
+        : null,
     // A registered player's own picture; an unclaimed player's is the one this club set, if any.
     pictureUrl:
       registered && p?.playerId
@@ -353,10 +363,16 @@ function matchPlayerOf(
   }
 }
 
-const waitingMatches = (state: MockState, sessionId: string) =>
-  state.matches
-    .filter((m) => m.sessionId === sessionId && m.state === 'waiting')
-    .sort((a, b) => a.queuePosition - b.queuePosition)
+/**
+ * The Main Queue a Player or visitor may know about: none before Start. Prepared matches are the
+ * Queue Master's only until then (#1218, D-2026-12-15-04), so every public read goes through here.
+ */
+const waitingMatches = (state: MockState, session: Pick<QueueSession, 'id' | 'state'>) =>
+  session.state === 'active' || session.state === 'finalizing'
+    ? state.matches
+        .filter((m) => m.sessionId === session.id && m.state === 'waiting')
+        .sort((a, b) => a.queuePosition - b.queuePosition)
+    : []
 
 /** Courts now: one entry per court, or per match on merged courts; no score, no running time. */
 function projectCourtsNow(
@@ -419,7 +435,7 @@ function projectQueue(
       id: r.id,
       gender: state.clubPlayers.find((c) => c.id === r.clubPlayerId)?.gender ?? null,
     }))
-  return waitingMatches(state, session.id).map((m, i) => ({
+  return waitingMatches(state, session).map((m, i) => ({
     matchNo: m.matchNo,
     position: i + 1,
     format: m.format,
@@ -535,8 +551,9 @@ function project(
           signedIn,
         )
       }),
-    openSlots: Math.max(0, capacity - roster.length),
+    openSlots: ordinaryOpenSlots(capacity, roster.length, reservedSlotsOf(s)),
     slotBudget: capacity,
+    reservedSlots: reservedSlotsOf(s),
     acceptJoinRequests: s.acceptJoinRequests,
     alwaysRequireRequest: s.alwaysRequireRequest,
     amountDuePerPlayer: sessionCostIn(state, s.id)?.estimate.perHead ?? null,
@@ -754,7 +771,7 @@ export async function getMyNight(slug: string, playerId: string): Promise<MyNigh
         matches,
       ).find((r) => r.playerId === row.id)
     : undefined
-  const queued = row ? waitingMatches(state, session.id) : []
+  const queued = row ? waitingMatches(state, session) : []
   const queueIndex = row ? queued.findIndex((m) => [...m.teamA, ...m.teamB].includes(row.id)) : -1
   const queuedMatch = queued[queueIndex]
   const sessionCourts = state.courts.filter((c) => c.sessionId === session.id && !c.removedAt)
@@ -908,7 +925,7 @@ export async function getMatchRequestOptions(
 export async function sendJoinRequest(slug: string, input: SendJoinRequestInput) {
   if (isRealDataMode()) return realSendJoinRequest(slug, input)
   const session = sessionBySlug(mockStore.getSnapshot() as MockState, slug)
-  const outcome = await submitJoinRequest({
+  const outcome = await submitPublicJoinRequest({
     sessionId: session.id,
     name: input.name,
     nickname: input.nickname ?? undefined,
@@ -998,10 +1015,19 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
   const fullRoster = roster.some((entry) => linked.has(entry.clubPlayerId))
   const page = project(state, slug, sync, { fullRoster })
   const byId = new Map(roster.map((entry) => [entry.id, entry]))
+  // D-2026-12-09-02: the signed-in Player's own queued match names its people, as the roster does.
   const team = (ids: string[]) =>
     ids.map((id) => {
       const entry = byId.get(id)
-      return { name: maskPublicName(entry?.nameSnapshot ?? ''), level: entry?.level ?? null }
+      const name = entry
+        ? publicPerson(
+            state,
+            entry.clubPlayerId,
+            { fullName: entry.nameSnapshot, nickname: entry.nicknameSnapshot ?? null },
+            { playerId },
+          ).name
+        : maskPublicName('')
+      return { name, level: entry?.level ?? null }
     })
   const slot = playerSlot(state, session, playerId)
   const waitlist = state.waitlist
@@ -1040,15 +1066,12 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
       : null,
     fullRoster,
     participants: page.participants,
-    queue: state.matches
-      .filter((match) => match.sessionId === session.id && match.state === 'waiting')
-      .sort((a, b) => a.queuePosition - b.queuePosition)
-      .map((match) => ({
-        matchNo: match.matchNo,
-        format: match.format,
-        teamA: team(match.teamA),
-        teamB: team(match.teamB),
-      })),
+    queue: waitingMatches(state, session).map((match) => ({
+      matchNo: match.matchNo,
+      format: match.format,
+      teamA: team(match.teamA),
+      teamB: team(match.teamB),
+    })),
   }
 }
 
@@ -1059,12 +1082,7 @@ export function mockPlayerSessionAccess(slug: string, playerId: string): PlayerS
  */
 export async function getPublicPaymentStatus(slug: string): Promise<{
   amountDue: number | null
-  rows: {
-    name: string
-    receivedMinor: number | null
-    waivedMinor?: number
-    viaTransfer?: boolean
-  }[]
+  rows: PaymentShareRow[]
 } | null> {
   if (isRealDataMode()) return realGetPublicPaymentStatus(slug)
   await delay()
@@ -1079,13 +1097,16 @@ export async function getPublicPaymentStatus(slug: string): Promise<{
     .map((p) => ({ p, payment: ledger.paymentOf(p.id) }))
     // D-2026-11-27-01: free players owe nothing, so the share leaves them out.
     .filter(({ p, payment }) => !(p.isFree && !payment.mark))
-    .map(({ p, payment }) => {
-      return {
+    .map(({ p, payment }): PaymentShareRow => {
+      const due = ledger.dueOf(p.id)
+      const row = {
         name: maskPublicName(p.nameSnapshot),
-        receivedMinor: payment.mark ? receivedAmount(payment.mark, amountDue) : null,
+        receivedMinor: payment.mark ? receivedAmount(payment.mark, due) : null,
         waivedMinor: payment.mark?.waivedMinor ?? 0,
         viaTransfer: payment.chain.length > 0,
       }
+      // #1215: a discounted player's row is the status only, so no amount leaves this read.
+      return p.discount ? amountlessShareRow(row, due) : row
     })
     .sort((a, b) => a.name.localeCompare(b.name))
   return { amountDue, rows }

@@ -24,8 +24,9 @@ import (
 // SCOPE: Go serves the page for NO viewer only. Player's route reads the Player sign-in cookie to pick a
 // viewer (their own row unmasked, signed-in players seeing names, signedIn and viewerIsMember set), and Go
 // cannot verify a sign-in until the go-sign-in track. So this handler reads no cookie and has no viewer path:
-// every member name is masked, signedIn and viewerIsMember are false. Player's viewer-aware variant stays on
-// its Route Handler until go-sign-in.
+// members are projected for a visitor (D-2026-12-15-01: Public members by name, Private and Always private
+// masked), signedIn and viewerIsMember are false. Player's viewer-aware variant stays on its Route Handler until
+// go-sign-in.
 
 type clubPages struct {
 	pool *pgxpool.Pool
@@ -49,8 +50,9 @@ type clubPageClub struct {
 	City     string      `json:"city"`
 }
 
-// clubPageMember is a masked member: no player id, nickname or level, and a key that is only their place in the list
-// (B-55); the picture and banner stay.
+// clubPageMember is one registered member (projectMember). A masked member has no player id, nickname or level, and a
+// key that is only their place in the list (B-55); the picture and banner stay. An unmasked one has their club player
+// id as the key, their player id, name, nickname and level.
 type clubPageMember struct {
 	Key            string  `json:"key"`
 	PlayerID       *string `json:"playerId"`
@@ -146,7 +148,7 @@ func (c *clubPages) page(w http.ResponseWriter, r *http.Request) {
 				ID: club.ID.String(), Name: club.Name, Initials: clubInitials(club.Name),
 				LogoURL: textPtr(club.LogoRef), City: club.City,
 			},
-			Members:  maskedMembers(rows, shown),
+			Members:  visitorMembers(rows, shown),
 			Sessions: clubSessions(sessions, c.now()),
 		}
 		return nil
@@ -164,10 +166,11 @@ func (c *clubPages) page(w http.ResponseWriter, r *http.Request) {
 	}{page}, httpapi.Private)
 }
 
-// maskedMembers is the members of readClubPage for a null viewer, sorted by the masked name. Members that share
-// a masked name are common and the TypeScript leaves their order to the database; here they stay in club player
-// id order (the query's order, and the sort is stable).
-func maskedMembers(rows []sqlcgen.ListClubPageMembersRow, shown []sqlcgen.ListShownProfileBannersRow) []clubPageMember {
+// visitorMembers is the members of readClubPage for a null viewer (projectMember with isNameMasked for a visitor): a
+// Public member shows their name and opens their profile, a Private or Always private one is masked. Every member
+// is sorted by the shown name. Members that share a shown name (common for masked names) are left in database order
+// by the TypeScript; here they stay in club player id order (the query's order, and the sort is stable).
+func visitorMembers(rows []sqlcgen.ListClubPageMembersRow, shown []sqlcgen.ListShownProfileBannersRow) []clubPageMember {
 	out := make([]clubPageMember, 0, len(rows))
 	for _, row := range rows {
 		name := row.FullName
@@ -175,15 +178,21 @@ func maskedMembers(rows []sqlcgen.ListClubPageMembersRow, shown []sqlcgen.ListSh
 			name = row.DisplayName
 		}
 		key, image := resolveBanner(row.BannerRowID, row.BannerImage, shown)
-		out = append(out, clubPageMember{
-			Name: maskPublicName(name), Picture: textPtr(row.AvatarRef),
-			Masked: true, BannerKey: key, BannerImageURL: image,
-		})
+		m := clubPageMember{Picture: textPtr(row.AvatarRef), BannerKey: key, BannerImageURL: image}
+		if row.ProfileVisibility == sqlcgen.ProfileVisibilityPublic {
+			pid := row.PlayerID.String()
+			m.Key, m.PlayerID, m.Name, m.Nickname, m.Level = row.ID.String(), &pid, name, textPtr(row.Nickname), levelCode(row.SkillLevelID)
+		} else {
+			m.Name, m.Masked = maskPublicName(name), true
+		}
+		out = append(out, m)
 	}
 	compare := newNameComparer()
 	sort.SliceStable(out, func(i, j int) bool { return compare(out[i].Name, out[j].Name) < 0 })
 	for i := range out {
-		out[i].Key = fmt.Sprintf("masked-%d", i) // no stable member key (B-55)
+		if out[i].Masked {
+			out[i].Key = fmt.Sprintf("masked-%d", i) // no stable member key, only the place in the list (B-55)
+		}
 	}
 	return out
 }

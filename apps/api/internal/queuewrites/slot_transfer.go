@@ -23,6 +23,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/publicreads"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/club"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/slotledger"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/slotmoney"
@@ -202,10 +203,12 @@ func (s *server) approveSlotTransfer(r *http.Request, clubID pgtype.UUID) (write
 		}
 		// #1013: the slot's money, read before it changes hands: its cash collected so far (the sender's own mark plus anything carried to
 		// them), earlier waivers and the automatic waiver. No payment mark is written or changed; collected cash stays the same.
-		due, err := t.amountDue()
+		fee, err := t.amountDue()
 		if err != nil {
 			return nil, err
 		}
+		// #1215: the slot owes the sender's own amount due, with their discount.
+		due := payment.AmountDueFor(fee, entryDiscount(sender.DiscountType, sender.DiscountValue))
 		ledger, err := slotmoney.Load(t.ctx, t.q, t.sess.ID)
 		if err != nil {
 			return nil, err
@@ -244,8 +247,11 @@ func (s *server) approveSlotTransfer(r *http.Request, clubID pgtype.UUID) (write
 		if err != nil {
 			return nil, err
 		}
-		// The recipient takes the sender's place in slot order (first come, first served).
-		if err := t.q.SetSessionPlayerConfirmedAt(t.ctx, sqlcgen.SetSessionPlayerConfirmedAtParams{ConfirmedAt: sender.ConfirmedAt, Now: now, ID: promoted.ID}); err != nil {
+		// The recipient takes the sender's place in slot order (first come, first served), and the slot's discount (#1215), so they owe what
+		// the slot owed and stay Paid in Full. The sender's discount was cleared with its release, so it never applies twice.
+		if err := t.q.SetSessionPlayerConfirmedAt(t.ctx, sqlcgen.SetSessionPlayerConfirmedAtParams{
+			ConfirmedAt: sender.ConfirmedAt, DiscountType: sender.DiscountType, DiscountValue: sender.DiscountValue, Now: now, ID: promoted.ID,
+		}); err != nil {
 			return nil, err
 		}
 		if err := t.q.ClosePlayerPendingJoinRequests(t.ctx, sqlcgen.ClosePlayerPendingJoinRequestsParams{Now: now, SessionID: t.sess.ID, PlayerID: transfer.RecipientPlayerID}); err != nil {

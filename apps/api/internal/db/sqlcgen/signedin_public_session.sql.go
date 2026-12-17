@@ -367,7 +367,8 @@ SELECT cp.id,
        a.rtr_id AS player_rtr_id,
        p.gender,
        cp.display_name,
-       cp.avatar_ref AS club_avatar_ref
+       cp.avatar_ref AS club_avatar_ref,
+       cp.gender AS club_gender
 FROM club_players cp
 LEFT JOIN shared_player_entries se ON se.id = cp.shared_entry_id
 LEFT JOIN players p ON p.id = cp.player_id
@@ -394,6 +395,7 @@ type ListRosterPeopleRow struct {
 	Gender                NullPlayerGender
 	DisplayName           string
 	ClubAvatarRef         pgtype.Text
+	ClubGender            NullPlayerGender
 }
 
 // The saved players behind roster entries and what the name rules read about them: the player (picture, nickname,
@@ -425,6 +427,7 @@ func (q *Queries) ListRosterPeople(ctx context.Context, ids []pgtype.UUID) ([]Li
 			&i.Gender,
 			&i.DisplayName,
 			&i.ClubAvatarRef,
+			&i.ClubGender,
 		); err != nil {
 			return nil, err
 		}

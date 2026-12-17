@@ -5,6 +5,7 @@ export const replacePlayerSheetMeta = {
   description:
     'Replace a player in match N, in the SwapPickerSheet: "Who\'s coming out?", Swap from match (when onPickSwap is given), Suggestion (with All players behind Other), then the note and Replace player. On court it is a lineup change; Playing, the "Replace fixes a mistake" notice says the replacement gets the whole game and the player taken out gets nothing.',
   usage: [
+    'statusText on a candidate replaces "rest Nm": the level before Start (#1218).',
     'On court: open it from Replace player in OnCourtSheet. Playing: open it from Replace in PlayerActionSheet with that player already coming out, and pass playing.',
     'inMatch lists everyone in the match, Team A first, each with the team and whether they are present. candidates are present players not in the match and not busy; others are the rest of the roster (away, on court, playing), greyed out in All players.',
     'The × ("Back to match N") and the backdrop call onBack. Replace player needs both players. The owner rechecks; when the recheck fails keep the sheet open and pass message "Something changed. Review the match again." Set isPending while it saves.',

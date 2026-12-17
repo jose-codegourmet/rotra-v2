@@ -58,7 +58,7 @@ func (t *txn) addSavedPlayerIn(in savedPlayerAdd) (placed, error) {
 	if err != nil {
 		return placed{}, err
 	}
-	return t.place(cp, level, in.operationID, t.stamp(), in.toWaitlist, in.allowOverfill, in.allowOutsideLevels)
+	return t.place(cp, level, in.operationID, t.stamp(), in.toWaitlist, in.allowOverfill, in.allowOutsideLevels, in.useReservedSlot, in.allowOtherSession, nil)
 }
 
 // addDirectoryPlayerIn adds a Player Information profile to the session, saving them to the club on the way (Q-ROSTER).
@@ -72,7 +72,7 @@ func (t *txn) addDirectoryPlayerIn(in directoryPlayerAdd) (placed, error) {
 	if err != nil {
 		return placed{}, err
 	}
-	return t.place(cp, level, in.operationID, now, in.toWaitlist, in.allowOverfill, in.allowOutsideLevels)
+	return t.place(cp, level, in.operationID, now, in.toWaitlist, in.allowOverfill, in.allowOutsideLevels, in.useReservedSlot, in.allowOtherSession, nil)
 }
 
 // addNewPlayerIn adds a new guest or phone-entered player. emailWords is what the email did, for the toast; nil for a guest.
@@ -86,7 +86,7 @@ func (t *txn) addNewPlayerIn(in newPlayerAdd) (placed, *string, error) {
 	if err != nil {
 		return placed{}, nil, err
 	}
-	p, err := t.place(cp, level, in.operationID, now, in.toWaitlist, in.allowOverfill, in.allowOutsideLevels)
+	p, err := t.place(cp, level, in.operationID, now, in.toWaitlist, in.allowOverfill, in.allowOutsideLevels, in.useReservedSlot, in.allowOtherSession, nil)
 	return p, words, err
 }
 
@@ -141,6 +141,8 @@ type requestAccept struct {
 	deviceID    pgtype.UUID
 	// allowOutsideLevels is Confirm again after the level restriction warning (D-2026-11-19-12).
 	allowOutsideLevels bool
+	// allowOtherSession is Add anyway after the one-session warning (D-2026-11-29-02): the player asked elsewhere first.
+	allowOtherSession bool
 }
 
 // confirmJoinRequestIn confirms a join request on a locked session: a guest's creates the club player (phone kept as private
@@ -184,8 +186,11 @@ func (t *txn) confirmJoinRequestIn(in requestAccept) (confirmed, error) {
 	if err != nil {
 		return confirmed{}, err
 	}
+	requestedAt := millis(current.RequestedAt)
 	p, err := t.place(cp, level, in.operationID, pgtype.Timestamptz{Time: current.RequestedAt.Time.Truncate(time.Millisecond), Valid: true},
-		current.Placement == sqlcgen.JoinRequestPlacementWaitlist, false, in.allowOutsideLevels)
+		current.Placement == sqlcgen.JoinRequestPlacementWaitlist, false, in.allowOutsideLevels, false, in.allowOtherSession,
+		// The player asked here at this time: only a session they asked for earlier holds them.
+		&requestedAt)
 	if err != nil {
 		return confirmed{}, err
 	}
@@ -219,7 +224,16 @@ func (t *txn) confirmFromWaitlist(in requestAccept, current sqlcgen.GetQueueJoin
 		return confirmed{}, err
 	}
 	over := int64(count) >= capacity
-	if over && t.sess.State != sqlcgen.QueueSessionStateActive {
+	full := false
+	// Before start, "open" means an ordinary open slot (D-2026-12-03-01): reserved slots stay held.
+	if t.sess.State != sqlcgen.QueueSessionStateActive {
+		open, err := t.ordinaryOpenOf()
+		if err != nil {
+			return confirmed{}, err
+		}
+		full = open < 1
+	}
+	if full {
 		return confirmed{}, writes.Fail(httpapi.ErrConflict, map[string]string{"request": fmt.Sprintf("Slots are full again. %s stays on the waitlist.", current.Name)})
 	}
 	levelled, err := t.q.SetSessionWaitlistLevel(t.ctx, sqlcgen.SetSessionWaitlistLevelParams{SkillLevelID: level, Now: now, ID: entry.ID})

@@ -21,6 +21,7 @@ import {
   type Ref,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useState,
 } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -28,6 +29,7 @@ import { sessionSetupDefaultValues } from './SessionSetupForm.defaultValues'
 import {
   durationMinutes,
   isEnterSubmitTarget,
+  recordGamesAllowed,
   type SetupCardArt,
   setupSubmitAction,
   slotBudget,
@@ -37,7 +39,7 @@ import {
   type SessionSetupInput,
   type SessionSetupValues,
   STEP_ERROR,
-  sessionSetupSchema,
+  sessionSetupSchemaFor,
 } from './SessionSetupForm.schema'
 import { SetupCourtsSection } from './setup-courts-section/SetupCourtsSection'
 import { SetupDetailsSection } from './setup-details-section/SetupDetailsSection'
@@ -141,8 +143,13 @@ export function SessionSetupForm({
   hosts,
   ref,
 }: SessionSetupFormProps) {
+  // D-2026-12-03-01: the Reserved slots ceiling is what the confirmed roster leaves free.
+  const schema = useMemo(
+    () => sessionSetupSchemaFor({ rosterCount: editContext?.rosterCount ?? 0 }),
+    [editContext?.rosterCount],
+  )
   const form = useForm<SessionSetupInput, unknown, SessionSetupValues>({
-    resolver: zodResolver(sessionSetupSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       ...sessionSetupDefaultValues(playersPerCourtDefault),
       ...initialValues,
@@ -216,7 +223,7 @@ export function SessionSetupForm({
   const clashBlocks = repeating ? occurrences.every((o) => o.clash) : Boolean(occurrences[0]?.clash)
 
   // Which pages the schema finds invalid right now, so the step bar can show "needs details".
-  const parsed = sessionSetupSchema.safeParse(values)
+  const parsed = schema.safeParse(values)
   const invalidPages = new Set<number>()
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -263,6 +270,10 @@ export function SessionSetupForm({
       if (!isPending && !offline)
         onSubmit({
           ...parsedValues,
+          // D-2026-12-14-02: fewer than 2 courts can't be ranked, so Record games saves off.
+          recordGames: recordGamesLocked
+            ? parsedValues.recordGames
+            : parsedValues.recordGames && recordGamesAllowed(parsedValues.courtLabels.length),
           // Still following the slots: save null so the session keeps following them.
           expectedPlayers: parsedValues.expectedIsAuto ? null : parsedValues.expectedPlayers,
           minimumGames: parsedValues.minimumIsCalculated
@@ -351,6 +362,7 @@ export function SessionSetupForm({
       estimatedMinimum={estimatedMinimum}
       onEditPage={goTo}
       costsReviewLine={costsLine}
+      recordGamesLocked={recordGamesLocked}
       hostNames={
         hosts
           ? (values.hostClubPlayerIds ?? []).map(

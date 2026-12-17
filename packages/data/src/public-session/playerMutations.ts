@@ -22,6 +22,8 @@ import {
   slotsFull,
   stepDownChange,
 } from '../session-roster/mutations'
+import { heldJoinFields, heldJoinMessage } from '../session-roster/oneSession.rules'
+import { holdTargetOf, playerHoldsInStore } from '../session-roster/playerHolds'
 import { SELF_STEP_DOWN_BLOCKED } from '../session-roster/sessionRoster.rules'
 import type { SaveOutcome } from '../sync/sync.types'
 import {
@@ -92,6 +94,10 @@ export const MEMBER_WAITLISTED_TOAST = "You're on the waitlist"
  * row the Queue Master's confirm writes (their saved level, not present), or the waitlist place when
  * they chose Be waitlisted or every slot is taken. No join request row. The toast says “You're in”
  * or “You're on the waitlist”.
+ *
+ * One session at a time (D-2026-11-29-02, #1223): declined while another unfinished session holds
+ * the Player at an overlapping time (`heldJoinOf` reads the refusal). Nothing is saved. Join from
+ * waitlist isn't checked: the Player already has their place in this session.
  */
 export function joinAsPlayer(slug: string, input: JoinAsPlayerInput) {
   // Real mode (#687): the Player app knows who is signed in; no playerId or invite code is sent.
@@ -120,6 +126,11 @@ export function joinAsPlayer(slug: string, input: JoinAsPlayerInput) {
       if (placement !== 'from_waitlist' && !slot.roster && !slot.waitlist) {
         const blocked = playerLevelBlock(s, session, input.playerId)
         if (blocked) fail(blocked.reason)
+        const held = playerHoldsInStore(s, input.playerId, holdTargetOf(session))[0]
+        if (held) {
+          const slug = s.sessions.find((x) => x.id === held.sessionId)?.publicSlug
+          throw new MockError('conflict', heldJoinMessage(held), heldJoinFields(held, slug))
+        }
       }
       // D-2026-11-12-02: a club member joins an upcoming session right away (slot or waitlist).
       const member =

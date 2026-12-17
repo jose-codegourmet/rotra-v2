@@ -28,19 +28,30 @@ export function PlayerStatsCard({
   const isYou = !!viewerPlayerId && viewerPlayerId === player.playerId
   const name = isYou ? 'You' : player.name
   const courtLabel = isYou ? 'You' : (player.name.split(/\s+/)[0] ?? player.name)
-  const { playerId, picture, sessionGameNumber, beforeGame, yearWinRate, earlierGames } = player
-  const courtFace = { name: player.name, picture, playerId, sessionGameNumber }
+  const {
+    playerId,
+    opensProfile,
+    picture,
+    sessionGameNumber,
+    beforeGame,
+    yearWinRate,
+    earlierGames,
+  } = player
+  const courtFace = { name: player.name, picture, playerId, opensProfile, sessionGameNumber }
   const stats = {
     games: beforeGame?.played ?? null,
     wins: beforeGame?.wins ?? null,
     losses: beforeGame?.losses ?? null,
     winRate: beforeGame?.winRate ?? null,
   }
-  const yearTitle = !playerId
-    ? 'Guest, no profile'
-    : beforeGame === null
-      ? 'Private profile'
-      : 'Counted-game win rate this year'
+  // A masked player a visitor can't open has no id either (D-2026-12-15-01); they are not a guest.
+  const hidden = opensProfile === false
+  const yearTitle =
+    !playerId && !hidden
+      ? 'Guest, no profile'
+      : hidden || beforeGame === null
+        ? 'Private profile'
+        : 'Counted-game win rate this year'
 
   return (
     <Card asChild>
@@ -54,7 +65,7 @@ export function PlayerStatsCard({
             </div>
           </div>
           <div className="flex flex-none items-center gap-2">
-            {onOpenPlayer ? (
+            {onOpenPlayer && !hidden ? (
               <Button size="xs" onClick={() => onOpenPlayer(courtFace)}>
                 Profile
               </Button>

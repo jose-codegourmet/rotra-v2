@@ -5,6 +5,7 @@ export const baggingPairSheetMeta = {
   description:
     'D-BAGGING-PAIR: the wide Add bagging pair sheet with two selection slots, the Games row and a paginated grid of present players to tap into a pair (#739).',
   usage: [
+    'beforeStart (#1218): pass every confirmed player; the list is titled Confirmed players and nobody has to be marked present first.',
     'Opened by Add pair on the Bagging pairs card in the Generate matches workspace.',
     'Pass every present roster player and the pairs already listed; a pick who is already paired shows the replace notice and the primary reads Replace pair.',
     'Add pair stays disabled until both slots are filled. Tiles show the first name only; the ring colour is the level, which the accessible name also carries.',

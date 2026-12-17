@@ -217,3 +217,20 @@ FROM (
   GROUP BY inventory_item_id
 ) AS p
 WHERE i.id = p.inventory_item_id AND i.club_id = @club_id AND i.removed_at IS NULL;
+
+-- name: ListFinishRosterEntries :many
+-- rankedDowngradeAtFinish (D-2026-12-14-02): every roster entry of the session, released and No show ones too; present counts only for a live
+-- entry.
+SELECT id, present, released_at, no_show_at FROM session_players WHERE session_id = @session_id;
+
+-- name: ListFinishStartedParticipations :many
+-- rankedDowngradeAtFinish (D-2026-12-14-02): the participations in a match that has started, with the match's start, to tell who took part.
+SELECT mp.session_player_id, mp.started_with_match, mp.left_at, m.started_at AS match_started_at
+FROM match_participations mp
+JOIN matches m ON m.club_id = mp.club_id AND m.session_id = mp.session_id AND m.id = mp.match_id
+WHERE mp.session_id = @session_id AND m.started_at IS NOT NULL;
+
+-- name: TurnOffQueueSessionRecordGames :exec
+-- Session done short of the ranked minimum (D-2026-12-14-02): Record games turns off while the session is still active (the trigger allows exactly
+-- true → false then). No revision bump of its own; the completed state bumps it.
+UPDATE queue_sessions SET record_games = false, updated_at = @now WHERE id = @id;

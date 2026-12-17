@@ -634,6 +634,58 @@ e("entry_values_missing", [edit_raw(E(7), {"revision": "1"}, goExpects={"status"
 e("entry_values_empty", [edit_raw(E(7), {"revision": "1", "values": {}}, goExpects={"status": 422, "code": "invalid"}, allow500=True)])
 e("entry_values_missing_a_field", [edit_raw(E(7), {"revision": "1", "values": {k: v for k, v in SE(E(7), "1")["body"]["values"].items() if k != "facebook"}}, goExpects={"status": 422, "code": "invalid"}, allow500=True)])
 e("entry_the_form_is_not_validated", [SE(E(7), "1", email="una.new@example.test", reason="r" * 400)])
+# ---- the getting-to-know answers kept when Admin edits the playing style (3eaf5bc9; added to the cases file by hand then) ----
+e("playing_style_keeps_the_answers", [edit(ALICE, playingStyle="Net rusher", reason=R)], scenario="alice_with_answers")
+e("playing_style_cleared_keeps_the_answers", [edit(ALICE, playingStyle="", reason=R)], scenario="alice_with_answers")
+e("playing_style_over_details_that_are_an_array", [edit(ALICE, playingStyle="Net rusher", reason=R)], scenario="alice_details_an_array")
+e("playing_style_over_no_details", [edit(ALICE, playingStyle="Net rusher", reason=R)], scenario="alice_details_null")
+# ---- PATCH /api/players/gender (Admin Players › Set gender): a player's own, or an unclaimed person's club records ----
+GP = "/api/players/gender"
+G = lambda ids, gender="__absent__", who=OWNER, **kw: step("PATCH", GP, {k: v for k, v in {"ids": ids, "gender": gender}.items() if v != "__absent__"}, who=who, **kw)
+RB = lambda i: step("GET", ep(i))  # the Quick view read: the directory row (with its gender) and the edit values
+e("gender_guard_no_session", [G([E(7)], "female", who=None)])
+e("gender_guard_beats_a_bad_body", [step("PATCH", GP, raw="not json", who=None)])
+e("gender_body_not_json", [step("PATCH", GP, raw="not json")])
+e("gender_body_an_array", [step("PATCH", GP, raw="[]")])
+e("gender_entry_set_and_read_back", [G([E(7)], "female"), RB(E(7))])
+e("gender_entry_set_then_changed_then_cleared", [G([E(7)], "male"), G([E(7)], "female"), G([E(7)], None), RB(E(7))])
+e("gender_entry_the_same_value_again_is_no_write", [G([E(7)], "female"), G([E(7)], "female")])
+e("gender_entry_clear_when_none_is_given_is_no_write", [G([E(7)], None)])
+e("gender_entry_only_the_second_record_is_set", [RB(E(7)), G([E(7)], "female"), RB(E(7))], scenario="una_second_record_female")
+e("gender_entry_the_first_record_already_has_it", [G([E(7)], "male"), RB(E(7))], scenario="una_first_record_male")
+e("gender_entry_records_differ_and_are_cleared", [G([E(7)], None), RB(E(7))], scenario="una_records_differ")
+e("gender_entry_by_the_second_admin", [G([E(8)], "male", who=SECOND), RB(E(8))])
+e("gender_entry_retired", [G([E(9)], "female")])
+e("gender_entry_claimed", [G([E(10)], "female")])
+e("gender_entry_with_only_a_removed_record", [G([E(11)], "female")])
+e("gender_entry_of_a_registration_in_progress", [G([E(12)], "female")])
+e("gender_club_only_set_and_read_back", [G([CP(21)], "male"), RB(CP(21))])
+e("gender_club_only_cleared", [G([CP(22)], None), RB(CP(22))], scenario="dina_female")
+e("gender_club_only_without_a_phone", [G([CP(24)], "female")])
+e("gender_club_only_without_a_private_input", [G([CP(25)], "female")])
+e("gender_club_only_removed", [G([CP(23)], "female")])
+e("gender_club_record_of_an_entry", [G([CP(11)], "female")])
+e("gender_club_record_of_a_player", [G([CP(1)], "female")])
+e("gender_player_set_and_read_back", [G([HANA], "female"), RB(HANA)])
+e("gender_player_cleared", [G([HANA], None), RB(HANA)], scenario="hana_female")
+e("gender_player_the_same_value_again_is_no_write", [G([HANA], "female")], scenario="hana_female")
+e("gender_player_with_no_rtr_id", [G([FRANK], "female")])
+e("gender_unknown_id", [G(["a6000000-0000-4000-8000-0000000000ff"], "female")])
+e("gender_not_a_uuid", [G(["not-an-id", "", "a6000000-0000-4000-8000-00000000007"], "female")])
+e("gender_upper_case_id", [G([E(7).upper()], "female"), RB(E(7))])
+e("gender_upper_and_lower_case_of_one_id", [G([E(7), E(7).upper(), HANA.upper(), HANA], "male")])
+e("gender_duplicate_ids_answer_once", [G([E(7), "x", E(7), "x", CP(21)], "female")])
+e("gender_a_batch_of_every_kind", [G([HANA, E(7), CP(21), "nope", FRANK, E(9), CP(23), ALICE], "female"), step("GET", "/api/players")])
+e("gender_no_ids", [G([], "female")])
+e("gender_1000_ids", [G(["x"] * 1000, "female")])
+e("gender_1001_ids", [G(["x"] * 1001, "female")])
+for n, ids in [("absent", "__absent__"), ("null", None), ("a_string", E(7)), ("an_object", {"0": E(7)}), ("a_number", 1)]:
+    e("gender_ids_" + n, [G(ids, "female")])
+e("gender_ids_holding_a_number", [G([E(7), 7], "female")])
+e("gender_ids_holding_null", [G([E(7), None], "female")])
+for n, g in [("absent", "__absent__"), ("capitalised", "Male"), ("other", "other"), ("empty", ""), ("a_number", 1), ("true", True), ("an_array", ["male"])]:
+    e("gender_value_" + n, [G([E(7)], g)])
+e("gender_value_bad_with_no_ids_is_invalid", [G([], "other")])
 write_cases("playeredit", e.list, {
     "character_b_hidden": ["UPDATE profile_characters SET shown = false WHERE id = 'b'"],
     "character_b_deleted": ["UPDATE profile_characters SET deleted_at = TIMESTAMPTZ '2026-11-15 09:00:00+00' WHERE id = 'b'"],
@@ -651,6 +703,14 @@ write_cases("playeredit", e.list, {
     "hana_pending_email_request": ["INSERT INTO player_contact_change_requests (id, player_id, field, source, proposed_value, original_value, original_contact_revision, status, requested_at, source_command_id, submitted_by_admin_id, updated_at) VALUES ('b1000000-0000-4000-8000-000000000030', '%s', 'email', 'owner', 'hana.req@example.test', 'hana@example.test', 1, 'pending', TIMESTAMPTZ '2026-11-14 01:00:00+00', 'b2000000-0000-4000-8000-000000000030', 'ad000000-0000-4000-8000-000000000001', %s), ('b1000000-0000-4000-8000-000000000031', '%s', 'phone', 'app', '+639175550555', '+639175550008', 1, 'pending', TIMESTAMPTZ '2026-11-14 02:00:00+00', 'b2000000-0000-4000-8000-000000000031', NULL, %s)" % (HANA, TS, HANA, TS)],
     "una_is_number_8": ["UPDATE shared_player_entries SET sequence = 8, rtr_id = 'RTR-PH-CEB-102926-0008' WHERE id = '%s'" % E(7)],
     "hana_rtr_moved": ["UPDATE player_id_allocations SET rtr_id = 'RTR-PH-CEB-102926-0015', sequence = 15 WHERE player_id = '%s'" % HANA],
+    "alice_with_answers": ["UPDATE players SET personal_details = '{\"playingStyle\":\"Aggressive net player\",\"court_position\":\"front\",\"skills\":[\"smash\",\"drop\"],\"skills_other\":[\"half volley\"],\"favorite_player\":\"lindan\",\"favorite_player_other\":\"\",\"kept\":\"by another screen\"}'::jsonb WHERE id = '%s'" % ALICE],
+    "alice_details_an_array": ["UPDATE players SET personal_details = '[\"x\"]'::jsonb WHERE id = '%s'" % ALICE],
+    "alice_details_null": ["UPDATE players SET personal_details = NULL, details_version = NULL WHERE id = '%s'" % ALICE],
+    "una_second_record_female": ["UPDATE club_players SET gender = 'female' WHERE id = '%s'" % CP(12)],
+    "una_first_record_male": ["UPDATE club_players SET gender = 'male' WHERE id = '%s'" % CP(11)],
+    "una_records_differ": ["UPDATE club_players SET gender = 'male' WHERE id = '%s'" % CP(11), "UPDATE club_players SET gender = 'female' WHERE id = '%s'" % CP(12)],
+    "dina_female": ["UPDATE club_players SET gender = 'female' WHERE id = '%s'" % CP(22)],
+    "hana_female": ["UPDATE players SET gender = 'female' WHERE id = '%s'" % HANA],
 })
 
 if __name__ == "__main__":

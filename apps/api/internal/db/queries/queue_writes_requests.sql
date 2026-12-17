@@ -68,10 +68,6 @@ SELECT * FROM active_player_holds WHERE match_id = @match_id;
 -- name: DeleteActivePlayerHolds :exec
 DELETE FROM active_player_holds WHERE match_id = @match_id AND session_player_id = ANY(@session_player_ids::uuid[]);
 
--- name: InsertActivePlayerHold :exec
-INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, held_at)
-VALUES (@session_player_id, @club_id, @session_id, @match_id, @player_id, @now);
-
 -- name: BumpQueueRevision :exec
 UPDATE queue_sessions SET queue_revision = queue_revision + 1, updated_at = @now WHERE id = @id;
 

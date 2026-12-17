@@ -115,7 +115,7 @@ UUID from another club or session is rejected.
 | `queue_sessions` | PK `id`; unique `(club_id, id)`, `public_slug`, `source_command_id`; partial unique `club_id WHERE state IN (active, finalizing)`; index `(club_id, scheduled_start_at desc, id)` | end > start; minimum ≥ 0; players per court 2–20; invalid ⇒ reason; completed ⇔ `finalized_at`; started unless prepared/invalid/cancelled; cancelled ⇔ `cancelled_at`, never started; reason null or 1–120 characters, only when cancelled; **exclusion** no overlapping sessions per club among prepared/active/finalizing/completed, so invalid and cancelled never clash (`btree_gist`; cancelled since `20261106000100`) | `(club_id, venue_id)`, `(club_id, start_license_term_id)` |
 | `club_session_reservations` | PK `club_id`; unique `session_id` | — | `(club_id, session_id)` |
 | `session_courts` | PK `id`; unique `(club_id, session_id, id)`; index `(session_id)`. No label uniqueness and no unique on `position` (owner decision, 2026-11-25; `20261125000100` drops `session_courts_live_label_key`) | non-blank label; `position` > 0, NOT NULL (court order; `session_courts_position_check`); soft removal; `opened_early_at` ⇒ `starts_at`; set `open_until` > set `starts_at` | `(club_id, session_id)` |
-| `session_players` | PK `id`; unique `(club_id, session_id, id)`, `(session_id, club_player_id)`, `(session_id, player_id_at_entry)`; index `(session_id, present, id)` | release time ⇔ reason; locked ⇒ level + assessment, not released; never both released and a no show (`session_players_no_show_check`, nullable `no_show_at`, #839); **level-lock** trigger; **no delete** trigger | `(club_id, session_id)`, `(club_id, club_player_id)`, `(club_id, session_id, id, assessment_id)` → the entry's own assessment |
+| `session_players` | PK `id`; unique `(club_id, session_id, id)`, `(session_id, club_player_id)`, `(session_id, player_id_at_entry)`; index `(session_id, present, id)` | release time ⇔ reason; locked ⇒ level + assessment, not released; never both released and a no show (`session_players_no_show_check`, nullable `no_show_at`, #839); discount both set or both null, whole pesos above 0 or 1 to 100 percent (`session_players_discount_pair_check`, `session_players_discount_value_check`, #1215); **level-lock** trigger; **no delete** trigger | `(club_id, session_id)`, `(club_id, club_player_id)`, `(club_id, session_id, id, assessment_id)` → the entry's own assessment |
 | `session_waitlist` | PK `id`; unique `(session_id, club_player_id)` (also serves the per-session read; the order index was dropped in `20261031001100`) | demotion time ⇔ demoted slot time | `(club_id, session_id)`, `(club_id, club_player_id)` |
 | `session_join_requests` | PK `id`; index `(session_id, status, requested_at)` | pending ⇔ no decision time (so `closed` carries one); confirmed ⇒ club player | `(club_id, session_id)`, `(club_id, club_player_id)` |
 | `club_assessments` | PK `id`; unique `source_operation_id`, `(club_id, club_player_id, id)`, `(club_id, session_id, session_player_id, id)`; rank indexes per ranking.md | actor = owning club; **append-only** trigger | `(club_id, club_player_id)`, `(club_id, session_id)`, `(club_id, session_id, session_player_id)`, `(club_id, club_player_id, supersedes_id)` |
@@ -153,7 +153,7 @@ composite FK only accepts an assessment for this exact club, session and entry.
 | Schedule clash | exclusion constraint | names the clashing session and whether it is a venue or time clash; series inserts only free dates |
 | Capacity | — (slots are derived) | lock the session row; count live entries against `players_per_court × live courts` |
 | One active session | partial unique on active/finalizing | offline-start reservation (later ticket) (moot for MVP: offline start is out of MVP under [D-2026-11-07-03](../../mvp/decisions/2026-11-07.md#d-2026-11-07-03)) |
-| Locked levels | level-lock trigger + locked check | set at start / late entry |
+| Locked entries | level-lock trigger + locked check | `level_locked_at` set at start / late entry; the trigger freezes it (only Back to preparation clears it) and refuses releasing a locked entry; `skill_level_id` / `assessment_id` may change on a locked entry when a new assessment is appended ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)) |
 | Visitor ownership | — | pending #248; no public write here |
 
 `decided_by_device_id` and `club_assessments.device_id` gain club-scoped FKs to `devices` in F07.12.
@@ -171,7 +171,7 @@ Q-PREPARE and Q-ROSTER commands for a verified `ClubContext`. No Route Handlers 
 | Retries | Create/series: IDs derived from `commandId`. Admissions: `operationId` is the assessment's `source_operation_id`, and the waitlist/entry/club-player IDs derive from it. A retry returns the first result |
 | Budget change | Prepared save releases entries beyond the new capacity (`demoted`), adds them to the waitlist with demotion evidence (front, in slot order); a larger budget fills from waitlist order. Active sessions never rebalance |
 | Regaining a slot | Reactivates the player's released entry, so paid marks and assessments keyed on it stay attached |
-| Levels | Each admission or level change appends a `club_assessments` row and selects it; start refuses any entry without a level and locks all levels; a late entry locks on insert; the trigger rejects later changes |
+| Levels | Each admission or level change appends a `club_assessments` row and selects it; start refuses any entry without a level and sets `level_locked_at` on every entry; a late entry is locked on insert. Since [D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01) a locked (active) entry's level can still change: the change appends a new assessment and points the entry at it (`skill_level_id`, `assessment_id`); the trigger only freezes `level_locked_at` and refuses releasing a locked entry. The level at Session done is the one in the results snapshot |
 | Schedule | Clash messages come from the shared `sessionOccurrences` rule (`@rotra/data`); the exclusion constraint is the race backstop. Series insert only free dates |
 | License | Create, edit and start need a current entitlement; start records `start_license_term_id`. An active session started under a term keeps working after expiry (completion exception) |
 | Minimum | Recomputed with the shared `estimateMinimum` rule while prepared and calculated; frozen at start |
@@ -517,3 +517,13 @@ Checked on a disposable local database (`rotra_disposable_q285`, Postgres on 127
 migrations, rebuild with no drift, seed, 117/117 checks (none new). The check was exercised by hand:
 slot counts with `slots_per_band` accepted, a slot count on an `all` session refused. Design:
 [sessions and roster](queue/modules/sessions-roster.md).
+
+## Player discounts (#1215 · `20261215000100_session_player_discount`)
+
+Design: [sessions and roster](queue/modules/sessions-roster.md),
+[D-2026-12-15-03](../../mvp/decisions/2026-12-15.md#d-2026-12-15-03). Additive; drafted, not applied to
+any database.
+
+| Table | Columns | Checks and triggers |
+|---|---|---|
+| `session_players` (added) | `discount_type` enum `player_discount_type` (`fixed`, `percent`), nullable; `discount_value` integer, nullable; no index | `session_players_discount_pair_check`: both set or both null. `session_players_discount_value_check`: `fixed` above 0 and a whole-peso multiple of 100; `percent` 1 to 100. The current-fee cap is checked in the service |

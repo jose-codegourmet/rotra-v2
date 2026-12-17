@@ -12,6 +12,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/levelrestriction"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -37,6 +38,7 @@ func (s *server) registerRosterOps(rt *signedin.Router) {
 	rt.Handle("DELETE "+base+"/waitlist/{waitlistId}", store.AudienceClub, s.club(s.removeFromWaitlist))
 	rt.Handle("POST "+base+"/waitlist/{waitlistId}/slot", store.AudienceClub, s.club(s.giveSlot))
 	rt.Handle("POST "+base+"/waitlist/fill", store.AudienceClub, s.club(s.fillOpenSlots))
+	rt.Handle("POST "+base+"/reserved-slots/release", store.AudienceClub, s.club(s.releaseReservedSlots))
 }
 
 // newPlaced is what adding a new player answers: the placement and what the email did (emailWords, null for a guest).
@@ -102,7 +104,10 @@ func (t *txn) entryOfSession(rosterText string) (sqlcgen.SessionPlayer, error) {
 	return e, err
 }
 
-// setRosterLevel is POST roster/{rosterId}/level: a prepared entry's level changes by appending a new assessment.
+// setRosterLevel is POST roster/{rosterId}/level: an entry's level changes by appending a new assessment, before Start or during play
+// from Edit player (D-2026-12-14-01). A released or no show entry is not on the roster (not found). During play a level outside the
+// session's restriction, or into a full band (the entry itself not counted), is refused with the reason unless allowOutsideLevels is
+// true; a retry of an operation that already applied is never checked again. level_locked_at stays as it is.
 func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -112,15 +117,38 @@ func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Resul
 	if err != nil {
 		return writes.Result{}, err
 	}
+	allowOutsideLevels, _ := body.Bool("allowOutsideLevels")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
-		if err := requireState(t.sess, "Levels are locked after the session starts.", sqlcgen.QueueSessionStatePrepared); err != nil {
+		if err := requireState(t.sess, "This session is closed.", sqlcgen.QueueSessionStatePrepared, sqlcgen.QueueSessionStateActive); err != nil {
 			return nil, err
 		}
 		entry, err := t.liveEntry(r.PathValue("rosterId"))
 		if err != nil {
 			return nil, err
 		}
-		if _, err := t.assessEntry(entry, level.Int16, body.Text("operationId")); err != nil {
+		op, err := opUUID(body.Text("operationId"))
+		if err != nil {
+			return nil, err
+		}
+		_, err = t.q.GetClubAssessmentByOperation(t.ctx, op)
+		applied := err == nil
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+		if !applied && t.sess.State == sqlcgen.QueueSessionStateActive && !allowOutsideLevels {
+			reason, blocked, err := t.levelBlockExcept(level, entry.ID)
+			if err != nil {
+				return nil, err
+			}
+			if blocked {
+				return nil, writes.Fail(httpapi.ErrForbidden, map[string]string{"levelRestriction": reason})
+			}
+		}
+		// assessEntry with duringPlay: the lock check reads only level_locked_at, so a copy without it skips that check; the row's
+		// level_locked_at itself is not written.
+		duringPlay := entry
+		duringPlay.LevelLockedAt = pgtype.Timestamptz{}
+		if _, err := t.assessEntry(duringPlay, level.Int16, body.Text("operationId")); err != nil {
 			return nil, err
 		}
 		updated, err := t.q.GetSessionPlayer(t.ctx, entry.ID)
@@ -130,6 +158,27 @@ func (s *server) setRosterLevel(r *http.Request, club pgtype.UUID) (writes.Resul
 		return t.rosterEntryOf(updated, entry.ClubPlayerID)
 	})
 	return writes.Result{Body: out}, err
+}
+
+// levelBlockExcept is levelRestrictionBlockIn with excludeEntryId: levelBlock, leaving one entry out of the roster count, so a live
+// entry changing its own level (D-2026-12-14-01) does not take a second slot in its band.
+func (t *txn) levelBlockExcept(level pgtype.Int2, excludeEntryID pgtype.UUID) (string, bool, error) {
+	restriction := levelrestriction.Of(t.sess.LevelRestriction, t.sess.BeginnerSlots, t.sess.IntermediateSlots, t.sess.AdvancedSlots)
+	if !restriction.Restricted() || !level.Valid {
+		return "", false, nil
+	}
+	rows, err := t.q.ListQueueLiveRoster(t.ctx, t.sess.ID)
+	if err != nil {
+		return "", false, err
+	}
+	roster := make([]*string, 0, len(rows))
+	for _, e := range rows {
+		if e.ID != excludeEntryID {
+			roster = append(roster, levelCode(e.SkillLevelID))
+		}
+	}
+	reason, blocked := levelrestriction.Block(restriction, levelCode(level), roster)
+	return reason, blocked, nil
 }
 
 // shortName is the short name the roster toasts use: the club nickname, else the nickname, else the first word of the name
@@ -315,9 +364,13 @@ func (t *txn) stepDownIn(operationID, rosterText string, blocked func(shortName 
 	if e.ReleasedAt.Valid || e.NoShowAt.Valid {
 		return result, writes.Fail(httpapi.ErrNotFound, nil)
 	}
-	busy, err := t.q.EntryInUnfinishedMatch(t.ctx, sqlcgen.EntryInUnfinishedMatchParams{SessionID: t.sess.ID, SessionPlayerID: e.ID})
-	if err != nil {
-		return result, err
+	// Before Start a prepared match never holds them back (#1218): it keeps its place and needs attention, and a refusal
+	// would tell the player about a match only the Queue Master may see.
+	busy := false
+	if t.sess.State == sqlcgen.QueueSessionStateActive {
+		if busy, err = t.q.EntryInUnfinishedMatch(t.ctx, sqlcgen.EntryInUnfinishedMatchParams{SessionID: t.sess.ID, SessionPlayerID: e.ID}); err != nil {
+			return result, err
+		}
 	}
 	if busy {
 		name, err := t.shortName(e)
@@ -482,14 +535,16 @@ func (s *server) removeFromWaitlist(r *http.Request, club pgtype.UUID) (writes.R
 	return writes.Result{Body: map[string]any{"removed": nil}}, err
 }
 
-// giveSlot is POST waitlist/{waitlistId}/slot: one waitlisted player gets a slot, even over budget (the operator's choice).
-// A retry answers the entry the first try made, without the names.
+// giveSlot is POST waitlist/{waitlistId}/slot: one waitlisted player gets a slot, even over budget (the operator's choice), or a reserved
+// slot (`useReservedSlot: true`, D-2026-12-03-01: prepared only, one must be left). A retry answers the entry the first try made, without the
+// names.
 func (s *server) giveSlot(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
 		return writes.Result{}, err
 	}
 	operationID := body.Text("operationId")
+	useReserved, _ := body.Bool("useReservedSlot")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
 		op, err := opUUID(operationID)
 		if err != nil {
@@ -510,15 +565,24 @@ func (s *server) giveSlot(r *http.Request, club pgtype.UUID) (writes.Result, err
 		if err != nil {
 			return nil, err
 		}
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
+		// Give a reserved slot (D-2026-12-03-01): prepared only, one must be left; the entry is never over budget.
+		over := false
+		if useReserved {
+			if err := t.takeReservedSlot(); err != nil {
+				return nil, err
+			}
+		} else {
+			live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+			if err != nil {
+				return nil, err
+			}
+			capacity, err := t.capacityOf()
+			if err != nil {
+				return nil, err
+			}
+			over = int64(live) >= capacity
 		}
-		capacity, err := t.capacityOf()
-		if err != nil {
-			return nil, err
-		}
-		promoted, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, operationID, int64(live) >= capacity)
+		promoted, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, operationID, over)
 		if err != nil {
 			return nil, err
 		}
@@ -536,33 +600,14 @@ func (s *server) fillOpenSlots(r *http.Request, club pgtype.UUID) (writes.Result
 	}
 	operationID := body.Text("operationId")
 	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
+		// The ordinary open slots only: reserved slots stay held (D-2026-12-03-01).
+		open, err := t.ordinaryOpenOf()
 		if err != nil {
 			return nil, err
 		}
-		capacity, err := t.capacityOf()
+		moved, err := t.fillFromWaitlist(open, operationID)
 		if err != nil {
 			return nil, err
-		}
-		open := capacity - int64(live)
-		rows, err := t.q.ListQueueWaitlist(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
-		}
-		moved := 0
-		for _, w := range signedin.OrderedWaitlist(rows) {
-			if open <= 0 {
-				break
-			}
-			if !w.SkillLevelID.Valid {
-				continue
-			}
-			op := derivedID(operationID, w.ID.String()).String()
-			if _, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, op, false); err != nil {
-				return nil, err
-			}
-			open--
-			moved++
 		}
 		return map[string]any{"moved": moved}, nil
 	})

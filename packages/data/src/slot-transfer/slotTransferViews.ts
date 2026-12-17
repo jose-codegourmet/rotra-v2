@@ -25,8 +25,11 @@ export function slotTransferViews(
     .filter((w) => w.sessionId === sessionId)
     .sort((a, b) => a.addedAt - b.addedAt)
   // #1013: what Approve would record now, shown before approving (the same rule as the approval).
-  const amountDue = amountDuePerHead(sessionCostIn(state, sessionId)?.estimate ?? null)
-  const ledger = slotPaymentsIn(state, sessionId, amountDue)
+  const ledger = slotPaymentsIn(
+    state,
+    sessionId,
+    amountDuePerHead(sessionCostIn(state, sessionId)?.estimate ?? null),
+  )
   return pendingSlotTransfers(state, sessionId).flatMap((t) => {
     const sender = rosterById.get(t.pid)
     const recipient = state.players.find((p) => p.id === t.recipientPlayerId)
@@ -34,6 +37,7 @@ export function slotTransferViews(
     const saved = state.clubPlayers.find(
       (p) => p.clubId === session.clubId && p.playerId === recipient.id && !p.removedAt,
     )
+    const amountDue = ledger.dueOf(t.pid)
     const index = saved ? waiting.findIndex((w) => w.clubPlayerId === saved.id) : -1
     return [
       {

@@ -79,6 +79,24 @@ func (q *Queries) EmailIsTakenForEntry(ctx context.Context, arg EmailIsTakenForE
 	return taken, err
 }
 
+const findClubOnlyRecordForArchive = `-- name: FindClubOnlyRecordForArchive :one
+SELECT display_name, archived_at FROM club_players
+WHERE id = $1 AND player_id IS NULL AND shared_entry_id IS NULL AND removed_at IS NULL
+`
+
+type FindClubOnlyRecordForArchiveRow struct {
+	DisplayName string
+	ArchivedAt  pgtype.Timestamptz
+}
+
+// setAdminPlayersArchived: an older club-only record (no player, no shared entry, not removed).
+func (q *Queries) FindClubOnlyRecordForArchive(ctx context.Context, id pgtype.UUID) (FindClubOnlyRecordForArchiveRow, error) {
+	row := q.db.QueryRow(ctx, findClubOnlyRecordForArchive, id)
+	var i FindClubOnlyRecordForArchiveRow
+	err := row.Scan(&i.DisplayName, &i.ArchivedAt)
+	return i, err
+}
+
 const findInFlightRequest = `-- name: FindInFlightRequest :one
 SELECT id FROM player_contact_change_requests
 WHERE player_id = $1 AND status IN ('approved', 'applying', 'failed')
@@ -96,6 +114,41 @@ type FindInFlightRequestParams struct {
 func (q *Queries) FindInFlightRequest(ctx context.Context, arg FindInFlightRequestParams) (pgtype.UUID, error) {
 	row := q.db.QueryRow(ctx, findInFlightRequest, arg.PlayerID, arg.Field)
 	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
+const findOpenSharedEntryForArchive = `-- name: FindOpenSharedEntryForArchive :one
+SELECT e.rtr_id, e.archived_at,
+       COALESCE((SELECT cp.display_name FROM club_players cp
+                 WHERE cp.shared_entry_id = e.id AND cp.removed_at IS NULL AND cp.player_id IS NULL
+                 ORDER BY cp.added_at ASC, cp.id ASC LIMIT 1), e.rtr_id)::text AS name
+FROM shared_player_entries e
+WHERE e.id = $1 AND e.claimed_player_id IS NULL AND e.retired_at IS NULL
+`
+
+type FindOpenSharedEntryForArchiveRow struct {
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
+	Name       string
+}
+
+// setAdminPlayersArchived: an open shared entry (not claimed, not retired), its RTR ID, and the name of its first current,
+// unlinked club record (oldest first), else the RTR ID (`clubPlayers[0]?.displayName ?? entry.rtrId`).
+func (q *Queries) FindOpenSharedEntryForArchive(ctx context.Context, id pgtype.UUID) (FindOpenSharedEntryForArchiveRow, error) {
+	row := q.db.QueryRow(ctx, findOpenSharedEntryForArchive, id)
+	var i FindOpenSharedEntryForArchiveRow
+	err := row.Scan(&i.RtrID, &i.ArchivedAt, &i.Name)
+	return i, err
+}
+
+const findOpenSharedEntryForGender = `-- name: FindOpenSharedEntryForGender :one
+SELECT id FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
+`
+
+// setUnclaimedGender: tx.sharedPlayerEntry.findFirst, no lock.
+func (q *Queries) FindOpenSharedEntryForGender(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, findOpenSharedEntryForGender, id)
 	err := row.Scan(&id)
 	return id, err
 }
@@ -470,6 +523,72 @@ func (q *Queries) InsertEmailEdit(ctx context.Context, arg InsertEmailEditParams
 	return i, err
 }
 
+const listGenderRecordOfClubOnly = `-- name: ListGenderRecordOfClubOnly :many
+SELECT id, display_name, gender FROM club_players
+WHERE id = $1 AND shared_entry_id IS NULL AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC
+`
+
+type ListGenderRecordOfClubOnlyRow struct {
+	ID          pgtype.UUID
+	DisplayName string
+	Gender      NullPlayerGender
+}
+
+// setUnclaimedGender: the one club-only record (no shared entry, no player). No phone check, like the TypeScript.
+func (q *Queries) ListGenderRecordOfClubOnly(ctx context.Context, id pgtype.UUID) ([]ListGenderRecordOfClubOnlyRow, error) {
+	rows, err := q.db.Query(ctx, listGenderRecordOfClubOnly, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListGenderRecordOfClubOnlyRow
+	for rows.Next() {
+		var i ListGenderRecordOfClubOnlyRow
+		if err := rows.Scan(&i.ID, &i.DisplayName, &i.Gender); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listGenderRecordsOfEntry = `-- name: ListGenderRecordsOfEntry :many
+SELECT id, display_name, gender FROM club_players
+WHERE shared_entry_id = $1 AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC
+`
+
+type ListGenderRecordsOfEntryRow struct {
+	ID          pgtype.UUID
+	DisplayName string
+	Gender      NullPlayerGender
+}
+
+// setUnclaimedGender: the current, unlinked club records of an open shared entry.
+func (q *Queries) ListGenderRecordsOfEntry(ctx context.Context, entryID pgtype.UUID) ([]ListGenderRecordsOfEntryRow, error) {
+	rows, err := q.db.Query(ctx, listGenderRecordsOfEntry, entryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListGenderRecordsOfEntryRow
+	for rows.Next() {
+		var i ListGenderRecordsOfEntryRow
+		if err := rows.Scan(&i.ID, &i.DisplayName, &i.Gender); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPendingContactRequests = `-- name: ListPendingContactRequests :many
 SELECT id FROM player_contact_change_requests
 WHERE player_id = $1 AND field = $2 AND status = 'pending'
@@ -523,6 +642,49 @@ func (q *Queries) LockOpenSharedEntry(ctx context.Context, id pgtype.UUID) (pgty
 	row := q.db.QueryRow(ctx, lockOpenSharedEntry, id)
 	err := row.Scan(&id)
 	return id, err
+}
+
+const lockPlayerForArchive = `-- name: LockPlayerForArchive :one
+
+SELECT p.full_name, p.archived_at, a.rtr_id
+FROM players p JOIN player_id_allocations a ON a.player_id = p.id
+WHERE p.id = $1 FOR UPDATE OF p
+`
+
+type LockPlayerForArchiveRow struct {
+	FullName   string
+	ArchivedAt pgtype.Timestamptz
+	RtrID      string
+}
+
+// ---- Archive / Restore (PATCH /api/players/archive) ----
+// setAdminPlayersArchived: a player with an RTR ID allocation (tx.player.findFirst with idAllocation), locked for the write.
+func (q *Queries) LockPlayerForArchive(ctx context.Context, id pgtype.UUID) (LockPlayerForArchiveRow, error) {
+	row := q.db.QueryRow(ctx, lockPlayerForArchive, id)
+	var i LockPlayerForArchiveRow
+	err := row.Scan(&i.FullName, &i.ArchivedAt, &i.RtrID)
+	return i, err
+}
+
+const lockPlayerForGender = `-- name: LockPlayerForGender :one
+
+SELECT p.full_name, p.gender, EXISTS (SELECT 1 FROM player_id_allocations a WHERE a.player_id = p.id)::boolean AS allocated
+FROM players p WHERE p.id = $1 FOR UPDATE
+`
+
+type LockPlayerForGenderRow struct {
+	FullName  string
+	Gender    NullPlayerGender
+	Allocated bool
+}
+
+// ---- Set gender (PATCH /api/players/gender) ----
+// setAdminPlayersGender: locks the player row, then reads the name, the gender and whether an RTR ID is allocated.
+func (q *Queries) LockPlayerForGender(ctx context.Context, id pgtype.UUID) (LockPlayerForGenderRow, error) {
+	row := q.db.QueryRow(ctx, lockPlayerForGender, id)
+	var i LockPlayerForGenderRow
+	err := row.Scan(&i.FullName, &i.Gender, &i.Allocated)
+	return i, err
 }
 
 const lockPlayerForWrite = `-- name: LockPlayerForWrite :exec
@@ -743,6 +905,36 @@ func (q *Queries) SetAccountSynced(ctx context.Context, arg SetAccountSyncedPara
 	return err
 }
 
+const setClubPlayerArchived = `-- name: SetClubPlayerArchived :exec
+UPDATE club_players SET archived_at = $1, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type SetClubPlayerArchivedParams struct {
+	ArchivedAt pgtype.Timestamptz
+	Now        pgtype.Timestamptz
+	ID         pgtype.UUID
+}
+
+func (q *Queries) SetClubPlayerArchived(ctx context.Context, arg SetClubPlayerArchivedParams) error {
+	_, err := q.db.Exec(ctx, setClubPlayerArchived, arg.ArchivedAt, arg.Now, arg.ID)
+	return err
+}
+
+const setClubPlayerGender = `-- name: SetClubPlayerGender :exec
+UPDATE club_players SET gender = $1::player_gender, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type SetClubPlayerGenderParams struct {
+	Gender NullPlayerGender
+	Now    pgtype.Timestamptz
+	ID     pgtype.UUID
+}
+
+func (q *Queries) SetClubPlayerGender(ctx context.Context, arg SetClubPlayerGenderParams) error {
+	_, err := q.db.Exec(ctx, setClubPlayerGender, arg.Gender, arg.Now, arg.ID)
+	return err
+}
+
 const setContactEmail = `-- name: SetContactEmail :one
 UPDATE player_private_contacts
 SET email = $1, email_verified_at = NULL, revision = revision + 1, updated_at = $2
@@ -783,6 +975,21 @@ func (q *Queries) SetContactPhone(ctx context.Context, arg SetContactPhoneParams
 	return revision, err
 }
 
+const setPlayerArchived = `-- name: SetPlayerArchived :exec
+UPDATE players SET archived_at = $1, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type SetPlayerArchivedParams struct {
+	ArchivedAt pgtype.Timestamptz
+	Now        pgtype.Timestamptz
+	ID         pgtype.UUID
+}
+
+func (q *Queries) SetPlayerArchived(ctx context.Context, arg SetPlayerArchivedParams) error {
+	_, err := q.db.Exec(ctx, setPlayerArchived, arg.ArchivedAt, arg.Now, arg.ID)
+	return err
+}
+
 const setPlayerVerificationOverride = `-- name: SetPlayerVerificationOverride :one
 UPDATE players
 SET verification_override = $1::player_verification_override,
@@ -812,6 +1019,21 @@ func (q *Queries) SetPlayerVerificationOverride(ctx context.Context, arg SetPlay
 	var revision int64
 	err := row.Scan(&revision)
 	return revision, err
+}
+
+const setSharedEntryArchived = `-- name: SetSharedEntryArchived :exec
+UPDATE shared_player_entries SET archived_at = $1, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type SetSharedEntryArchivedParams struct {
+	ArchivedAt pgtype.Timestamptz
+	Now        pgtype.Timestamptz
+	ID         pgtype.UUID
+}
+
+func (q *Queries) SetSharedEntryArchived(ctx context.Context, arg SetSharedEntryArchivedParams) error {
+	_, err := q.db.Exec(ctx, setSharedEntryArchived, arg.ArchivedAt, arg.Now, arg.ID)
+	return err
 }
 
 const setSharedEntryEmail = `-- name: SetSharedEntryEmail :exec

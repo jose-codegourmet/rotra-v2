@@ -6,12 +6,15 @@ import { useAddMatchRequestToQueue } from '@rotra/data/match/useAddMatchRequestT
 import { useDeclineMatchRequest } from '@rotra/data/match/useDeclineMatchRequest'
 import type { MatchRequestSpot as RequestSpot } from '@rotra/data/match-request/types'
 import { useSessionRequests } from '@rotra/data/match-request/useSessionRequests'
+import type { PlayingLevel } from '@rotra/data/player/types'
 import { slotCapacity } from '@rotra/data/queue-session/queueSession.rules'
 import { sessionLevelRestriction } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
 import { isRealDataMode } from '@rotra/data/real/mode'
 import { firstEligibleWaiter } from '@rotra/data/session-payment/refund-rules'
 import { levelRestrictionBlockFor } from '@rotra/data/session-roster/levelRestriction.rules'
+import type { OtherSession } from '@rotra/data/session-roster/oneSession.rules'
+import { checkOtherSession } from '@rotra/data/session-roster/otherSessionCheck'
 import { useConfirmRequest } from '@rotra/data/session-roster/useConfirmRequest'
 import { useDeclineJoinRequest } from '@rotra/data/session-roster/useDeclineJoinRequest'
 import { useJoinRequestHints } from '@rotra/data/session-roster/useJoinRequestHints'
@@ -28,6 +31,7 @@ import { profilePictureSrc } from '@rotra/ui/profile-picture'
 import { RefundConfirmSheet } from '@rotra/ui/refund-confirm-sheet'
 import { toast } from '@rotra/ui/toaster'
 import { useRef, useState } from 'react'
+import { OverfillConfirm } from '@/app/(operator)/_components/overfill-confirm/OverfillConfirm'
 
 export type JoinRequestsProps = {
   sessionId: string
@@ -38,6 +42,8 @@ export type JoinRequestsProps = {
   variant?: 'card' | 'sheet'
   className?: string
 }
+
+type ConfirmInput = { requestId: string; level: PlayingLevel; allowOutsideLevels?: boolean }
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Try again.'
@@ -60,7 +66,8 @@ function whereLabel(where: RequestSpot['where']) {
  * Start). Join requests come from useSessionRoster; the ROTRA-player
  * hints, drop-out notices and match requests from useSessionRequests, and the shared rank from
  * useJoinRequestHints. Every decision toasts its result or its error; a refused decision leaves
- * the request waiting.
+ * the request waiting. Confirming a signed-in player who asked for another session at this time
+ * first asks OverfillConfirm once (D-2026-11-29-02); a request sent here first never does.
  */
 export function JoinRequests({ sessionId, variant = 'card', className }: JoinRequestsProps) {
   const submitting = useRef(false)
@@ -78,6 +85,13 @@ export function JoinRequests({ sessionId, variant = 'card', className }: JoinReq
   const rejectAndRefund = useRejectAndRefundSlotTransfer()
   // #1014: the transfer whose Reject and refund confirmation is open
   const [refundId, setRefundId] = useState<string | null>(null)
+  // D-2026-11-29-02: the confirm waiting on Add anyway, for a player another session holds first
+  const [elsewhere, setElsewhere] = useState<{
+    name: string
+    otherSession: OtherSession
+    input: ConfirmInput
+  } | null>(null)
+  const [isChecking, setIsChecking] = useState(false)
   const addMatch = useAddMatchRequestToQueue()
   const declineMatch = useDeclineMatchRequest()
 
@@ -97,6 +111,23 @@ export function JoinRequests({ sessionId, variant = 'card', className }: JoinReq
 
   const s = session.data
   const joinRequests = roster.data?.joinRequests ?? []
+  const confirmOrAsk = async (input: ConfirmInput) => {
+    const request = joinRequests.find((r) => r.id === input.requestId)
+    // A guest has no identity across clubs: nothing to ask.
+    if (request?.playerId) {
+      if (submitting.current) return
+      submitting.current = true
+      setIsChecking(true)
+      const otherSession = await checkOtherSession({ sessionId, requestId: input.requestId })
+      submitting.current = false
+      setIsChecking(false)
+      if (otherSession) {
+        setElsewhere({ name: request.name, otherSession, input })
+        return
+      }
+    }
+    run(confirm.mutate, input)
+  }
   const pending = joinRequests.filter((r) => r.status === 'pending').length
   const view = requests.data
   const dropOuts = view?.dropOuts ?? []
@@ -176,6 +207,7 @@ export function JoinRequests({ sessionId, variant = 'card', className }: JoinReq
   })
 
   const isPending =
+    isChecking ||
     confirm.isPending ||
     decline.isPending ||
     keep.isPending ||
@@ -239,6 +271,22 @@ export function JoinRequests({ sessionId, variant = 'card', className }: JoinReq
           onConfirm={confirmRefund}
           isPending={rejectAndRefund.isPending}
           error={rejectAndRefund.error ? errorMessage(rejectAndRefund.error) : undefined}
+        />
+      ) : null}
+      {s ? (
+        <OverfillConfirm
+          target={elsewhere ? { name: elsewhere.name } : null}
+          session={s}
+          rosterCount={rosterCount}
+          capacity={capacity}
+          rosterFull={false}
+          otherSession={elsewhere?.otherSession}
+          onCancel={() => setElsewhere(null)}
+          onAddAnyway={() => {
+            const pending = elsewhere
+            setElsewhere(null)
+            if (pending) run(confirm.mutate, { ...pending.input, allowOtherSession: true })
+          }}
         />
       ) : null}
       <JoinRequestsPanel
@@ -319,7 +367,7 @@ export function JoinRequests({ sessionId, variant = 'card', className }: JoinReq
               )
         }
         onConfirm={(requestId, level, allowOutsideLevels) =>
-          run(confirm.mutate, {
+          void confirmOrAsk({
             requestId,
             level,
             ...(allowOutsideLevels ? { allowOutsideLevels: true } : {}),

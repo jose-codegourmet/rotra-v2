@@ -26,8 +26,9 @@ export type TeamLineupPlayer = {
 export type MatchLineupTeam = MatchPlayerCardTeam
 
 export type TeamLineupProps = {
-  teamA: TeamLineupPlayer[]
-  teamB: TeamLineupPlayer[]
+  /** null is an empty spot (Suggested match after Clear): "+ Choose player", which calls onPickEmpty */
+  teamA: (TeamLineupPlayer | null)[]
+  teamB: (TeamLineupPlayer | null)[]
   /** The session's minimum games */
   minimumGames: number
   /** Opens the player's profile; with onOpenProfile it is the card's own tap instead (see below) */
@@ -43,6 +44,11 @@ export type TeamLineupProps = {
    * other team or moved across with ← / →. Reports the two slots; the owner changes the lineup.
    */
   onSwap?: (from: SwapSlot, to: SwapSlot) => void
+  /**
+   * An empty spot was tapped (team and 0-based index): the owner opens the player picker for it.
+   * With onSwap, a player can also be dropped onto an empty spot on the other team.
+   */
+  onPickEmpty?: (team: MatchLineupTeam, index: number) => void
   /** What tapping a player does, for the cards' accessible names; "View profile" by default */
   playerActionLabel?: string
   /** Win chance (D-2026-11-27-02): a chip at the right end of each team's label row; none when missing */
@@ -58,6 +64,7 @@ function Team({
   minimumGames,
   onSelectPlayer,
   onOpenProfile,
+  onPickEmpty,
   swappable,
   actionLabel,
   winChance,
@@ -65,10 +72,11 @@ function Team({
   teamNames,
 }: {
   team: MatchLineupTeam
-  players: TeamLineupPlayer[]
+  players: (TeamLineupPlayer | null)[]
   minimumGames: number
   onSelectPlayer: TeamLineupProps['onSelectPlayer']
   onOpenProfile?: TeamLineupProps['onOpenProfile']
+  onPickEmpty?: TeamLineupProps['onPickEmpty']
   swappable: boolean
   actionLabel?: string
   winChance?: WinChance
@@ -90,6 +98,34 @@ function Team({
         ) : null}
       </span>
       {players.map((p, index) => {
+        if (!p) {
+          // The lineup editor's empty slot (MatchLineupForm): dashed, "+ Choose player".
+          const key = `empty-${team}-${index}`
+          const empty = (
+            <button
+              key={key}
+              type="button"
+              aria-label={`Choose Team ${team} player ${index + 1}`}
+              onClick={() => onPickEmpty?.(team, index)}
+              className={cn(
+                'flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-md border border-dashed border-border-strong bg-bg px-2.5 py-2 text-fg2 font-semibold',
+                'hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                'touch:min-h-[60px]',
+              )}
+            >
+              + Choose player
+            </button>
+          )
+          return swappable ? (
+            <SwappablePlayer key={key} team={team} index={index} empty className="items-center">
+              {empty}
+            </SwappablePlayer>
+          ) : (
+            <div key={key} className="flex min-w-0">
+              {empty}
+            </div>
+          )
+        }
         const card = (
           <MatchPlayerCard
             key={p.id}
@@ -127,6 +163,8 @@ function Team({
  * The prototype's .qteams with faceTeam(): Team A, VS, Team B, each team a labelled group of
  * MatchPlayerCards. Reused by Suggested match, Start match, Active match and Invalid match. With
  * onSwap the cards are SwappablePlayers inside a SwapSidesArea: drag onto the other team, or ← / →.
+ * A null player is an empty spot ("+ Choose player", onPickEmpty); with onPickEmpty and onSwap a
+ * player can also be dropped onto an empty spot on the other team.
  */
 export function TeamLineup({
   teamA,
@@ -135,15 +173,15 @@ export function TeamLineup({
   onSelectPlayer,
   onOpenProfile,
   onSwap,
+  onPickEmpty,
   playerActionLabel,
   winChance,
   onOpenWinChance,
   className,
 }: TeamLineupProps) {
-  const teamNames = {
-    a: teamA.map((p) => p.shortName).join(' and '),
-    b: teamB.map((p) => p.shortName).join(' and '),
-  }
+  const names = (players: (TeamLineupPlayer | null)[]) =>
+    players.flatMap((p) => (p ? [p.shortName] : [])).join(' and ')
+  const teamNames = { a: names(teamA), b: names(teamB) }
   const swappable = !!onSwap
   const grid = (
     <div
@@ -158,6 +196,7 @@ export function TeamLineup({
         minimumGames={minimumGames}
         onSelectPlayer={onSelectPlayer}
         onOpenProfile={onOpenProfile}
+        onPickEmpty={onPickEmpty}
         swappable={swappable}
         actionLabel={playerActionLabel}
         winChance={winChance}
@@ -176,6 +215,7 @@ export function TeamLineup({
         minimumGames={minimumGames}
         onSelectPlayer={onSelectPlayer}
         onOpenProfile={onOpenProfile}
+        onPickEmpty={onPickEmpty}
         swappable={swappable}
         actionLabel={playerActionLabel}
         winChance={winChance}
@@ -184,5 +224,11 @@ export function TeamLineup({
       />
     </div>
   )
-  return onSwap ? <SwapSidesArea onSwap={onSwap}>{grid}</SwapSidesArea> : grid
+  return onSwap ? (
+    <SwapSidesArea onSwap={onSwap} allowEmptyTargets={!!onPickEmpty}>
+      {grid}
+    </SwapSidesArea>
+  ) : (
+    grid
+  )
 }

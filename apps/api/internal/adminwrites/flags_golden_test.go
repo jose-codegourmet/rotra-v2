@@ -15,9 +15,8 @@ import (
 // the admin_audit_events (R1: the same audit events as today) and the player_notifications (a flag write sends none).
 // Rows that show who won a race, which is not decided, are redacted by name in the case (see "redact" in the cases).
 //
-// Where Go answers differently on purpose, the case has "goExpects" (the Route Handler crashes with a 500 on a
-// command id Postgres refuses; Go answers 422 invalid; and a former or unknown admin is 401 here, 403 there, as in
-// the Admin reads). The deviations are in the plan's deviations log.
+// Where Go answers differently on purpose, the case has "goExpects" (a former or unknown admin is 401 here, 403
+// there, as in the Admin reads). The deviations are in the plan's deviations log.
 func TestFeatureFlagWritesMatchRouteHandlers(t *testing.T) {
 	writetest.Replay(t, "testdata", "flags", build)
 }

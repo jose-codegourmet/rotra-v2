@@ -4,7 +4,7 @@ export const paymentsChecklistMeta = {
   description: 'Manual paid marks for session roster players, with no contact details.',
   usage: [
     'Use in preparation, console Payments and the session record Financials tab.',
-    "Totals and player statuses come from paymentTotals / paymentStatus (@rotra/data/session-payment/rules): amount received against today's amount due (#479).",
+    "Totals and player statuses come from rosterPaymentTotals / paymentStatus (@rotra/data/session-payment/rules): amount received against the player's amount due today, with any discount (#479, #1215).",
     'Slots that came by transfer (#1013) count their carried cash once and their waivers apart: Collected never includes a waiver ("₱X waived (not cash)" hint); their cards open the Slot history.',
   ],
   prototype: {
@@ -22,5 +22,6 @@ export const paymentsChecklistMeta = {
     'empty',
     'as-sheet',
     'free-players',
+    'discounts',
   ],
 } satisfies ComponentMeta

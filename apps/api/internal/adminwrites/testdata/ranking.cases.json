@@ -1782,8 +1782,7 @@
             "performanceWeightBp": 3000,
             "recentStandardMatchThreshold": 10,
             "changeNote": "Back to the original split"
-          },
-          "allow500": true
+          }
         }
       ]
     },
@@ -1821,11 +1820,6 @@
             "performanceWeightBp": 3000,
             "recentStandardMatchThreshold": 10,
             "changeNote": "Back to the original split"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -1845,11 +1839,6 @@
             "performanceWeightBp": 3000,
             "recentStandardMatchThreshold": 10,
             "changeNote": "Back to the original split"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]
@@ -1869,11 +1858,6 @@
             "performanceWeightBp": 3000,
             "recentStandardMatchThreshold": 10,
             "changeNote": "Back to the original split"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 422,
-            "code": "invalid"
           }
         }
       ]

@@ -101,6 +101,7 @@ func Routes(d Deps) (func(*signedin.Router), error) {
 func (s *server) registerRoutes(rt *signedin.Router) {
 	s.registerRosterBatch(rt)
 	s.registerRosterOps(rt)
+	s.registerOtherSession(rt)
 	s.registerSessionPrep(rt)
 	s.registerCourts(rt)
 	s.registerClubWrites(rt)

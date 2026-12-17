@@ -66,6 +66,8 @@ type Ruleset struct {
 	InUnfinishedMatch     func(rosterID string, matches []model.Match) bool
 	SlotCapacity          func(courts, playersPerCourt int64) int64
 	OpenSlots             func(capacity, rosterCount int64) int64
+	OrdinaryOpenSlots     func(capacity, rosterCount, reservedSlots int64) int64
+	RankedAtFinish        func(courts, players int64) bool
 	LevelRestrictionBlock func(restriction *roster.LevelRestriction, band string, taken roster.LevelSlots) (string, bool)
 	// courtfill
 	AutoFillPlacements   func(ctx model.Context, opts courtfill.FillOptions) []courtfill.Placement
@@ -123,6 +125,8 @@ func V1() Ruleset {
 		InUnfinishedMatch:     roster.InUnfinishedMatch,
 		SlotCapacity:          roster.SlotCapacity,
 		OpenSlots:             roster.OpenSlots,
+		OrdinaryOpenSlots:     roster.OrdinaryOpenSlots,
+		RankedAtFinish:        roster.RankedAtFinish,
 		LevelRestrictionBlock: roster.LevelRestrictionBlock,
 
 		AutoFillPlacements:   courtfill.AutoFillPlacements,

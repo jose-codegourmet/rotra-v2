@@ -700,15 +700,7 @@ func (s *server) substitutePlayer(r *http.Request, club pgtype.UUID) (writes.Res
 		} else if n == 0 {
 			return nil, pgx.ErrNoRows
 		}
-		var playerAtEntry pgtype.UUID
-		for _, e := range state.stored {
-			if e.ID == in {
-				playerAtEntry = e.PlayerIDAtEntry
-			}
-		}
-		if err := t.q.InsertActivePlayerHold(t.ctx, sqlcgen.InsertActivePlayerHoldParams{
-			SessionPlayerID: in, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: row.m.ID, PlayerID: playerAtEntry, Now: now,
-		}); err != nil {
+		if err := t.insertPlayerHolds(row.m.ID, state.stored, []pgtype.UUID{in}, now); err != nil {
 			return nil, err
 		}
 		if err := t.q.BumpMatchRevision(t.ctx, sqlcgen.BumpMatchRevisionParams{Now: now, ID: row.m.ID}); err != nil {

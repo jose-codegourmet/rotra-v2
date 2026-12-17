@@ -1,5 +1,6 @@
 import { activeMatches, courtNames, onCourtMatches } from '../match/match.rules'
 import { ensureOutboxLoaded, pendingFor } from '../outbox/state'
+import { notRankedAtFinishNote } from '../queue-session/queueSession.rules'
 import type {
   FinalizationStage,
   SessionDoneReview,
@@ -108,12 +109,20 @@ const NOT_RANKED_TOAST = 'Session finished · player records updated, not ranked
 const PREPARING = 'Session finished; results are being prepared'
 
 export async function realFinalizeSession(input: { sessionId: string; commandId: string }) {
-  const { status } = await realRequest<{ status: WireStatus }>(
-    `${sessionPath(input.sessionId)}/finalization`,
-    { method: 'POST', body: { commandId: input.commandId } },
-  )
+  // `rankedDowngraded`: this commit turned Record games off, short of 2 courts or 16 players present
+  // (D-2026-12-14-02). Older servers leave it out.
+  const { status, rankedDowngraded } = await realRequest<{
+    status: WireStatus
+    rankedDowngraded?: boolean
+  }>(`${sessionPath(input.sessionId)}/finalization`, {
+    method: 'POST',
+    body: { commandId: input.commandId },
+  })
   const data = finalizationOf(status)
-  const done = status.recordGames === false ? NOT_RANKED_TOAST : DONE_TOAST
+  const done =
+    status.recordGames === false
+      ? `${NOT_RANKED_TOAST}${notRankedAtFinishNote(rankedDowngraded === true)}`
+      : DONE_TOAST
   return accepted(data, data.state === 'done' ? done : PREPARING)
 }
 

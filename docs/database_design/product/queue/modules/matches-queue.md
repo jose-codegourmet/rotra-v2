@@ -24,6 +24,13 @@ Do not add a mandatory court FK to a waiting match. An `on_court` match **has** 
 
 A participant already playing makes a waiting match temporarily ineligible, not automatically broken. Availability/removal problems can mark Needs attention. Healthy manual matches survive regeneration; `on_court` and active matches always survive (Regenerate counts them as untouched). Removing unused automatic drafts must retain enough operation identity to make replay idempotent.
 
+**Prepared matches** ([D-2026-12-15-04](../../../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), December 15, 2026, #1218) are ordinary `waiting` rows of a `prepared` session: no new state, column, table or migration.
+
+- Add, suggest, generate, reorder, edit, remove and clear run in a `prepared` or `active` session. Regenerate, placing on a court and everything after it need `active`, and Auto Queue places nothing before Start.
+- Start session changes only the session, so the rows keep their `match_no`, `queue_position` and lineup, and a retried or concurrent Start cannot add them twice.
+- Cancel session sets `removed_at` on them. Rows are never deleted.
+- Every public or Player read of waiting matches requires the session to be `active` or `finalizing`.
+
 Queue position is advisory: any ready waiting match may be placed regardless of position, so the place command validates eligibility, not "is first in queue". **Send back to queue** gives the match the first `queue_position` (top of the queue). Regenerate gives each rebuilt match the `queue_position` of a match it replaces, so rebuilt work stays where the old work was.
 
 Standard formats that are off for the session (`allow_singles`/`allow_doubles` false) are rejected for new or edited matches by command validation. Fun formats are always accepted for manual matches and never produced by generation.
@@ -40,7 +47,7 @@ Use scoped FKs to the match and roster entry, and unique `(match_id, session_pla
 
 Full participation is derived only when the player was present for the entire completed match with no gap. A pre-start substitution (a lineup change while waiting or `on_court`) does not count as a participation gap and creates no substitution record. A Replace player on an `active` match (fixing a mistake, November 14, 2026, #840) is stored without a closed segment: segments of a started match are never deleted, so the outgoing player's open row is rewritten to the replacement (their next `segment_no`) and keeps `joined_at`, `started_with_match`, `team`, `credit_to` and `joined_operation_id`, so substitution chains still link. Both sides of an in-game substitution lack full-game credit even if the outgoing player later re-enters, unless the substitution's credit choice names one of them for session counting (below).
 
-Team membership and locked level come from the session entry/recorded lineup, not today's profile rank. Preserve this evidence for opponent/partner calculations. Do not trust a client-provided `performance_eligible` boolean.
+Team membership and the session level come from the session entry/recorded lineup, not today's profile rank. Preserve this evidence for opponent/partner calculations. Do not trust a client-provided `performance_eligible` boolean.
 
 Team-size validation is transactional at start: singles 1/1, doubles 2/2, 1v2 1/2, 3v3 3/3, 4v4 4/4, 5v5 5/5. Fun 5v5 requires exactly two courts; every other format requires exactly one.
 
@@ -54,7 +61,7 @@ Partial participants (both sides of an in-game substitution) are excluded from s
 
 `active_court_holds`: one row per occupied court; PK `court_id`, scoped session/match FKs.
 
-`active_player_holds`: one row per active roster player; unique `session_player_id`, scoped match FK, and nullable canonical `player_id` with a partial unique index when known. The global-player hold catches known overlapping active use across sessions; unknown duplicate guests cannot be identified automatically.
+`active_player_holds`: one row per active roster player; unique `session_player_id`, scoped match FK, and nullable canonical `player_id` with a partial unique index when known. The global-player hold catches known overlapping active use across sessions; unknown duplicate guests cannot be identified automatically. A player already held by another club's match is refused by name, and Auto Queue skips that match ([D-2026-11-29-02](../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1222). An unclaimed player has no `player_id`, so nothing holds them across clubs here.
 
 Acquire all required holds in a single transaction when **placing** a match on court (holds start at `on_court`, so its players are busy and its court is occupied; the hold triggers accept an `on_court` or active match), in stable key order. Start match then only rechecks presence and holds and sets `started_at`. **Send back to queue** releases the holds; **Move to another court** swaps the court hold atomically. **Swap with the queue** releases the outgoing match's holds and acquires the incoming match's holds on the same court(s) in one transaction, and gives the outgoing match the incoming match's queue position. A court with an `on_court` or active match cannot be removed or edited. Substitution releases the outgoing hold and acquires the incoming hold atomically. Completion/invalidation releases all match holds in the same transaction as the terminal decision.
 

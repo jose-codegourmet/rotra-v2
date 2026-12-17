@@ -23,7 +23,13 @@ No unique index alone coordinates two devices that never connected. Reservation 
 
 Before start, insert a new immutable assessment revision, update the roster's selected level, increment revision, and enqueue a rank refresh once. Use a unique source operation key. Assessment and performance flows remain separate.
 
-Starting the session checks reservation/authorization, refuses if any roster entry lacks a level, and locks all existing roster levels. Late entrants require a level locked on entry. Database command guards reject later edits to a locked level; generic profile writes cannot bypass this boundary.
+Starting the session checks reservation/authorization, refuses if any roster entry lacks a level, and sets `level_locked_at` on every roster entry. Late entrants require a level and are locked on entry. A level change on a locked (active) entry goes through `setRosterLevel` only: it appends a new assessment and repoints the entry ([D-2026-12-14-01](../../mvp/decisions/2026-12-14.md#d-2026-12-14-01)); matches already queued or on court keep their teams. Generic profile writes cannot bypass this boundary.
+
+Start does not touch `matches`: prepared matches are already the session's waiting rows, so a repeated or concurrent Start finds the session active and adds nothing ([D-2026-12-15-04](../../mvp/decisions/2026-12-15.md#d-2026-12-15-04), #1218).
+
+**Adding a player ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1222).** Inside the add or confirm transaction, after the session lock, one query finds the player's live roster places, waiting waitlist places and pending join requests in other sessions, across clubs; the shared rule (`@rotra/data/session-roster/oneSession.rules`) keeps those that overlap. A hold refuses the add unless `allowOtherSession`, and the whole transaction rolls back. No table, constraint or index is added and no other club's row is locked, so two clubs adding the same player at the same moment can both succeed; the match step's unique player hold still lets them play at only one.
+
+**A player's own join ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1223).** `joinSessionAsPlayer` runs the same holds query inside its transaction and refuses before any write, with no override. Two joins sent together to two sessions must not both pass, so it first takes a transaction advisory lock on the player (`player-join:<player id>`), then the session row. No other command takes that lock and this one always takes it first, so a join waiting for it holds nothing and cannot be part of a deadlock. A Queue Master's add doesn't take it: an add and the player's own join to another club at the same instant can both succeed.
 
 ## 3. Start, substitute, or finish a match
 
@@ -39,7 +45,7 @@ A local offline command requires the equivalent atomic working-copy + outbox upd
 
 ## 4. Regenerate the waiting queue
 
-Lock/check `queue_revision`. Snapshot presence, locked levels, counters, and manual protection. Replace eligible generated drafts and manual drafts marked Needs attention, preserving healthy manual entries and all active matches. Commit a coherent queue and revision at once.
+Lock/check `queue_revision`. Snapshot presence, current session levels, counters, and manual protection. Replace eligible generated drafts and manual drafts marked Needs attention, preserving healthy manual entries and all active matches. Commit a coherent queue and revision at once.
 
 If a lineup or presence revision changes during generation, recompute or report stale input. Do not commit an expensive generation result against a different roster without validation. Heavy computation may happen outside the lock, followed by revision validation.
 

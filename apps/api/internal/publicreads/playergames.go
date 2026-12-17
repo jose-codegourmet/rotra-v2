@@ -18,16 +18,26 @@ import (
 )
 
 // P-MATCH-HISTORY: GET /api/players/{playerId}/games, readPublicMatchHistory(playerId, viewerId): the games of a
-// masked player are not sent, and a masked face on a court has the masked name and no player ID (B-54). The
-// Admin-only unmasked form is not reachable here: no query string changes it.
+// masked player are not sent, and a masked face on a court has the masked name, no player ID and opensProfile false
+// (D-2026-12-15-01 with B-54 on top). An id that is an open unclaimed shared entry reads the games of each of its
+// club records (readClubPlayerMatchHistory). The Admin-only unmasked form is not reachable here: no query string
+// changes it.
 
 // courtPlayerDTO is one person on a game court: the entry's name snapshot, the player's picture reference and
-// player ID. A guest or a record with no RTR ID has no picture and no player ID.
+// player ID. A guest or a record with no RTR ID has no picture and no player ID. OpensProfile is only ever sent as
+// false: a registered player this viewer may not open, told apart from a guest, who has no player ID either.
 type courtPlayerDTO struct {
 	Name              string  `json:"name"`
 	Picture           *string `json:"picture"`
 	PlayerID          *string `json:"playerId"`
+	OpensProfile      *bool   `json:"opensProfile,omitempty"`
 	SessionGameNumber *int32  `json:"sessionGameNumber,omitempty"`
+}
+
+// opensNothing is the opensProfile of a face that opens no profile.
+func opensNothing() *bool {
+	f := false
+	return &f
 }
 
 type gameDTO struct {
@@ -146,6 +156,16 @@ func (p *players) games(w http.ResponseWriter, r *http.Request) {
 		if err == nil && isMasked(visibility, v, id) {
 			return nil // a masked player has no game history
 		}
+		if err != nil { // no players row: an unclaimed player saved by clubs (a shared entry) has every club record's games
+			records, err := q.ListOpenEntryRecordsByID(r.Context(), id)
+			if err != nil {
+				return fmt.Errorf("reading the shared entry: %w", err)
+			}
+			if len(records) > 0 {
+				sessions, err = readEntryHistory(r.Context(), q, records, v)
+				return err
+			}
+		}
 		facts, err := q.ListPlayerFacts(r.Context(), id)
 		if err != nil {
 			return fmt.Errorf("listing facts: %w", err)
@@ -158,6 +178,24 @@ func (p *players) games(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeGames(w, r, sessions)
+}
+
+// readEntryHistory is the shared-entry branch of readPlayerMatchHistory: each club record's history
+// (readClubPlayerMatchHistory, with win chance), one after the other, each newest first.
+func readEntryHistory(ctx context.Context, q *sqlcgen.Queries, records []sqlcgen.ListOpenEntryRecordsByIDRow, v viewerRef) ([]historySession, error) {
+	sessions := []historySession{}
+	for _, rec := range records {
+		facts, err := q.ListClubPlayerFacts(ctx, sqlcgen.ListClubPlayerFactsParams{ClubID: rec.ClubID, ClubPlayerID: rec.ID})
+		if err != nil {
+			return nil, fmt.Errorf("listing club facts: %w", err)
+		}
+		more, err := readHistory(ctx, q, clubHistoryFactsOf(facts), v, true, true)
+		if err != nil {
+			return nil, err
+		}
+		sessions = append(sessions, more...)
+	}
+	return sessions, nil
 }
 
 // historyFact is one fact of a history: the columns ListPlayerFacts and ListClubPlayerFacts share.
@@ -295,8 +333,9 @@ func deref(s *string) string {
 	return *s
 }
 
-// courtPlayer is courtPlayer() in projections.ts: a face the masking rule hides (when maskFaces is on) has the
-// masked name and no player ID; the picture stays.
+// courtPlayer is courtPlayer() in projections.ts: a face the masking rule hides (when maskFaces is on) for its
+// effective visibility (an unclaimed player is public until they register) has the masked name, no player ID and
+// opensProfile false, signed in or not (B-54); the picture stays.
 func courtPlayer(entries map[pgtype.UUID]sqlcgen.ListSessionEntriesRow, id pgtype.UUID, v viewerRef, maskFaces bool) courtPlayerDTO {
 	e, ok := entries[id]
 	if !ok {
@@ -306,8 +345,8 @@ func courtPlayer(entries map[pgtype.UUID]sqlcgen.ListSessionEntriesRow, id pgtyp
 		return courtPlayerDTO{Name: e.NameSnapshot}
 	}
 	c := courtPlayerDTO{Name: e.NameSnapshot, Picture: textPtr(e.AvatarRef)}
-	if maskFaces && e.ProfileVisibility.Valid && isMasked(e.ProfileVisibility.ProfileVisibility, v, e.PlayerID) {
-		c.Name = maskPublicName(e.NameSnapshot)
+	if maskFaces && e.ProfileVisibility.Valid && isMasked(effectiveVisibility(e.ProfileVisibility, e.ProfileState), v, e.PlayerID) {
+		c.Name, c.OpensProfile = maskPublicName(e.NameSnapshot), opensNothing()
 		return c
 	}
 	pid := e.PlayerID.String()

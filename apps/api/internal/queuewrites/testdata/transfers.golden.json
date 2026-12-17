@@ -15163,6 +15163,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }
@@ -15360,6 +15361,7 @@
           "levelRestriction": {
             "kind": "all"
           },
+          "reservedSlots": 0,
           "revision": "6"
         }
       }

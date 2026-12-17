@@ -22,7 +22,7 @@ import {
 } from '../real/queue'
 import { salesSettingsSeed } from '../sales/sales.fixtures'
 import type { SessionCostEstimate } from '../session-cost/sessionCost.types'
-import { paymentTotals } from '../session-payment/sessionPayment.rules'
+import { amountDueFor, rosterPaymentTotals } from '../session-payment/sessionPayment.rules'
 import type { SessionPaymentMark } from '../session-payment/sessionPayment.types'
 import type { SessionPlayer, SessionWaitlistEntry } from '../session-roster/sessionRoster.types'
 
@@ -177,18 +177,21 @@ export function buildWorkingState(bodies: Bodies, sessionId: string): WorkingSta
   const payments = (bodies.get(paths.payments) as { payments: WirePayments | null } | undefined)
     ?.payments
   if (payments) {
-    // D-2026-11-27-01: the roster carries Plays free so offline reducers keep the split right.
-    for (const player of payments.players)
-      if (player.free) {
-        const entry = state.roster.find((r) => r.id === player.sessionPlayerId)
-        if (entry) entry.isFree = true
-      }
+    // D-2026-11-27-01, #1215: the roster carries Plays free and discounts, so offline reducers keep
+    // the split and each player's amount due right.
+    for (const player of payments.players) {
+      const entry = state.roster.find((r) => r.id === player.sessionPlayerId)
+      if (!entry) continue
+      if (player.free) entry.isFree = true
+      if (player.discount) entry.discount = player.discount
+    }
     for (const player of payments.players)
       if (player.paid)
         state.paymentMarks.push({
           sessionId,
           sessionPlayerId: player.sessionPlayerId,
-          amountMinor: minorOf(player.paid.amount) ?? payments.amountDue ?? 0,
+          amountMinor:
+            minorOf(player.paid.amount) ?? amountDueFor(payments.amountDue, player.discount) ?? 0,
           currency: 'PHP',
           markedAt: msOf(player.paid.at),
         })
@@ -368,18 +371,16 @@ function wirePaymentsOf(original: WirePayments, state: MockState, sessionId: str
   // (it is locked, so no offline write changes it); its cash and waivers stay in the totals.
   const transferOf = (r: SessionPlayer) =>
     original.players.find((p) => p.sessionPlayerId === r.id && p.transfer)
-  const marks = roster.flatMap((r): { amountMinor: number | null; waivedMinor?: number }[] => {
+  const paymentOf = (r: SessionPlayer) => {
     const carried = transferOf(r)
     if (carried?.paid)
-      return [
-        {
-          amountMinor: minorOf(carried.paid.amount) ?? original.amountDue ?? 0,
-          waivedMinor: carried.transfer?.waivedMinor ?? 0,
-        },
-      ]
-    const mark = markOf(r)
-    return mark ? [mark] : []
-  })
+      return {
+        amountMinor:
+          minorOf(carried.paid.amount) ?? amountDueFor(original.amountDue, r.discount) ?? 0,
+        waivedMinor: carried.transfer?.waivedMinor ?? 0,
+      }
+    return markOf(r) ?? null
+  }
   return {
     ...original,
     players: roster
@@ -392,6 +393,7 @@ function wirePaymentsOf(original: WirePayments, state: MockState, sessionId: str
           clubPlayerId: r.clubPlayerId,
           name: r.nameSnapshot,
           free: !!r.isFree && !mark,
+          discount: r.discount ?? null,
           paid: mark
             ? { amount: { amountMinor: mark.amountMinor, currency: 'PHP' }, at: iso(mark.markedAt) }
             : null,
@@ -400,12 +402,14 @@ function wirePaymentsOf(original: WirePayments, state: MockState, sessionId: str
       .sort((a, b) => Number(!!a.paid) - Number(!!b.paid) || a.name.localeCompare(b.name)),
     // D-2026-11-27-01: free players are left out of the totals. The amount due is the server's
     // until the next sync (the break-even share is not recomputed offline).
-    totals: paymentTotals({
-      marks,
-      total: roster.filter((r) => !(r.isFree && !markOf(r) && !transferOf(r))).length,
+    totals: rosterPaymentTotals({
+      entries: roster.map((r) => ({
+        mark: paymentOf(r),
+        free: r.isFree && !transferOf(r),
+        discount: r.discount,
+      })),
       amountDue: original.amountDue,
       cost: original.totals.cost,
-      free: roster.filter((r) => r.isFree && !markOf(r) && !transferOf(r)).length,
     }),
   }
 }

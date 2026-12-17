@@ -65,7 +65,7 @@ screen loaded one, and returns an allowlisted DTO.
 | Module | Commands |
 |---|---|
 | `queue/match-store` | `matchCommand` (session lock, active state, optional expected queue/session revision, bumps `queue_revision`); `matchView`/`matchDto` (stored segments → the shared `@rotra/data/match` shape); `nextMatchNo`, `nextQueuePosition` |
-| `queue/match-queue` | `readSessionMatches`; `addManualMatch`, `makeMatch` (manual, protected); `suggestMatch` (no write; returns the revisions) → `addSuggestedMatch` (both revisions required); `autoQueue` (2, 3, 4 or 6); `regenerateQueue`; `moveMatch`; `updateWaitingLineup`; `removeWaitingMatch` |
+| `queue/match-queue` | `readSessionMatches`; `addManualMatch`, `makeMatch` (manual, protected); `suggestMatch` (no write; returns the revisions) → `addSuggestedMatch` (both revisions required); `autoQueue` (2, 3, 4 or 6); `regenerateQueue`; `moveMatch`; `updateWaitingLineup`; `removeWaitingMatch`; `clearQueue`. All but `regenerateQueue` also run in a prepared session (#1218) |
 
 - Match numbers come from the locked session's highest number + 1 and are never reused: removed and regenerated drafts keep theirs (`removed_at`, no queue position).
 - Queue position is separate and only reorder/regenerate rewrite it.
@@ -188,7 +188,7 @@ Wired end to end in real data mode (see [architecture.md](../../architecture.md)
 | Q-ACCESS, Q-CLUB | Queue `GET /api/license`, `GET /api/club` | `readOwnLicense`, `readClubSettings` |
 | Q-VENUES | Queue `GET`/`POST /api/venues` (create only) | `readVenues`, `saveVenue` |
 | Q-HOME, Q-SETUP | Queue `GET`/`POST /api/sessions`, `GET /api/sessions/[sessionId]` | `readQueueSessions`, `readQueueSession`, `createQueueSession`, `saveSessionCost` |
-| Q-ROSTER | Queue `GET`/`POST /api/sessions/[sessionId]/roster`, `POST …/roster/[rosterId]/level` | `readSessionRoster`, `addNewPlayerToSession`, `setRosterLevel` |
+| Q-ROSTER | Queue `GET`/`POST /api/sessions/[sessionId]/roster`, `POST …/roster/[rosterId]/level`, `POST …/roster/other-session` (#1222) | `readSessionRoster`, `addNewPlayerToSession`, `setRosterLevel`, `otherSessionFor` (`queue/player-holds`) |
 | Q-PREPARE, Q-MONEY, Q-RECORD (#397) | Queue `GET /api/sessions/[sessionId]/cost`, `GET`/`POST …/payments`, `POST …/payments/mark-all` | `readSessionCost`, `readSessionPayments`, `setPaymentMarks`, `markAllPaid` |
 
 Admin directory and detail reads additionally expose an active Queue Session, a pending club-name request,

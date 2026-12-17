@@ -2,6 +2,7 @@
 
 import { rotraProfileUrl } from '@rotra/data/app-origins'
 import { registeredCity } from '@rotra/data/club-player/fetchers'
+import type { SavedPlayerStats } from '@rotra/data/club-player/types'
 import { useClubPlayers } from '@rotra/data/club-player/useClubPlayers'
 import { useClubPlayerYearStats } from '@rotra/data/club-player/useClubPlayerYearStats'
 import { useSavedPlayerStats } from '@rotra/data/club-player/useSavedPlayerStats'
@@ -63,6 +64,32 @@ function writeFilters(filters: SavedPlayersFilters): string {
   }
   const text = params.toString()
   return text ? `?${text}` : ''
+}
+
+type StatKey = keyof SavedPlayerStats
+
+/** What each statistics card applies: exactly one filter, over cleared filters and search. */
+const CARD_FILTERS: Record<StatKey, Partial<SavedPlayersFilters>> = {
+  totalPlayers: {},
+  totalRegistered: { status: 'registered' },
+  totalBeginners: { band: 'beginner' },
+  totalIntermediates: { band: 'intermediate' },
+  totalAdvanced: { band: 'advanced' },
+  newPlayersThisWeek: { added: 'week' },
+}
+
+/** The selected card, derived from the filters: the one whose mapping is exactly what is set. */
+function activeCard(filters: SavedPlayersFilters): StatKey | null {
+  const keys = Object.keys(CARD_FILTERS) as StatKey[]
+  return (
+    keys.find((key) => {
+      const mapping = CARD_FILTERS[key]
+      return (
+        filters.search === '' &&
+        FILTER_KEYS.every((f) => filters[f] === (mapping[f] ?? DEFAULT_SAVED_PLAYERS_FILTERS[f]))
+      )
+    }) ?? null
+  )
 }
 
 /** The card and dialog read "Added by the club" for null. */
@@ -127,6 +154,13 @@ export function SavedPlayers() {
     (key) => filters[key] !== DEFAULT_SAVED_PLAYERS_FILTERS[key],
   ).length
 
+  const selectCard = (key: StatKey) =>
+    setFilters(
+      activeCard(filters) === key && key !== 'totalPlayers'
+        ? DEFAULT_SAVED_PLAYERS_FILTERS
+        : { ...DEFAULT_SAVED_PLAYERS_FILTERS, ...CARD_FILTERS[key] },
+    )
+
   const players = list.data?.players ?? []
   const groups = list.data?.groups ?? {}
   const letters = Object.keys(groups).sort(
@@ -178,7 +212,11 @@ export function SavedPlayers() {
       {stats.isError ? (
         <QueryError query={stats} title="Couldn't load saved player statistics." />
       ) : (
-        <SavedPlayerStatsCarousel stats={stats.data} />
+        <SavedPlayerStatsCarousel
+          stats={stats.data}
+          activeKey={activeCard(filters)}
+          onSelectCard={selectCard}
+        />
       )}
       <SavedPlayersFilterBar
         value={filters}

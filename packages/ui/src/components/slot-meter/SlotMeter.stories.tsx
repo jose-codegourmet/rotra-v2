@@ -90,6 +90,33 @@ export const SummaryOverCapacity: Story = {
 export const SummaryOverCapacityLive: Story = {
   args: { ...SummaryOverCapacity.args, live: true },
 }
+// D-2026-12-03-01 (#1216): reserved slots in the summary. 14/24 with 4 reserved: "6 left before
+// the waitlist", the grey remainder reads "6 open slots · 4 reserved"; 20/24 with 4 reserved reads
+// "0 left before the waitlist", never Full.
+export const SummaryReserved: Story = {
+  args: {
+    rosterCount: 14,
+    capacity: 24,
+    reservedSlots: 4,
+    skillCounts: { beginner: 6, intermediate: 5, advanced: 3 },
+    expectedGames: { low: 5, high: 7 },
+  },
+}
+export const SummaryReservedOrdinaryFull: Story = {
+  args: {
+    rosterCount: 20,
+    capacity: 24,
+    reservedSlots: 4,
+    waitlistCount: 2,
+    skillCounts: { beginner: 7, intermediate: 8, advanced: 5 },
+    expectedGames: { low: 4, high: 6 },
+  },
+}
+export const SummaryReservedLight: Story = { ...SummaryReserved, globals: { theme: 'light' } }
+export const SummaryReservedOrdinaryFullLight: Story = {
+  ...SummaryReservedOrdinaryFull,
+  globals: { theme: 'light' },
+}
 export const SummaryOneOpenLight: Story = { ...SummaryOneOpen, globals: { theme: 'light' } }
 export const SummaryFullLight: Story = { ...SummaryFull, globals: { theme: 'light' } }
 export const SummaryOverCapacityLight: Story = {

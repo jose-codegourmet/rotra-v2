@@ -10,6 +10,7 @@ export const photoViewerMeta = {
     'Closes on a tap anywhere on the overlay (not on the photo itself), the × or Esc. Esc closes only the viewer when it opens over a sheet; focus returns to the avatar or photo button that opened it.',
     'Controlled: open, src, name, onClose. usePhotoViewer (@rotra/ui/hooks/use-photo-viewer) keeps that state for a container: photo.show({ src, name }) and {photo.viewerProps ? <PhotoViewer {...photo.viewerProps} /> : null}.',
     'label replaces “Photo of NAME” (e.g. a club logo). Reduced motion: no fade.',
+    'frame="wide" (16:10, up to 1400 px) or "classic" (4:3, up to 1200 px) with a caption shows a tutorial step picture as large as the screen allows (TutorialStep, December 4 and 9, 2026); the box is then not limited to 560 px.',
   ],
   prototype: {
     file: 'apps/mockup/queue-app/rotra-queue.html',

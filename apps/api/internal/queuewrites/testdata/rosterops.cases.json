@@ -17,6 +17,12 @@
   "kai_not_waiting": [
    "DELETE FROM session_waitlist WHERE id = 'a3300000-0000-4000-8000-000000000002'"
   ],
+  "una_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/una' WHERE id = 'a6000000-0000-4000-8000-000000000007'"
+  ],
+  "eve_has_a_link": [
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"
+  ],
   "s3_full": [
    "INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, assessment_id, skill_level_id, level_locked_at, confirmed_at, joined_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000009', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000012', 'Lee Guest', true, TIMESTAMPTZ '2026-11-19 01:08:00+00', 'a0300000-0000-4000-8000-000000000199', 3, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-18 04:00:00+00', TIMESTAMPTZ '2026-11-19 01:08:00+00', 3)"
   ],
@@ -36,6 +42,15 @@
    "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000001'",
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-16 00:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000001'"
   ],
+  "s3_beginners": [
+   "UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_per_level_three_intermediate": [
+   "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 3, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
+  "s3_per_level_two_intermediate": [
+   "UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 2, intermediate_slots = 2, advanced_slots = 0 WHERE id = 'a3000000-0000-4000-8000-000000000003'"
+  ],
   "s1_beginners_intermediate_two_free": [
    "UPDATE queue_sessions SET level_restriction = 'beginners_intermediate' WHERE id = 'a3000000-0000-4000-8000-000000000001'",
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-16 00:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000001'"
@@ -44,6 +59,11 @@
    "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, source_operation_id, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'waiting', 'singles', 1, 'manual', 'a4100000-0000-4000-8000-000000000001', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
    "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000000010', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000005', 'A', 1, 'a4300000-0000-4000-8000-000000000010', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
    "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000004', 'B', 1, 'a4300000-0000-4000-8000-000000000011', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
+  ],
+  "hal_in_a_prepared_match": [
+   "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, source_operation_id, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 1, 'waiting', 'singles', 1, 'manual', 'a4100000-0000-4000-8000-000000000001', NULL, NULL, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000000010', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000002', 'A', 1, 'a4300000-0000-4000-8000-000000000010', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')",
+   "INSERT INTO match_participations (id, club_id, session_id, match_id, session_player_id, team, segment_no, joined_operation_id, joined_at, started_with_match, finished_with_match, created_at, updated_at) VALUES ('a4200000-0000-4000-8000-000000000011', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000002', 'a4000000-0000-4000-8000-000000000001', 'a7000000-0000-4000-8000-000000000003', 'B', 1, 'a4300000-0000-4000-8000-000000000011', TIMESTAMPTZ '2026-11-19 02:00:00+00', false, false, TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00')"
   ],
   "ivy_played_a_game": [
    "INSERT INTO matches (id, club_id, session_id, match_no, state, format, queue_position, origin, source_operation_id, started_at, ended_at, created_at, updated_at, revision) VALUES ('a4000000-0000-4000-8000-000000000001', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 1, 'completed', 'singles', 1, 'manual', 'a4100000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:30:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', TIMESTAMPTZ '2026-11-19 02:00:00+00', 1)",
@@ -114,6 +134,77 @@
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-16 00:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000006'",
    "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-16 00:00:00+00', release_reason = 'removed', level_locked_at = NULL WHERE id = 'a7000000-0000-4000-8000-000000000004'",
    "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000003', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000003', 'c6000000-0000-4000-8000-000000000001', 4, TIMESTAMPTZ '2026-11-19 03:00:00+00', TIMESTAMPTZ '2026-11-19 03:00:00+00', TIMESTAMPTZ '2026-11-19 03:00:00+00')"
+  ],
+  "archived_people": [
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')"
+  ],
+  "archived_people_eve_has_a_link": [
+   "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+   "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')",
+   "UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_asked_s9": [
+   "INSERT INTO session_join_requests (id, club_id, session_id, name, nickname, phone_e164, stated_band, placement, status, requested_at, decided_at, club_player_id, player_id, created_at, updated_at, revision) VALUES ('a3400000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'Ben Santos', NULL, NULL, 'unsure', 'slot', 'pending', TIMESTAMPTZ '2026-11-18 10:00:00+00', NULL, NULL, 'd4000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-11-18 10:00:00+00', TIMESTAMPTZ '2026-11-18 10:00:00+00', 1)"
+  ],
+  "os_ben_no_show_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, TIMESTAMPTZ '2026-11-19 01:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_ben_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_ben_on_s9_cancelled": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET state = 'cancelled', cancelled_at = TIMESTAMPTZ '2026-11-19 02:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_on_s9_completed": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET state = 'completed', started_at = TIMESTAMPTZ '2026-11-19 01:00:00+00', finalized_at = TIMESTAMPTZ '2026-11-19 02:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_on_s9_ended_before_now": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-19 00:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-19 03:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_on_s9_s1_beginners": [
+   "UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = 'a3000000-0000-4000-8000-000000000001'",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_ben_on_s9_touching": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-20 05:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-20 09:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_on_s9_until_after_now": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "UPDATE queue_sessions SET scheduled_start_at = TIMESTAMPTZ '2026-11-19 03:00:00+00', scheduled_end_at = TIMESTAMPTZ '2026-11-19 06:00:00+00' WHERE id = 'a3000000-0000-4000-8000-000000000009'"
+  ],
+  "os_ben_released_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-19 01:00:00+00', 'removed', NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_ben_waitlisted_on_s1_and_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000902', 'c9000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'c6000000-0000-4000-8000-000000000004', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00')"
+  ],
+  "os_ben_waitlisted_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000002', 'Ben Santos', NULL, TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at) VALUES ('a3300000-0000-4000-8000-000000000901', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000901', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00')"
+  ],
+  "os_eve_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000904', 'c9000000-0000-4000-8000-000000000003', NULL, 'Eve', 'a6000000-0000-4000-8000-000000000009', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000904', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000904', NULL, 'Eve', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
+  ],
+  "os_una_on_s9": [
+   "INSERT INTO club_players (id, club_id, player_id, display_name, shared_entry_id, added_at, revision, created_at, updated_at) VALUES ('c6000000-0000-4000-8000-000000000903', 'c9000000-0000-4000-8000-000000000003', NULL, 'Una Alonzo', 'a6000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-11-01 00:00:00+00', 1, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')",
+   "INSERT INTO session_players (id, club_id, session_id, club_player_id, player_id_at_entry, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, released_at, release_reason, no_show_at, created_at, updated_at, revision) VALUES ('a7000000-0000-4000-8000-000000000903', 'c9000000-0000-4000-8000-000000000003', 'a3000000-0000-4000-8000-000000000009', 'c6000000-0000-4000-8000-000000000903', NULL, 'Una Alonzo', false, TIMESTAMPTZ '2026-11-18 00:00:00+00', 3, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', NULL, NULL, NULL, TIMESTAMPTZ '2026-11-18 00:00:00+00', TIMESTAMPTZ '2026-11-18 00:00:00+00', 1)"
   ]
  },
  "snapshot": [
@@ -1334,6 +1425,170 @@
    ]
   },
   {
+   "name": "level_live_outside_levels_refused",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_outside_levels_allowed",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_allow_outside_levels_must_be_true",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_inside_the_restriction",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "beginner_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_retry_is_not_checked_again",
+   "scenario": "s3_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low",
+      "allowOutsideLevels": true
+     },
+     "snapshot": true
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_own_entry_left_out_of_its_band",
+   "scenario": "s3_per_level_three_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_into_a_full_band_refused",
+   "scenario": "s3_per_level_two_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_into_a_full_band_allowed",
+   "scenario": "s3_per_level_two_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "intermediate_mid",
+      "allowOutsideLevels": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_live_band_without_slots_refused",
+   "scenario": "s3_per_level_three_intermediate",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster/a7000000-0000-4000-8000-000000000004/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "level_prepared_restriction_not_checked",
+   "scenario": "s1_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster/a7000000-0000-4000-8000-000000000001/level",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
    "name": "no_show_signed_out",
    "scenario": "base",
    "steps": [
@@ -2053,6 +2308,42 @@
      },
      "now": "2026-11-19T04:10:00.000Z",
      "snapshot": true
+    }
+   ]
+  },
+  {
+   "name": "step_down_prepared_player_in_a_prepared_match",
+   "scenario": "hal_in_a_prepared_match",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster/a7000000-0000-4000-8000-000000000002/waitlist",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "step_down_the_other_player_of_a_prepared_match_twice",
+   "scenario": "hal_in_a_prepared_match",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster/a7000000-0000-4000-8000-000000000003/waitlist",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000002/roster/a7000000-0000-4000-8000-000000000003/waitlist",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001"
+     }
     }
    ]
   },
@@ -4449,6 +4740,532 @@
       "spots": [
        "left_knee"
       ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_registered_player",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "playerId": "d4000000-0000-4000-8000-000000000006",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_saved_registered_player",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "playerId": "d4000000-0000-4000-8000-000000000001",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_shared_entry_with_a_name",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "playerId": "a6000000-0000-4000-8000-000000000008",
+      "level": "intermediate_low",
+      "name": "Uri B."
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_directory_saved_shared_entry",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "playerId": "a6000000-0000-4000-8000-000000000007",
+      "level": "intermediate_low",
+      "name": "Una"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_new_with_a_registered_players_email",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "name": "Gil Again",
+      "level": "intermediate_low",
+      "email": "gil@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_new_with_an_open_entrys_email",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "name": "Eve Open",
+      "level": "intermediate_low",
+      "email": "eve@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_new_with_a_link_of_an_open_entry",
+   "scenario": "archived_people_eve_has_a_link",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "name": "Eve Open",
+      "level": "intermediate_low",
+      "socialLink": "facebook.com/eve.open"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_saved_registered_player",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "archived_add_saved_unclaimed_person",
+   "scenario": "archived_people",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b1000000-0000-4000-8000-000000000001",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000005",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_by_another_clubs_session",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000901",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_by_another_clubs_session_add_anyway",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000902",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low",
+      "allowOtherSession": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_add_anyway_only_true_counts",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000903",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low",
+      "allowOtherSession": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_by_a_waitlist_place",
+   "scenario": "os_ben_waitlisted_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000905",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_by_a_pending_request",
+   "scenario": "os_ben_asked_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000906",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_to_the_waitlist_held",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000907",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low",
+      "toWaitlist": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_released_place_does_not_hold",
+   "scenario": "os_ben_released_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000908",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_no_show_does_not_hold",
+   "scenario": "os_ben_no_show_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000909",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_cancelled_session_does_not_hold",
+   "scenario": "os_ben_on_s9_cancelled",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000910",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_completed_session_does_not_hold",
+   "scenario": "os_ben_on_s9_completed",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000911",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_touching_times_do_not_hold",
+   "scenario": "os_ben_on_s9_touching",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000912",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_live_session_ended_before_now_does_not_hold",
+   "scenario": "os_ben_on_s9_ended_before_now",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000913",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_live_session_held_until_after_now",
+   "scenario": "os_ben_on_s9_until_after_now",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000003/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000914",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_held_and_outside_the_level_restriction",
+   "scenario": "os_ben_on_s9_s1_beginners",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000915",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "advanced_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_unclaimed_held_through_the_shared_entry",
+   "scenario": "os_una_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000916",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000005",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_directory_held",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b9000000-0000-4000-8000-000000000917",
+      "playerId": "d4000000-0000-4000-8000-000000000002",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_directory_held_add_anyway",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "directory",
+      "operationId": "b9000000-0000-4000-8000-000000000918",
+      "playerId": "d4000000-0000-4000-8000-000000000002",
+      "level": "intermediate_low",
+      "allowOtherSession": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_new_with_the_email_of_a_held_unclaimed_player",
+   "scenario": "os_eve_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b9000000-0000-4000-8000-000000000919",
+      "name": "Eve Santos",
+      "level": "intermediate_low",
+      "email": "eve@example.test"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_new_with_the_email_of_a_held_unclaimed_player_add_anyway",
+   "scenario": "os_eve_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b9000000-0000-4000-8000-000000000920",
+      "name": "Eve Santos",
+      "level": "intermediate_low",
+      "email": "eve@example.test",
+      "allowOtherSession": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_add_saved_retry_after_add_anyway_is_not_checked_again",
+   "scenario": "os_ben_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000921",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low",
+      "allowOtherSession": true
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/roster",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "source": "saved",
+      "operationId": "b9000000-0000-4000-8000-000000000921",
+      "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+      "level": "intermediate_low"
+     }
+    }
+   ]
+  },
+  {
+   "name": "os_give_slot_to_a_player_held_elsewhere",
+   "scenario": "os_ben_waitlisted_on_s1_and_on_s9",
+   "steps": [
+    {
+     "method": "POST",
+     "path": "/api/sessions/a3000000-0000-4000-8000-000000000001/waitlist/a3300000-0000-4000-8000-000000000902/slot",
+     "who": "c7000000-0000-4000-8000-000000000001",
+     "body": {
+      "operationId": "b9000000-0000-4000-8000-000000000922"
      }
     }
    ]

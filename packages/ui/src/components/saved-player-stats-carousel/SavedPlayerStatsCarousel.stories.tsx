@@ -20,3 +20,9 @@ export const Light: Story = { globals: { theme: 'light' } }
 export const PhoneEdgeFade: Story = { globals: { viewport: { value: 'phone' } } }
 /** 1280 px: all six cards fit, so there are no arrows and no fades. */
 export const DesktopAllFit: Story = { globals: { viewport: { value: 'desktop' } } }
+/** Cards are buttons; the page derives which one is selected from its filters. */
+export const Selectable: Story = { args: { activeKey: 'totalBeginners', onSelectCard: () => {} } }
+export const SelectableLight: Story = {
+  args: { activeKey: 'newPlayersThisWeek', onSelectCard: () => {} },
+  globals: { theme: 'light' },
+}

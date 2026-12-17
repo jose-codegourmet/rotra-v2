@@ -128,12 +128,33 @@ export const REPEAT_LABEL = {
   monthly: 'Every month',
 } as const
 
-/** The Record games hint under the switch (and read-only chip): on counts wins toward the ROTRA leaderboards, off is not ranked. */
-export function recordGamesHint(recordGames: boolean, locked = false): string {
+/**
+ * Ranked sessions need at least 2 courts (D-2026-12-14-02). The rule is `RANKED_MIN_COURTS` in
+ * `@rotra/data/queue-session/queueSession.rules`; `@rotra/ui` may only import types from `@rotra/data`.
+ */
+export const RANKED_MIN_COURTS = 2
+/** Record games can be on only with at least 2 courts; with fewer it shows Off and saves false. */
+export function recordGamesAllowed(courtCount: number): boolean {
+  return courtCount >= RANKED_MIN_COURTS
+}
+/** The Record games hint while the session has fewer than 2 courts (the switch is Off and disabled). */
+export const RECORD_GAMES_NEEDS_COURTS_HINT =
+  'Ranked sessions need at least 2 courts and 16 players present.'
+
+/**
+ * The Record games hint under the switch (and read-only chip): on counts wins toward the ROTRA
+ * leaderboards, off is not ranked. Before Start, fewer than 2 courts reads the minimum instead and
+ * on adds that it needs 16 players marked present by Finish (D-2026-12-14-02).
+ */
+export function recordGamesHint(recordGames: boolean, locked = false, enoughCourts = true): string {
+  if (!locked && !enoughCourts) return RECORD_GAMES_NEEDS_COURTS_HINT
   const base = recordGames
     ? 'Results, standings, result slides and awards are kept, and wins count toward the ROTRA leaderboards and win rate.'
     : "Games and results are recorded as usual, but wins don't count toward the ROTRA leaderboards or anyone's win rate."
-  return locked ? `${base} Record games can't change after Start.` : base
+  if (locked) return `${base} Record games can't change after Start.`
+  return recordGames
+    ? `${base} Needs 16 players marked present by Finish, or the session finishes not ranked.`
+    : base
 }
 
 /** The Record games row on the review, the Setup card and the Start session sheet. */

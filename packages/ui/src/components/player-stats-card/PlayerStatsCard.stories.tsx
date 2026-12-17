@@ -80,6 +80,20 @@ export const MaskedProfile: Story = {
     },
   },
 }
+/** A visitor can't open a masked player (D-2026-12-15-01): no id and no Profile button. */
+export const MaskedForVisitor: Story = {
+  args: {
+    player: {
+      ...firstGamePlayer,
+      playerId: null,
+      opensProfile: false,
+      name: 'J*** R***',
+      skillGroup: null,
+      beforeGame: null,
+      yearWinRate: null,
+    },
+  },
+}
 export const YourStats: Story = {
   args: { viewerPlayerId: JOSE_PLAYER_ID, onShareGame: () => {} },
 }
@@ -94,4 +108,5 @@ export const FirstGamePhone: Story = {
 export const FirstGameLight: Story = { ...FirstGame, globals: { theme: 'light' } }
 export const GuestLight: Story = { ...Guest, globals: { theme: 'light' } }
 export const MaskedProfileLight: Story = { ...MaskedProfile, globals: { theme: 'light' } }
+export const MaskedForVisitorLight: Story = { ...MaskedForVisitor, globals: { theme: 'light' } }
 export const YourStatsLight: Story = { ...YourStats, globals: { theme: 'light' } }

@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode/utf16"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -426,7 +425,7 @@ func allIn(s string, min, max int, lo, hi byte) bool {
 type lookupBody struct {
 	Player    *directoryPlayerDTO `json:"player"`
 	SavedName *string             `json:"savedName"`
-	// Matches is the unclaimed people whose name contains the query; absent when the query found someone or was empty, [] when none.
+	// Matches is the registered and unclaimed people the name search found, best first; absent when the query found someone or was empty, [] when none.
 	Matches *[]directoryPlayerDTO `json:"matches,omitempty"`
 	Players []directoryPlayerDTO  `json:"players"`
 }
@@ -460,32 +459,10 @@ func unclaimedResult(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, rt
 	return d, nil
 }
 
-// unclaimedByName is unclaimedByName (D-2026-11-23-01): open unclaimed people whose name at any club contains the query (two letters or
-// more), leaving out anyone this club already saved. Registered players are never found by name.
-func unclaimedByName(ctx context.Context, q *sqlcgen.Queries, club pgtype.UUID, query string) ([]directoryPlayerDTO, error) {
-	typed := publicreads.JSTrim(query)
-	out := []directoryPlayerDTO{}
-	if len(utf16.Encode([]rune(typed))) < 2 {
-		return out, nil
-	}
-	rows, err := q.ListUnclaimedEntriesByName(ctx, sqlcgen.ListUnclaimedEntriesByNameParams{Query: typed, ClubID: club})
-	if err != nil {
-		return nil, err
-	}
-	for _, row := range rows {
-		d, err := unclaimedResult(ctx, q, row.ID, row.RtrID)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	return out, nil
-}
-
 // lookupPlayer is lookupPlayer: the one ROTRA person whose RTR ID or email is exactly the query (#1019: or, for an unclaimed person only,
 // whose normalized social link is), registered or unclaimed. No phone lookup. When this club already saved them, savedName is this club's
-// name for them instead. Players who chose Hide me from Player Information are not found. With no exact match, matches lists the
-// unclaimed people whose name contains the query.
+// name for them instead. Players who chose Hide me from Player Information are not found. With no exact match, matches lists registered
+// and unclaimed people by any part of their name or nickname, best first (searchPlayersByName).
 func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.UUID, query string) (lookupBody, error) {
 	ctx := r.Context()
 	typed := publicreads.JSTrim(query)
@@ -493,7 +470,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 		return lookupBody{}, nil
 	}
 	byName := func() (lookupBody, error) {
-		matches, err := unclaimedByName(ctx, q, club, typed)
+		matches, err := searchPlayersByName(ctx, q, club, typed)
 		return lookupBody{Matches: &matches}, err
 	}
 	rtrID := normalizeLookupRtrID(typed)
@@ -507,9 +484,10 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 		}
 	}
 	var entry struct {
-		id    pgtype.UUID
-		rtrID string
-		found bool
+		id       pgtype.UUID
+		rtrID    string
+		found    bool
+		archived bool
 	}
 	switch {
 	case rtrID != "":
@@ -518,7 +496,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	case email != "":
 		e, err := q.GetOpenEntryByEmail(ctx, pgtype.Text{String: email, Valid: true})
@@ -526,7 +504,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	default:
 		e, err := q.GetOpenSharedEntryBySocialKey(ctx, pgtype.Text{String: link.Key, Valid: true})
@@ -534,7 +512,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 			return lookupBody{}, err
 		}
 		if err == nil {
-			entry.id, entry.rtrID, entry.found = e.ID, e.RtrID, true
+			entry.id, entry.rtrID, entry.found, entry.archived = e.ID, e.RtrID, true, e.ArchivedAt.Valid
 		}
 	}
 	var playerID pgtype.UUID
@@ -580,6 +558,10 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 	}
 	if savedName != nil {
 		return lookupBody{SavedName: savedName}, nil
+	}
+	// Admin Archive: an archived person isn't found.
+	if entry.archived {
+		return lookupBody{}, nil
 	}
 	if entry.found {
 		d, err := unclaimedResult(ctx, q, entry.id, entry.rtrID)

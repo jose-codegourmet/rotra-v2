@@ -256,3 +256,61 @@ UPDATE shared_player_entries SET email = @email, revision = revision + 1, update
 
 -- name: BumpSharedEntryRevision :exec
 UPDATE shared_player_entries SET revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- ---- Set gender (PATCH /api/players/gender) ----
+
+-- name: LockPlayerForGender :one
+-- setAdminPlayersGender: locks the player row, then reads the name, the gender and whether an RTR ID is allocated.
+SELECT p.full_name, p.gender, EXISTS (SELECT 1 FROM player_id_allocations a WHERE a.player_id = p.id)::boolean AS allocated
+FROM players p WHERE p.id = @id FOR UPDATE;
+
+-- name: FindOpenSharedEntryForGender :one
+-- setUnclaimedGender: tx.sharedPlayerEntry.findFirst, no lock.
+SELECT id FROM shared_player_entries WHERE id = @id AND claimed_player_id IS NULL AND retired_at IS NULL;
+
+-- name: ListGenderRecordsOfEntry :many
+-- setUnclaimedGender: the current, unlinked club records of an open shared entry.
+SELECT id, display_name, gender FROM club_players
+WHERE shared_entry_id = @entry_id AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC;
+
+-- name: ListGenderRecordOfClubOnly :many
+-- setUnclaimedGender: the one club-only record (no shared entry, no player). No phone check, like the TypeScript.
+SELECT id, display_name, gender FROM club_players
+WHERE id = @id AND shared_entry_id IS NULL AND player_id IS NULL AND removed_at IS NULL
+ORDER BY added_at ASC, id ASC;
+
+-- name: SetClubPlayerGender :exec
+UPDATE club_players SET gender = sqlc.narg('gender')::player_gender, revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- ---- Archive / Restore (PATCH /api/players/archive) ----
+
+-- name: LockPlayerForArchive :one
+-- setAdminPlayersArchived: a player with an RTR ID allocation (tx.player.findFirst with idAllocation), locked for the write.
+SELECT p.full_name, p.archived_at, a.rtr_id
+FROM players p JOIN player_id_allocations a ON a.player_id = p.id
+WHERE p.id = @id FOR UPDATE OF p;
+
+-- name: SetPlayerArchived :exec
+UPDATE players SET archived_at = @archived_at, revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- name: FindOpenSharedEntryForArchive :one
+-- setAdminPlayersArchived: an open shared entry (not claimed, not retired), its RTR ID, and the name of its first current,
+-- unlinked club record (oldest first), else the RTR ID (`clubPlayers[0]?.displayName ?? entry.rtrId`).
+SELECT e.rtr_id, e.archived_at,
+       COALESCE((SELECT cp.display_name FROM club_players cp
+                 WHERE cp.shared_entry_id = e.id AND cp.removed_at IS NULL AND cp.player_id IS NULL
+                 ORDER BY cp.added_at ASC, cp.id ASC LIMIT 1), e.rtr_id)::text AS name
+FROM shared_player_entries e
+WHERE e.id = @id AND e.claimed_player_id IS NULL AND e.retired_at IS NULL;
+
+-- name: SetSharedEntryArchived :exec
+UPDATE shared_player_entries SET archived_at = @archived_at, revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- name: FindClubOnlyRecordForArchive :one
+-- setAdminPlayersArchived: an older club-only record (no player, no shared entry, not removed).
+SELECT display_name, archived_at FROM club_players
+WHERE id = @id AND player_id IS NULL AND shared_entry_id IS NULL AND removed_at IS NULL;
+
+-- name: SetClubPlayerArchived :exec
+UPDATE club_players SET archived_at = @archived_at, revision = revision + 1, updated_at = @now WHERE id = @id;

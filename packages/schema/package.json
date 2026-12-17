@@ -9,6 +9,7 @@
     "./phone": "./src/phone.ts",
     "./date": "./src/date.ts",
     "./money": "./src/money.ts",
+    "./player-discount": "./src/player-discount.ts",
     "./password": "./src/password.ts",
     "./name": "./src/name.ts",
     "./gender": "./src/gender.ts",

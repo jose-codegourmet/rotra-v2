@@ -200,6 +200,29 @@ export const EditBudgetReduction: Story = {
     editContext: { rosterCount: 14, waitlistCount: 2 },
   },
 }
+/**
+ * D-2026-12-03-01 (#1216): the Reserved slots stepper on page 1 (three courts × 8, 14 confirmed, 4
+ * reserved: + stops at 10, the helper line counts the 24 slots) and the band hint "plus 4 reserved".
+ */
+export const ReservedSlots: Story = {
+  args: {
+    mode: 'edit',
+    initialValues: {
+      ...withVenue,
+      courtLabels: ['Court 1', 'Court 2', 'Court 3'],
+      courtStarts: ['', '', ''],
+      courtEnds: ['', '', ''],
+      playersPerCourt: 8,
+      reservedSlots: 4,
+    },
+    editContext: { rosterCount: 14, waitlistCount: 2 },
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
+/** A new session: the whole budget may be reserved; here every slot is (+ disabled). */
+export const ReservedSlotsAtMaximum: Story = {
+  args: { initialValues: { ...withVenue, reservedSlots: 16 } },
+}
 export const Offline: Story = { args: { initialValues: withVenue, offline: true } }
 export const Pending: Story = { args: { initialValues: withVenue, isPending: true } }
 export const Phone: Story = {

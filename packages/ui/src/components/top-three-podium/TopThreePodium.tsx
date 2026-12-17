@@ -1,5 +1,7 @@
 import { Avatar } from '@rotra/ui/avatar'
+import { Button } from '@rotra/ui/button'
 import { cn } from '@rotra/ui/cn'
+import { Icon } from '@rotra/ui/icon'
 import { useId } from 'react'
 import { PixelFire } from './pixel-fire/PixelFire'
 import './TopThreePodium.css'
@@ -40,6 +42,8 @@ export type TopThreePodiumProps = {
   onOpenPlayer?: (id: string) => void
   /** A shared place opens the dialog of everyone in it. Omit for a podium that opens nothing. */
   onOpenPlace?: (position: PodiumPosition) => void
+  /** Share podium, right of the head. Omit for no button (every podium but the public session page's). */
+  onShare?: () => void
 }
 
 const POSITIONS = [1, 2, 3] as const
@@ -62,8 +66,15 @@ export function TopThreePodium({
   caption,
   onOpenPlayer,
   onOpenPlace,
+  onShare,
 }: TopThreePodiumProps) {
   const titleId = useId()
+  const head = (
+    <>
+      <h2 id={titleId}>Top three</h2>
+      <span className="text-[13px] text-fg2">{caption}</span>
+    </>
+  )
   return (
     <section aria-labelledby={titleId} className="rotra-podium">
       <span className="rotra-embers" aria-hidden>
@@ -78,10 +89,17 @@ export function TopThreePodium({
           />
         ))}
       </span>
-      <div className="rotra-pod-head">
-        <h2 id={titleId}>Top three</h2>
-        <span className="text-[13px] text-fg2">{caption}</span>
-      </div>
+      {onShare ? (
+        <div className="rotra-pod-head share">
+          <div className="rotra-pod-cap">{head}</div>
+          <Button size="sm" className="shrink-0" onClick={onShare}>
+            <Icon name="share" />
+            Share podium
+          </Button>
+        </div>
+      ) : (
+        <div className="rotra-pod-head">{head}</div>
+      )}
       <div className="rotra-pod-stage">
         {POSITIONS.map((position) => (
           <PodiumStep

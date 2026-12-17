@@ -30,6 +30,7 @@ export function sessionSetupDefaultValues(playersPerCourt = 8): SessionSetupInpu
     courtStarts: ['', ''],
     courtEnds: ['', ''],
     playersPerCourt,
+    reservedSlots: 0,
     hostClubPlayerIds: [],
     allowSingles: false,
     allowDoubles: true,

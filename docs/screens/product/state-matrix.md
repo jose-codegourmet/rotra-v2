@@ -17,11 +17,12 @@
 | Download session to this device | Allowed. Real mode (#399): not connected until #246 and Q11 | Unavailable | Refresh from server while preserving local pending work |
 | Search club saved players | Server/current data | Downloaded subset | Reconcile local additions/links |
 | Search uncached global profile | Allowed | Unavailable; pending local entry permitted | Resolve without duplicate creation |
+| Tutorials and FAQ | Allowed | Readable through in-app navigation (static content); a step picture not yet cached shows its text fallback; a full reload needs the network (no service worker, [architecture §9](../../architecture.md)) | — |
 | Add player/assign late-entry level | Allowed | Allowed locally in downloaded session | Sync/reconcile; no mid-session reassessment |
 | Toggle presence | Allowed | Allowed locally | Flag conflicts/affected waiting lineups |
-| Manual/Suggest/Generate matches (formerly called Auto Queue) | Allowed | Supported using available downloaded inputs. Real mode (#396) is online only: nothing is sent and the error says you're offline; Generate matches drafts are kept on the device (lost on reload) and Add to Main Queue is online only | Revalidate before accepting conflicting work |
-| Edit/reorder/regenerate waiting queue | Allowed | Allowed locally. Real mode (#396) is online only | Preserve healthy protected manual edits; no silent overwrite. Real mode sends the shown queue revision; a stale one is a conflict |
-| Put on court (by hand, or by the Auto Queue switch) | Allowed for a ready match on a free court (two for 5v5); players become busy; nothing starts | Same as Start match: local placement on downloaded state; cannot prove unseen remote state. Collision-free placement across offline devices is open | Conflicting occupancy requires review |
+| Manual/Suggest/Generate matches (formerly called Auto Queue) | Allowed, also in Preparation (prepared matches, #1218) | Supported using available downloaded inputs. Real mode (#396) is online only: nothing is sent and the error says you're offline; Generate matches drafts are kept on the device (lost on reload) and Add to Main Queue is online only | Revalidate before accepting conflicting work |
+| Edit/reorder/regenerate waiting queue | Allowed; in Preparation all but regenerate (#1218) | Allowed locally. Real mode (#396) is online only | Preserve healthy protected manual edits; no silent overwrite. Real mode sends the shown queue revision; a stale one is a conflict |
+| Put on court (by hand, or by the Auto Queue switch) | Allowed for a ready match on a free court (two for 5v5); players become busy; nothing starts. Refused with the player's name when they are on court at another club; Auto Queue skips that match ([D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)) | Same as Start match: local placement on downloaded state; cannot prove unseen remote state. Collision-free placement across offline devices is open | Conflicting occupancy requires review |
 | Send back to queue / Move to another court / Swap with the queue | Allowed for an On court match; send back goes to the top of the queue; swap puts the next ready match on the court and this match in its queue place | Same as Put on court | Conflicting occupancy requires review |
 | Manual Queue \| Auto Queue switch | Per session, starts Manual, change any time | Not specified (open) | — |
 | Start match | Operator one tap on an On court match plus a presence/busy recheck | Local confirmation plus downloaded authorization; cannot prove unseen remote state. Real mode (#396) is online only | Conflicting occupancy requires review |
@@ -32,6 +33,7 @@
 | Inventory edits | Allowed | Not specified (open decision). Real mode (#375) is online only: nothing is sent and the error says you're offline | — |
 | Payments checklist (tick paid / not paid) | Allowed. Real mode (#397): a tick with no fee set is refused (#245) | Allowed locally. Real mode (#397) is online only until sync is wired (#399): nothing is sent and the error says you're offline | Sync as pending changes |
 | Guest sends a join request (public page) | Allowed while requests are on and the session is prepared or live | Not possible offline for the guest; the request goes straight to the server | — |
+| Signed-in player joins or asks to join while another session holds them at this time (#1223) | Declined, nothing saved: a warning notice on the join card names the club, with **Open that session**; the button stays to try again | Not possible offline, as any join | — |
 | Confirm or decline a join request | Allowed | Allowed locally on a downloaded session (requests received before going offline) | Sync as pending roster changes |
 | Add player, remove roster player, confirm or decline a join request in a burst (#718) | Debounced background batch, optimistic: each tap applies at once and the burst saves 800 ms after the last tap as one request; one error toast rolls the whole burst back and keeps later taps. Real mode is online only | Mock: the burst saves locally on a downloaded session like other roster writes; without one it is refused and rolled back. Real mode: refused before sending, rolled back with the offline error | Sync as pending roster changes (mock) |
 | Club settings (club details, name-change request, password, license page) | Allowed | Unavailable (“Club settings need an internet connection.”) | — |
@@ -113,7 +115,7 @@ A conflict is not permission to open a generic winner editor. Accepted unchanged
 
 | State | Presentation | Action |
 |---|---|---|
-| Active session above slot budget | Show attendance and budget; additional admission remains available | Admit chosen player, present and level locked |
+| Active session above slot budget | Show attendance and budget; additional admission remains available | Admit chosen player, present with their level |
 | Court before planned start | Show planned window and not-started status | No placement on that court; Auto Queue skips it |
 | Court past planned end | Show Booking ended | Placing continues (by hand, or by Auto Queue) until manually removed while free |
 | Next-match picker, no ready match (`Q-NEXT-MATCH`) | Notice “No ready match for Court N right now.” and only **Close** | Close behaves as Skip; Auto Queue then tries that court as usual |
@@ -130,7 +132,7 @@ A conflict is not permission to open a generic winner editor. Accepted unchanged
 
 ### Flexible admission (mock)
 
-Prepared overflow waits by default; active arrivals enter directly and lock their level. Waitlist and join-request actions disable while pending. A failed or conflicting write retains list membership and chosen levels; new-player inputs stay in the sheet. Saved/directory duplicate identities are rejected atomically. Finalized, invalid and cancelled sessions remain read-only. Offline writes still require the existing downloaded-copy mock guard; license expiry allows finishing an active session only. These are in-memory states, reset on reload.
+Prepared overflow waits by default; active arrivals enter directly with their level. Waitlist and join-request actions disable while pending. A failed or conflicting write retains list membership and chosen levels; new-player inputs stay in the sheet. Saved/directory duplicate identities are rejected atomically. Finalized, invalid and cancelled sessions remain read-only. Offline writes still require the existing downloaded-copy mock guard; license expiry allows finishing an active session only. These are in-memory states, reset on reload.
 
 ### Court booking windows (mock)
 

@@ -7,6 +7,7 @@ export const sessionPodiumMeta = {
   usage: [
     'Pass every standings row with its dense position (1, 1, 2), the same rows as the table under it; the caption counts them.',
     'onOpenPlayer(id) opens a one-player place; from the dialog it is onOpenPlayer(id, back), where back reopens the dialog (PlayerProfile backLabel "place"). Omit it for faces that open nothing (a visitor on the public page): a shared place still opens the dialog, with plain rows.',
+    'onShare shows Share podium; only the public page passes it, never the console or the session record.',
     'Used by the console Leaderboard view, the session record Results tab and the public page Leaderboard tab. Names and pictures are never masked.',
   ],
   docs: [

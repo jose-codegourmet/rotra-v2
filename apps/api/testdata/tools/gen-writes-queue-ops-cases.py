@@ -146,6 +146,20 @@ case('level_entry_of_another_session', req('POST', L(S[1], SP(2)), {'operationId
 case('level_malformed_entry_id', req('POST', L(S[1], 'q'), {'operationId': op(1), 'level': 'advanced_low'}, **MALFORMED))
 case('level_unknown_session', req('POST', L('a3000000-0000-4000-8000-0000000000ff', SP(1)), {'operationId': op(1), 'level': 'advanced_low'}))
 case('level_lapsed_club_prepared', req('POST', L(S[7], SP(1)), {'operationId': op(1), 'level': 'advanced_low'}, who=LAPSED))
+# During play (D-2026-12-14-01): a level outside the restriction, or into a full band, is refused unless allowOutsideLevels (only true
+# counts); a retry of an applied operation is not checked again; the entry itself is left out of its band's count (excludeEntryId).
+# The live night's roster is Hal (intermediate_low), Ivy (intermediate_mid) and Jo (intermediate_high).
+LIVE = lambda level, n=1, **kw: {'operationId': op(n), 'level': level, **kw}
+case('level_live_outside_levels_refused', req('POST', L(S[3], SP(4)), LIVE('advanced_low')), scenario='s3_beginners')
+case('level_live_outside_levels_allowed', req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels=True)), scenario='s3_beginners')
+case('level_live_allow_outside_levels_must_be_true', req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels='true')), scenario='s3_beginners')
+case('level_live_inside_the_restriction', req('POST', L(S[3], SP(4)), LIVE('beginner_low')), scenario='s3_beginners')
+case('level_live_retry_is_not_checked_again', [req('POST', L(S[3], SP(4)), LIVE('advanced_low', allowOutsideLevels=True), snapshot=True), req('POST', L(S[3], SP(4)), LIVE('advanced_low'))], scenario='s3_beginners')
+case('level_live_own_entry_left_out_of_its_band', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid')), scenario='s3_per_level_three_intermediate')
+case('level_live_into_a_full_band_refused', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid')), scenario='s3_per_level_two_intermediate')
+case('level_live_into_a_full_band_allowed', req('POST', L(S[3], SP(4)), LIVE('intermediate_mid', allowOutsideLevels=True)), scenario='s3_per_level_two_intermediate')
+case('level_live_band_without_slots_refused', req('POST', L(S[3], SP(4)), LIVE('advanced_low')), scenario='s3_per_level_three_intermediate')
+case('level_prepared_restriction_not_checked', req('POST', L(S[1], SP(1)), LIVE('advanced_low')), scenario='s1_beginners')
 
 # ---------------------------------------------------------------- POST and DELETE /roster/{rosterId}/no-show
 N = lambda s, r: roster_path(s, r, 'no-show')
@@ -200,6 +214,9 @@ case('step_down_malformed_entry', req('POST', W(S[3], 'q'), {'operationId': op(1
 case('step_down_closed_session', req('POST', W(S[4], SP(7)), {'operationId': op(1)}))
 case('step_down_body_not_json', req('POST', W(S[3], SP(4)), rawBody='nope'))
 case('step_down_then_the_waitlist_order', [req('POST', W(S[3], SP(4)), {'operationId': op(1)}, now='2026-11-19T04:00:00.000Z'), req('POST', W(S[3], SP(6)), {'operationId': op(2)}, now='2026-11-19T04:10:00.000Z', snapshot=True)])
+# Prepared matches (#1218): before Start a prepared match never holds a player back from stepping down; it keeps its place.
+case('step_down_prepared_player_in_a_prepared_match', req('POST', W(S[2], SP(2)), {'operationId': op(1)}), scenario='hal_in_a_prepared_match')
+case('step_down_the_other_player_of_a_prepared_match_twice', [req('POST', W(S[2], SP(3)), {'operationId': op(1)}), req('POST', W(S[2], SP(3)), {'operationId': op(1)})], scenario='hal_in_a_prepared_match')
 
 # ---------------------------------------------------------------- PATCH /roster/games
 G = lambda s: roster_path(s, 'games')
@@ -398,8 +415,14 @@ SCENARIOS.update({
     # One court of two: Hal (intermediate) takes the one intermediate slot; there is one beginner slot and none for advanced.
     's1_per_level': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = '{S[1]}'"],
     's1_per_level_hal_released': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 1, advanced_slots = 0 WHERE id = '{S[1]}'", RELEASE(SP(1))],
+    's3_beginners': [f"UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = '{S[3]}'"],
+    # The live night's three intermediates fill a band of three, or over-fill a band of two; it has no advanced slots.
+    's3_per_level_three_intermediate': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 1, intermediate_slots = 3, advanced_slots = 0 WHERE id = '{S[3]}'"],
+    's3_per_level_two_intermediate': [f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 2, intermediate_slots = 2, advanced_slots = 0 WHERE id = '{S[3]}'"],
     's1_beginners_intermediate_two_free': [f"UPDATE queue_sessions SET level_restriction = 'beginners_intermediate' WHERE id = '{S[1]}'", RELEASE(SP(1))],
     'ivy_in_a_waiting_match': match_sql(1, S[3], [SP(5), SP(4)]),
+    # Prep Full (S2) has a prepared match, Hal v Ivy, lined up before Start.
+    'hal_in_a_prepared_match': match_sql(1, S[2], [SP(2), SP(3)]),
     'ivy_played_a_game': match_sql(1, S[3], [SP(5), SP(4)], state='completed', decided=True),
     'jo_played_a_game': match_sql(1, S[3], [SP(6), SP(4)], state='completed', decided=True),
     'ivy_handicapped': [f"UPDATE session_players SET handicap_spots = '{{lower_back,left_knee}}' WHERE id = '{SP(5)}'"],
@@ -433,6 +456,24 @@ for s in BASE['snapshot']:
         s['sql'] = s['sql'].replace('no_show_at, revision::text', 'no_show_at, games_adjustment, handicap_spots, revision::text')
         assert 'games_adjustment' in s['sql']
     SNAPSHOT.append(s)
+
+# ---- Admin Archive (#1214): an archived person can't be added to a session from Player lookup, by email or by social link
+# ("Player not available."). Ann, Ben, Cy and Gil are archived, and Una's, Uri's and Eve's shared entries. A saved player is still
+# added from Saved players (the club's own record; only Player lookup and new people are checked).
+SCENARIOS['archived_people'] = [
+    "UPDATE players SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('d4000000-0000-4000-8000-000000000001', 'd4000000-0000-4000-8000-000000000002', 'd4000000-0000-4000-8000-000000000003', 'd4000000-0000-4000-8000-000000000006')",
+    "UPDATE shared_player_entries SET archived_at = TIMESTAMPTZ '2026-11-18 00:00:00+00' WHERE id IN ('a6000000-0000-4000-8000-000000000007', 'a6000000-0000-4000-8000-000000000008', 'a6000000-0000-4000-8000-000000000009')",
+]
+SCENARIOS['archived_people_eve_has_a_link'] = SCENARIOS['archived_people'] + ["UPDATE shared_player_entries SET social_key = 'facebook.com/eve.open' WHERE id = 'a6000000-0000-4000-8000-000000000009'"]
+case('archived_add_directory_registered_player', req('POST', POST_ROSTER(S[1]), add_dir(PL(6))), scenario='archived_people')
+case('archived_add_directory_saved_registered_player', req('POST', POST_ROSTER(S[1]), add_dir(PL(1))), scenario='archived_people')
+case('archived_add_directory_shared_entry_with_a_name', req('POST', POST_ROSTER(S[1]), add_dir('a6000000-0000-4000-8000-000000000008', name='Uri B.')), scenario='archived_people')
+case('archived_add_directory_saved_shared_entry', req('POST', POST_ROSTER(S[1]), add_dir('a6000000-0000-4000-8000-000000000007', name='Una')), scenario='archived_people')
+case('archived_add_new_with_a_registered_players_email', req('POST', POST_ROSTER(S[1]), add_new('Gil Again', email='gil@example.test')), scenario='archived_people')
+case('archived_add_new_with_an_open_entrys_email', req('POST', POST_ROSTER(S[1]), add_new('Eve Open', email='eve@example.test')), scenario='archived_people')
+case('archived_add_new_with_a_link_of_an_open_entry', req('POST', POST_ROSTER(S[1]), add_new('Eve Open', socialLink='facebook.com/eve.open')), scenario='archived_people_eve_has_a_link')
+case('archived_add_saved_registered_player', req('POST', POST_ROSTER(S[1]), add_saved(CP(3))), scenario='archived_people')
+case('archived_add_saved_unclaimed_person', req('POST', POST_ROSTER(S[1]), add_saved(CP(5))), scenario='archived_people')
 
 doc = {'now': BASE['now'], 'app': 'club', 'snapshotDiff': True, 'seed': 'queue.seed.sql', 'scenarios': SCENARIOS, 'snapshot': SNAPSHOT, 'cases': cases}
 

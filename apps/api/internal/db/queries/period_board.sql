@@ -62,7 +62,8 @@ FROM players p
 JOIN player_id_allocations a ON a.player_id = p.id
 LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = ANY (@ids::uuid[]);
+-- Admin Archive takes the player off the leaderboard; their facts stay.
+WHERE p.id = ANY (@ids::uuid[]) AND p.archived_at IS NULL;
 
 -- The newest Admin edit of a claimed profile since it was claimed: "Changed by ROTRA Admin" (adminChangeNoteOf).
 -- name: GetAdminChangeReason :one

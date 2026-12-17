@@ -723,11 +723,6 @@
           "body": {
             "requestId": "e5000000-0000-4000-8000-000000000001",
             "decision": "approved"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 404,
-            "code": "not_found"
           }
         }
       ]
@@ -743,11 +738,6 @@
           "body": {
             "requestId": "e5000000-0000-4000-8000-000000000001",
             "decision": "approved"
-          },
-          "allow500": true,
-          "goExpects": {
-            "status": 404,
-            "code": "not_found"
           }
         }
       ]

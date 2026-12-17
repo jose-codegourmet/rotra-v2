@@ -78,7 +78,7 @@ SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
-WHERE p.id = $1 AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory
+WHERE p.id = $1 AND p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
 `
 
 type GetDirectoryPlayerRow struct {
@@ -127,32 +127,34 @@ func (q *Queries) GetFirstRecordOfEntry(ctx context.Context, entryID pgtype.UUID
 }
 
 const getOpenEntryByEmail = `-- name: GetOpenEntryByEmail :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE email = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1
 `
 
 type GetOpenEntryByEmailRow struct {
-	ID    pgtype.UUID
-	RtrID string
+	ID         pgtype.UUID
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
 }
 
 func (q *Queries) GetOpenEntryByEmail(ctx context.Context, email pgtype.Text) (GetOpenEntryByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getOpenEntryByEmail, email)
 	var i GetOpenEntryByEmailRow
-	err := row.Scan(&i.ID, &i.RtrID)
+	err := row.Scan(&i.ID, &i.RtrID, &i.ArchivedAt)
 	return i, err
 }
 
 const getOpenEntryByRtrID = `-- name: GetOpenEntryByRtrID :one
-SELECT id, rtr_id FROM shared_player_entries
+SELECT id, rtr_id, archived_at FROM shared_player_entries
 WHERE rtr_id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 ORDER BY id LIMIT 1
 `
 
 type GetOpenEntryByRtrIDRow struct {
-	ID    pgtype.UUID
-	RtrID string
+	ID         pgtype.UUID
+	RtrID      string
+	ArchivedAt pgtype.Timestamptz
 }
 
 // Player lookup: the open shared entry for an RTR ID or an email, the registered player for either, and what this
@@ -160,7 +162,7 @@ type GetOpenEntryByRtrIDRow struct {
 func (q *Queries) GetOpenEntryByRtrID(ctx context.Context, rtrID string) (GetOpenEntryByRtrIDRow, error) {
 	row := q.db.QueryRow(ctx, getOpenEntryByRtrID, rtrID)
 	var i GetOpenEntryByRtrIDRow
-	err := row.Scan(&i.ID, &i.RtrID)
+	err := row.Scan(&i.ID, &i.RtrID, &i.ArchivedAt)
 	return i, err
 }
 
@@ -490,6 +492,44 @@ func (q *Queries) GetSavedClubPlayerForPlayer(ctx context.Context, arg GetSavedC
 	return i, err
 }
 
+const listClubSavedAmong = `-- name: ListClubSavedAmong :many
+SELECT player_id, shared_entry_id FROM club_players
+WHERE club_id = $1 AND removed_at IS NULL
+  AND (player_id = ANY($2::uuid[]) OR shared_entry_id = ANY($3::uuid[]))
+`
+
+type ListClubSavedAmongParams struct {
+	ClubID    pgtype.UUID
+	PlayerIds []pgtype.UUID
+	EntryIds  []pgtype.UUID
+}
+
+type ListClubSavedAmongRow struct {
+	PlayerID      pgtype.UUID
+	SharedEntryID pgtype.UUID
+}
+
+// searchPlayersByName: which of the found registered players and unclaimed people this club already saved.
+func (q *Queries) ListClubSavedAmong(ctx context.Context, arg ListClubSavedAmongParams) ([]ListClubSavedAmongRow, error) {
+	rows, err := q.db.Query(ctx, listClubSavedAmong, arg.ClubID, arg.PlayerIds, arg.EntryIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListClubSavedAmongRow
+	for rows.Next() {
+		var i ListClubSavedAmongRow
+		if err := rows.Scan(&i.PlayerID, &i.SharedEntryID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listQueueClubPlayers = `-- name: ListQueueClubPlayers :many
 SELECT cp.id, cp.club_id, cp.player_id, cp.display_name, cp.nickname, cp.added_at,
        pi.phone_e164 AS input_phone,
@@ -509,6 +549,11 @@ LEFT JOIN profile_banners pb ON pb.id = p.banner_id
 LEFT JOIN player_private_contacts pc ON pc.player_id = p.id
 LEFT JOIN player_id_allocations ida ON ida.player_id = p.id
 WHERE cp.club_id = $1 AND cp.removed_at IS NULL
+  -- Admin Archive hides the person from Saved players (clubPlayerNotArchived); their history stays.
+  AND cp.archived_at IS NULL
+  AND ((cp.player_id IS NOT NULL AND p.archived_at IS NULL)
+    OR (cp.player_id IS NULL AND cp.shared_entry_id IS NULL)
+    OR (cp.player_id IS NULL AND se.id IS NOT NULL AND se.archived_at IS NULL))
 ORDER BY cp.display_name ASC, cp.id ASC
 `
 
@@ -737,47 +782,104 @@ func (q *Queries) ListQueueLicenseTerms(ctx context.Context, clubID pgtype.UUID)
 	return items, nil
 }
 
-const listUnclaimedEntriesByName = `-- name: ListUnclaimedEntriesByName :many
-SELECT e.id, e.rtr_id
-FROM (
-  SELECT cp.shared_entry_id AS id, min(cp.added_at) AS first_added
-  FROM club_players cp
-  JOIN shared_player_entries se ON se.id = cp.shared_entry_id
-  WHERE cp.display_name ILIKE '%' || replace(replace(replace($1::text, '\', '\\'), '%', '\%'), '_', '\_') || '%'
-    AND cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL AND cp.player_id IS NULL
-    AND se.claimed_player_id IS NULL AND se.retired_at IS NULL
-  GROUP BY cp.shared_entry_id
-) found
-JOIN shared_player_entries e ON e.id = found.id
-WHERE NOT EXISTS (
-  SELECT 1 FROM club_players mine WHERE mine.club_id = $2 AND mine.removed_at IS NULL AND mine.shared_entry_id = e.id
-)
-ORDER BY found.first_added ASC, e.id ASC
-LIMIT 20
+const searchRegisteredPlayersByName = `-- name: SearchRegisteredPlayersByName :many
+SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida.rtr_id, rc.skill_level_id
+FROM players p
+JOIN player_id_allocations ida ON ida.player_id = p.id
+LEFT JOIN player_rank_current rc ON rc.player_id = p.id
+WHERE p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM unnest($1::text[]) AS t(term)
+    WHERE (
+      p.full_name ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR p.nickname ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR ida.rtr_id ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+    ) IS NOT TRUE
+  )
+LIMIT 100
 `
 
-type ListUnclaimedEntriesByNameParams struct {
-	Query  string
-	ClubID pgtype.UUID
+type SearchRegisteredPlayersByNameRow struct {
+	ID                 pgtype.UUID
+	FullName           string
+	Nickname           pgtype.Text
+	AvatarRef          pgtype.Text
+	HidePhoneFromClubs bool
+	RtrID              string
+	SkillLevelID       pgtype.Int2
 }
 
-type ListUnclaimedEntriesByNameRow struct {
-	ID    pgtype.UUID
-	RtrID string
-}
-
-// unclaimedByName: open unclaimed people whose name at any club contains the query (case-insensitive, the query taken literally),
-// leaving out anyone the club already saved. At most 100 records are read, 20 people are shown.
-func (q *Queries) ListUnclaimedEntriesByName(ctx context.Context, arg ListUnclaimedEntriesByNameParams) ([]ListUnclaimedEntriesByNameRow, error) {
-	rows, err := q.db.Query(ctx, listUnclaimedEntriesByName, arg.Query, arg.ClubID)
+// searchPlayersByName, registered side: claimed, not archived players with an RTR ID who did not choose Hide me from Player Information, where every
+// typed word is in the account name, the nickname or the RTR ID (contains, case-insensitive, the word taken literally). At most 100.
+func (q *Queries) SearchRegisteredPlayersByName(ctx context.Context, terms []string) ([]SearchRegisteredPlayersByNameRow, error) {
+	rows, err := q.db.Query(ctx, searchRegisteredPlayersByName, terms)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListUnclaimedEntriesByNameRow
+	var items []SearchRegisteredPlayersByNameRow
 	for rows.Next() {
-		var i ListUnclaimedEntriesByNameRow
-		if err := rows.Scan(&i.ID, &i.RtrID); err != nil {
+		var i SearchRegisteredPlayersByNameRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.FullName,
+			&i.Nickname,
+			&i.AvatarRef,
+			&i.HidePhoneFromClubs,
+			&i.RtrID,
+			&i.SkillLevelID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const searchUnclaimedRecordsByName = `-- name: SearchUnclaimedRecordsByName :many
+SELECT cp.display_name, cp.nickname, se.id AS entry_id, se.rtr_id
+FROM club_players cp
+JOIN shared_player_entries se ON se.id = cp.shared_entry_id
+WHERE cp.removed_at IS NULL AND cp.linked_to_club_player_id IS NULL AND cp.player_id IS NULL
+  AND se.claimed_player_id IS NULL AND se.retired_at IS NULL AND se.archived_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM unnest($1::text[]) AS t(term)
+    WHERE (
+      cp.display_name ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR cp.nickname ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+      OR se.rtr_id ILIKE '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+    ) IS NOT TRUE
+  )
+LIMIT 200
+`
+
+type SearchUnclaimedRecordsByNameRow struct {
+	DisplayName string
+	Nickname    pgtype.Text
+	EntryID     pgtype.UUID
+	RtrID       string
+}
+
+// searchPlayersByName, unclaimed side: the club records of open, not archived unclaimed people (no guests, no linked records) where every typed word
+// is in that club's name or nickname for them or in the RTR ID (contains, case-insensitive, the word taken literally). At most 200.
+func (q *Queries) SearchUnclaimedRecordsByName(ctx context.Context, terms []string) ([]SearchUnclaimedRecordsByNameRow, error) {
+	rows, err := q.db.Query(ctx, searchUnclaimedRecordsByName, terms)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SearchUnclaimedRecordsByNameRow
+	for rows.Next() {
+		var i SearchUnclaimedRecordsByNameRow
+		if err := rows.Scan(
+			&i.DisplayName,
+			&i.Nickname,
+			&i.EntryID,
+			&i.RtrID,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

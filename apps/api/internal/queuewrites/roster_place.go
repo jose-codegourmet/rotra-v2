@@ -22,8 +22,10 @@ func failLevel() error {
 
 // addPlacement is AddPlacement: Add anyway / Add to waitlist on a full roster (#735). Only `true` counts.
 // allowOutsideLevels is Confirm again after the level restriction warning (D-2026-11-19-12): the Queue Master takes a player outside the
-// session's restriction.
-type addPlacement struct{ allowOverfill, toWaitlist, allowOutsideLevels bool }
+// session's restriction. useReservedSlot is Use a reserved slot (D-2026-12-03-01): the Queue Master assigns one of the session's reserved slots.
+// allowOtherSession is Add anyway for a player who already has a place or a pending request in another session at this time
+// (D-2026-11-29-02).
+type addPlacement struct{ allowOverfill, toWaitlist, allowOutsideLevels, useReservedSlot, allowOtherSession bool }
 
 // placed is what place answers: the roster entry, or the waitlist entry, the other being null.
 type placed struct {
@@ -160,8 +162,14 @@ func (t *txn) promoteWaiter(w waiter, operationID string, overBudget bool) (sqlc
 // waitlist) always gives the waitlist place, even during play; allowOverfill (Add anyway) gives the slot beyond the budget.
 // It refuses a player already live on the roster or waiting. Concurrent admissions are serialized by the session lock.
 // A slot outside the session's level restriction (D-2026-11-19-12) is refused with the reason unless allowOutsideLevels; the waitlist is
-// never checked. Repeat-safe on the operation id: a retry answers the entry the first try made.
-func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, operationID string, addedAt pgtype.Timestamptz, toWaitlist, allowOverfill, allowOutsideLevels bool) (placed, error) {
+// never checked. "Open" means an ordinary open slot (D-2026-12-03-01): slots − live roster − reserved slots; useReservedSlot takes a reserved
+// slot instead (prepared only, one must be left), skipping the band check and never over budget.
+//
+// One session at a time (D-2026-11-29-02): a player held in another session at this time is refused with the warning unless
+// allowOtherSession; heldBefore (a join request's time, epoch milliseconds) leaves out every hold that began later, because the earliest
+// request holds the player. Both warnings that apply are sent together. Repeat-safe on the operation id: a retry answers the entry the
+// first try made.
+func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, operationID string, addedAt pgtype.Timestamptz, toWaitlist, allowOverfill, allowOutsideLevels, useReservedSlot, allowOtherSession bool, heldBefore *int64) (placed, error) {
 	waitlistID := derivedID(operationID, "waitlist")
 	op, err := opUUID(operationID)
 	if err != nil {
@@ -198,12 +206,7 @@ func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, ope
 	if hasWaiting || (hasLive && !live.ReleasedAt.Valid) {
 		return placed{}, writes.Fail(httpapi.ErrConflict, map[string]string{"player": "This player is already on the roster or waitlist."})
 	}
-	row, err := t.q.InsertSessionWaitlistEntry(t.ctx, sqlcgen.InsertSessionWaitlistEntryParams{
-		ID: waitlistID, ClubID: t.club, SessionID: t.sess.ID, ClubPlayerID: clubPlayer.ID, SkillLevelID: skillLevelID, AddedAt: addedAt, Now: t.stamp(),
-	})
-	if err != nil {
-		return placed{}, err
-	}
+	reserved := !toWaitlist && useReservedSlot
 	rosterCount, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
 	if err != nil {
 		return placed{}, err
@@ -212,8 +215,46 @@ func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, ope
 	if err != nil {
 		return placed{}, err
 	}
-	atBudget := int64(rosterCount) >= capacity
-	if toWaitlist || (atBudget && !allowOverfill) {
+	// Every ordinary slot taken: the reserved slots still held do not count as open.
+	held, err := t.reservedSlotsHeld()
+	if err != nil {
+		return placed{}, err
+	}
+	ordinaryFull := int64(rosterCount)+held >= capacity
+	waits := toWaitlist || (ordinaryFull && !allowOverfill && !reserved)
+	other := ""
+	if !allowOtherSession {
+		holds, err := t.playerHoldsIn(identityOfClubPlayer(clubPlayer), holdTargetOf(t.sess), t.s.at())
+		if err != nil {
+			return placed{}, err
+		}
+		other = otherSessionOf(earlierHolds(holds, heldBefore), t.sess.ClubID.String())
+	}
+	// A reserved slot ignores the bands (D-2026-12-03-01); the waitlist is never checked.
+	levelReason, levelBlocked := "", false
+	if !waits && !reserved && !allowOutsideLevels {
+		if levelReason, levelBlocked, err = t.levelBlock(skillLevelID); err != nil {
+			return placed{}, err
+		}
+	}
+	// Refused: the transaction rolls back, so nothing of this add or confirm is kept.
+	if other != "" || levelBlocked {
+		fields := map[string]string{}
+		if other != "" {
+			fields["otherSession"] = otherSessionWarning(clubPlayer.DisplayName, other)
+		}
+		if levelBlocked {
+			fields["levelRestriction"] = levelReason
+		}
+		return placed{}, writes.Fail(httpapi.ErrForbidden, fields)
+	}
+	row, err := t.q.InsertSessionWaitlistEntry(t.ctx, sqlcgen.InsertSessionWaitlistEntryParams{
+		ID: waitlistID, ClubID: t.club, SessionID: t.sess.ID, ClubPlayerID: clubPlayer.ID, SkillLevelID: skillLevelID, AddedAt: addedAt, Now: t.stamp(),
+	})
+	if err != nil {
+		return placed{}, err
+	}
+	if waits {
 		pos, err := t.waitlistPosition(row.ID)
 		if err != nil {
 			return placed{}, err
@@ -224,17 +265,14 @@ func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, ope
 		d := signedin.WaitlistEntryOf(row, pos)
 		return placed{Waitlist: &d}, nil
 	}
-	if !allowOutsideLevels {
-		reason, blocked, err := t.levelBlock(skillLevelID)
-		if err != nil {
+	// Refused when no reserved slot is left.
+	if reserved {
+		if err := t.takeReservedSlot(); err != nil {
 			return placed{}, err
 		}
-		// Refused: the transaction rolls back, so nothing of this add or confirm is kept.
-		if blocked {
-			return placed{}, writes.Fail(httpapi.ErrForbidden, map[string]string{"levelRestriction": reason})
-		}
 	}
-	entry, err := t.promoteWaiter(waiter{ID: row.ID, ClubPlayerID: row.ClubPlayerID, SkillLevelID: row.SkillLevelID}, operationID, atBudget)
+	// Over budget only when the roster itself is at the slot budget (Add anyway, #735).
+	entry, err := t.promoteWaiter(waiter{ID: row.ID, ClubPlayerID: row.ClubPlayerID, SkillLevelID: row.SkillLevelID}, operationID, !reserved && int64(rosterCount) >= capacity)
 	if err != nil {
 		return placed{}, err
 	}

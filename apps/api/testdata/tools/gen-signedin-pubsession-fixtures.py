@@ -581,12 +581,30 @@ cmp('compare_alice_self_bad_filter', P[1], query='?filter=weekly')
 case('compare_visitor', f'/api/players/{P[2]}/compare', None, origin=None)
 case('compare_other_app_origin', f'/api/players/{P[2]}/compare', 'alice', origin='https://evil.example')
 
+# Prepared matches (#1218, D-2026-12-15-04): before Start the Player sees no prepared match, in the session read and in My night,
+# even when theirs is first in the queue; once the session is live the same matches show.
+for scen in ('big_alice_first', 'big_started'):
+    for p in ('alice', 'ben'):
+        case(f'access_{p}_{scen}', pub('big', '/access'), p, scenario=scen)
+    case(f'night_alice_{scen}', pub('big', '/my-night'), 'alice', scenario=scen)
+# A guest's own gender (club_players.gender, Admin Set gender) names a queued match; a linked player's is their profile's, whatever
+# the club record says (#1212). Match 4: Eli (female, her club record says male) and Ivy (a guest, male) v Ben (male) and Hal (a
+# guest, female): Mixed Doubles.
+case('access_alice_live_guest_genders', pub('live', '/access'), 'alice', scenario='live_guest_genders')
+case('access_ben_live_guest_genders', pub('live', '/access'), 'ben', scenario='live_guest_genders')
+
 # The Player's level at the club (clubLevelIdOf): Ben intermediate, Dan advanced, Eli beginner; Alice has her own assessment.
 LEVELS = [f"UPDATE club_players SET saved_skill_level_id = {lvl}, saved_level_at = TIMESTAMPTZ '2026-11-01 00:00:00+00' WHERE id = '{uid('e1', cp)}'" for cp, lvl in ((2, 3), (4, 6), (5, 0))]
 reset = [
     "INSERT INTO feature_flags (key, name, description, value, updated_at) VALUES ('player_google_sign_in', 'Google sign-in for players', 'x', false, now()) ON CONFLICT DO NOTHING",
     "UPDATE feature_flags SET value = false WHERE key = 'player_google_sign_in'",
     "DELETE FROM session_slot_transfers",  # the slot transfer scenarios add rows of their own
+    # the prepared matches and gender scenarios change these; every case starts from the seeded values
+    f"UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = '{S['big']}'",
+    f"UPDATE queue_sessions SET state = 'active' WHERE id = '{S['live']}'",
+    f"UPDATE matches SET queue_position = match_no WHERE session_id = '{S['big']}'",
+    "UPDATE club_players SET gender = NULL WHERE gender IS NOT NULL",
+    "UPDATE players SET gender = NULL WHERE gender IS NOT NULL",
 ]
 def transfer_row(n, sender_entry, sender_cp, sender_player, recipient, status='pending', link=False, claimed=False):
     """A session_slot_transfers row on Big Night; a link carries a digest (never read) and a claimed one has its claimant."""
@@ -621,7 +639,18 @@ out = {
                   'big_per_level_no_slots': [*LEVELS, f"UPDATE queue_sessions SET level_restriction = 'slots_per_band', beginner_slots = 4, intermediate_slots = 0, advanced_slots = 0 WHERE id = '{S['big']}'"],
                   'wait_beginners': [*LEVELS, f"UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = '{S['wait']}'"],
                   'live_beginners': [*LEVELS, f"UPDATE queue_sessions SET level_restriction = 'beginners' WHERE id = '{S['live']}'"],
-                  **TRANSFER_SCENARIOS},
+                  **TRANSFER_SCENARIOS,
+                  # Big Night with Alice's prepared match first in the queue; and Big Night started, its prepared matches kept.
+                  'big_alice_first': [f"UPDATE matches SET queue_position = 3 - match_no WHERE session_id = '{S['big']}'"],
+                  # A club runs one session at a time, so Live Now is set aside (back to Preparation) for it.
+                  'big_started': [f"UPDATE queue_sessions SET state = 'prepared' WHERE id = '{S['live']}'",
+                                  f"UPDATE queue_sessions SET state = 'active', started_at = TIMESTAMPTZ '2026-11-19 03:00:00+00' WHERE id = '{S['big']}'"],
+                  'live_guest_genders': [
+                      f"UPDATE players SET gender = 'female' WHERE id = '{P[5]}'",
+                      f"UPDATE players SET gender = 'male' WHERE id = '{P[2]}'",
+                      f"UPDATE club_players SET gender = 'male' WHERE id IN ('{CP[(C1, 'E')]}', '{CP[(C1, 'I')]}')",
+                      f"UPDATE club_players SET gender = 'female' WHERE id = '{CP[(C1, 'H')]}'",
+                  ]},
     'approved': ['rank-test-v1'],
     'cases': cases,
 }

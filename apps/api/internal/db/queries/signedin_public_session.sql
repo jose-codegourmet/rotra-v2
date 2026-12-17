@@ -110,7 +110,8 @@ SELECT cp.id,
        a.rtr_id AS player_rtr_id,
        p.gender,
        cp.display_name,
-       cp.avatar_ref AS club_avatar_ref
+       cp.avatar_ref AS club_avatar_ref,
+       cp.gender AS club_gender
 FROM club_players cp
 LEFT JOIN shared_player_entries se ON se.id = cp.shared_entry_id
 LEFT JOIN players p ON p.id = cp.player_id

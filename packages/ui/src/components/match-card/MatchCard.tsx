@@ -514,7 +514,8 @@ export function MatchCard({
   const startable = ready || (canOpenCourt && status.kind === 'waiting-for-courts')
   const attention = status.kind === 'needs-attention'
   const { className: handleClassName, ...handleRest } = handleProps ?? {}
-  const statusLine = (
+  // No reason, no line: a prepared match before Start has nothing to say yet (#1218).
+  const statusLine = status.reason ? (
     <span
       className={cn(
         'flex items-start gap-1.5 text-xs',
@@ -531,7 +532,7 @@ export function MatchCard({
       />
       <span className="line-clamp-2">{status.reason}</span>
     </span>
-  )
+  ) : null
 
   if (draft) {
     const toggle = () => {

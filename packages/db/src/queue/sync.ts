@@ -54,6 +54,13 @@ import { lockSession, requireSessionAccess, type Tx } from './session-store'
  */
 const REPLAY = { replay: true } as const
 
+/**
+ * An add made offline already happened at the venue, and the device had no way to see the warning,
+ * so a replay is never refused because the player is also in another session at that time
+ * (D-2026-11-29-02). They stay in both; the match step still lets them play at one club only.
+ */
+const ALREADY_ADDED = { allowOtherSession: true } as const
+
 /** Uploadable command kinds → the online service they run. Anything else is rejected. */
 const DISPATCH: Record<
   string,
@@ -69,13 +76,13 @@ const DISPATCH: Record<
   // twice; the end is rechecked on replay (after now, within 24 h of the start, court conflicts).
   'session.set_end': (c, s, _id, p) => setSessionEnd(c, s, { endAt: String(p.endAt ?? '') }),
   'roster.add_saved': (c, s, id, p) =>
-    addSavedPlayerToSession(c, s, { ...p, operationId: id } as never),
+    addSavedPlayerToSession(c, s, { ...p, operationId: id, ...ALREADY_ADDED } as never),
   'roster.add_new': (c, s, id, p) =>
-    addNewPlayerToSession(c, s, { ...p, operationId: id } as never),
+    addNewPlayerToSession(c, s, { ...p, operationId: id, ...ALREADY_ADDED } as never),
   'roster.presence': (c, s, _id, p) => setPresence(c, s, p as never),
   'roster.give_slot': (c, s, id, p) => giveSlot(c, s, { ...p, operationId: id } as never),
   'join_request.confirm': (c, _s, id, p) =>
-    confirmJoinRequest(c, { ...p, operationId: id } as never),
+    confirmJoinRequest(c, { ...p, operationId: id, ...ALREADY_ADDED } as never),
   'join_request.decline': (c, _s, _id, p) => declineJoinRequest(c, p as never),
   'queue.add': (c, s, id, p) => addManualMatch(c, s, { ...p, operationId: id } as never, REPLAY),
   'queue.make': (c, s, id, p) => makeMatch(c, s, { ...p, operationId: id } as never, REPLAY),

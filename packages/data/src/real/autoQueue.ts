@@ -10,6 +10,7 @@ import {
   selectAutoQueueDraft,
 } from '../match/autoQueue.rules'
 import type { AutoQueueCount, AutoQueueDraftState, AutoQueueMode } from '../match/autoQueue.types'
+import { queueOpen } from '../match/beforeStart.rules'
 import type { MatchContext } from '../match/match.rules'
 import { MockError } from '../mock/errors'
 import { matchOf, queueCommand, readQueue, type WireMatch } from './match'
@@ -55,8 +56,9 @@ async function savedInputs(sessionId: string) {
   return { read, session, ctx }
 }
 
-function requireLive(session: { state: string }) {
-  if (session.state !== 'active') throw new MockError('permission', 'Start the session first.')
+/** Drafts and Add to Main Queue run in Preparation (prepared matches, #1218) and during the session. */
+function requireQueueOpen(session: { state: string }) {
+  if (!queueOpen(session)) throw new MockError('permission', 'Start the session first.')
 }
 
 export async function realGetAutoQueueDrafts(sessionId: string) {
@@ -72,7 +74,7 @@ export async function realEditAutoQueueDrafts(
     | BaggingEdit
   ),
 ) {
-  requireLive(await realGetQueueSession(input.sessionId))
+  requireQueueOpen(await realGetQueueSession(input.sessionId))
   const state = stateOf(input.sessionId)
   if (input.action === 'select') selectAutoQueueDraft(state, input.draftId, input.selected)
   else if (input.action === 'unselect-all') state.selectedIds = []
@@ -106,7 +108,7 @@ export async function realGenerateAutoQueueDrafts(input: {
   if (![2, 3, 4, 6].includes(input.count))
     throw new MockError('permission', 'Choose 2, 3, 4 or 6 matches.')
   const { session, ctx } = await savedInputs(input.sessionId)
-  requireLive(session)
+  requireQueueOpen(session)
   const state = stateOf(input.sessionId),
     old = state.batches[input.mode]?.drafts ?? []
   const retained = input.preserveSelected ? old.filter((d) => state.selectedIds.includes(d.id)) : []
@@ -158,7 +160,7 @@ export async function realTransferAutoQueueDrafts(input: {
     throw new MockError('conflict', 'Review a non-empty selection of different drafts.')
   const all = allAutoQueueDrafts(state)
   const { read, session, ctx } = await savedInputs(input.sessionId)
-  requireLive(session)
+  requireQueueOpen(session)
   const drafts = input.draftIds.map((id) => {
     if (state.committedIds.includes(id))
       throw new MockError('conflict', 'This draft was already added to Main Queue.')

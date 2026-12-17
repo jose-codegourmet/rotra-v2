@@ -73,12 +73,18 @@ SET status = 'approved', decided_at = @now, recipient_club_player_id = @recipien
 WHERE id = @id;
 
 -- name: ReleaseSessionPlayerTransferred :exec
--- approveSlotTransfer: the sender's entry is released with the reason transferred (its paid mark and assessments stay on it).
-UPDATE session_players SET released_at = @now, release_reason = 'transferred', revision = revision + 1, updated_at = @now WHERE id = @id;
+-- approveSlotTransfer: the sender's entry is released with the reason transferred (its paid mark and assessments stay on it). #1215: its
+-- discount goes with the slot, so it never applies twice.
+UPDATE session_players SET released_at = @now, release_reason = 'transferred', discount_type = NULL, discount_value = NULL,
+  revision = revision + 1, updated_at = @now
+WHERE id = @id;
 
 -- name: SetSessionPlayerConfirmedAt :exec
--- approveSlotTransfer: the recipient takes the sender's place in slot order (no revision change, as the update has none).
-UPDATE session_players SET confirmed_at = @confirmed_at, updated_at = @now WHERE id = @id;
+-- approveSlotTransfer: the recipient takes the sender's place in slot order and the slot's discount (#1215), so they owe what the slot
+-- owed (no revision change, as the update has none).
+UPDATE session_players SET confirmed_at = @confirmed_at, discount_type = sqlc.narg(discount_type), discount_value = sqlc.narg(discount_value),
+  updated_at = @now
+WHERE id = @id;
 
 -- name: ClosePlayerPendingJoinRequests :exec
 -- approveSlotTransfer: the recipient's pending join request in the session closes.

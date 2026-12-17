@@ -258,6 +258,34 @@ export const SessionFull: Story = {
   args: { openSlots: 0, inSessionIds: ROSTER_IDS.slice(0, 10), waitlistCount: 2 },
 }
 
+// D-2026-12-03-01 (#1216): every ordinary slot taken, 4 reserved left. The warning "All 20 ordinary
+// slots are taken · 4 reserved. Use a reserved slot, or add to the waitlist as #3." and, on the
+// card and the New player tab, Add to waitlist beside the primary Use a reserved slot. A saved
+// player with a level shows the card first here instead of being added in one tap.
+export const ReservedSlots: Story = {
+  args: {
+    capacity: CAPACITY,
+    openSlots: 0,
+    reservedSlots: 4,
+    inSessionIds: ROSTER_IDS.slice(0, 10),
+    waitlistCount: 2,
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
+export const ReservedSlotsNewPlayer: Story = {
+  args: { ...ReservedSlots.args, initialTab: 'new' },
+}
+export const ReservedSlotsCard: Story = {
+  args: ReservedSlots.args,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    // A saved player with a level: in this state the card opens instead of a one-tap add.
+    const [first] = await body.findAllByRole('button', { name: /RTR-|Guest/ })
+    if (first) await userEvent.click(first)
+    await expect(await body.findByRole('button', { name: 'Use a reserved slot' })).toBeVisible()
+    await expect(body.getByRole('button', { name: 'Add to waitlist' })).toBeVisible()
+  },
+}
 export const LiveSession: Story = { args: { live: true } }
 
 export const Pending: Story = { args: { isPending: true } }

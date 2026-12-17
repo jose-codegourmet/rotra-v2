@@ -29,6 +29,7 @@ import { winChance } from '@rotra/data/match/win-chance'
 import { MockError } from '@rotra/data/mock/errors'
 import type { QueueSession } from '@rotra/data/queue-session/types'
 import { useQueueSession } from '@rotra/data/queue-session/useQueueSession'
+import { playingElsewhereText } from '@rotra/data/session-roster/otherSessionCheck'
 import type { SessionPlayer } from '@rotra/data/session-roster/types'
 import { useSessionRoster } from '@rotra/data/session-roster/useSessionRoster'
 import { MoveMatchSheet } from '@rotra/ui/move-match-sheet'
@@ -267,7 +268,7 @@ function OpenOnCourt({
       onError: (failure) => {
         toast.error(errorMessage(failure))
         if (isRecheckFailure(failure)) {
-          setMessage(CHANGED)
+          setMessage(playingElsewhereText(failure) ?? CHANGED)
           onRefresh()
         } else {
           setError(errorMessage(failure))

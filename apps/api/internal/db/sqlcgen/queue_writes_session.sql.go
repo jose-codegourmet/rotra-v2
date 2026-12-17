@@ -389,6 +389,19 @@ func (q *Queries) GetQueueSessionBySourceCommand(ctx context.Context, sourceComm
 	return i, err
 }
 
+const getQueueSessionReservedSlots = `-- name: GetQueueSessionReservedSlots :one
+SELECT reserved_slots FROM queue_sessions WHERE id = $1
+`
+
+// reservedSlotsHeld (D-2026-12-03-01): the reserved slots still unassigned, read from the row as it is now (a write in the same
+// transaction may have changed them since the lock).
+func (q *Queries) GetQueueSessionReservedSlots(ctx context.Context, id pgtype.UUID) (int32, error) {
+	row := q.db.QueryRow(ctx, getQueueSessionReservedSlots, id)
+	var reserved_slots int32
+	err := row.Scan(&reserved_slots)
+	return reserved_slots, err
+}
+
 const getSessionCourt = `-- name: GetSessionCourt :one
 SELECT id, club_id, session_id, label, open_until, removed_at, created_at, updated_at, revision, opened_early_at, starts_at, position FROM session_courts WHERE id = $1
 `
@@ -417,11 +430,11 @@ const insertQueueSession = `-- name: InsertQueueSession :exec
 INSERT INTO queue_sessions (id, club_id, title, notes, scheduled_start_at, scheduled_end_at, venue_id, venue_name, venue_address,
                             session_mode, allow_singles, allow_doubles, minimum_games, minimum_is_calculated, players_per_court,
                             expected_players, request_formats, record_games, series_id, public_slug, source_command_id,
-                            level_restriction, beginner_slots, intermediate_slots, advanced_slots, created_at, updated_at)
+                            level_restriction, beginner_slots, intermediate_slots, advanced_slots, reserved_slots, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
         $10, $11, $12, $13, $14, $15,
         $16, CAST($17::text[] AS match_format[]), $18, $19, $20, $21,
-        $22::level_restriction, $23, $24, $25, $26, $26)
+        $22::level_restriction, $23, $24, $25, $26, $27, $27)
 `
 
 type InsertQueueSessionParams struct {
@@ -450,6 +463,7 @@ type InsertQueueSessionParams struct {
 	BeginnerSlots       pgtype.Int4
 	IntermediateSlots   pgtype.Int4
 	AdvancedSlots       pgtype.Int4
+	ReservedSlots       int32
 	Now                 pgtype.Timestamptz
 }
 
@@ -480,6 +494,7 @@ func (q *Queries) InsertQueueSession(ctx context.Context, arg InsertQueueSession
 		arg.BeginnerSlots,
 		arg.IntermediateSlots,
 		arg.AdvancedSlots,
+		arg.ReservedSlots,
 		arg.Now,
 	)
 	return err
@@ -712,6 +727,23 @@ func (q *Queries) SetQueueSessionJoinSwitches(ctx context.Context, arg SetQueueS
 	return err
 }
 
+const setQueueSessionReservedSlots = `-- name: SetQueueSessionReservedSlots :exec
+UPDATE queue_sessions SET reserved_slots = $1, updated_at = $2 WHERE id = $3
+`
+
+type SetQueueSessionReservedSlotsParams struct {
+	ReservedSlots int32
+	Now           pgtype.Timestamptz
+	ID            pgtype.UUID
+}
+
+// Release reserved slots and Start (D-2026-12-03-01): the reserved count as given. No revision bump of its own (the command's
+// touchSession, or Start's own update, bumps it).
+func (q *Queries) SetQueueSessionReservedSlots(ctx context.Context, arg SetQueueSessionReservedSlotsParams) error {
+	_, err := q.db.Exec(ctx, setQueueSessionReservedSlots, arg.ReservedSlots, arg.Now, arg.ID)
+	return err
+}
+
 const setSessionCourtEarlyOpen = `-- name: SetSessionCourtEarlyOpen :one
 UPDATE session_courts SET opened_early_at = $1, revision = revision + 1, updated_at = $2 WHERE id = $3
 RETURNING id, club_id, session_id, label, open_until, removed_at, created_at, updated_at, revision, opened_early_at, starts_at, position
@@ -805,6 +837,21 @@ func (q *Queries) StartQueueSession(ctx context.Context, arg StartQueueSessionPa
 	return err
 }
 
+const takeQueueSessionReservedSlot = `-- name: TakeQueueSessionReservedSlot :exec
+UPDATE queue_sessions SET reserved_slots = reserved_slots - 1, updated_at = $1 WHERE id = $2
+`
+
+type TakeQueueSessionReservedSlotParams struct {
+	Now pgtype.Timestamptz
+	ID  pgtype.UUID
+}
+
+// takeReservedSlot (D-2026-12-03-01): Use a reserved slot / Give a reserved slot drops the reserved count by one.
+func (q *Queries) TakeQueueSessionReservedSlot(ctx context.Context, arg TakeQueueSessionReservedSlotParams) error {
+	_, err := q.db.Exec(ctx, takeQueueSessionReservedSlot, arg.Now, arg.ID)
+	return err
+}
+
 const unlockSessionPlayerLevels = `-- name: UnlockSessionPlayerLevels :exec
 UPDATE session_players SET level_locked_at = NULL, revision = revision + 1, updated_at = $1 WHERE session_id = $2 AND level_locked_at IS NOT NULL
 `
@@ -831,8 +878,9 @@ SET title = $1, notes = $2, venue_id = $3, venue_name = $4, venue_address = $5,
     beginner_slots = CASE WHEN $17::boolean THEN $19 ELSE beginner_slots END,
     intermediate_slots = CASE WHEN $17::boolean THEN $20 ELSE intermediate_slots END,
     advanced_slots = CASE WHEN $17::boolean THEN $21 ELSE advanced_slots END,
-    revision = revision + 1, updated_at = $22
-WHERE id = $23
+    reserved_slots = $22,
+    revision = revision + 1, updated_at = $23
+WHERE id = $24
 `
 
 type UpdateQueueSessionPreparationParams struct {
@@ -857,11 +905,13 @@ type UpdateQueueSessionPreparationParams struct {
 	BeginnerSlots       pgtype.Int4
 	IntermediateSlots   pgtype.Int4
 	AdvancedSlots       pgtype.Int4
+	ReservedSlots       int32
 	Now                 pgtype.Timestamptz
 	ID                  pgtype.UUID
 }
 
-// updateQueueSession: Edit preparation. A request_formats or record_games that is null keeps the stored value.
+// updateQueueSession: Edit preparation. A request_formats or record_games that is null keeps the stored value. reserved_slots is the
+// clamped count validate answers (D-2026-12-03-01), always written.
 func (q *Queries) UpdateQueueSessionPreparation(ctx context.Context, arg UpdateQueueSessionPreparationParams) error {
 	_, err := q.db.Exec(ctx, updateQueueSessionPreparation,
 		arg.Title,
@@ -885,6 +935,7 @@ func (q *Queries) UpdateQueueSessionPreparation(ctx context.Context, arg UpdateQ
 		arg.BeginnerSlots,
 		arg.IntermediateSlots,
 		arg.AdvancedSlots,
+		arg.ReservedSlots,
 		arg.Now,
 		arg.ID,
 	)

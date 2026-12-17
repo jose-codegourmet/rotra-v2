@@ -60,6 +60,34 @@ export const EmptyWithOpenSlots: Story = {
   args: { participants: [], waitlist: [], openSlots: 12 },
 }
 export const Empty: Story = { args: { participants: [], waitlist: [] } }
+// D-2026-12-03-01 (#1216): Reserved tiles (lock glyph) after the Open tiles. 14 of 24 with 4
+// reserved: 14 players, 6 Open, 4 Reserved (the visitor cap applies: 12 tiles in all); 12 of 16
+// with 4 reserved and every ordinary slot taken: 12 players and no Reserved tile reaches a visitor,
+// but a signed-in viewer sees all four.
+export const ReservedSlots: Story = {
+  args: {
+    participants: participants.slice(0, 14),
+    participantCount: 14,
+    waitlist: [],
+    openSlots: 6,
+    reservedSlots: 4,
+    uncapped: true,
+  },
+}
+export const ReservedSlotsLight: Story = { ...ReservedSlots, globals: { theme: 'light' } }
+export const ReservedSlotsVisitorCapped: Story = {
+  args: { participants: participants.slice(0, 6), waitlist: [], openSlots: 4, reservedSlots: 4 },
+}
+export const ReservedOrdinaryFull: Story = {
+  args: {
+    participants: participants.slice(0, 12),
+    participantCount: 12,
+    waitlist: participants.slice(12, 14),
+    openSlots: 0,
+    reservedSlots: 4,
+    uncapped: true,
+  },
+}
 export const NinePlayers: Story = {
   args: { participants: participants.slice(0, 9), waitlist: [] },
 }
@@ -98,17 +126,23 @@ export const Light: Story = { globals: { theme: 'light' } }
 export const ConfirmedParticipant: Story = { args: { uncapped: true } }
 
 /**
- * Signed-in view: registered tiles show full name and nickname; guest and unclaimed stay masked.
- * Every tile is a button that opens its profile card (#731), with the hint above the grid.
+ * Signed-in view: every tile shows its full name (D-2026-12-09-02); registered tiles add a
+ * nickname, and only an always-private player stays masked. Every tile is a button that opens its
+ * profile card (#731), with the hint above the grid.
  */
 const signedIn = participants.map((p, i) => {
   const registered = i % 3 !== 2
+  const alwaysPrivate = i % 7 === 6
   return {
     ...p,
-    name: registered ? (clubPlayers[i]?.fullName ?? p.name) : p.name,
-    nickname: registered ? 'Nick' : undefined,
-    masked: !registered,
-    profile: registered ? ('registered' as const) : ('guest' as const),
+    name: alwaysPrivate ? p.name : (clubPlayers[i]?.fullName ?? p.name),
+    nickname: registered && !alwaysPrivate ? 'Nick' : undefined,
+    masked: alwaysPrivate,
+    profile: alwaysPrivate
+      ? ('private' as const)
+      : registered
+        ? ('registered' as const)
+        : ('guest' as const),
   }
 })
 export const VisitorCapped: Story = { args: { participants: participants.slice(0, 18) } }

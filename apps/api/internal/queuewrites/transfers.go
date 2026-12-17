@@ -11,6 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/payment"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/slotledger"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/slotmoney"
@@ -123,10 +124,12 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 			return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"transfer": slotledger.TransferSenderGone})
 		}
 		// The slot's whole cash, read the same way as Approve's snapshot (#1013).
-		due, err := t.amountDue()
+		fee, err := t.amountDue()
 		if err != nil {
 			return nil, err
 		}
+		// #1215: the slot owes the sender's own amount due, with their discount.
+		due := payment.AmountDueFor(fee, entryDiscount(sender.DiscountType, sender.DiscountValue))
 		ledger, err := slotmoney.Load(t.ctx, t.q, t.sess.ID)
 		if err != nil {
 			return nil, err
@@ -159,11 +162,8 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 		if err := t.q.CloseEntryDropOutNotices(t.ctx, sqlcgen.CloseEntryDropOutNoticesParams{Now: now, SessionPlayerID: sender.ID}); err != nil {
 			return nil, err
 		}
-		live, err := t.q.CountQueueLiveRoster(t.ctx, t.sess.ID)
-		if err != nil {
-			return nil, err
-		}
-		capacity, err := t.capacityOf()
+		// The ordinary open slots only (D-2026-12-03-01): reserved slots stay held.
+		open, err := t.ordinaryOpenOf()
 		if err != nil {
 			return nil, err
 		}
@@ -173,7 +173,7 @@ func (s *server) rejectAndRefundSlotTransfer(r *http.Request, club pgtype.UUID) 
 		}
 		ordered := signedin.OrderedWaitlist(rows)
 		var promoted *string
-		if i := slotledger.FirstEligible(ordered, capacity-int64(live), func(w sqlcgen.ListQueueWaitlistRow) bool { return w.SkillLevelID.Valid }); i >= 0 {
+		if i := slotledger.FirstEligible(ordered, open, func(w sqlcgen.ListQueueWaitlistRow) bool { return w.SkillLevelID.Valid }); i >= 0 {
 			w := ordered[i]
 			entry, err := t.promoteWaiter(waiter{ID: w.ID, ClubPlayerID: w.ClubPlayerID, SkillLevelID: w.SkillLevelID}, derivedID(transfer.ID.String(), "promote").String(), false)
 			if err != nil {

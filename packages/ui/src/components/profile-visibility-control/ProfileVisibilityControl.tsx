@@ -16,7 +16,7 @@ export const PROFILE_VISIBILITY_CHOICES: {
   {
     value: 'public',
     title: 'Public',
-    description: 'Visitors and signed-in ROTRA players see your profile.',
+    description: "Let anyone see my name and profile, even when they're not signed in.",
   },
   {
     value: 'private',

@@ -63,15 +63,18 @@ type publicSessionDTO struct {
 	SkillMix         publicSkillMix        `json:"skillMix"`
 	Hosts            []publicPerson        `json:"hosts"`
 	Waitlist         []publicPerson        `json:"waitlist"`
-	OpenSlots        int                   `json:"openSlots"`
-	SlotBudget       int                   `json:"slotBudget"`
-	AcceptJoin       bool                  `json:"acceptJoinRequests"`
-	AlwaysRequire    bool                  `json:"alwaysRequireRequest"`
-	AmountDue        *int64                `json:"amountDuePerPlayer"`
-	RecordGames      bool                  `json:"recordGames"`
-	LastSyncedAt     int64                 `json:"lastSyncedAt"`
-	HasPending       bool                  `json:"hasPendingChanges"`
-	Results          *orderedObject        `json:"results"`
+	// OpenSlots is the ordinary open slots (D-2026-12-03-01): a reserved slot is a Reserved tile, never Open.
+	OpenSlots  int `json:"openSlots"`
+	SlotBudget int `json:"slotBudget"`
+	// ReservedSlots is the reserved slots still held by the Queue Master; a join behaves as full once the ordinary slots are gone.
+	ReservedSlots int            `json:"reservedSlots"`
+	AcceptJoin    bool           `json:"acceptJoinRequests"`
+	AlwaysRequire bool           `json:"alwaysRequireRequest"`
+	AmountDue     *int64         `json:"amountDuePerPlayer"`
+	RecordGames   bool           `json:"recordGames"`
+	LastSyncedAt  int64          `json:"lastSyncedAt"`
+	HasPending    bool           `json:"hasPendingChanges"`
+	Results       *orderedObject `json:"results"`
 }
 
 type publicSessionClub struct {
@@ -293,7 +296,7 @@ func sessionPage(s sqlcgen.GetPublicSessionBySlugRow, labels []string, roster []
 		Formats: publicSessionFormats{Singles: s.AllowSingles, Doubles: s.AllowDoubles},
 		Mode:    string(s.SessionMode), LevelRestriction: levelrestriction.Of(s.LevelRestriction, s.BeginnerSlots, s.IntermediateSlots, s.AdvancedSlots), Minimum: s.MinimumGames, Notes: textPtr(s.Notes),
 		ParticipantCount: len(roster), Participants: participants, SkillMix: skillMix(levels), Hosts: hosts, Waitlist: people,
-		OpenSlots: max(0, capacity-len(roster)), SlotBudget: capacity,
+		OpenSlots: max(0, capacity-len(roster)-int(s.ReservedSlots)), SlotBudget: capacity, ReservedSlots: max(0, int(s.ReservedSlots)),
 		AcceptJoin: s.AcceptJoinRequests && takesRequests, AlwaysRequire: s.AlwaysRequireRequest,
 		RecordGames:  s.RecordGames,
 		LastSyncedAt: s.UpdatedAt.Time.UnixMilli(), HasPending: s.HasPendingChanges, Results: results,

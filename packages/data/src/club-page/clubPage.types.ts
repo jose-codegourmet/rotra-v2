@@ -3,7 +3,7 @@ import type { PlayingLevel } from '../player/player.types'
 /**
  * One registered member as the viewer may see them (P-CLUB-PAGE, P-CLUB-MEMBERS). Masking is
  * applied before this leaves the fetcher (or the server in real mode): a masked member carries the
- * masked name and no player id or nickname; the picture is always shown (D-2026-11-11-11).
+ * masked name and no player id or nickname; the picture is always shown (D-2026-12-15-01).
  */
 export type ClubPageMember = {
   /** Stable row key: the club player id */
@@ -53,7 +53,7 @@ export type ClubPage = {
     /** The club's current invite link (`/register/<clubId>?k=<code>`); separate from the page URL */
     joinHref: string
   }
-  /** Whether the viewer is signed in with ROTRA (signed out: every name is masked) */
+  /** Whether the viewer is signed in with ROTRA (signed out: only Public members show their name) */
   signedIn: boolean
   /** The signed-in viewer is a current member (a club player row not removed): Leave club shows (#766) */
   viewerIsMember: boolean

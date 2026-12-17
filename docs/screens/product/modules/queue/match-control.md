@@ -18,7 +18,7 @@ Sheet “Put match N on court”: format chip (plus **Fun game**), Team A vs Tea
 
 If the match is blocked, the reason appears and **Put on court** is disabled. **Put on court** is also disabled until the required number of courts is chosen.
 
-At confirmation ROTRA rechecks players and courts. If anything changed: toast “Something changed. Review the match again.” and the sheet stays open. Success closes the sheet; the court now shows the match as **Getting ready** ([Q-ON-COURT](#q-on-court--getting-ready)). Repeated taps cannot place twice. Placing does not start the timer.
+At confirmation ROTRA rechecks players and courts. If anything changed: toast “Something changed. Review the match again.” and the sheet stays open. When a player is on court at another club, the message is **“NAME is playing at another club right now.”** instead ([D-2026-11-29-02](../../../../mvp/decisions/2026-11-29.md#d-2026-11-29-02), #1222); the same message shows for a swap, Replace player, Substitute and the next-match picker. Success closes the sheet; the court now shows the match as **Getting ready** ([Q-ON-COURT](#q-on-court--getting-ready)). Repeated taps cannot place twice. Placing does not start the timer.
 
 Offline placement uses downloaded state and durable local recording. Disconnected devices cannot guarantee global exclusivity; later conflicts are reconciled.
 

@@ -170,6 +170,42 @@ for q, label in [("Uri", "name-uri"), ("uri bel", "name-uri-lower"), ("ELT", "na
     case(f"lookup-club1-{label}", LQ(q), club=1)
 case("lookup-club2-name-uri", LQ("Uri"), club=2)
 case("lookup-club1-name-among-many", LQ("an"), club=1)
+# D-2026-12-09-01 (#1238): registered and unclaimed people by any part of their name or nickname, from the first letter, best first.
+# New people: Andrea Cruz "Andy" (hides her phone from clubs) and Marco Andrade and José Dela Rosa "Pepe" (registered), Hidden Han (hidden from Player Information),
+# Archie Vale (archived), Ana Belen "Bel" (unclaimed, saved by Birdie first, then by Ninjas as Annie B "Nini"), Archived Ava (unclaimed,
+# archived entry).
+def search_player(n, name, nick, seq, extra=""):
+    pid = f"d4000000-0000-4000-8000-0000000000{n:02d}"
+    nick_sql = "NULL" if nick is None else f"'{nick}'"
+    return [f"INSERT INTO players (id, full_name, nickname, avatar_ref, profile_visibility, profile_state, hide_phone_from_clubs, revision, updated_at{extra and ', ' + extra.split('=')[0].strip()}) "
+            f"VALUES ('{pid}', '{name}', {nick_sql}, NULL, 'public', 'claimed', {'true' if n == 41 else 'false'}, 1, now(){extra and ', ' + extra.split('=', 1)[1].strip()})",
+            "INSERT INTO player_id_allocations (player_id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence) VALUES "
+            f"('{pid}', 'RTR-PH-CEB-120126-{seq:04d}', '{CLUB[1]}', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'), 'PH', 'CEB', DATE '2026-12-01', {seq})"]
+def search_entry(n, seq, records, archived=False):
+    eid = ENTRY(n)
+    out = ["INSERT INTO shared_player_entries (id, email, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, allocated_at, claimed_player_id, claimed_at, retired_at, revision, updated_at"
+           f"{', archived_at' if archived else ''}) VALUES ('{eid}', 'entry{n}@example.test', 'RTR-PH-MNL-120126-{seq:04d}', '{CLUB[2]}', (SELECT id FROM location_codes WHERE country_code = 'PH' AND city_code = 'MNL'), 'PH', 'MNL', DATE '2026-12-01', {seq}, "
+           f"TIMESTAMPTZ '2026-12-01 00:00:00+00', NULL, NULL, NULL, 1, now(){', TIMESTAMPTZ ' + chr(39) + '2026-12-02 00:00:00+00' + chr(39) if archived else ''})"]
+    for cp, club, name, nick, at in records:
+        nick_sql = "NULL" if nick is None else f"'{nick}'"
+        out.append("INSERT INTO club_players (id, club_id, player_id, display_name, nickname, shared_entry_id, added_at, removed_at, revision, updated_at) VALUES "
+                   f"('{CP(cp)}', '{CLUB[club]}', NULL, '{name}', {nick_sql}, '{eid}', TIMESTAMPTZ '{at}', NULL, 1, now())")
+    return out
+people = scenario("search_people",
+                  *search_player(41, "Andrea Cruz", "Andy", 41), *search_player(43, "Marco Andrade", None, 43),
+                  *search_player(44, "José Dela Rosa", "Pepe", 44), *search_player(42, "Hidden Han", None, 42, "hidden_from_directory = true"),
+                  *search_player(45, "Archie Vale", None, 45, "archived_at = TIMESTAMPTZ '2026-12-02 00:00:00+00'"),
+                  *search_entry(41, 141, [(41, 2, "Ana Belen", "Bel", "2026-12-01 01:00:00+00"), (42, 3, "Annie B", "Nini", "2026-12-01 02:00:00+00")]),
+                  *search_entry(42, 142, [(43, 2, "Archived Ava", None, "2026-12-01 03:00:00+00")], archived=True))
+for q, label in [("a", "first-letter"), ("dre", "middle-of-a-name"), ("Pepe", "nickname-exact"), ("and", "nickname-and-name-start"),
+                 ("Andrea Cruz", "whole-name-first"), ("dela rosa", "two-words"), ("rosa dela", "two-words-any-order"), ("jose", "unaccented-query-accented-name"),
+                 ("José", "accented-query"), ("0041", "rtr-id-part"), ("an", "registered-and-unclaimed"), ("nini", "second-clubs-nickname"),
+                 ("annie bel", "words-split-across-two-clubs-records"), ("hidden", "hidden-player"), ("archi", "archived-people"), ("ANDY", "upper-case-nickname"),
+                 ("a z", "every-word-somewhere"), ("a qq", "one-word-matches-nothing")]:
+    case(f"lookup-club1-search-{label}", LQ(q), club=1, scenario=people)
+for q, label in [("a", "first-letter"), ("bel", "saved-elsewhere-only")]:
+    case(f"lookup-club3-search-{label}", LQ(q), club=3, scenario=people)
+case("lookup-club2-search-saved-unclaimed-left-out", LQ("ana"), club=2, scenario=people)
 case("lookup-club1-no-q", "/api/players", club=1)
 case("lookup-club1-two-q", "/api/players?q=alice%40example.test&q=bob%40example.test", club=1)
 case("lookup-club2-alice-saved", "/api/players?q=RTR-PH-CEB-102926-0001", club=2)
@@ -201,6 +237,10 @@ if os.path.exists(EXTRA3):
 EXTRA4 = os.path.join(HERE, "gen-signedin-queue-cases-money.py")
 if os.path.exists(EXTRA4):
     exec(open(EXTRA4).read())
+
+EXTRA5 = os.path.join(HERE, "gen-signedin-queue-cases-archive.py")
+if os.path.exists(EXTRA5):
+    exec(open(EXTRA5).read())
 
 names = [c["name"] for c in cases]
 assert len(names) == len(set(names)), "duplicate case names: " + ", ".join(n for n in names if names.count(n) > 1)

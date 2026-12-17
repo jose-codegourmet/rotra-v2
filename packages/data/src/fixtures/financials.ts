@@ -1,3 +1,4 @@
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
 import type { SessionCostEstimate } from '../session-cost/sessionCost.types'
 import type { PaymentStatus } from '../session-payment/sessionPayment.rules'
 import type { SessionPlayer } from '../session-roster/sessionRoster.types'
@@ -105,6 +106,18 @@ export const unpaidPaymentPlayers = paymentPlayers.map((p) => ({
   paid: undefined,
   status: { kind: 'unpaid' } as PaymentStatus,
 }))
+/** #1215: nobody has paid; the first has ₱50 off the ₱700 and the second 20% off. */
+export const discountedPaymentPlayers = unpaidPaymentPlayers.map((p, index) =>
+  index === 0
+    ? { ...p, discount: { type: 'fixed', value: 5000 } satisfies PlayerDiscount, amountDue: 65000 }
+    : index === 1
+      ? {
+          ...p,
+          discount: { type: 'percent', value: 20 } satisfies PlayerDiscount,
+          amountDue: 56000,
+        }
+      : p,
+)
 /** #479: one partial (₱500 of ₱700) and one overpayment (₱800 of ₱700) among the paid. */
 export const mixedPaymentPlayers = paymentPlayers.map((p, index) =>
   index === 3

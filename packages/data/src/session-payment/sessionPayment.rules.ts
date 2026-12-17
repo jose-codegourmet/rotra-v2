@@ -5,6 +5,8 @@
  * received. Reimburse only tracks an obligation: ROTRA moves no money.
  */
 
+import type { PlayerDiscount } from '@rotra/schema/player-discount'
+
 export type PaymentStatus =
   | { kind: 'unpaid' }
   | { kind: 'paid' }
@@ -17,6 +19,37 @@ export type PaymentStatus =
  */
 export const FREE_PAYMENT_LOCKED_ERROR =
   'This slot was paid on a transfer, so it can’t be set free.'
+
+/** #1215: the same guard as Plays free; the slot's discount is part of that history. */
+export const DISCOUNT_PAYMENT_LOCKED_ERROR =
+  'This slot was paid on a transfer, so its discount can’t be changed.'
+
+/**
+ * One player's amount due (D-2026-12-15-03, #1215): the session fee per player less their discount.
+ * **Every reader of one entry's amount due goes through here**; the session fee itself
+ * (`amountDuePerHead`), the break-even share and the head count never change for a discount.
+ * - fixed: the fee minus the discount, never below 0 (also when the fee drops under it later);
+ * - percent: fee × (100 − p) / 100, rounded **up** to a whole peso, never above the fee.
+ * Integer centavos only: `feeMinor * (100 - p)` is in ten-thousandths of a peso, so the remainder
+ * alone decides the rounding. No fee set (null) stays null.
+ */
+export function amountDueFor(feeMinor: number, discount: PlayerDiscount | null | undefined): number
+export function amountDueFor(
+  feeMinor: number | null,
+  discount: PlayerDiscount | null | undefined,
+): number | null
+export function amountDueFor(feeMinor: number | null, discount: PlayerDiscount | null | undefined) {
+  if (feeMinor === null || !discount) return feeMinor
+  if (discount.type === 'fixed') return Math.max(feeMinor - discount.value, 0)
+  const scaled = feeMinor * (100 - discount.value)
+  const rest = scaled % 10_000
+  const pesos = (scaled - rest) / 10_000 + (rest > 0 ? 1 : 0)
+  return Math.min(pesos * 100, feeMinor)
+}
+
+/** What the club absorbs for one player: the fee minus their amount due. */
+export const discountOff = (feeMinor: number, discount: PlayerDiscount | null | undefined) =>
+  feeMinor - amountDueFor(feeMinor, discount)
 
 /**
  * The amount a mark counts as received. A legacy mark with no amount (null) meant "paid in full",
@@ -77,6 +110,9 @@ export function isFullyPaid(status: PaymentStatus) {
  * - to reimburse = Σ max(received − due, 0) (0 with no fee set)
  * - against costs = collected (net kept) − total cost (null without an estimate)
  * - free (D-2026-11-27-01): free players the caller left out of `marks` and `total`; a count only
+ * - discounts (#1215): a mark with its own `amountDue` (amountDueFor) is compared with that, and
+ *   `unmarkedOff` is Σ the discounts of the players with no mark, off still due. Callers with a
+ *   roster use `rosterPaymentTotals`, which fills both in.
  */
 export function paymentTotals({
   marks,
@@ -84,12 +120,20 @@ export function paymentTotals({
   amountDue,
   cost,
   free = 0,
+  unmarkedOff = 0,
 }: {
-  marks: { amountMinor: number | null; waivedMinor?: number; refundedMinor?: number }[]
+  marks: {
+    amountMinor: number | null
+    waivedMinor?: number
+    refundedMinor?: number
+    /** This player's own amount due; the session's when missing */
+    amountDue?: number | null
+  }[]
   total: number
   amountDue: number | null
   cost: number | null
   free?: number
+  unmarkedOff?: number
 }) {
   let paid = 0,
     partial = 0,
@@ -99,17 +143,18 @@ export function paymentTotals({
     refunded = 0,
     toReimburse = 0
   for (const mark of marks) {
-    const status = paymentStatus(mark, amountDue)
-    const received = receivedAmount(mark, amountDue)
+    const due = mark.amountDue === undefined ? amountDue : mark.amountDue
+    const status = paymentStatus(mark, due)
+    const received = receivedAmount(mark, due)
     const markWaived = Math.max(mark.waivedMinor ?? 0, 0)
     collected += received
     waived += markWaived
     refunded += Math.max(mark.refundedMinor ?? 0, 0)
     if (isFullyPaid(status)) paid++
     if (status.kind === 'partial') partial++
-    if (amountDue !== null) {
-      owed += Math.max(amountDue - received - markWaived, 0)
-      toReimburse += Math.max(received - amountDue, 0)
+    if (due !== null) {
+      owed += Math.max(due - received - markWaived, 0)
+      toReimburse += Math.max(received - due, 0)
     }
   }
   return {
@@ -119,7 +164,7 @@ export function paymentTotals({
     collected,
     waived,
     refunded,
-    stillDue: amountDue === null ? null : (total - marks.length) * amountDue + owed,
+    stillDue: amountDue === null ? null : (total - marks.length) * amountDue - unmarkedOff + owed,
     toReimburse,
     againstCosts: cost === null ? null : collected - cost,
     cost,
@@ -140,3 +185,39 @@ export function paymentTotals({
   }
 }
 export type PaymentTotals = ReturnType<typeof paymentTotals>
+
+/**
+ * `paymentTotals` from the roster itself, so the mock store, the server, the offline copy and the
+ * switches on screen count free players (D-2026-11-27-01) and discounts (#1215) the same way. `free`
+ * counts only while nothing is recorded, and Free wins over a discount.
+ */
+export function rosterPaymentTotals({
+  entries,
+  amountDue,
+  cost,
+}: {
+  entries: {
+    mark: { amountMinor: number | null; waivedMinor?: number; refundedMinor?: number } | null
+    free?: boolean
+    discount?: PlayerDiscount | null
+  }[]
+  /** The session fee per player */
+  amountDue: number | null
+  cost: number | null
+}): PaymentTotals {
+  const free = entries.filter((e) => e.free && !e.mark).length
+  const unmarked = entries.filter((e) => !e.free && !e.mark)
+  return paymentTotals({
+    marks: entries.flatMap((e) =>
+      e.mark ? [{ ...e.mark, amountDue: amountDueFor(amountDue, e.discount) }] : [],
+    ),
+    total: entries.length - free,
+    amountDue,
+    cost,
+    free,
+    unmarkedOff:
+      amountDue === null
+        ? 0
+        : unmarked.reduce((sum, e) => sum + discountOff(amountDue, e.discount), 0),
+  })
+}

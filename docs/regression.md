@@ -152,18 +152,20 @@ proxy 503, and the run never got past the roster. Not investigated yet: it may b
 retry, or the browsers' installed clock.
 
 **One player, two clubs (REG-38).** The rule is [D-2026-11-29-02](mvp/decisions/2026-11-29.md#d-2026-11-29-02):
-a player is in one session at a time, the first is accepted and overlapping ones are declined, at
-joining. It is not built, so REG-38 holds the app to what it does today:
+a player is in one session at a time across clubs; the earliest place or request holds them, and the
+Queue Master's own add gets a warning with Add anyway. REG-38 holds the Go API to it, for one
+registered player and two clubs' sessions at the same planned times:
 
-- Both clubs may save the same registered player, put them on the roster of sessions that overlap,
-  and start those sessions. Nothing is refused there.
-- While the first club has the player On court or Playing, the second club's Add to Main Queue with
-  that player answers 409 and adds nothing. The first club's match is untouched.
-- After the first club's Match done, the second club can put the player On court.
+- Club 1's roster place holds the player. Club 2's Add player question
+  (`POST …/roster/other-session`) answers `other_club`; the add itself is refused with 403 and the
+  warning "NAME is already in another club's session at this time." (the club is not named), and
+  nothing is added. Sent again with Add anyway (`allowOtherSession`), the player is on both rosters.
+- While club 1 has the player On court, club 2's Add to Main Queue with that player adds the match,
+  and Auto Queue skips it: it stays in the queue. Placing it by hand answers 409 with
+  "NAME is playing at another club right now." (`playingElsewhere`). Club 1's match is untouched.
+- After club 1's Match done, club 2 places the match On court.
 
-When the rule is built, the second roster add will be refused and REG-38's setup must change with it.
-The 409 says "This changed since you loaded it. Refresh and try again.", which does not tell the
-Queue Master that the player is in a match at another club; the words are an open point of the decision.
+The declined join request (the player's own later request) has no scenario yet.
 
 ## Strategies
 
@@ -210,7 +212,7 @@ Simulation (`tests/sim`):
 - **REG-35** the Session invite code is the same on every call.
 - **REG-36** three clubs live at once (Standard, Small, Not full), no disruptions.
 - **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in each session (Small: in minutes 20–90).
-- **REG-38** one player on two clubs' live rosters: the second club's match is refused until the first is done.
+- **REG-38** one player in two clubs' live sessions: Add player warns and Add anyway adds; the second club's match is refused at the match step until the first is done.
 
 Browser (`tests/ui`):
 

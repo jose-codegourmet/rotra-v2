@@ -308,7 +308,9 @@ export class Engine {
     })
 
     const seeded = seededPlayerIds()
-    const saved = (await api.clubPlayers()).filter((p) => p.playerId && seeded.has(p.playerId))
+    const saved = (await api.clubPlayers()).filter(
+      (p) => p.playerId && seeded.has(p.playerId) && !cfg.leaveOut?.includes(p.playerId),
+    )
     const budget = shape.courts * shape.playersPerCourt
     const total = shape.players + (cfg.overfill ?? 0)
     const levelRng = this.rng.fork('levels')

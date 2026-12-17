@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import { readAccounts } from '../../src/accounts.ts'
-import { ApiError } from '../../src/api/client.ts'
 import { asQueueMaster } from '../../src/api/sign-in.ts'
 import { expect, test } from '../../src/fixtures.ts'
 import { sql } from '../../src/postgres.ts'
@@ -62,12 +61,16 @@ test('REG-37 three clubs live at once, each with disruptions (low end)', async (
 })
 
 /**
- * One registered player on two clubs' rosters, both sessions Active. The rule (D-2026-11-29-02) is
- * one session at a time, refused at joining, and it is not built. Today both clubs may save and
- * roster the player; the refusal comes when the second club would put them in a match while the
- * first has them On court or Playing. This holds the app to that.
+ * One registered player in two clubs' live sessions at the same planned times: one session at a
+ * time (D-2026-11-29-02), as the Go API builds it.
+ * - Add player: the player's roster place in club 1 holds them, so club 2's add is refused with the
+ *   warning (403, `otherSession`, the other club not named) and goes through with Add anyway
+ *   (`allowOtherSession`). The other-session question answers `other_club` beforehand.
+ * - The match step: while club 1 has them On court, club 2's Auto Queue skips their match (it stays
+ *   in the queue) and placing it by hand is refused with "[Player] is playing at another club right
+ *   now." (409, `playingElsewhere`). After club 1's Match done, club 2 places it.
  */
-test("REG-38 one player on two clubs' live rosters: the second match is refused until the first is done", async () => {
+test("REG-38 one player in two clubs' live sessions: Add anyway, then one court at a time", async () => {
   const shared = readAccounts().players[0]
   if (!shared) throw new Error('[e2e] No seeded player 1.')
   const clients = [await asQueueMaster(0), await asQueueMaster(1)] as const
@@ -76,28 +79,34 @@ test("REG-38 one player on two clubs' live rosters: the second match is refused 
     QueueMasterApi,
   ]
   // Saved players > Add player > Player Information: club 2 saves club 1's registered player.
-  const saved = await second.clubPlayers()
-  if (!saved.some((p) => p.playerId === shared.playerId))
+  if (!(await second.clubPlayers()).some((p) => p.playerId === shared.playerId))
     await clients[1].post('/api/club/players', {
       playerId: shared.playerId,
       source: 'directory',
       operationId: randomUUID(),
     })
+  const savedInTwo = (await second.clubPlayers()).find((p) => p.playerId === shared.playerId)
+  if (!savedInTwo) throw new Error('[e2e] Club 2 did not save the shared player.')
 
   const clock = new SimClock()
-  const engine = (id: string, api: QueueMasterApi, startAt?: number) =>
+  const engine = (id: string, api: QueueMasterApi, startAt?: number, leaveOut?: string[]) =>
     new Engine(
-      config({ id, scenario: 'one player, two clubs', shape: SHAPES.small, startAt }),
+      config({ id, scenario: 'one player, two clubs', shape: SHAPES.small, startAt, leaveOut }),
       api,
       clock,
     )
   const one = engine('REG-38a', first)
   let two: Engine | undefined
-  /** The shared player's roster entry, and a doubles match of them with the next three players. */
-  const draftWithShared = async (e: Engine) => {
+  /** The shared player's roster entry in this club's session. */
+  const sharedEntry = async (e: Engine) => {
     const club = (await e.api.clubPlayers()).find((p) => p.playerId === shared.playerId)
     const entry = e.roster.find((p) => p.clubPlayerId === club?.id)
     if (!entry) throw new Error(`[e2e] ${e.cfg.id}: the shared player is not on the roster.`)
+    return entry
+  }
+  /** A doubles match of the shared player with the next three players. */
+  const draftWithShared = async (e: Engine) => {
+    const entry = await sharedEntry(e)
     const [a, b, c] = e.roster.filter((p) => p.id !== entry.id).map((p) => p.id) as [
       string,
       string,
@@ -111,10 +120,42 @@ test("REG-38 one player on two clubs' live rosters: the second match is refused 
     })
 
   try {
-    // Both rosters take the player, and both sessions start: nothing is refused yet.
+    // Club 1's roster takes the player. Club 2's session, at the same planned times, is prepared
+    // without them.
     await one.prepare()
-    two = engine('REG-38b', second, one.startAt)
+    two = engine('REG-38b', second, one.startAt, [shared.playerId])
     await two.prepare()
+    const sessionTwo = `/api/sessions/${two.sessionId}`
+
+    // Add player asks first: the player is in another club's session at this time.
+    expect(
+      await clients[1].post(`${sessionTwo}/roster/other-session`, { clubPlayerId: savedInTwo.id }),
+    ).toEqual({ otherSession: 'other_club' })
+    // The add is refused with the warning; nothing is added.
+    const add = (allowOtherSession?: boolean) =>
+      clients[1].send('POST', `${sessionTwo}/roster`, {
+        source: 'saved',
+        clubPlayerId: savedInTwo.id,
+        level: 'intermediate_mid',
+        allowOverfill: true,
+        allowOtherSession,
+        operationId: randomUUID(),
+      })
+    const warned = await add()
+    expect(warned.status, 'Add player without Add anyway').toBe(403)
+    expect((warned.body as { error: { fields: Record<string, string> } }).error.fields).toEqual({
+      otherSession: `${shared.fullName} is already in another club's session at this time.`,
+    })
+    expect(await second.readRoster(two.sessionId)).toHaveLength(SHAPES.small.players)
+    // Add anyway: the player is on both rosters.
+    const added = await add(true)
+    expect(added.status, 'Add anyway').toBe(201)
+    await two.refresh()
+    expect(two.roster).toHaveLength(SHAPES.small.players + 1)
+    await second.setPresence(two.sessionId, [
+      { rosterId: (await sharedEntry(two)).id, present: true },
+    ])
+
     await one.start()
     await two.start()
 
@@ -124,18 +165,33 @@ test("REG-38 one player on two clubs' live rosters: the second match is refused 
     expect(placed.autoPlaced, 'club 1 puts the match On court').toHaveLength(1)
     expect(holds()).toBe('1')
 
-    // Club 2 tries the same: refused, nothing is added, and club 1 keeps the player.
+    // Club 2 adds the same: the match joins the queue, and Auto Queue skips it.
     await two.refresh()
-    const refusal = await second
-      .transferDrafts(two.sessionId, two.queue, await draftWithShared(two))
-      .then(
-        () => undefined,
-        (error: unknown) => error,
-      )
-    expect(refusal, 'club 2 is refused').toBeInstanceOf(ApiError)
-    expect((refusal as ApiError).status).toBe(409)
+    const queued = await second.transferDrafts(two.sessionId, two.queue, await draftWithShared(two))
+    expect(queued.added, 'club 2 queues the match').toHaveLength(1)
+    expect(queued.autoPlaced, 'club 2 does not put it On court').toHaveLength(0)
+    expect(holds()).toBe('1')
+    const waiting = queued.added[0]
+    if (!waiting) throw new Error('[e2e] No match queued in club 2.')
+    const court = two.session.courts[0]
+    if (!court) throw new Error('[e2e] Club 2 has no court.')
+
+    // Placing it by hand is refused, naming the player; club 1 keeps them.
+    const entryTwo = await sharedEntry(two)
+    const name =
+      entryTwo.clubNickname || entryTwo.nicknameSnapshot || entryTwo.nameSnapshot.split(' ')[0]
+    const place = () =>
+      clients[1].send('POST', `${sessionTwo}/matches/${waiting.id}/place`, {
+        operationId: randomUUID(),
+        courtIds: [court.id],
+      })
+    const refused = await place()
+    expect(refused.status, 'club 2 is refused at the match step').toBe(409)
+    expect((refused.body as { error: { fields: Record<string, string> } }).error.fields).toEqual({
+      playingElsewhere: `${name} is playing at another club right now.`,
+    })
     await two.refresh()
-    expect(two.queue.matches, 'club 2 has no match').toHaveLength(0)
+    expect(two.queue.matches.map((m) => m.state)).toEqual(['waiting'])
     expect(holds()).toBe('1')
     await one.refresh()
     expect(one.queue.matches.map((m) => m.state)).toEqual(['on_court'])
@@ -148,13 +204,9 @@ test("REG-38 one player on two clubs' live rosters: the second match is refused 
     expect(holds()).toBe('0')
 
     // Club 2 can now put the player On court.
+    expect((await place()).status, 'club 2 places the match').toBe(200)
     await two.refresh()
-    const retried = await second.transferDrafts(
-      two.sessionId,
-      two.queue,
-      await draftWithShared(two),
-    )
-    expect(retried.autoPlaced, 'club 2 puts the match On court').toHaveLength(1)
+    expect(two.queue.matches.map((m) => m.state)).toEqual(['on_court'])
     expect(holds()).toBe('1')
   } finally {
     await one.abandon()

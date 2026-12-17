@@ -110,6 +110,8 @@ export type SimConfig = {
   courtOpenUntil?: Record<number, number>
   /** Extra roster entries over the slot budget (Add anyway). */
   overfill?: number
+  /** Registered players (Player ids) left off the roster at prepare; REG-38 adds one itself. */
+  leaveOut?: string[]
   bagging?: (engine: Engine) => BaggingSettings
   plugins?: SimPlugin[]
 }

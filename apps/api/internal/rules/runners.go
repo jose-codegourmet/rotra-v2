@@ -211,6 +211,9 @@ func (rs Ruleset) Runners(strict bool) map[string]Runner {
 			return rs.WaitMinutes(i.Player, i.Matches, i.StartedAt, now)
 		}),
 		"match/queuedCount": plain(strict, func(i idMatches) any { return rs.QueuedCount(i.ID, i.Matches) }),
+		"match/restedForTurn": clocked(strict, func(i match.TurnInput, now int64) any {
+			return rs.RestedForTurn(i, now)
+		}),
 		"match/matchCategory": plain(strict, func(i struct {
 			TeamA []string `json:"teamA"`
 			TeamB []string `json:"teamB"`

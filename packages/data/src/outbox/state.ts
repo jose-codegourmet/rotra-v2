@@ -54,6 +54,10 @@ export async function refreshOutbox(): Promise<StoredCommand[]> {
   return commands
 }
 
+/**
+ * Loads the outbox once per account. With no account known the cached promise is dropped, so a later
+ * read picks the account up (a GET /api/auth/session); that read stays silent, so it cannot loop.
+ */
 export function ensureOutboxLoaded() {
   if (!loading)
     loading = refreshOutbox()
@@ -62,6 +66,24 @@ export function ensureOutboxLoaded() {
         if (loadedFor === null) loading = null
       })
   return loading
+}
+
+/** The account whose outbox this view holds, or null when none is loaded. */
+export const outboxLoadedFor = () => loadedFor
+
+/** Sign-in or sign-out: the view forgets the previous account. Tells subscribers only on a change. */
+export function resetOutbox() {
+  const changed = commands.length > 0 || loadedFor !== null
+  commands = []
+  loadedFor = null
+  loading = null
+  if (changed) notify()
+}
+
+/** Forces a fresh read for the account now known (after sign-in). */
+export function reloadOutbox() {
+  loading = null
+  return ensureOutboxLoaded()
 }
 
 export const outboxCommands = () => commands

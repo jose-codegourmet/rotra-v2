@@ -1,0 +1,3308 @@
+{
+  "kind": "rule",
+  "rule": "restedForTurn",
+  "version": 1,
+  "cases": [
+    {
+      "name": "saved state B t=111 (Small, seed 1972098231): P12 is exhausted (4 in a row, the uncredited sub-in #10 included) but 3 counted games < 4 × 111 ÷ 120 = 3.7, so rested",
+      "now": 6660000,
+      "input": {
+        "player": {
+          "id": "P12",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1200018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "invalid",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P10"],
+            "teamB": ["P11", "P12"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 1980018,
+            "substitutions": [],
+            "decision": {
+              "kind": "invalid",
+              "winningTeam": null,
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1200060,
+            "startedAt": 1200060,
+            "endedAt": 2280018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2280018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 3120018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3120018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2280060,
+            "startedAt": 2280060,
+            "endedAt": 3420018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3420018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P08"],
+            "teamB": ["P01", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 3120060,
+            "startedAt": 3120060,
+            "endedAt": 4200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4200018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P12"],
+            "teamB": ["P10", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 3420060,
+            "startedAt": 3420060,
+            "endedAt": 4380018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4380018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P03"],
+            "teamB": ["P04", "P07"],
+            "courtIds": ["c"],
+            "placedAt": 4200060,
+            "startedAt": 4200060,
+            "endedAt": 5280018,
+            "substitutions": [
+              {
+                "outId": "P02",
+                "inId": "P10",
+                "team": "A",
+                "at": 4620040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5280018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P05"],
+            "teamB": ["P12", "P08"],
+            "courtIds": ["c"],
+            "placedAt": 4380060,
+            "startedAt": 4380060,
+            "endedAt": 5580018,
+            "substitutions": [
+              {
+                "outId": "P09",
+                "inId": "P12",
+                "team": "B",
+                "at": 4440040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5580018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 5580060,
+            "startedAt": 5580060,
+            "endedAt": 6660018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6660018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P07"],
+            "teamB": ["P03", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 5280060,
+            "startedAt": 5280060,
+            "endedAt": 6480018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6480018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P05"],
+            "teamB": ["P08", "P01"],
+            "courtIds": ["c"],
+            "placedAt": 6480060,
+            "startedAt": 6480060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "saved state B t=111: P12 again, with a planned draft of this batch that has P12 in it: 5 in a row and 4 games ≥ 3.7, so not rested",
+      "now": 6660000,
+      "input": {
+        "player": {
+          "id": "P12",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1200018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "invalid",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P10"],
+            "teamB": ["P11", "P12"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 1980018,
+            "substitutions": [],
+            "decision": {
+              "kind": "invalid",
+              "winningTeam": null,
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1200060,
+            "startedAt": 1200060,
+            "endedAt": 2280018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2280018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 3120018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3120018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2280060,
+            "startedAt": 2280060,
+            "endedAt": 3420018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3420018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P08"],
+            "teamB": ["P01", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 3120060,
+            "startedAt": 3120060,
+            "endedAt": 4200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4200018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P12"],
+            "teamB": ["P10", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 3420060,
+            "startedAt": 3420060,
+            "endedAt": 4380018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4380018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P03"],
+            "teamB": ["P04", "P07"],
+            "courtIds": ["c"],
+            "placedAt": 4200060,
+            "startedAt": 4200060,
+            "endedAt": 5280018,
+            "substitutions": [
+              {
+                "outId": "P02",
+                "inId": "P10",
+                "team": "A",
+                "at": 4620040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5280018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P05"],
+            "teamB": ["P12", "P08"],
+            "courtIds": ["c"],
+            "placedAt": 4380060,
+            "startedAt": 4380060,
+            "endedAt": 5580018,
+            "substitutions": [
+              {
+                "outId": "P09",
+                "inId": "P12",
+                "team": "B",
+                "at": 4440040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5580018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 5580060,
+            "startedAt": 5580060,
+            "endedAt": 6660018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6660018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P07"],
+            "teamB": ["P03", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 5280060,
+            "startedAt": 5280060,
+            "endedAt": 6480018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6480018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P05"],
+            "teamB": ["P08", "P01"],
+            "courtIds": ["c"],
+            "placedAt": 6480060,
+            "startedAt": 6480060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        },
+        "planned": [
+          {
+            "format": "doubles",
+            "teamA": ["P06", "P12"],
+            "teamB": ["P10", "P11"]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "saved state B t=111: P03 is not exhausted (0 in a row), so rested",
+      "now": 6660000,
+      "input": {
+        "player": {
+          "id": "P03",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1200018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "invalid",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P10"],
+            "teamB": ["P11", "P12"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 1980018,
+            "substitutions": [],
+            "decision": {
+              "kind": "invalid",
+              "winningTeam": null,
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1200060,
+            "startedAt": 1200060,
+            "endedAt": 2280018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2280018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P04"],
+            "teamB": ["P02", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 3120018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3120018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2280060,
+            "startedAt": 2280060,
+            "endedAt": 3420018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3420018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P08"],
+            "teamB": ["P01", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 3120060,
+            "startedAt": 3120060,
+            "endedAt": 4200018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4200018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P06", "P12"],
+            "teamB": ["P10", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 3420060,
+            "startedAt": 3420060,
+            "endedAt": 4380018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4380018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P03"],
+            "teamB": ["P04", "P07"],
+            "courtIds": ["c"],
+            "placedAt": 4200060,
+            "startedAt": 4200060,
+            "endedAt": 5280018,
+            "substitutions": [
+              {
+                "outId": "P02",
+                "inId": "P10",
+                "team": "A",
+                "at": 4620040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5280018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P05"],
+            "teamB": ["P12", "P08"],
+            "courtIds": ["c"],
+            "placedAt": 4380060,
+            "startedAt": 4380060,
+            "endedAt": 5580018,
+            "substitutions": [
+              {
+                "outId": "P09",
+                "inId": "P12",
+                "team": "B",
+                "at": 4440040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5580018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P10", "P06"],
+            "teamB": ["P12", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 5580060,
+            "startedAt": 5580060,
+            "endedAt": 6660018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6660018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P07"],
+            "teamB": ["P03", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 5280060,
+            "startedAt": 5280060,
+            "endedAt": 6480018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6480018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P05"],
+            "teamB": ["P08", "P01"],
+            "courtIds": ["c"],
+            "placedAt": 6480060,
+            "startedAt": 6480060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "saved state A t=87 (REG-09 random mix #2): P07 is exhausted (2 in a row) and 4 counted games ≥ 8 × 87 ÷ 180 = 3.87, so not rested",
+      "now": 5220000,
+      "input": {
+        "player": {
+          "id": "P07",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P01"],
+            "teamB": ["P04", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1140018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1140018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P07"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 80,
+            "startedAt": 80,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P18", "P15"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 90,
+            "startedAt": 90,
+            "endedAt": 900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P18"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 900060,
+            "startedAt": 900060,
+            "endedAt": 1980018,
+            "substitutions": [
+              {
+                "outId": "P15",
+                "inId": "P01",
+                "team": "A",
+                "at": 1320040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 2040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2040018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 960070,
+            "startedAt": 960070,
+            "endedAt": 1920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P03"],
+            "teamB": ["P02", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1920060,
+            "startedAt": 1920060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P11", "P16"],
+            "teamB": ["P01", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 2880018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2880018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P06"],
+            "teamB": ["P18", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 2040060,
+            "startedAt": 2040060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P08", "P07"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2880060,
+            "startedAt": 2880060,
+            "endedAt": 4080018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4080018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P01"],
+            "teamB": ["P16", "P18"],
+            "courtIds": ["c"],
+            "placedAt": 3000060,
+            "startedAt": 3000060,
+            "endedAt": 3960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3960018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P03"],
+            "teamB": ["P05", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 3000070,
+            "startedAt": 3000070,
+            "endedAt": 3900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3900018
+            }
+          },
+          {
+            "id": "m14",
+            "sessionId": "s",
+            "matchNo": 14,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 13,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P06"],
+            "teamB": ["P09", "P02"],
+            "courtIds": ["c"],
+            "placedAt": 3900060,
+            "startedAt": 3900060,
+            "endedAt": 4920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4920018
+            }
+          },
+          {
+            "id": "m15",
+            "sessionId": "s",
+            "matchNo": 15,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 14,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P01"],
+            "teamB": ["P03", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 3960060,
+            "startedAt": 3960060,
+            "endedAt": 5040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5040018
+            }
+          },
+          {
+            "id": "m16",
+            "sessionId": "s",
+            "matchNo": 16,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 15,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P07"],
+            "teamB": ["P08", "P16"],
+            "courtIds": ["c"],
+            "placedAt": 4080060,
+            "startedAt": 4080060,
+            "endedAt": 5220018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5220018
+            }
+          },
+          {
+            "id": "m17",
+            "sessionId": "s",
+            "matchNo": 17,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 16,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P10"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 4920060,
+            "startedAt": 4920060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          },
+          {
+            "id": "m18",
+            "sessionId": "s",
+            "matchNo": 18,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 17,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P02"],
+            "teamB": ["P03", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 5040060,
+            "startedAt": 5040060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 8,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 10800000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "saved state A t=87: P08 is exhausted and 4 games ≥ 3.87, so not rested",
+      "now": 5220000,
+      "input": {
+        "player": {
+          "id": "P08",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P01"],
+            "teamB": ["P04", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1140018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1140018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P07"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 80,
+            "startedAt": 80,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P18", "P15"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 90,
+            "startedAt": 90,
+            "endedAt": 900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P18"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 900060,
+            "startedAt": 900060,
+            "endedAt": 1980018,
+            "substitutions": [
+              {
+                "outId": "P15",
+                "inId": "P01",
+                "team": "A",
+                "at": 1320040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 2040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2040018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 960070,
+            "startedAt": 960070,
+            "endedAt": 1920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P03"],
+            "teamB": ["P02", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1920060,
+            "startedAt": 1920060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P11", "P16"],
+            "teamB": ["P01", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 2880018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2880018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P06"],
+            "teamB": ["P18", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 2040060,
+            "startedAt": 2040060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P08", "P07"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2880060,
+            "startedAt": 2880060,
+            "endedAt": 4080018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4080018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P01"],
+            "teamB": ["P16", "P18"],
+            "courtIds": ["c"],
+            "placedAt": 3000060,
+            "startedAt": 3000060,
+            "endedAt": 3960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3960018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P03"],
+            "teamB": ["P05", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 3000070,
+            "startedAt": 3000070,
+            "endedAt": 3900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3900018
+            }
+          },
+          {
+            "id": "m14",
+            "sessionId": "s",
+            "matchNo": 14,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 13,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P06"],
+            "teamB": ["P09", "P02"],
+            "courtIds": ["c"],
+            "placedAt": 3900060,
+            "startedAt": 3900060,
+            "endedAt": 4920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4920018
+            }
+          },
+          {
+            "id": "m15",
+            "sessionId": "s",
+            "matchNo": 15,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 14,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P01"],
+            "teamB": ["P03", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 3960060,
+            "startedAt": 3960060,
+            "endedAt": 5040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5040018
+            }
+          },
+          {
+            "id": "m16",
+            "sessionId": "s",
+            "matchNo": 16,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 15,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P07"],
+            "teamB": ["P08", "P16"],
+            "courtIds": ["c"],
+            "placedAt": 4080060,
+            "startedAt": 4080060,
+            "endedAt": 5220018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5220018
+            }
+          },
+          {
+            "id": "m17",
+            "sessionId": "s",
+            "matchNo": 17,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 16,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P10"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 4920060,
+            "startedAt": 4920060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          },
+          {
+            "id": "m18",
+            "sessionId": "s",
+            "matchNo": 18,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 17,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P02"],
+            "teamB": ["P03", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 5040060,
+            "startedAt": 5040060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 8,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 10800000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "saved state A t=87: P05 has 5 games but 0 in a row, so rested",
+      "now": 5220000,
+      "input": {
+        "player": {
+          "id": "P05",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P01"],
+            "teamB": ["P04", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1140018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1140018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P07"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 80,
+            "startedAt": 80,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P18", "P15"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 90,
+            "startedAt": 90,
+            "endedAt": 900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P18"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 900060,
+            "startedAt": 900060,
+            "endedAt": 1980018,
+            "substitutions": [
+              {
+                "outId": "P15",
+                "inId": "P01",
+                "team": "A",
+                "at": 1320040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 2040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2040018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 960070,
+            "startedAt": 960070,
+            "endedAt": 1920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P03"],
+            "teamB": ["P02", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1920060,
+            "startedAt": 1920060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P11", "P16"],
+            "teamB": ["P01", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": 2880018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2880018
+            }
+          },
+          {
+            "id": "m10",
+            "sessionId": "s",
+            "matchNo": 10,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 9,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P06"],
+            "teamB": ["P18", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 2040060,
+            "startedAt": 2040060,
+            "endedAt": 3000018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000018
+            }
+          },
+          {
+            "id": "m11",
+            "sessionId": "s",
+            "matchNo": 11,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 10,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P08", "P07"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 2880060,
+            "startedAt": 2880060,
+            "endedAt": 4080018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4080018
+            }
+          },
+          {
+            "id": "m12",
+            "sessionId": "s",
+            "matchNo": 12,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 11,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P01"],
+            "teamB": ["P16", "P18"],
+            "courtIds": ["c"],
+            "placedAt": 3000060,
+            "startedAt": 3000060,
+            "endedAt": 3960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3960018
+            }
+          },
+          {
+            "id": "m13",
+            "sessionId": "s",
+            "matchNo": 13,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 12,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P03"],
+            "teamB": ["P05", "P04"],
+            "courtIds": ["c"],
+            "placedAt": 3000070,
+            "startedAt": 3000070,
+            "endedAt": 3900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3900018
+            }
+          },
+          {
+            "id": "m14",
+            "sessionId": "s",
+            "matchNo": 14,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 13,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P06"],
+            "teamB": ["P09", "P02"],
+            "courtIds": ["c"],
+            "placedAt": 3900060,
+            "startedAt": 3900060,
+            "endedAt": 4920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 4920018
+            }
+          },
+          {
+            "id": "m15",
+            "sessionId": "s",
+            "matchNo": 15,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 14,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P01"],
+            "teamB": ["P03", "P05"],
+            "courtIds": ["c"],
+            "placedAt": 3960060,
+            "startedAt": 3960060,
+            "endedAt": 5040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5040018
+            }
+          },
+          {
+            "id": "m16",
+            "sessionId": "s",
+            "matchNo": 16,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 15,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P17", "P07"],
+            "teamB": ["P08", "P16"],
+            "courtIds": ["c"],
+            "placedAt": 4080060,
+            "startedAt": 4080060,
+            "endedAt": 5220018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 5220018
+            }
+          },
+          {
+            "id": "m17",
+            "sessionId": "s",
+            "matchNo": 17,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 16,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P13", "P10"],
+            "teamB": ["P14", "P11"],
+            "courtIds": ["c"],
+            "placedAt": 4920060,
+            "startedAt": 4920060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          },
+          {
+            "id": "m18",
+            "sessionId": "s",
+            "matchNo": 18,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 17,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P09", "P02"],
+            "teamB": ["P03", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 5040060,
+            "startedAt": 5040060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 8,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 10800000
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "saved state A t=34: P07 is exhausted (2 in a row) and 2 counted games ≥ 8 × 34 ÷ 180 = 1.51, so not rested",
+      "now": 2040000,
+      "input": {
+        "player": {
+          "id": "P07",
+          "present": true,
+          "presentChangedAt": null,
+          "gamesAdjustment": 0,
+          "handicapSpots": []
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 0,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P02", "P01"],
+            "teamB": ["P04", "P03"],
+            "courtIds": ["c"],
+            "placedAt": 60,
+            "startedAt": 60,
+            "endedAt": 1140018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1140018
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P05", "P07"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 70,
+            "startedAt": 70,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 80,
+            "startedAt": 80,
+            "endedAt": 960018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 960018
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P18", "P15"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 90,
+            "startedAt": 90,
+            "endedAt": 900018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900018
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P01", "P18"],
+            "teamB": ["P16", "P17"],
+            "courtIds": ["c"],
+            "placedAt": 900060,
+            "startedAt": 900060,
+            "endedAt": 1980018,
+            "substitutions": [
+              {
+                "outId": "P15",
+                "inId": "P01",
+                "team": "A",
+                "at": 1320040,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1980018
+            }
+          },
+          {
+            "id": "m6",
+            "sessionId": "s",
+            "matchNo": 6,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P07", "P05"],
+            "teamB": ["P08", "P06"],
+            "courtIds": ["c"],
+            "placedAt": 960060,
+            "startedAt": 960060,
+            "endedAt": 2040018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "B",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2040018
+            }
+          },
+          {
+            "id": "m7",
+            "sessionId": "s",
+            "matchNo": 7,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 6,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P12", "P09"],
+            "teamB": ["P11", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 960070,
+            "startedAt": 960070,
+            "endedAt": 1920018,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920018
+            }
+          },
+          {
+            "id": "m8",
+            "sessionId": "s",
+            "matchNo": 8,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 7,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P04", "P03"],
+            "teamB": ["P02", "P09"],
+            "courtIds": ["c"],
+            "placedAt": 1920060,
+            "startedAt": 1920060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          },
+          {
+            "id": "m9",
+            "sessionId": "s",
+            "matchNo": 9,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 8,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["P11", "P16"],
+            "teamB": ["P01", "P14"],
+            "courtIds": ["c"],
+            "placedAt": 1980060,
+            "startedAt": 1980060,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 8,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 10800000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "substituted in with no credit: the match still counts toward games in a row (2 in a row), 1 counted game ≥ 2 × 40 ÷ 120 = 0.67, so not rested",
+      "now": 2400000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 960000,
+            "endedAt": 1920000,
+            "substitutions": [
+              {
+                "outId": "Eve",
+                "inId": "Zoe",
+                "team": "A",
+                "at": 1200000,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 2,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "substituted in with credit: the match counts toward games in a row (2 in a row), 2 counted games ≥ 0.67, so not rested",
+      "now": 2400000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 960000,
+            "endedAt": 1920000,
+            "substitutions": [
+              {
+                "outId": "Eve",
+                "inId": "Zoe",
+                "team": "A",
+                "at": 1200000,
+                "creditTo": "incoming"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 2,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "control: the same night without the substitution, match 2 started without them (0 in a row), so rested",
+      "now": 2400000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Eve", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 960000,
+            "endedAt": 1920000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 2,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "limit: Present again since minute 90 after a break, time Present is measured from the return (30 min, not the 70 a full history would give): 2 in a row, 3 games ≥ 8 × 30 ÷ 180 = 1.33, so not rested (a true count, 3.11, would rank them rested)",
+      "now": 7200000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": 5400000
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Eve", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 1200000,
+            "endedAt": 2100000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2100000
+            }
+          },
+          {
+            "id": "m3",
+            "sessionId": "s",
+            "matchNo": 3,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 3,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 2160000,
+            "endedAt": 3000000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 3000000
+            }
+          },
+          {
+            "id": "m4",
+            "sessionId": "s",
+            "matchNo": 4,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 4,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Eve"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 5400000,
+            "endedAt": 6240000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 6240000
+            }
+          },
+          {
+            "id": "m5",
+            "sessionId": "s",
+            "matchNo": 5,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 5,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 6300000,
+            "endedAt": 7140000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 7140000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 8,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 10800000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "a game in progress counts as a game (Plan Ahead pool): played 30–45, Playing since 46, so 2 in a row and 1 counted + 1 in progress = 2 games, at 4 × 60 ÷ 120 = 2.0, so not rested",
+      "now": 3600000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 1800000,
+            "endedAt": 2700000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2700000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "active",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 2760000,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "On court (placed, not started) also counts: played 30–45, On court since 46, 2 in a row, 2 games ≥ 2.0, so not rested",
+      "now": 3600000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 1800000,
+            "endedAt": 2700000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 2700000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "on_court",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": null,
+            "endedAt": null,
+            "substitutions": [],
+            "decision": null,
+            "placedAt": 2760000
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "Hard mode: 2 in a row is not yet exhausted (3 needed), so rested",
+      "now": 2400000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 960000,
+            "endedAt": 1920000,
+            "substitutions": [
+              {
+                "outId": "Eve",
+                "inId": "Zoe",
+                "team": "A",
+                "at": 1200000,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "hard",
+          "minimumGames": 2,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "a handicap tonight lowers the limit to 1: 1 in a row, 1 game ≥ 2 × 20 ÷ 120 = 0.33, so not rested",
+      "now": 1200000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null,
+          "handicapSpots": ["left_shoulder"]
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 2,
+          "startedAt": 0,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    },
+    {
+      "name": "the session started late: time Present runs from the actual start (minute 30), 2 in a row, 1 game ≥ 4 × 10 ÷ 120 = 0.33, so not rested",
+      "now": 2400000,
+      "input": {
+        "player": {
+          "id": "Zoe",
+          "present": true,
+          "presentChangedAt": null
+        },
+        "matches": [
+          {
+            "id": "m1",
+            "sessionId": "s",
+            "matchNo": 1,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 1,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Amy"],
+            "teamB": ["Ben", "Dan"],
+            "courtIds": ["c1"],
+            "startedAt": 0,
+            "endedAt": 900000,
+            "substitutions": [],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 900000
+            }
+          },
+          {
+            "id": "m2",
+            "sessionId": "s",
+            "matchNo": 2,
+            "state": "completed",
+            "format": "doubles",
+            "queuePosition": 2,
+            "origin": "auto",
+            "manualProtected": false,
+            "teamA": ["Zoe", "Fay"],
+            "teamB": ["Gus", "Hal"],
+            "courtIds": ["c1"],
+            "startedAt": 960000,
+            "endedAt": 1920000,
+            "substitutions": [
+              {
+                "outId": "Eve",
+                "inId": "Zoe",
+                "team": "A",
+                "at": 1200000,
+                "creditTo": "none"
+              }
+            ],
+            "decision": {
+              "kind": "completed",
+              "winningTeam": "A",
+              "teamAScore": null,
+              "teamBScore": null,
+              "confirmedAt": 1920000
+            }
+          }
+        ],
+        "session": {
+          "sessionMode": "casual",
+          "minimumGames": 4,
+          "startedAt": 1800000,
+          "scheduledStartAt": 0,
+          "scheduledEndAt": 7200000
+        }
+      },
+      "expected": false
+    }
+  ]
+}

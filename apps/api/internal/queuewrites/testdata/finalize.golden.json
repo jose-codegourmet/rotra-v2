@@ -203,6 +203,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -760,9 +762,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_signed_out": {
@@ -799,6 +799,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -814,9 +816,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_body_not_json": {
@@ -853,6 +853,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -868,9 +870,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_without_a_body": {
@@ -907,6 +907,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -922,9 +924,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_without_a_command_id": {
@@ -964,6 +964,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -979,9 +981,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_command_id_that_is_not_a_uuid": {
@@ -1021,6 +1021,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -1036,9 +1038,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_command_id_that_is_not_text": {
@@ -1078,6 +1078,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -1093,9 +1095,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_upper_case_command_id": {
@@ -1274,6 +1274,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -1831,9 +1833,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_unknown_session": {
@@ -1870,6 +1870,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -1885,9 +1887,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_malformed_session_id": {
@@ -1924,6 +1924,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -1939,9 +1941,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_another_clubs_session": {
@@ -1978,6 +1978,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -1993,9 +1995,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_lapsed_clubs_live_session": {
@@ -2084,6 +2084,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -2184,9 +2186,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_session_with_no_matches": {
@@ -2385,6 +2385,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -2598,9 +2600,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_played_session": {
@@ -2779,6 +2779,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -3336,9 +3338,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_full_night_closes_everything_that_never_started": {
@@ -3583,6 +3583,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [
         {
@@ -4146,63 +4148,899 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
-  "post_a_placed_match_fails_the_commit_with_a_500": {
+  "post_a_placed_match_is_released_and_removed": {
     "steps": [
       {
-        "status": 500,
+        "status": 200,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
           "vary": "Cookie"
         },
         "body": {
-          "error": {
-            "code": "internal",
-            "message": "Something went wrong."
-          }
+          "status": {
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "commandId": "b1000000-0000-4000-8000-000000000001",
+            "state": "done",
+            "stage": "slides",
+            "accepted": true,
+            "committedAt": "2026-11-19T04:00:00.000Z",
+            "completedAt": "2026-11-19T04:00:00.000Z",
+            "failedStage": null,
+            "failureCode": null,
+            "recordGames": false,
+            "jobs": [
+              {
+                "kind": "club_session_summaries",
+                "status": "done",
+                "attempts": 0,
+                "lastErrorCode": null
+              },
+              {
+                "kind": "player_history",
+                "status": "done",
+                "attempts": 1,
+                "lastErrorCode": null
+              },
+              {
+                "kind": "result_snapshot",
+                "status": "done",
+                "attempts": 1,
+                "lastErrorCode": null
+              }
+            ]
+          },
+          "warnings": {
+            "belowMinimum": [
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000005",
+                "name": "Ivy Guest",
+                "games": 0
+              },
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000006",
+                "name": "Jo Guest",
+                "games": 0
+              },
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000004",
+                "name": "Hal Guest",
+                "games": 1
+              }
+            ]
+          },
+          "rankedDowngraded": true
         }
       }
     ],
     "db": {
-      "session_match_requests": [],
-      "session_match_requests (removed)": [],
-      "matches": [],
-      "matches (removed)": [],
-      "match_court_usage": [],
-      "match_court_usage (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "format": "doubles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "format": "singles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000003",
+          "format": "doubles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:55:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000006"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000051",
+          "format": "singles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000020"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "format": "doubles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "requested_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "format": "singles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "requested_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000003",
+          "format": "doubles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:55:00+00:00",
+          "requested_at": "2026-11-19T03:55:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000006"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000051",
+          "format": "singles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000020"
+        }
+      ],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000005",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 5,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000006",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 6,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:06:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000006"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000005",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 5,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:05:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000006",
+          "state": "on_court",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 6,
+          "revision": "1",
+          "placed_at": "2026-11-19T02:06:00+00:00",
+          "created_at": "2026-11-19T02:06:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:06:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000006"
+        }
+      ],
+      "match_court_usage": [
+        {
+          "id": "a4400000-0000-4000-8000-000000000006",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "acquired_at": "2026-11-19T02:06:00+00:00",
+          "released_at": "2026-11-19T04:00:00+00:00",
+          "acquire_operation_id": "a4300000-0000-4000-8000-000000000006",
+          "release_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "match_court_usage (removed)": [
+        {
+          "id": "a4400000-0000-4000-8000-000000000006",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "acquired_at": "2026-11-19T02:06:00+00:00",
+          "released_at": null,
+          "acquire_operation_id": "a4300000-0000-4000-8000-000000000006",
+          "release_operation_id": null
+        }
+      ],
       "active_court_holds": [],
-      "active_court_holds (removed)": [],
+      "active_court_holds (removed)": [
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "session_id": "a3000000-0000-4000-8000-000000000003"
+        }
+      ],
       "active_player_holds": [],
-      "active_player_holds (removed)": [],
+      "active_player_holds (removed)": [
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "player_id": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "session_player_id": "a7000000-0000-4000-8000-000000000021"
+        },
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "player_id": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "session_player_id": "a7000000-0000-4000-8000-000000000023"
+        }
+      ],
       "session_drop_out_notices": [],
       "session_drop_out_notices (removed)": [],
       "session_players_handicap": [],
       "session_players_handicap (removed)": [],
-      "queue_sessions": [],
-      "queue_sessions (removed)": [],
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "completed",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "finalized_at": "2026-11-19T04:00:00+00:00",
+          "record_games": false,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "finalized_at": null,
+          "record_games": true,
+          "queue_revision": "1"
+        }
+      ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
-      "club_session_reservations (removed)": [],
-      "session_finalizations": [],
+      "club_session_reservations (removed)": [
+        {
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "acquired_at": "2026-11-19T04:00:00+00:00"
+        }
+      ],
+      "session_finalizations": [
+        {
+          "stage": "slides",
+          "state": "done",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "3",
+          "command_id": "b1000000-0000-4000-8000-000000000001",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "committed_at": "2026-11-19T04:00:00+00:00",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "facts_digest": "91c5bc6c9ca47724fafc00e39745255866ec6ca5092941df71131015312e7356",
+          "failed_stage": null,
+          "failure_code": null,
+          "manifest_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stream_manifest": [],
+          "policy_version_id": "fa000000-0000-4000-8000-000000000001",
+          "accepted_session_revision": "12"
+        }
+      ],
       "session_finalizations (removed)": [],
-      "player_match_facts": [],
+      "player_match_facts": [
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "played_at": "2026-11-19T02:01:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 15,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "played_at": "2026-11-19T02:01:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 15,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 4,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 4,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020",
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020",
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 6,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000002"
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000003",
+          "played_at": "2026-11-19T02:03:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 10,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000003",
+          "played_at": "2026-11-19T02:03:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 10,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000004"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": false,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": false,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_match": false,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 6,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000002"
+        }
+      ],
       "player_match_facts (removed)": [],
-      "club_session_player_summaries": [],
+      "club_session_player_summaries": [
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 1,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "standard_games": 1,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 3
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 0,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "standard_games": 0,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 4
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 0,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000009",
+          "standard_games": 0,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 5
+        },
+        {
+          "id": "<redacted>",
+          "wins": 3,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 3,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 3
+        },
+        {
+          "id": "<redacted>",
+          "wins": 1,
+          "losses": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 2,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 4
+        },
+        {
+          "id": "<redacted>",
+          "wins": 1,
+          "losses": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 3,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "player_id_snapshot": "d4000000-0000-4000-8000-000000000001",
+          "skill_level_snapshot_id": 5
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 2,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_games": 1,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "player_id_snapshot": "d4000000-0000-4000-8000-000000000002",
+          "skill_level_snapshot_id": 6
+        }
+      ],
       "club_session_player_summaries (removed)": [],
-      "session_result_snapshots": [],
+      "session_result_snapshots": [
+        {
+          "id": "<redacted>",
+          "awards": {
+            "mvp": {
+              "name": "Gus Guest",
+              "games": 3,
+              "score": 2.6155976205368443,
+              "playerId": null,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000020"
+            },
+            "mostImproved": null
+          },
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "off_day": [],
+          "version": 1,
+          "standings": [
+            {
+              "name": "Gus Guest",
+              "wins": 3,
+              "games": 3,
+              "losses": 0,
+              "position": 1,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000020"
+            },
+            {
+              "name": "Gail Guest",
+              "wins": 1,
+              "games": 2,
+              "losses": 1,
+              "position": 2,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000002",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000021"
+            },
+            {
+              "name": "Ann Reyes",
+              "wins": 1,
+              "games": 3,
+              "losses": 2,
+              "position": 3,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000022"
+            },
+            {
+              "name": "Jo Guest",
+              "wins": 0,
+              "games": 1,
+              "losses": 0,
+              "position": 4,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000009",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "Hal Guest",
+              "wins": 0,
+              "games": 1,
+              "losses": 1,
+              "position": 5,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000004"
+            },
+            {
+              "name": "Ben Santos",
+              "wins": 0,
+              "games": 3,
+              "losses": 2,
+              "position": 6,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000023"
+            }
+          ],
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "generated_at": "2026-11-19T04:00:00+00:00",
+          "calculation_version": "prototype-reference",
+          "baseline_session_ids": []
+        }
+      ],
       "session_result_snapshots (removed)": [],
-      "projection_jobs": [],
+      "projection_jobs": [
+        {
+          "id": "<redacted>",
+          "kind": "club_session_summaries",
+          "status": "done",
+          "attempts": 0,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        },
+        {
+          "id": "<redacted>",
+          "kind": "result_snapshot",
+          "status": "done",
+          "attempts": 1,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        },
+        {
+          "id": "<redacted>",
+          "kind": "player_history",
+          "status": "done",
+          "attempts": 1,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        }
+      ],
       "projection_jobs (removed)": [],
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_placed_match_with_no_court_usage_is_reset_and_removed": {
@@ -4509,6 +5347,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [
         {
@@ -5072,9 +5912,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_night_with_a_substitution_credited_to_the_incoming_player": {
@@ -5263,6 +6101,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -5705,9 +6545,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_night_with_a_substitution_credited_to_the_outgoing_player": {
@@ -5896,6 +6734,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -6338,9 +7178,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_night_with_a_substitution_credited_to_nobody": {
@@ -6539,6 +7377,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -6917,9 +7757,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_player_with_no_level_fails_the_commit": {
@@ -6959,6 +7797,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -6974,9 +7814,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_released_player_who_played_has_facts_but_no_summary": {
@@ -7175,6 +8013,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -7447,9 +8287,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_with_record_games_off_writes_no_facts_and_no_jobs": {
@@ -7694,6 +8532,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [
         {
@@ -8257,9 +9097,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_below_the_minimum_warns": {
@@ -8448,6 +9286,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -9005,9 +9845,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_with_no_minimum_warns_nobody": {
@@ -9170,6 +10008,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -9727,9 +10567,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_sealed_streams_are_listed_in_the_manifest": {
@@ -9908,6 +10746,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -10476,9 +11316,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_active_match_blocks": {
@@ -10518,6 +11356,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10533,9 +11373,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_open_stream_blocks": {
@@ -10575,6 +11413,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10590,9 +11430,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_sealed_stream_with_a_gap_blocks": {
@@ -10632,6 +11470,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10647,9 +11487,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_open_conflict_blocks": {
@@ -10689,6 +11527,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10704,9 +11544,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_pending_operation_blocks": {
@@ -10746,6 +11584,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10761,9 +11601,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_no_ranking_policy_blocks": {
@@ -10803,6 +11641,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10818,9 +11658,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_every_barrier_at_once": {
@@ -10863,6 +11701,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10878,9 +11718,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_prepared_session": {
@@ -10920,6 +11758,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10935,9 +11775,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_finalizing_session": {
@@ -10977,6 +11815,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -10992,9 +11832,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_cancelled_session": {
@@ -11034,6 +11872,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -11049,9 +11889,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_invalid_session": {
@@ -11091,6 +11929,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -11106,9 +11946,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_completed_session_without_a_finalization": {
@@ -11148,6 +11986,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -11163,9 +12003,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_again_with_the_same_command_returns_the_committed_status": {
@@ -11390,6 +12228,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -11947,9 +12787,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_again_with_another_command_returns_the_first_status": {
@@ -12174,6 +13012,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -12731,9 +13571,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_finalized_session_returns_its_status_before_any_check": {
@@ -12790,6 +13628,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -12805,9 +13645,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_finalized_session_of_a_lapsed_club_returns_its_status": {
@@ -12857,6 +13695,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -12872,9 +13712,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_command_used_by_another_session_is_not_found": {
@@ -12911,6 +13749,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -12926,9 +13766,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_the_baseline_names_most_improved_and_off_day": {
@@ -13107,6 +13945,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -13706,9 +14546,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_the_baseline_has_no_window_a_session_months_ago_still_counts": {
@@ -13887,6 +14725,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -14486,9 +15326,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_set_games_played_adjustment_never_reaches_the_snapshot": {
@@ -14667,6 +15505,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -15224,9 +16064,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_off_day_for_every_drop": {
@@ -15405,6 +16243,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -16100,9 +16940,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_rank_with_an_assessment_in_the_window": {
@@ -16281,6 +17119,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -16880,9 +17720,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_older_rank_row_is_replaced_and_its_revision_moves": {
@@ -17061,6 +17899,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -17660,9 +18500,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_newer_rank_row_is_kept_and_nobody_is_told": {
@@ -17841,6 +18679,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -18440,9 +19280,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_old_games_ask_for_a_new_assessment": {
@@ -18641,6 +19479,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -18960,9 +19800,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_guest_whose_history_is_attributed_counts_for_the_player": {
@@ -19141,6 +19979,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -19740,9 +20580,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_rank_job_that_fails_is_retried_on_a_later_read": {
@@ -20001,6 +20839,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -20558,9 +21398,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_failed_rank_job_is_retried_by_the_next_post": {
@@ -20785,6 +21623,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -21342,9 +22182,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_pending": {
@@ -21413,6 +22251,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -21502,9 +22342,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_pending": {
@@ -21579,6 +22417,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -21668,9 +22508,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_stage_default": {
@@ -21733,6 +22571,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -21822,9 +22662,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_stage_default": {
@@ -21893,6 +22731,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -21982,9 +22822,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_failed_waiting": {
@@ -22053,6 +22891,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22068,9 +22908,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_failed_waiting": {
@@ -22145,6 +22983,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -22234,9 +23074,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_failed_max": {
@@ -22305,6 +23143,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22320,9 +23160,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_failed_max": {
@@ -22397,6 +23235,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22412,9 +23252,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_stale_running": {
@@ -22483,6 +23321,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -22572,9 +23412,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_stale_running": {
@@ -22649,6 +23487,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -22738,9 +23578,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_history_fresh_running": {
@@ -22809,6 +23647,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22824,9 +23664,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_history_fresh_running": {
@@ -22901,6 +23739,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22916,9 +23756,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_already_done": {
@@ -22981,6 +23819,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -22996,9 +23836,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_already_done": {
@@ -23067,6 +23905,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -23082,9 +23922,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_snapshot_failed_settle": {
@@ -23153,6 +23991,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -23242,9 +24082,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_snapshot_failed_settle": {
@@ -23319,6 +24157,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -23408,9 +24248,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_rank_failed_settle": {
@@ -23479,6 +24317,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -23568,9 +24408,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_rank_failed_settle": {
@@ -23645,6 +24483,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -23734,9 +24574,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_both_failed_settle": {
@@ -23805,6 +24643,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -23894,9 +24734,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_both_failed_settle": {
@@ -23971,6 +24809,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -24060,9 +24900,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_failed_then_fixed": {
@@ -24131,6 +24969,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -24220,9 +25060,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_failed_then_fixed": {
@@ -24297,6 +25135,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -24386,9 +25226,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_rank_waiting": {
@@ -24457,6 +25295,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -24546,9 +25386,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_rank_waiting": {
@@ -24623,6 +25461,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -24712,9 +25552,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_signed_out": {
@@ -24751,6 +25589,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -24766,9 +25606,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_no_finalization": {
@@ -24805,6 +25643,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -24820,9 +25660,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_malformed_session_id": {
@@ -24859,6 +25697,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -24874,9 +25714,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_another_clubs_finalization": {
@@ -24913,6 +25751,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -24928,9 +25768,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_another_clubs_finalization_is_not_driven": {
@@ -24967,6 +25805,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -24982,9 +25822,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_a_stale_running_job_after_the_lease": {
@@ -25099,6 +25937,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -25188,9 +26028,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "get_a_failed_job_after_its_backoff": {
@@ -25259,6 +26097,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -25348,9 +26188,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_failed_job_before_its_backoff_is_retried_at_once": {
@@ -25425,6 +26263,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -25514,9 +26354,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_deducts_the_planned_tubes_of_one_line": {
@@ -25695,6 +26533,38 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -26252,39 +27122,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 9,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_deducts_every_plan_line": {
@@ -26463,6 +27301,94 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 10,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "4",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "3",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -27020,95 +27946,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 10,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 2,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "4",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 1,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "3",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 2,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_sums_the_lines_of_one_item": {
@@ -27287,6 +28125,66 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 5,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "4",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "3",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -27844,67 +28742,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 5,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "4",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "3",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_never_takes_the_stock_below_zero": {
@@ -28083,6 +28921,66 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "4",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "3",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -28640,67 +29538,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 9,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 0,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "4",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "3",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_takes_exactly_the_stock_to_zero": {
@@ -28879,6 +29717,38 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -29436,39 +30306,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 0,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 2,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_an_empty_item_stays_at_zero_and_its_revision_moves": {
@@ -29647,6 +30485,38 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000005",
+          "name": "Empty tube",
+          "unit": "tube",
+          "stock": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000005",
+          "name": "Empty tube",
+          "unit": "tube",
+          "stock": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -30204,39 +31074,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000005",
-          "name": "Empty tube",
-          "unit": "tube",
-          "stock": 0,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000005",
-          "name": "Empty tube",
-          "unit": "tube",
-          "stock": 0,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_skips_a_removed_item": {
@@ -30415,6 +31253,38 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 11,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -30972,39 +31842,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 11,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_with_no_plan_leaves_the_inventory": {
@@ -31183,6 +32021,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -31740,9 +32580,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_with_an_estimate_and_no_lines_leaves_the_inventory": {
@@ -31921,6 +32759,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -32478,9 +33318,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_with_no_inventory_and_no_lines": {
@@ -32659,6 +33497,8 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -33216,9 +34056,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_with_record_games_off_still_deducts": {
@@ -33461,6 +34299,66 @@
           "finalized_at": null,
           "record_games": false,
           "queue_revision": "1"
+        }
+      ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 4,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "4",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "3",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
         }
       ],
       "club_session_reservations": [],
@@ -34026,67 +34924,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 9,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 4,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "4",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "3",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_a_session_with_no_matches_still_deducts": {
@@ -34283,6 +35121,38 @@
           "finalized_at": null,
           "record_games": true,
           "queue_revision": "1"
+        }
+      ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
         }
       ],
       "club_session_reservations": [],
@@ -34498,39 +35368,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 9,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_a_blocked_session_deducts_nothing": {
@@ -34570,6 +35408,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -34585,9 +35425,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_an_invalid_session_deducts_nothing": {
@@ -34627,6 +35465,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -34642,9 +35482,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_prepared_session_deducts_nothing": {
@@ -34684,6 +35522,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -34699,9 +35539,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_a_finalized_session_deducts_nothing_again": {
@@ -34758,6 +35596,8 @@
       "session_players_handicap (removed)": [],
       "queue_sessions": [],
       "queue_sessions (removed)": [],
+      "inventory_items": [],
+      "inventory_items (removed)": [],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [],
@@ -34773,63 +35613,929 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
-  "post_a_failed_commit_deducts_nothing": {
+  "post_with_a_placed_match_still_deducts": {
     "steps": [
       {
-        "status": 500,
+        "status": 200,
         "headers": {
           "cache-control": "private, no-store",
           "content-type": "application/json",
           "vary": "Cookie"
         },
         "body": {
-          "error": {
-            "code": "internal",
-            "message": "Something went wrong."
-          }
+          "status": {
+            "sessionId": "a3000000-0000-4000-8000-000000000003",
+            "commandId": "b1000000-0000-4000-8000-000000000001",
+            "state": "done",
+            "stage": "slides",
+            "accepted": true,
+            "committedAt": "2026-11-19T04:00:00.000Z",
+            "completedAt": "2026-11-19T04:00:00.000Z",
+            "failedStage": null,
+            "failureCode": null,
+            "recordGames": false,
+            "jobs": [
+              {
+                "kind": "club_session_summaries",
+                "status": "done",
+                "attempts": 0,
+                "lastErrorCode": null
+              },
+              {
+                "kind": "player_history",
+                "status": "done",
+                "attempts": 1,
+                "lastErrorCode": null
+              },
+              {
+                "kind": "result_snapshot",
+                "status": "done",
+                "attempts": 1,
+                "lastErrorCode": null
+              }
+            ]
+          },
+          "warnings": {
+            "belowMinimum": [
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000005",
+                "name": "Ivy Guest",
+                "games": 0
+              },
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000006",
+                "name": "Jo Guest",
+                "games": 0
+              },
+              {
+                "sessionPlayerId": "a7000000-0000-4000-8000-000000000004",
+                "name": "Hal Guest",
+                "games": 1
+              }
+            ]
+          },
+          "rankedDowngraded": true
         }
       }
     ],
     "db": {
-      "session_match_requests": [],
-      "session_match_requests (removed)": [],
-      "matches": [],
-      "matches (removed)": [],
-      "match_court_usage": [],
-      "match_court_usage (removed)": [],
+      "session_match_requests": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "format": "doubles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "format": "singles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000003",
+          "format": "doubles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T03:55:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000006"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000051",
+          "format": "singles",
+          "status": "closed",
+          "match_id": null,
+          "revision": "2",
+          "decided_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000020"
+        }
+      ],
+      "session_match_requests (removed)": [
+        {
+          "id": "a3700000-0000-4000-8000-000000000001",
+          "format": "doubles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:50:00+00:00",
+          "requested_at": "2026-11-19T03:50:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000004"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000002",
+          "format": "singles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:45:00+00:00",
+          "requested_at": "2026-11-19T03:45:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000003",
+          "format": "doubles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T03:55:00+00:00",
+          "requested_at": "2026-11-19T03:55:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000006"
+        },
+        {
+          "id": "a3700000-0000-4000-8000-000000000051",
+          "format": "singles",
+          "status": "open",
+          "match_id": null,
+          "revision": "1",
+          "decided_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "requested_at": "2026-11-19T04:00:00+00:00",
+          "session_player_id": "a7000000-0000-4000-8000-000000000020"
+        }
+      ],
+      "matches": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000005",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 5,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000006",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 6,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:06:00+00:00",
+          "removed_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000006"
+        }
+      ],
+      "matches (removed)": [
+        {
+          "id": "a4000000-0000-4000-8000-000000000005",
+          "state": "waiting",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 5,
+          "revision": "1",
+          "placed_at": null,
+          "created_at": "2026-11-19T02:05:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:05:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": 1,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000005"
+        },
+        {
+          "id": "a4000000-0000-4000-8000-000000000006",
+          "state": "on_court",
+          "format": "singles",
+          "origin": "manual",
+          "ended_at": null,
+          "match_no": 6,
+          "revision": "1",
+          "placed_at": "2026-11-19T02:06:00+00:00",
+          "created_at": "2026-11-19T02:06:00+00:00",
+          "removed_at": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": null,
+          "updated_at": "2026-11-19T02:06:00+00:00",
+          "generation_id": null,
+          "almost_done_at": null,
+          "queue_position": null,
+          "manual_protected": false,
+          "source_operation_id": "a4100000-0000-4000-8000-000000000006"
+        }
+      ],
+      "match_court_usage": [
+        {
+          "id": "a4400000-0000-4000-8000-000000000006",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "acquired_at": "2026-11-19T02:06:00+00:00",
+          "released_at": "2026-11-19T04:00:00+00:00",
+          "acquire_operation_id": "a4300000-0000-4000-8000-000000000006",
+          "release_operation_id": "b1000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "match_court_usage (removed)": [
+        {
+          "id": "a4400000-0000-4000-8000-000000000006",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "acquired_at": "2026-11-19T02:06:00+00:00",
+          "released_at": null,
+          "acquire_operation_id": "a4300000-0000-4000-8000-000000000006",
+          "release_operation_id": null
+        }
+      ],
       "active_court_holds": [],
-      "active_court_holds (removed)": [],
+      "active_court_holds (removed)": [
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "court_id": "a2c00000-0000-4000-8000-000000000003",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "session_id": "a3000000-0000-4000-8000-000000000003"
+        }
+      ],
       "active_player_holds": [],
-      "active_player_holds (removed)": [],
+      "active_player_holds (removed)": [
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "player_id": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "session_player_id": "a7000000-0000-4000-8000-000000000021"
+        },
+        {
+          "held_at": "2026-11-19T02:06:00+00:00",
+          "match_id": "a4000000-0000-4000-8000-000000000006",
+          "player_id": null,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "session_player_id": "a7000000-0000-4000-8000-000000000023"
+        }
+      ],
       "session_drop_out_notices": [],
       "session_drop_out_notices (removed)": [],
       "session_players_handicap": [],
       "session_players_handicap (removed)": [],
-      "queue_sessions": [],
-      "queue_sessions (removed)": [],
+      "queue_sessions": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "completed",
+          "revision": "13",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "finalized_at": "2026-11-19T04:00:00+00:00",
+          "record_games": false,
+          "queue_revision": "1"
+        }
+      ],
+      "queue_sessions (removed)": [
+        {
+          "id": "a3000000-0000-4000-8000-000000000003",
+          "state": "active",
+          "revision": "12",
+          "updated_at": "2026-11-19T01:00:00+00:00",
+          "finalized_at": null,
+          "record_games": true,
+          "queue_revision": "1"
+        }
+      ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
-      "club_session_reservations (removed)": [],
-      "session_finalizations": [],
+      "club_session_reservations (removed)": [
+        {
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "acquired_at": "2026-11-19T04:00:00+00:00"
+        }
+      ],
+      "session_finalizations": [
+        {
+          "stage": "slides",
+          "state": "done",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "revision": "3",
+          "command_id": "b1000000-0000-4000-8000-000000000001",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "started_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "committed_at": "2026-11-19T04:00:00+00:00",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "facts_digest": "91c5bc6c9ca47724fafc00e39745255866ec6ca5092941df71131015312e7356",
+          "failed_stage": null,
+          "failure_code": null,
+          "manifest_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "stream_manifest": [],
+          "policy_version_id": "fa000000-0000-4000-8000-000000000001",
+          "accepted_session_revision": "12"
+        }
+      ],
       "session_finalizations (removed)": [],
-      "player_match_facts": [],
+      "player_match_facts": [
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "played_at": "2026-11-19T02:01:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 15,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000001",
+          "played_at": "2026-11-19T02:01:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 15,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 4,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 4,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020",
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "doubles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000002",
+          "played_at": "2026-11-19T02:02:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 15,
+          "team_b_score": 21,
+          "winning_team": "B",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_match": true,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020",
+            "a7000000-0000-4000-8000-000000000021"
+          ],
+          "skill_level_snapshot_id": 6,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000002"
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000003",
+          "played_at": "2026-11-19T02:03:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 10,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "singles",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000003",
+          "played_at": "2026-11-19T02:03:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 10,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": true,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000004"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "A",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_match": false,
+          "partner_entry_ids": [],
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022",
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "skill_level_snapshot_id": 3,
+          "player_id_at_finalization": null
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_match": false,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000023"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 5,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000001"
+        },
+        {
+          "id": "<redacted>",
+          "team": "B",
+          "format": "fun_1v2",
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "match_id": "a4000000-0000-4000-8000-000000000007",
+          "played_at": "2026-11-19T02:07:00+00:00",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "fact_version": 1,
+          "team_a_score": 21,
+          "team_b_score": 12,
+          "winning_team": "A",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_match": false,
+          "partner_entry_ids": [
+            "a7000000-0000-4000-8000-000000000022"
+          ],
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "full_participation": true,
+          "opponent_entry_ids": [
+            "a7000000-0000-4000-8000-000000000020"
+          ],
+          "skill_level_snapshot_id": 6,
+          "player_id_at_finalization": "d4000000-0000-4000-8000-000000000002"
+        }
+      ],
       "player_match_facts (removed)": [],
-      "club_session_player_summaries": [],
+      "club_session_player_summaries": [
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 1,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000007",
+          "standard_games": 1,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000004",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 3
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 0,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000008",
+          "standard_games": 0,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000005",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 4
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 0,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000009",
+          "standard_games": 0,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000006",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 5
+        },
+        {
+          "id": "<redacted>",
+          "wins": 3,
+          "losses": 0,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 3,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000001",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000020",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 3
+        },
+        {
+          "id": "<redacted>",
+          "wins": 1,
+          "losses": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 0,
+          "full_games": 2,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000002",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000021",
+          "player_id_snapshot": null,
+          "skill_level_snapshot_id": 4
+        },
+        {
+          "id": "<redacted>",
+          "wins": 1,
+          "losses": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 3,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000003",
+          "standard_games": 2,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000022",
+          "player_id_snapshot": "d4000000-0000-4000-8000-000000000001",
+          "skill_level_snapshot_id": 5
+        },
+        {
+          "id": "<redacted>",
+          "wins": 0,
+          "losses": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "fun_games": 1,
+          "full_games": 2,
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "projected_at": "2026-11-19T04:00:00+00:00",
+          "club_player_id": "c6000000-0000-4000-8000-000000000004",
+          "standard_games": 1,
+          "summary_version": 1,
+          "session_player_id": "a7000000-0000-4000-8000-000000000023",
+          "player_id_snapshot": "d4000000-0000-4000-8000-000000000002",
+          "skill_level_snapshot_id": 6
+        }
+      ],
       "club_session_player_summaries (removed)": [],
-      "session_result_snapshots": [],
+      "session_result_snapshots": [
+        {
+          "id": "<redacted>",
+          "awards": {
+            "mvp": {
+              "name": "Gus Guest",
+              "games": 3,
+              "score": 2.6155976205368443,
+              "playerId": null,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000020"
+            },
+            "mostImproved": null
+          },
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "off_day": [],
+          "version": 1,
+          "standings": [
+            {
+              "name": "Gus Guest",
+              "wins": 3,
+              "games": 3,
+              "losses": 0,
+              "position": 1,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000001",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000020"
+            },
+            {
+              "name": "Gail Guest",
+              "wins": 1,
+              "games": 2,
+              "losses": 1,
+              "position": 2,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000002",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000021"
+            },
+            {
+              "name": "Ann Reyes",
+              "wins": 1,
+              "games": 3,
+              "losses": 2,
+              "position": 3,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000003",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000022"
+            },
+            {
+              "name": "Jo Guest",
+              "wins": 0,
+              "games": 1,
+              "losses": 0,
+              "position": 4,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000009",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000006"
+            },
+            {
+              "name": "Hal Guest",
+              "wins": 0,
+              "games": 1,
+              "losses": 1,
+              "position": 5,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000007",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000004"
+            },
+            {
+              "name": "Ben Santos",
+              "wins": 0,
+              "games": 3,
+              "losses": 2,
+              "position": 6,
+              "clubPlayerId": "c6000000-0000-4000-8000-000000000004",
+              "sessionPlayerId": "a7000000-0000-4000-8000-000000000023"
+            }
+          ],
+          "session_id": "a3000000-0000-4000-8000-000000000003",
+          "generated_at": "2026-11-19T04:00:00+00:00",
+          "calculation_version": "prototype-reference",
+          "baseline_session_ids": []
+        }
+      ],
       "session_result_snapshots (removed)": [],
-      "projection_jobs": [],
+      "projection_jobs": [
+        {
+          "id": "<redacted>",
+          "kind": "club_session_summaries",
+          "status": "done",
+          "attempts": 0,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        },
+        {
+          "id": "<redacted>",
+          "kind": "result_snapshot",
+          "status": "done",
+          "attempts": 1,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        },
+        {
+          "id": "<redacted>",
+          "kind": "player_history",
+          "status": "done",
+          "attempts": 1,
+          "locked_at": null,
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "updated_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "finalization",
+          "completed_at": "2026-11-19T04:00:00+00:00",
+          "kind_version": 1,
+          "last_error_code": null,
+          "next_attempt_at": "2026-11-19T04:00:00+00:00",
+          "target_player_id": null,
+          "source_finalization_id": "a3000000-0000-4000-8000-000000000003"
+        }
+      ],
       "projection_jobs (removed)": [],
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [],
-      "inventory_items (removed)": []
+      "rank_notifications (removed)": []
     }
   },
   "post_again_with_the_same_command_deducts_once": {
@@ -35054,6 +36760,38 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 9,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -35611,39 +37349,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 9,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   },
   "post_again_with_another_command_deducts_once": {
@@ -35868,6 +37574,94 @@
           "queue_revision": "1"
         }
       ],
+      "inventory_items": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 10,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "4",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 1,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "2",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "database now()",
+          "unit_cost_minor": 100000
+        }
+      ],
+      "inventory_items (removed)": [
+        {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Yonex AS-50",
+          "unit": "tube",
+          "stock": 12,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000002",
+          "name": "Victor Gold",
+          "unit": "tube",
+          "stock": 6,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "3",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        },
+        {
+          "id": "b1000000-0000-4000-8000-000000000003",
+          "name": "Net post",
+          "unit": "tube",
+          "stock": 2,
+          "club_id": "c9000000-0000-4000-8000-000000000001",
+          "category": "shuttlecocks",
+          "currency": "PHP",
+          "revision": "1",
+          "created_at": "2026-11-01 00:00:00+00",
+          "removed_at": null,
+          "updated_at": "2026-11-01 00:00:00+00",
+          "unit_cost_minor": 100000
+        }
+      ],
       "club_session_reservations": [],
       "club_session_reservations (removed)": [],
       "session_finalizations": [
@@ -36425,95 +38219,7 @@
       "player_rank_current": [],
       "player_rank_current (removed)": [],
       "rank_notifications": [],
-      "rank_notifications (removed)": [],
-      "inventory_items": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 10,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 2,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "4",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 1,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "2",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "database now()",
-          "unit_cost_minor": 100000
-        }
-      ],
-      "inventory_items (removed)": [
-        {
-          "id": "b1000000-0000-4000-8000-000000000001",
-          "name": "Yonex AS-50",
-          "unit": "tube",
-          "stock": 12,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000002",
-          "name": "Victor Gold",
-          "unit": "tube",
-          "stock": 6,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "3",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        },
-        {
-          "id": "b1000000-0000-4000-8000-000000000003",
-          "name": "Net post",
-          "unit": "tube",
-          "stock": 2,
-          "club_id": "c9000000-0000-4000-8000-000000000001",
-          "category": "shuttlecocks",
-          "currency": "PHP",
-          "revision": "1",
-          "created_at": "2026-11-01 00:00:00+00",
-          "removed_at": null,
-          "updated_at": "2026-11-01 00:00:00+00",
-          "unit_cost_minor": 100000
-        }
-      ]
+      "rank_notifications (removed)": []
     }
   }
 }

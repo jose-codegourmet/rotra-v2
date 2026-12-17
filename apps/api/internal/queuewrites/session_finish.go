@@ -163,7 +163,7 @@ func (s *server) cancelSession(r *http.Request, club pgtype.UUID) (writes.Result
 			return nil, err
 		}
 		// Prepared matches never start, so they are removed from the queue (kept as removed drafts, #1218).
-		if err := t.dropUnstarted(now); err != nil {
+		if err := t.dropUnstarted(now, randomID()); err != nil {
 			return nil, err
 		}
 		// #1011: pending slot transfers are cancelled with the session; slots and payments stay.

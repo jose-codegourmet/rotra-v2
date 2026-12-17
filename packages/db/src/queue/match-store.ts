@@ -177,7 +177,10 @@ export async function matchContext(tx: Tx, session: QueueSession) {
  * Runs a queue or match command on the locked session, active unless `states` says otherwise
  * (the Main Queue's waiting matches can also change in Preparation, #1218). `expectedQueueRevision` (when the
  * screen loaded one) must match, so a stale reorder or regeneration fails truthfully instead of
- * committing against changed inputs. Every change bumps `queue_revision`.
+ * committing against changed inputs. Every change bumps `queue_revision`, except with
+ * `selfBumping`: the change bumps it itself only when it changed something (POST court-fill:
+ * `autoFillCourts` bumps once when it placed a match), so a fill that places nothing leaves the
+ * revision as it was and never makes another device's pending command out of date.
  */
 export async function matchCommand<T>(
   context: ClubContext,
@@ -186,6 +189,7 @@ export async function matchCommand<T>(
     expectedQueueRevision?: string
     expectedRevision?: string
     states?: QueueSession['state'][]
+    selfBumping?: boolean
   },
   change: (tx: Tx, session: QueueSession) => Promise<T>,
 ) {
@@ -199,11 +203,16 @@ export async function matchCommand<T>(
       if (options.expectedRevision !== undefined)
         requireRevision(session.revision, options.expectedRevision)
       const result = await change(tx, session)
-      const bumped = await tx.queueSession.update({
-        where: { id: session.id },
-        data: { queueRevision: { increment: 1 } },
-        select: { queueRevision: true },
-      })
+      const bumped = options.selfBumping
+        ? await tx.queueSession.findUniqueOrThrow({
+            where: { id: session.id },
+            select: { queueRevision: true },
+          })
+        : await tx.queueSession.update({
+            where: { id: session.id },
+            data: { queueRevision: { increment: 1 } },
+            select: { queueRevision: true },
+          })
       await appendLiveUpdateEvent(tx, {
         clubId: session.clubId,
         sessionId: session.id,

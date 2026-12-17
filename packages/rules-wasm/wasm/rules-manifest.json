@@ -1,7 +1,7 @@
 {
-  "wasm": "rules.a8eebe5aa352.wasm",
-  "sha256": "a8eebe5aa352968f7f6fec405d24d9d5bcb666d6a3ac716c698316eff136ab04",
-  "bytes": 4016112,
+  "wasm": "rules.a393fc79d72c.wasm",
+  "sha256": "a393fc79d72cd7a4ccb6d8a0caa755dc0fdccbd63ea09d9b00d79e05aa593042",
+  "bytes": 4032642,
   "versions": [
     1
   ],

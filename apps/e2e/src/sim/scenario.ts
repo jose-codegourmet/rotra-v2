@@ -102,12 +102,16 @@ export type SimConfig = {
   shape: Shape
   strategy: StrategyName
   seed: number
+  /** The planned start (epoch ms), set when several sessions start together; otherwise the first free window. */
+  startAt?: number
   /** Operator-set minimum (minimumIsCalculated false); calculated when left out. */
   operatorMinimum?: number
   /** Initial courts' own booking ends, by index (minutes from start). */
   courtOpenUntil?: Record<number, number>
   /** Extra roster entries over the slot budget (Add anyway). */
   overfill?: number
+  /** Registered players (Player ids) left off the roster at prepare; REG-38 adds one itself. */
+  leaveOut?: string[]
   bagging?: (engine: Engine) => BaggingSettings
   plugins?: SimPlugin[]
 }

@@ -145,7 +145,7 @@ func TestEveryCaseThroughTheEnvelope(t *testing.T) {
 			files = append(files, path)
 		}
 	}
-	if err != nil || len(files) != 52 {
+	if err != nil || len(files) != 53 {
 		t.Fatalf("%d case files, %v", len(files), err)
 	}
 	total := 0
@@ -169,8 +169,8 @@ func TestEveryCaseThroughTheEnvelope(t *testing.T) {
 			}
 		}
 	}
-	if total != 506 {
-		t.Errorf("%d cases, want 506", total)
+	if total != 522 {
+		t.Errorf("%d cases, want 522", total)
 	}
 }
 

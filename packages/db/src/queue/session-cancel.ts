@@ -47,7 +47,7 @@ export async function cancelSession(
         data: { status: 'closed', decidedAt: now },
       })
       await closeSessionMatchRequests(tx, sessionId, now)
-      await dropUnstarted(tx, sessionId, now)
+      await dropUnstarted(tx, sessionId, now, crypto.randomUUID())
       // #1011: pending slot transfers are cancelled with the session; slots and payments stay.
       await closePendingSlotTransfers(tx, sessionId, 'cancelled', now)
       await tx.clubSessionReservation.deleteMany({ where: { clubId: context.clubId, sessionId } })

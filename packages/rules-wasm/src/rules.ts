@@ -28,6 +28,7 @@ import type {
   Standing,
   SwapTarget,
   Team,
+  TurnInput,
   WinChance,
   WinChanceBreakdown,
   WinChancePlayer,
@@ -101,6 +102,8 @@ export const waitMinutes = (
 ) => run<number>('match/waitMinutes', { player, matches, startedAt }, now)
 export const queuedCount = (id: string, matches: Match[]) =>
   run<number>('match/queuedCount', { id, matches })
+export const restedForTurn = (input: TurnInput, now: number = Date.now()) =>
+  run<boolean>('match/restedForTurn', input, now)
 export const computeStandings = (roster: SessionPlayer[], matches: Match[]) =>
   run<Standing[]>('match/computeStandings', { roster, matches })
 

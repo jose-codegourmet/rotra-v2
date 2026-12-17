@@ -7,7 +7,7 @@ import { requireOnline } from '../mock/bridge'
 import { MockError } from '../mock/errors'
 import { delay } from '../mock/latency'
 import { readMockState } from '../mock/store'
-import { clearDeviceCopyOnSignOut } from '../real/device'
+import { clearDeviceCopyOnSignOut, noteSignedIn, noteSignedOut } from '../real/device'
 import { isRealDataMode } from '../real/mode'
 import { realGetPlayerSession, realSignInPlayer, realSignOutPlayer } from '../real/player'
 import { realGetClubSession, realSignInClub, realSignOutClub } from '../real/queue'
@@ -33,8 +33,18 @@ export async function getSession(audience: AuthAudience): Promise<MockSession | 
 }
 /** Mock players match a claimed fixture by email; club/Admin use nonempty demo credentials. */
 export async function signIn(audience: AuthAudience, input: SignInInput): Promise<MockSession> {
-  if (isRealDataMode() && audience === 'club') return realSignInClub(input)
-  if (isRealDataMode() && audience === 'player') return realSignInPlayer(input)
+  // Real mode: the sign-in reply names the account, so this tab learns it now (no GET of the session
+  // follows a form sign-in) and reads that account's outbox.
+  if (isRealDataMode() && audience === 'club') {
+    const session = await realSignInClub(input)
+    await noteSignedIn(session)
+    return session
+  }
+  if (isRealDataMode() && audience === 'player') {
+    const session = await realSignInPlayer(input)
+    await noteSignedIn(session)
+    return session
+  }
   await delay()
   if (audience === 'player' && getConnectivity() === 'offline')
     throw new MockError('offline', "You're offline. Signing in needs an internet connection.")
@@ -97,7 +107,11 @@ export async function signOut(audience: AuthAudience) {
     await clearDeviceCopyOnSignOut()
     return result
   }
-  if (isRealDataMode() && audience === 'player') return realSignOutPlayer()
+  if (isRealDataMode() && audience === 'player') {
+    const result = await realSignOutPlayer()
+    noteSignedOut()
+    return result
+  }
   if (typeof document !== 'undefined') {
     // biome-ignore lint/suspicious/noDocumentCookie: remove the F06.4 mock session marker
     document.cookie = `${mockCookieName(audience)}=; Path=/; Max-Age=0; SameSite=Lax`

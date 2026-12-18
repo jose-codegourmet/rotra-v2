@@ -1,4 +1,5 @@
 import 'server-only'
+import { creditedPlayers } from '@rotra/data/match/match.rules'
 import { presentPlayerCount, rankedAtFinish } from '@rotra/data/queue-session/queueSession.rules'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
@@ -252,7 +253,56 @@ function creditedKeys(
   return keys
 }
 
-/** Participations of the session's completed matches, with what session credit needs. */
+/**
+ * D-2026-12-18-01: the team each credited game counts for, as `match:entry` keys: the credited
+ * slot's team, the side `countedTeam` in the data rules picks. The substitutions are built as
+ * `matchView` builds them (a closed segment and the segment its operation opened, team of the
+ * closed one, which Switch sides never changes) and read by `creditedPlayers`, so a person credited
+ * in more than one slot takes the same team the standings give them.
+ */
+function creditedTeams(
+  parts: {
+    id: string
+    matchId: string
+    sessionPlayerId: string
+    team: 'A' | 'B'
+    joinedOperationId: string
+    leftOperationId: string | null
+    leftAt: Date | null
+    creditTo: 'none' | 'incoming' | 'outgoing'
+  }[],
+) {
+  const teams = new Map<string, 'A' | 'B'>()
+  for (const matchId of new Set(parts.map((p) => p.matchId))) {
+    const segments = parts.filter((p) => p.matchId === matchId)
+    const substitutions = segments
+      .filter((out) => out.leftAt && out.leftOperationId)
+      .flatMap((out) => {
+        const incoming = segments.find(
+          (p) => p.joinedOperationId === out.leftOperationId && p.id !== out.id,
+        )
+        return incoming
+          ? [
+              {
+                outId: out.sessionPlayerId,
+                inId: incoming.sessionPlayerId,
+                team: out.team,
+                at: out.leftAt?.getTime() ?? 0,
+                creditTo: incoming.creditTo,
+              },
+            ]
+          : []
+      })
+    for (const [entryId, team] of creditedPlayers({ substitutions }))
+      teams.set(`${matchId}:${entryId}`, team)
+  }
+  return teams
+}
+
+/**
+ * Participations of the session's completed matches, with what session credit needs, in the
+ * order `matchView` reads them (joined, then id).
+ */
 async function completedParticipations(tx: Tx, sessionId: string) {
   return tx.matchParticipation.findMany({
     where: { sessionId, match: { state: 'completed', decision: { kind: 'completed' } } },
@@ -260,12 +310,15 @@ async function completedParticipations(tx: Tx, sessionId: string) {
       id: true,
       sessionPlayerId: true,
       matchId: true,
+      team: true,
       startedWithMatch: true,
       finishedWithMatch: true,
       joinedOperationId: true,
       leftOperationId: true,
+      leftAt: true,
       creditTo: true,
     },
+    orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }],
   })
 }
 
@@ -374,12 +427,14 @@ async function buildFacts(tx: Tx, sessionId: string) {
 /**
  * Per-entry session totals from the facts: full games plus credited substitute games (`credited`,
  * `match:entry` keys), so they agree with the session standings. Partial games nobody was given
- * count nothing.
+ * count nothing. A full game is won or lost with the fact's team; a credited game with the
+ * credited slot's team (`teams`, D-2026-12-18-01), even when the player finished on the other team.
  */
 function summaries(
   sessionId: string,
   facts: Prisma.PlayerMatchFactCreateManyInput[],
   credited: Set<string>,
+  teams: Map<string, 'A' | 'B'>,
   roster: {
     id: string
     clubId: string
@@ -395,7 +450,12 @@ function summaries(
         f.sessionPlayerId === entry.id &&
         (f.fullParticipation || credited.has(`${f.matchId}:${f.sessionPlayerId}`)),
     )
-    const wins = full.filter((f) => f.team === f.winningTeam).length
+    const wins = full.filter(
+      (f) =>
+        (f.fullParticipation
+          ? f.team
+          : (teams.get(`${f.matchId}:${f.sessionPlayerId}`) ?? f.team)) === f.winningTeam,
+    ).length
     return {
       clubId: entry.clubId,
       sessionId,
@@ -551,14 +611,9 @@ export async function finalizeSession(
         })
         if (facts.length) await tx.playerMatchFact.createMany({ data: facts })
         const roster = await tx.sessionPlayer.findMany({ where: { sessionId, ...LIVE_ENTRY } })
+        const parts = await completedParticipations(tx, sessionId)
         await tx.clubSessionPlayerSummary.createMany({
-          data: summaries(
-            sessionId,
-            facts,
-            creditedKeys(await completedParticipations(tx, sessionId)),
-            roster,
-            now,
-          ),
+          data: summaries(sessionId, facts, creditedKeys(parts), creditedTeams(parts), roster, now),
         })
         await dropUnstarted(tx, sessionId, now, input.commandId)
         // Handicap · tonight is session only (D-2026-11-25-03): Session done clears it.

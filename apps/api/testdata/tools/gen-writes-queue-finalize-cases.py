@@ -130,6 +130,36 @@ SCEN['subs_back_on_the_other_team'] = roster + match(1, 1, 'doubles', 'completed
     (GUS, 'A', 1, True, False, 'none', None, OP(22)), (GAIL, 'A', 1, True, True, 'none', None, None),
     (ANN, 'B', 1, True, False, 'none', None, OP(21)), (BEN, 'B', 1, True, True, 'none', None, None),
     (JO, 'B', 1, False, True, 'none', OP(21), None)])
+# D-2026-12-18-01: a credited partial game counts in the session summary for the credited slot's team (the substitution's team, the closed
+# segment's), the side the standings use, even when the credited player finished the match on the other team. The segments are those the
+# commands write. Gus goes off for Hal (op 31), credited to Gus, then comes back on B for Ben (op 32).
+
+
+def outgoing_back_on_the_other_team(winner):
+    return roster + match(1, 1, 'doubles', 'completed', None, None, winner, (21, 18) if winner == 'A' else (18, 21), segs=[
+        (GUS, 'A', 1, True, False, 'none', None, OP(31)), (GAIL, 'A', 1, True, True, 'none', None, None),
+        (ANN, 'B', 1, True, True, 'none', None, None), (BEN, 'B', 1, True, False, 'none', None, OP(32)),
+        (HAL, 'A', 1, False, True, 'outgoing', OP(31), None), (GUS, 'B', 2, False, True, 'none', OP(32), None)])
+
+
+SCEN['subs_outgoing_back_on_the_other_team_a_wins'] = outgoing_back_on_the_other_team('A')
+SCEN['subs_outgoing_back_on_the_other_team_b_wins'] = outgoing_back_on_the_other_team('B')
+# Hal comes on for Gail (op 33), credited to Hal, goes off for Jo (op 34), then comes back on B for Ben (op 35).
+SCEN['subs_incoming_earlier_segment_back_on_the_other_team'] = roster + match(1, 1, 'doubles', 'completed', None, None, 'A', (21, 18), segs=[
+    (GUS, 'A', 1, True, True, 'none', None, None), (GAIL, 'A', 1, True, False, 'none', None, OP(33)),
+    (ANN, 'B', 1, True, True, 'none', None, None), (BEN, 'B', 1, True, False, 'none', None, OP(35)),
+    (HAL, 'A', 1, False, False, 'incoming', OP(33), OP(34)), (JO, 'A', 1, False, True, 'none', OP(34), None),
+    (HAL, 'B', 2, False, True, 'none', OP(35), None)])
+# Gus goes off for Hal (op 36), credited to Gus; Replace player while Playing hands Ben's open segment to Gus (team B, from the start).
+SCEN['subs_outgoing_back_by_replace_player'] = roster + match(1, 1, 'doubles', 'completed', None, None, 'A', (21, 18), segs=[
+    (GUS, 'A', 1, True, False, 'none', None, OP(36)), (GAIL, 'A', 1, True, True, 'none', None, None),
+    (ANN, 'B', 1, True, True, 'none', None, None), (HAL, 'A', 1, False, True, 'outgoing', OP(36), None),
+    (GUS, 'B', 2, True, True, 'none', None, None)])
+# Hal comes on for Gail (op 37), credited to Hal; Switch sides while Playing then trades Hal (to B) and Ann (to A) in place.
+SCEN['subs_incoming_then_switch_sides'] = roster + match(1, 1, 'doubles', 'completed', None, None, 'A', (21, 18), segs=[
+    (GUS, 'A', 1, True, True, 'none', None, None), (GAIL, 'A', 1, True, False, 'none', None, OP(37)),
+    (ANN, 'A', 1, True, True, 'none', None, None), (BEN, 'B', 1, True, True, 'none', None, None),
+    (HAL, 'B', 1, False, True, 'incoming', OP(37), None)])
 SCEN['hal_no_level'] = roster + [entry(HAL, CP(7), 'Hal Guest', None, session=S3)][:0] + match(1, 1, 'singles', 'completed', [GUS], [HAL], 'A') + ["UPDATE session_players SET skill_level_id = NULL, level_locked_at = NULL, assessment_id = NULL WHERE id = '%s'" % HAL]
 SCEN['released_player_played'] = roster + [entry(E(24), CP(5), 'Una Alonzo', 3, released=True)] + match(1, 1, 'singles', 'completed', [GUS], [E(24)], 'B')
 SCEN['record_off'] = [f"UPDATE queue_sessions SET record_games = false WHERE id = '{S3}'"] + SCEN['night']
@@ -351,6 +381,12 @@ case('post_a_night_with_a_substitution_credited_to_the_incoming_player', fin(), 
 case('post_a_night_with_a_substitution_credited_to_the_outgoing_player', fin(), 'subs_outgoing')
 case('post_a_night_with_a_substitution_credited_to_nobody', fin(), 'subs_none')
 case('post_a_night_with_a_player_subbed_back_in_on_the_other_team_keeps_the_last_segment_team', fin(), 'subs_back_on_the_other_team')
+case('post_a_player_credited_as_outgoing_and_back_on_the_other_team_wins_with_the_credited_slot', fin(), 'subs_outgoing_back_on_the_other_team_a_wins')
+case('post_a_player_credited_as_outgoing_and_back_on_the_other_team_loses_with_the_credited_slot', fin(), 'subs_outgoing_back_on_the_other_team_b_wins')
+case('post_a_player_credited_on_an_earlier_segment_and_back_on_the_other_team_counts_the_credited_slot', fin(),
+     'subs_incoming_earlier_segment_back_on_the_other_team')
+case('post_a_player_credited_as_outgoing_and_back_by_replace_player_counts_the_credited_slot', fin(), 'subs_outgoing_back_by_replace_player')
+case('post_a_player_credited_as_incoming_then_switched_sides_counts_the_credited_slot', fin(), 'subs_incoming_then_switch_sides')
 case('post_a_player_with_no_level_fails_the_commit', fin(), 'hal_no_level')
 case('post_a_released_player_who_played_has_facts_but_no_summary', fin(), 'released_player_played')
 case('post_with_record_games_off_writes_no_facts_and_no_jobs', fin(), 'record_off')

@@ -24,14 +24,24 @@ WHERE m.session_id = @session_id AND m.state = 'completed' AND d.kind = 'complet
 ORDER BY m.match_no;
 
 -- name: ListFinalizableParticipations :many
--- The segments of those matches. The TypeScript names no order, yet the last segment of a player and the partner and opponent lists follow it:
--- the segments are in segment order.
+-- The segments of those matches, in segment order (then id), as the TypeScript reads them: the last segment of a player and the partner and
+-- opponent lists follow it.
 SELECT mp.match_id, mp.session_player_id, mp.team, mp.started_with_match, mp.finished_with_match
 FROM match_participations mp
 JOIN matches m ON m.id = mp.match_id
 JOIN match_decisions d ON d.match_id = m.id
 WHERE mp.session_id = @session_id AND m.state = 'completed' AND d.kind = 'completed'
 ORDER BY mp.match_id, mp.segment_no, mp.id;
+
+-- name: ListFinalizationCreditSegments :many
+-- insertSummaries (completedParticipations): the segments of those matches with what session credit needs, in the order matchView reads them
+-- (joined, then id), so the substitutions and the credited slot's team (D-2026-12-18-01) are the ones the standings see.
+SELECT mp.id, mp.match_id, mp.session_player_id, mp.team, mp.joined_operation_id, mp.left_operation_id, mp.left_at, mp.credit_to::text AS credit_to
+FROM match_participations mp
+JOIN matches m ON m.id = mp.match_id
+JOIN match_decisions d ON d.match_id = m.id
+WHERE mp.session_id = @session_id AND m.state = 'completed' AND d.kind = 'completed'
+ORDER BY mp.joined_at, mp.id;
 
 -- name: ListEveryRosterEntry :many
 -- buildFacts reads every entry of the session, released ones too.

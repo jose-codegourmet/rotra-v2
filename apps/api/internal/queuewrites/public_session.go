@@ -253,8 +253,11 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 	requestID := randomID()
 	var joined *joinAnswer
 	// lockPlayerJoins (#1223): one join at a time per Player, for the rest of the transaction, so two joins sent at the same instant to two
-	// sessions can't both pass the one-session check. Lock order: this lock, then the session row.
-	lockJoins := func(ctx context.Context, q *sqlcgen.Queries) error { return q.LockPlayerJoins(ctx, player.String()) }
+	// sessions can't both pass the one-session check. A Queue Master's add or confirm of this Player takes the same lock (player_locks.go).
+	// Lock order: this lock, then the session row.
+	lockJoins := func(ctx context.Context, q *sqlcgen.Queries) ([]string, error) {
+		return []string{player.String()}, q.LockPlayerJoins(ctx, player.String())
+	}
 	_, err = s.lockedSessionAfter(r.Context(), ps.club, ps.id.String(), false, lockJoins, func(t *txn) (any, error) {
 		cur := t.sess
 		switch {

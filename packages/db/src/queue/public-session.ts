@@ -44,7 +44,7 @@ import { estimateFor } from './financials'
 import { closeStaleMatchRequests } from './match-request-store'
 import { peopleFor, readMyMatchRequest } from './match-requests'
 import { matchContext } from './match-store'
-import { holdTargetOf, playerHoldsIn } from './player-holds'
+import { holdTargetOf, lockPlayerJoins, playerHoldsIn } from './player-holds'
 import { readPublishedResults } from './results'
 import { endedState, shownHostRows } from './session-host-snapshots'
 import { levelRestrictionBlockIn, placeClubMember, stepDownIn } from './session-roster'
@@ -1155,19 +1155,6 @@ async function bandFor(tx: Tx, clubId: string, playerId: string): Promise<Stated
   })
   const band = levelCodeFor(last?.skillLevelId ?? null)?.split('_')[0]
   return BANDS.includes(band as StatedBand) ? (band as StatedBand) : 'unsure'
-}
-
-/**
- * One join at a time per Player (#1223), for the rest of the transaction, so two joins sent at the
- * same instant to two sessions can't both pass the one-session check.
- *
- * Lock order: this lock, then the session row. Only `joinSessionAsPlayer` takes it, always first,
- * so whoever waits for it holds no other lock and can never be part of a deadlock. An advisory lock
- * and not the `players` row, because Admin and claim commands lock that row and every insert that
- * names the Player needs a share of it.
- */
-async function lockPlayerJoins(tx: Tx, playerId: string) {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`player-join:${playerId}`}, 0))`
 }
 
 /**

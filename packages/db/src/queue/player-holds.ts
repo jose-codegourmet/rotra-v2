@@ -32,6 +32,56 @@ type HoldRow = Omit<PlayerHoldCandidate, 'since' | 'scheduledStartAt' | 'schedul
 }
 
 /**
+ * One join at a time per Player (#1223), for the rest of the transaction, so two joins sent at the
+ * same instant to two sessions can't both pass the one-session check. A Queue Master's add or
+ * confirm of the Player takes the same lock (`lockPlayersToPlace`), so neither can an add and a join,
+ * or two clubs' adds.
+ *
+ * Lock order: these locks, then the session row. Whoever takes it takes it first (in ascending order
+ * of the ids when there are several), so whoever waits for it holds no session lock and can never be
+ * part of a deadlock. An advisory lock and not the `players` row, because Admin and claim commands
+ * lock that row and every insert that names the Player needs a share of it.
+ */
+export async function lockPlayerJoins(tx: Tx, playerId: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`player-join:${playerId}`}, 0))`
+  const held = lockedPlayers.get(tx) ?? new Set<string>()
+  held.add(playerId)
+  lockedPlayers.set(tx, held)
+}
+
+/** The players whose join lock each open transaction took (`lockPlayerJoins`). */
+const lockedPlayers = new WeakMap<Tx, Set<string>>()
+
+/**
+ * The internal refusal of a run that found, under the session lock, a registered player whose join
+ * lock it did not take first (their record changed after the first read): the one-session check
+ * would race. The roster command runs again with that lock. Never an answer by itself.
+ */
+export class PlayerLockNeeded extends Error {
+  constructor(readonly playerId: string) {
+    super(`The join lock of player ${playerId} was not taken before the session lock`)
+  }
+}
+
+/**
+ * The guard of the one-session check (D-2026-11-29-02): it runs only for a player whose join lock
+ * this transaction holds. A guest or an unclaimed player (no ROTRA account) needs none.
+ */
+export function requirePlayerLock(tx: Tx, playerId: string | null) {
+  if (playerId && !lockedPlayers.get(tx)?.has(playerId)) throw new PlayerLockNeeded(playerId)
+}
+
+/**
+ * The join locks of every registered player a Queue Master's command may place, each once, in
+ * ascending order of the id's text, before the session is locked (D-2026-11-29-02). A null is a
+ * guest, an unclaimed player or an id that matched nothing: no lock.
+ */
+export async function lockPlayersToPlace(tx: Tx, playerIds: (string | null | undefined)[]) {
+  const keys = [...new Set(playerIds.filter((id): id is string => !!id))].sort()
+  for (const id of keys) await lockPlayerJoins(tx, id)
+}
+
+/**
  * A player's holds in other unfinished sessions whose planned times overlap the target's, across all
  * clubs, earliest first (D-2026-11-29-02). One statement, led by the player's own rows
  * (`club_players` by player and shared entry, join requests by player) and then by each club's

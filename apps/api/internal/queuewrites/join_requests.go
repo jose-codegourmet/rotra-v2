@@ -56,7 +56,7 @@ func (s *server) confirmJoinRequest(r *http.Request, club pgtype.UUID) (writes.R
 	if err != nil {
 		return writes.Result{}, err
 	}
-	out, err := s.rosterCommand(r.Context(), club, sessionID, func(t *txn) (any, error) { return t.confirmJoinRequestIn(in) })
+	out, err := s.rosterCommandAfter(r.Context(), club, sessionID, requestLocks(club, in.requestID), func(t *txn) (any, error) { return t.confirmJoinRequestIn(in) })
 	return writes.Result{Body: out}, err
 }
 

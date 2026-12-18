@@ -148,7 +148,7 @@ func (s *server) applyRosterBatch(r *http.Request, club pgtype.UUID, sessionID s
 	if len(ids) != len(operations) || ids[""] {
 		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"operations": "Every change needs its own operation id."})
 	}
-	return s.rosterCommand(r.Context(), club, sessionID, func(t *txn) (any, error) {
+	return s.rosterCommandAfter(r.Context(), club, sessionID, batchLocks(club, operations), func(t *txn) (any, error) {
 		results := make([]map[string]any, 0, len(operations))
 		for _, op := range operations {
 			item, err := t.runRosterOperation(op)

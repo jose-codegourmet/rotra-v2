@@ -21,6 +21,7 @@ import {
   emailWords,
   normalizeEmail,
   pointRecordAt,
+  registeredPlayerByEmail,
   resolveEmail,
   resolveSocialKey,
   savedRecordFor,
@@ -31,7 +32,13 @@ import { ownDetailsJson, readOwnDetails } from './club-player-own-details'
 import { joinRequestDto, levelRestrictionDto, rosterEntryDto, waitlistDto } from './dto'
 import { countedGamesByEntry } from './finalization'
 import { closeStaleMatchRequests } from './match-request-store'
-import { holdTargetOf, playerHoldsIn } from './player-holds'
+import {
+  holdTargetOf,
+  lockPlayersToPlace,
+  PlayerLockNeeded,
+  playerHoldsIn,
+  requirePlayerLock,
+} from './player-holds'
 import {
   assessEntry,
   capacityOf,
@@ -61,29 +68,132 @@ const E164 = /^\+[1-9][0-9]{7,14}$/
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const NEW_PLAYER_EMAIL_ERROR = 'Enter an email address, like name@example.com, or leave it empty.'
 
+/** Bounds the runs of a roster command that keeps finding players it did not lock. */
+const MAX_PLAYER_LOCK_ROUNDS = 5
+
 /**
  * Runs a roster command on a locked session. Every roster change bumps the session revision and
- * recomputes a calculated minimum while prepared.
+ * recomputes a calculated minimum while prepared. `playersToPlace`, for an add or a confirm, names
+ * the registered players it may place: their join locks come first, before the session row
+ * (`lockPlayersToPlace`, D-2026-11-29-02). When the command finds, under the session lock, a player
+ * whose lock it did not take (`PlayerLockNeeded`), it rolls back and runs again with that player
+ * locked too; nothing of a rolled-back run is kept.
  */
 async function rosterCommand<T>(
   context: ClubContext,
   sessionId: string,
   change: (tx: Tx, session: QueueSession) => Promise<T>,
+  playersToPlace?: (tx: Tx) => Promise<(string | null)[]>,
 ) {
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const session = await lockSession(tx, context, sessionId)
-      await requireSessionAccess(context, session, tx)
-      requireState(session, ['prepared', 'active'], 'This session is closed.')
-      const result = await change(tx, session)
-      // A match request naming anyone who stopped being present, or left the roster, closes.
-      await closeStaleMatchRequests(tx, session.id)
-      await recomputeMinimum(tx, await touchSession(tx, session))
-      return result
-    })
-  } catch (error) {
-    mapDatabaseError(error)
+  const extra: string[] = []
+  for (let round = 1; ; round++) {
+    try {
+      return await rosterCommandOnce(context, sessionId, change, playersToPlace, extra)
+    } catch (error) {
+      if (error instanceof PlayerLockNeeded && round < MAX_PLAYER_LOCK_ROUNDS) {
+        extra.push(error.playerId)
+        continue
+      }
+      mapDatabaseError(error)
+    }
   }
+}
+
+/** One run of `rosterCommand`; `extra` are players an earlier run found under the session lock. */
+function rosterCommandOnce<T>(
+  context: ClubContext,
+  sessionId: string,
+  change: (tx: Tx, session: QueueSession) => Promise<T>,
+  playersToPlace: ((tx: Tx) => Promise<(string | null)[]>) | undefined,
+  extra: string[],
+) {
+  return prisma.$transaction(async (tx) => {
+    await lockPlayersToPlace(tx, [...extra, ...(playersToPlace ? await playersToPlace(tx) : [])])
+    const session = await lockSession(tx, context, sessionId)
+    await requireSessionAccess(context, session, tx)
+    requireState(session, ['prepared', 'active'], 'This session is closed.')
+    const result = await change(tx, session)
+    // A match request naming anyone who stopped being present, or left the roster, closes.
+    await closeStaleMatchRequests(tx, session.id)
+    await recomputeMinimum(tx, await touchSession(tx, session))
+    return result
+  })
+}
+
+/*
+ * One session at a time under simultaneous requests (D-2026-11-29-02): the registered player an add
+ * or a confirm may place, read before the session is locked so their join lock comes first (see
+ * `rosterCommand`). Plain reads; an id that is not one, or that matches nothing, is null (no lock),
+ * and the command itself answers as it always did. A guest or an unclaimed player (no ROTRA account)
+ * is null too, so two clubs placing one unclaimed person at once are not serialized.
+ */
+
+/** Saved players: the saved player's ROTRA account, if any. */
+async function savedPlayerOf(tx: Tx, context: ClubContext, clubPlayerId: string) {
+  if (!UUID_RE.test(clubPlayerId)) return null
+  const saved = await tx.clubPlayer.findUnique({
+    where: { clubId_id: { clubId: context.clubId, id: clubPlayerId } },
+    select: { playerId: true },
+  })
+  return saved?.playerId ?? null
+}
+
+/** Player lookup: the profile when it is a ROTRA player (not an unclaimed person's shared entry). */
+async function directoryPlayerOf(tx: Tx, profileId: string) {
+  if (!UUID_RE.test(profileId)) return null
+  const player = await tx.player.findUnique({ where: { id: profileId }, select: { id: true } })
+  return player?.id ?? null
+}
+
+/**
+ * New player: the record a retry already made, else the registered player whose email it is
+ * (`createClubPlayer` links them). A social link never links a registered player.
+ */
+async function newPlayerOf(
+  tx: Tx,
+  context: ClubContext,
+  input: {
+    operationId: string
+    email?: string | null
+    socialLink?: string | null
+    clubPlayerId?: string | null
+  },
+) {
+  const id =
+    input.clubPlayerId && UUID_RE.test(input.clubPlayerId)
+      ? input.clubPlayerId
+      : await derivedId(input.operationId, 'club-player')
+  const existing = await tx.clubPlayer.findUnique({
+    where: { clubId_id: { clubId: context.clubId, id } },
+    select: { playerId: true },
+  })
+  if (existing) return existing.playerId
+  if (input.socialLink?.trim()) return null
+  const email = normalizeEmail(input.email?.trim() || '')
+  return email ? registeredPlayerByEmail(tx, email) : null
+}
+
+/** A join request of the club: its Player (a guest's has none). */
+async function requestPlayerOf(tx: Tx, context: ClubContext, requestId: string) {
+  if (!UUID_RE.test(requestId)) return null
+  const request = await tx.sessionJoinRequest.findUnique({
+    where: { id: requestId },
+    select: { clubId: true, playerId: true },
+  })
+  return request?.clubId === context.clubId ? request.playerId : null
+}
+
+/** An add of the roster batch, by its source. */
+function addPlayerOf(
+  tx: Tx,
+  context: ClubContext,
+  operation: Extract<RosterBatchOperation, { op: 'add' }>,
+) {
+  return operation.source === 'saved'
+    ? savedPlayerOf(tx, context, operation.clubPlayerId)
+    : operation.source === 'directory'
+      ? directoryPlayerOf(tx, operation.playerId)
+      : newPlayerOf(tx, context, operation)
 }
 
 async function waitlistPosition(tx: Tx, sessionId: string, entryId: string) {
@@ -223,6 +333,9 @@ async function place(
   // Every ordinary slot taken: the reserved slots still held do not count as open.
   const ordinaryFull = rosterCount + (await reservedSlotsHeld(tx, session.id)) >= capacity
   const waits = toWaitlist || (ordinaryFull && !allowOverfill && !reserved)
+  // Only for a player whose join lock this transaction took first (`requirePlayerLock`): otherwise
+  // the roster command runs again with it.
+  if (!allowOtherSession) requirePlayerLock(tx, clubPlayer.playerId)
   const otherSession = allowOtherSession
     ? null
     : otherSessionOf(
@@ -328,8 +441,11 @@ export async function addSavedPlayerToSession(
     level: string
   },
 ) {
-  return rosterCommand(context, sessionId, (tx, session) =>
-    addSavedPlayerIn(tx, context, session, input),
+  return rosterCommand(
+    context,
+    sessionId,
+    (tx, session) => addSavedPlayerIn(tx, context, session, input),
+    async (tx) => [await savedPlayerOf(tx, context, input.clubPlayerId)],
   )
 }
 async function addSavedPlayerIn(
@@ -592,8 +708,11 @@ export async function addDirectoryPlayerToSession(
     level: string
   },
 ) {
-  return rosterCommand(context, sessionId, (tx, session) =>
-    addDirectoryPlayerIn(tx, context, session, input),
+  return rosterCommand(
+    context,
+    sessionId,
+    (tx, session) => addDirectoryPlayerIn(tx, context, session, input),
+    async (tx) => [await directoryPlayerOf(tx, input.playerId)],
   )
 }
 async function addDirectoryPlayerIn(
@@ -649,8 +768,11 @@ export async function addNewPlayerToSession(
     level: string
   },
 ) {
-  return rosterCommand(context, sessionId, (tx, session) =>
-    addNewPlayerIn(tx, context, session, input),
+  return rosterCommand(
+    context,
+    sessionId,
+    (tx, session) => addNewPlayerIn(tx, context, session, input),
+    async (tx) => [await newPlayerOf(tx, context, input)],
   )
 }
 async function addNewPlayerIn(
@@ -1200,8 +1322,11 @@ export async function confirmJoinRequest(
     select: { sessionId: true, clubId: true },
   })
   if (!request || request.clubId !== context.clubId) throw new ServiceError('not_found')
-  return rosterCommand(context, request.sessionId, (tx, session) =>
-    confirmJoinRequestIn(tx, context, session, input),
+  return rosterCommand(
+    context,
+    request.sessionId,
+    (tx, session) => confirmJoinRequestIn(tx, context, session, input),
+    async (tx) => [await requestPlayerOf(tx, context, input.requestId)],
   )
 }
 /** The confirm inside a locked session; a request of another session is not found here. */
@@ -1506,49 +1631,62 @@ export async function applyRosterBatch(
   const ids = new Set(operations.map((operation) => operation.operationId))
   if (ids.size !== operations.length || [...ids].some((id) => !id))
     throw new ServiceError('invalid', { operations: 'Every change needs its own operation id.' })
-  return rosterCommand(context, sessionId, async (tx, session) => {
-    const results: {
-      operationId: string
-      op: RosterBatchOperation['op']
-      rosterEntry: ReturnType<typeof rosterEntryDto> | null
-      waitlist: ReturnType<typeof waitlistDto> | null
-      request: ReturnType<typeof joinRequestDto> | null
-    }[] = []
-    for (const operation of operations) {
-      const base = { operationId: operation.operationId, op: operation.op }
-      switch (operation.op) {
-        case 'add': {
-          const placed =
-            operation.source === 'saved'
-              ? await addSavedPlayerIn(tx, context, session, operation)
-              : operation.source === 'directory'
-                ? await addDirectoryPlayerIn(tx, context, session, operation)
-                : await addNewPlayerIn(tx, context, session, operation)
-          results.push({ ...base, ...placed, request: null })
-          break
+  return rosterCommand(
+    context,
+    sessionId,
+    async (tx, session) => {
+      const results: {
+        operationId: string
+        op: RosterBatchOperation['op']
+        rosterEntry: ReturnType<typeof rosterEntryDto> | null
+        waitlist: ReturnType<typeof waitlistDto> | null
+        request: ReturnType<typeof joinRequestDto> | null
+      }[] = []
+      for (const operation of operations) {
+        const base = { operationId: operation.operationId, op: operation.op }
+        switch (operation.op) {
+          case 'add': {
+            const placed =
+              operation.source === 'saved'
+                ? await addSavedPlayerIn(tx, context, session, operation)
+                : operation.source === 'directory'
+                  ? await addDirectoryPlayerIn(tx, context, session, operation)
+                  : await addNewPlayerIn(tx, context, session, operation)
+            results.push({ ...base, ...placed, request: null })
+            break
+          }
+          case 'remove':
+            await removeRosterPlayerIn(tx, session, operation.rosterId)
+            results.push({ ...base, rosterEntry: null, waitlist: null, request: null })
+            break
+          case 'acceptRequest': {
+            const confirmed = await confirmJoinRequestIn(tx, context, session, {
+              ...operation,
+              deviceId,
+            })
+            results.push({ ...base, ...confirmed })
+            break
+          }
+          case 'declineRequest':
+            results.push({
+              ...base,
+              rosterEntry: null,
+              waitlist: null,
+              request: await declineJoinRequestIn(tx, context, session, { ...operation, deviceId }),
+            })
+            break
         }
-        case 'remove':
-          await removeRosterPlayerIn(tx, session, operation.rosterId)
-          results.push({ ...base, rosterEntry: null, waitlist: null, request: null })
-          break
-        case 'acceptRequest': {
-          const confirmed = await confirmJoinRequestIn(tx, context, session, {
-            ...operation,
-            deviceId,
-          })
-          results.push({ ...base, ...confirmed })
-          break
-        }
-        case 'declineRequest':
-          results.push({
-            ...base,
-            rosterEntry: null,
-            waitlist: null,
-            request: await declineJoinRequestIn(tx, context, session, { ...operation, deviceId }),
-          })
-          break
       }
-    }
-    return { results, roster: await readSessionRosterIn(tx, context, session) }
-  })
+      return { results, roster: await readSessionRosterIn(tx, context, session) }
+    },
+    async (tx) => {
+      const ids: (string | null)[] = []
+      for (const operation of operations) {
+        if (operation.op === 'add') ids.push(await addPlayerOf(tx, context, operation))
+        else if (operation.op === 'acceptRequest')
+          ids.push(await requestPlayerOf(tx, context, operation.requestId))
+      }
+      return ids
+    },
+  )
 }

@@ -682,8 +682,8 @@ type ListFinalizableParticipationsRow struct {
 	FinishedWithMatch bool
 }
 
-// The segments of those matches. The TypeScript names no order, yet the last segment of a player and the partner and opponent lists follow it:
-// the segments are in segment order.
+// The segments of those matches, in segment order (then id), as the TypeScript reads them: the last segment of a player and the partner and
+// opponent lists follow it.
 func (q *Queries) ListFinalizableParticipations(ctx context.Context, sessionID pgtype.UUID) ([]ListFinalizableParticipationsRow, error) {
 	rows, err := q.db.Query(ctx, listFinalizableParticipations, sessionID)
 	if err != nil {
@@ -699,6 +699,57 @@ func (q *Queries) ListFinalizableParticipations(ctx context.Context, sessionID p
 			&i.Team,
 			&i.StartedWithMatch,
 			&i.FinishedWithMatch,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFinalizationCreditSegments = `-- name: ListFinalizationCreditSegments :many
+SELECT mp.id, mp.match_id, mp.session_player_id, mp.team, mp.joined_operation_id, mp.left_operation_id, mp.left_at, mp.credit_to::text AS credit_to
+FROM match_participations mp
+JOIN matches m ON m.id = mp.match_id
+JOIN match_decisions d ON d.match_id = m.id
+WHERE mp.session_id = $1 AND m.state = 'completed' AND d.kind = 'completed'
+ORDER BY mp.joined_at, mp.id
+`
+
+type ListFinalizationCreditSegmentsRow struct {
+	ID                pgtype.UUID
+	MatchID           pgtype.UUID
+	SessionPlayerID   pgtype.UUID
+	Team              TeamSide
+	JoinedOperationID pgtype.UUID
+	LeftOperationID   pgtype.UUID
+	LeftAt            pgtype.Timestamptz
+	CreditTo          string
+}
+
+// insertSummaries (completedParticipations): the segments of those matches with what session credit needs, in the order matchView reads them
+// (joined, then id), so the substitutions and the credited slot's team (D-2026-12-18-01) are the ones the standings see.
+func (q *Queries) ListFinalizationCreditSegments(ctx context.Context, sessionID pgtype.UUID) ([]ListFinalizationCreditSegmentsRow, error) {
+	rows, err := q.db.Query(ctx, listFinalizationCreditSegments, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListFinalizationCreditSegmentsRow
+	for rows.Next() {
+		var i ListFinalizationCreditSegmentsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.MatchID,
+			&i.SessionPlayerID,
+			&i.Team,
+			&i.JoinedOperationID,
+			&i.LeftOperationID,
+			&i.LeftAt,
+			&i.CreditTo,
 		); err != nil {
 			return nil, err
 		}

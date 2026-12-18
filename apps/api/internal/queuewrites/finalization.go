@@ -19,6 +19,8 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/liveupdates"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/collate"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/match"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/model"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -464,7 +466,7 @@ type fact struct {
 
 // buildFacts is buildFacts: the authoritative fact rows, one per (completed match, participant), with full participation recomputed from segments
 // (started, finished, one segment). Invalid matches have no decision of kind completed and so produce nothing. The segments are read in segment
-// order (the TypeScript names none), so a player's last segment is their latest.
+// order, then id, as the TypeScript reads them, so a player's last segment is their latest.
 func (t *txn) buildFacts() ([]fact, error) {
 	matches, err := t.q.ListFinalizableMatches(t.ctx, t.sess.ID)
 	if err != nil {
@@ -589,7 +591,7 @@ func (t *txn) insertFact(f fact) error {
 
 // creditedKeys is creditedKeys: the session game credit after in-game substitutions (the Queue Master's choice) as `match:entry` keys. `credit_to`
 // sits on the incoming segment: `incoming` gives the game to that entry, `outgoing` to the entry whose segment the same operation closed.
-func creditedKeys(parts []sqlcgen.ListQueueCompletedParticipationsRow) map[string]bool {
+func creditedKeys(parts []sqlcgen.ListFinalizationCreditSegmentsRow) map[string]bool {
 	keys := map[string]bool{}
 	for _, p := range parts {
 		if p.CreditTo == "incoming" {
@@ -608,18 +610,60 @@ func creditedKeys(parts []sqlcgen.ListQueueCompletedParticipationsRow) map[strin
 	return keys
 }
 
+// creditedTeams is creditedTeams (D-2026-12-18-01): the team each credited game counts for, as `match:entry` keys: the credited slot's team,
+// the side CountedTeam picks. The substitutions are built as matchView builds them (a closed segment and the segment its operation opened, team
+// of the closed one, which Switch sides never changes) and read by CreditedPlayers, so a person credited in more than one slot takes the same
+// team the standings give them. The segments come in matchView's order (joined, then id).
+func creditedTeams(parts []sqlcgen.ListFinalizationCreditSegmentsRow) map[string]string {
+	teams := map[string]string{}
+	var matches []pgtype.UUID
+	for _, p := range parts {
+		if !slices.Contains(matches, p.MatchID) {
+			matches = append(matches, p.MatchID)
+		}
+	}
+	for _, id := range matches {
+		var segs []sqlcgen.ListFinalizationCreditSegmentsRow
+		for _, p := range parts {
+			if p.MatchID == id {
+				segs = append(segs, p)
+			}
+		}
+		subs := []model.Substitution{}
+		for _, out := range segs {
+			if !out.LeftAt.Valid || !out.LeftOperationID.Valid {
+				continue
+			}
+			for _, in := range segs {
+				if in.JoinedOperationID == out.LeftOperationID && in.ID != out.ID {
+					subs = append(subs, model.Substitution{
+						OutID: out.SessionPlayerID.String(), InID: in.SessionPlayerID.String(), Team: string(out.Team),
+						At: out.LeftAt.Time.UnixMilli(), CreditTo: model.Some(in.CreditTo),
+					})
+					break
+				}
+			}
+		}
+		for _, c := range match.CreditedPlayers(subs) {
+			teams[id.String()+":"+c.ID] = c.Team
+		}
+	}
+	return teams
+}
+
 // insertSummaries is the session summaries of finalizeSession: one row per live roster entry from the facts, full games plus the credited
-// substitute games, so they agree with the session standings. Partial games nobody was given count nothing.
+// substitute games, so they agree with the session standings. Partial games nobody was given count nothing. A full game is won or lost with
+// the fact's team; a credited game with the credited slot's team (creditedTeams, D-2026-12-18-01), even when the player finished on the other team.
 func (t *txn) insertSummaries(facts []fact, now pgtype.Timestamptz) error {
 	roster, err := t.q.ListQueueLiveRoster(t.ctx, t.sess.ID)
 	if err != nil {
 		return err
 	}
-	parts, err := t.q.ListQueueCompletedParticipations(t.ctx, t.sess.ID)
+	parts, err := t.q.ListFinalizationCreditSegments(t.ctx, t.sess.ID)
 	if err != nil {
 		return err
 	}
-	credited := creditedKeys(parts)
+	credited, teams := creditedKeys(parts), creditedTeams(parts)
 	for _, e := range roster {
 		games, standard, wins := 0, 0, 0
 		for _, f := range facts {
@@ -630,7 +674,11 @@ func (t *txn) insertSummaries(facts []fact, now pgtype.Timestamptz) error {
 			if f.standard {
 				standard++
 			}
-			if f.team == f.winner {
+			team := string(f.team)
+			if credit, ok := teams[f.match.String()+":"+f.entry.String()]; ok && !f.full {
+				team = credit
+			}
+			if team == string(f.winner) {
 				wins++
 			}
 		}

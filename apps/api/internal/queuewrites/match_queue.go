@@ -454,8 +454,8 @@ func (t *txn) generate(op, queueRev string, n int, part string, placed *[]signed
 	return out, err
 }
 
-// storedBatch is generationRows' answer: the matches of a generation read again. That read has no orderBy on the segments, and Postgres
-// gives them in index order, so each team lists its players by id, not in the order of the other reads (a logged deviation of the order tiebreaker).
+// storedBatch is generationRows' answer: the matches of a generation read again. That read orders the segments by (player, segment), so
+// each team lists its players by id, not in the order of the other reads (the logged deviation of the order tiebreaker).
 func (t *txn) storedBatch(ids []pgtype.UUID) ([]signedin.Match, error) {
 	out := make([]signedin.Match, 0, len(ids))
 	for _, id := range ids {

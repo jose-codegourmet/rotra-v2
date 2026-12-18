@@ -224,6 +224,10 @@ func (t *txn) place(clubPlayer sqlcgen.ClubPlayer, skillLevelID pgtype.Int2, ope
 	waits := toWaitlist || (ordinaryFull && !allowOverfill && !reserved)
 	other := ""
 	if !allowOtherSession {
+		// Only for a player whose join lock this transaction took first (player_locks.go): otherwise the command runs again with it.
+		if err := t.requirePlayerLock(clubPlayer.PlayerID); err != nil {
+			return placed{}, err
+		}
 		holds, err := t.playerHoldsIn(identityOfClubPlayer(clubPlayer), holdTargetOf(t.sess), t.s.at())
 		if err != nil {
 			return placed{}, err

@@ -57,7 +57,7 @@ func (s *server) addToRoster(r *http.Request, club pgtype.UUID) (writes.Result, 
 	if err != nil {
 		return writes.Result{}, err
 	}
-	out, err := s.rosterCommand(r.Context(), club, r.PathValue("sessionId"), func(t *txn) (any, error) {
+	out, err := s.rosterCommandAfter(r.Context(), club, r.PathValue("sessionId"), addLocks(club, src), func(t *txn) (any, error) {
 		switch {
 		case src.saved != nil:
 			return t.addSavedPlayerIn(*src.saved)

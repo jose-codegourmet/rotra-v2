@@ -27,6 +27,9 @@ type txn struct {
 	s    *server
 	club pgtype.UUID
 	sess sqlcgen.LockQueueSessionRow
+	// lockedPlayers are the players whose join lock this transaction took before the session row (player_locks.go), as id text. The
+	// one-session check runs only for one of them.
+	lockedPlayers []string
 }
 
 // stamp is `new Date()` for a row, at the moment of the call.
@@ -70,16 +73,17 @@ func (s *server) lockedSession(ctx context.Context, club pgtype.UUID, sessionID 
 }
 
 // lockedSessionAfter is lockedSession with a first step: before, when not nil, runs in the transaction before the session row is locked
-// (a lock that must come first in the lock order, such as the Player's join lock).
-func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessionID string, access bool, before func(ctx context.Context, q *sqlcgen.Queries) error, change func(t *txn) (any, error)) (any, error) {
+// (a lock that must come first in the lock order, such as the Player's join lock). It answers the players whose join lock it took.
+func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessionID string, access bool, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), change func(t *txn) (any, error)) (any, error) {
 	id, err := parseSessionID(sessionID)
 	if err != nil {
 		return nil, err
 	}
 	var out any
 	err = writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
+		var locked []string
 		if before != nil {
-			if err := before(ctx, q); err != nil {
+			if locked, err = before(ctx, q); err != nil {
 				return err
 			}
 		}
@@ -90,7 +94,7 @@ func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessi
 		if err != nil {
 			return err
 		}
-		t := &txn{ctx: ctx, q: q, s: s, club: club, sess: sess}
+		t := &txn{ctx: ctx, q: q, s: s, club: club, sess: sess, lockedPlayers: locked}
 		if access {
 			if err := t.requireSessionAccess(); err != nil {
 				return err
@@ -109,7 +113,29 @@ func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessi
 // rosterCommand is rosterCommand: change runs on a locked, prepared or active session. Every roster change closes the match
 // requests that name someone no longer present, bumps the session revision and recomputes a calculated minimum.
 func (s *server) rosterCommand(ctx context.Context, club pgtype.UUID, sessionID string, change func(t *txn) (any, error)) (any, error) {
-	out, err := s.inSession(ctx, club, sessionID, func(t *txn) (any, error) {
+	return s.rosterCommandAfter(ctx, club, sessionID, nil, change)
+}
+
+// rosterCommandAfter is rosterCommand that first locks the registered players the command may place (player_locks.go), before the
+// session row: an add or a confirm, so it and another club's add or the Player's own join can't both pass the one-session check.
+// When the command finds, under the session lock, a player whose lock it did not take (their record changed after the first read),
+// it rolls back and runs again with that player locked too (playerLockNeeded); nothing of a rolled-back run is kept.
+func (s *server) rosterCommandAfter(ctx context.Context, club pgtype.UUID, sessionID string, players playerLocks, change func(t *txn) (any, error)) (any, error) {
+	var extra []string
+	for round := 1; ; round++ {
+		out, err := s.rosterCommandOnce(ctx, club, sessionID, players.lockFirst(extra), change)
+		var need *playerLockNeeded
+		if round < maxPlayerLockRounds && errors.As(err, &need) {
+			extra = append(extra, need.playerID)
+			continue
+		}
+		return out, err
+	}
+}
+
+// rosterCommandOnce is one run of rosterCommandAfter.
+func (s *server) rosterCommandOnce(ctx context.Context, club pgtype.UUID, sessionID string, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), change func(t *txn) (any, error)) (any, error) {
+	out, err := s.lockedSessionAfter(ctx, club, sessionID, true, before, func(t *txn) (any, error) {
 		if err := requireState(t.sess, "This session is closed.", sqlcgen.QueueSessionStatePrepared, sqlcgen.QueueSessionStateActive); err != nil {
 			return nil, err
 		}

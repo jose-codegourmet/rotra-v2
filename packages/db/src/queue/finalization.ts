@@ -319,7 +319,11 @@ export async function countedGamesByEntry(tx: Tx, sessionId: string) {
 async function buildFacts(tx: Tx, sessionId: string) {
   const matches = await tx.match.findMany({
     where: { sessionId, state: 'completed', decision: { kind: 'completed' } },
-    include: { participations: true, decision: true },
+    // Segment order: a player's last segment (their team) is the latest, whatever the row order.
+    include: {
+      participations: { orderBy: [{ segmentNo: 'asc' }, { id: 'asc' }] },
+      decision: true,
+    },
     orderBy: { matchNo: 'asc' },
   })
   const entries = new Map(

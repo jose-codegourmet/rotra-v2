@@ -123,6 +123,13 @@ def subbed(n, no, credit, winner='A'):
 SCEN['subs_incoming'] = roster + [entry(JO, CP(9), 'Jo Guest', 5)][:0] + subbed(1, 1, 'incoming') + match(2, 2, 'singles', 'completed', [GUS], [BEN], 'B', (10, 21))
 SCEN['subs_outgoing'] = roster + subbed(1, 1, 'outgoing') + match(2, 2, 'singles', 'completed', [GUS], [BEN], 'A')
 SCEN['subs_none'] = roster + subbed(1, 1, 'none')
+# Ann starts on B and is subbed out for Jo (op 21), then comes back on A for Gus (op 22), credited. Her segment 2 is inserted
+# before her segment 1, so a read in physical order sees it first: her team is still the one of segment 2 (A, the winners).
+SCEN['subs_back_on_the_other_team'] = roster + match(1, 1, 'doubles', 'completed', None, None, 'A', (21, 18), segs=[
+    (ANN, 'A', 2, False, True, 'incoming', OP(22), None),
+    (GUS, 'A', 1, True, False, 'none', None, OP(22)), (GAIL, 'A', 1, True, True, 'none', None, None),
+    (ANN, 'B', 1, True, False, 'none', None, OP(21)), (BEN, 'B', 1, True, True, 'none', None, None),
+    (JO, 'B', 1, False, True, 'none', OP(21), None)])
 SCEN['hal_no_level'] = roster + [entry(HAL, CP(7), 'Hal Guest', None, session=S3)][:0] + match(1, 1, 'singles', 'completed', [GUS], [HAL], 'A') + ["UPDATE session_players SET skill_level_id = NULL, level_locked_at = NULL, assessment_id = NULL WHERE id = '%s'" % HAL]
 SCEN['released_player_played'] = roster + [entry(E(24), CP(5), 'Una Alonzo', 3, released=True)] + match(1, 1, 'singles', 'completed', [GUS], [E(24)], 'B')
 SCEN['record_off'] = [f"UPDATE queue_sessions SET record_games = false WHERE id = '{S3}'"] + SCEN['night']
@@ -343,6 +350,7 @@ case('post_a_placed_match_with_no_court_usage_is_reset_and_removed', fin(), 'nig
 case('post_a_night_with_a_substitution_credited_to_the_incoming_player', fin(), 'subs_incoming')
 case('post_a_night_with_a_substitution_credited_to_the_outgoing_player', fin(), 'subs_outgoing')
 case('post_a_night_with_a_substitution_credited_to_nobody', fin(), 'subs_none')
+case('post_a_night_with_a_player_subbed_back_in_on_the_other_team_keeps_the_last_segment_team', fin(), 'subs_back_on_the_other_team')
 case('post_a_player_with_no_level_fails_the_commit', fin(), 'hal_no_level')
 case('post_a_released_player_who_played_has_facts_but_no_summary', fin(), 'released_player_played')
 case('post_with_record_games_off_writes_no_facts_and_no_jobs', fin(), 'record_off')

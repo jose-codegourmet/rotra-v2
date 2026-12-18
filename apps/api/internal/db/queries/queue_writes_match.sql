@@ -224,3 +224,16 @@ UPDATE match_participations SET team = @team, updated_at = @now WHERE id = @id;
 -- name: SetMatchAlmostDone :exec
 -- Almost done: the Queue Master's switch on a Playing match. A time turns it on, null turns it off.
 UPDATE matches SET almost_done_at = sqlc.narg('almost_done_at')::timestamptz, revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- name: SavepointAutoFill :exec
+-- fillCourts: each Auto Queue placement runs under this savepoint, so a placement that loses a race for a player to another
+-- club's commit (insertPlayerHolds' playingElsewhere) can be undone alone and the fill go on (D-2026-11-29-02).
+SAVEPOINT auto_fill;
+
+-- name: RollbackToSavepointAutoFill :exec
+-- fillCourts: undoes the one placement that found its player on court at another club.
+ROLLBACK TO SAVEPOINT auto_fill;
+
+-- name: ReleaseSavepointAutoFill :exec
+-- fillCourts: the placement under the savepoint is kept (or was undone); the savepoint is no longer needed.
+RELEASE SAVEPOINT auto_fill;

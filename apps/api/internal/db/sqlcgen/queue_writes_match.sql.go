@@ -1002,6 +1002,16 @@ func (q *Queries) ReleaseMatchCourtUsage(ctx context.Context, arg ReleaseMatchCo
 	return err
 }
 
+const releaseSavepointAutoFill = `-- name: ReleaseSavepointAutoFill :exec
+RELEASE SAVEPOINT auto_fill
+`
+
+// fillCourts: the placement under the savepoint is kept (or was undone); the savepoint is no longer needed.
+func (q *Queries) ReleaseSavepointAutoFill(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, releaseSavepointAutoFill)
+	return err
+}
+
 const removeAllWaitingMatches = `-- name: RemoveAllWaitingMatches :exec
 UPDATE matches SET removed_at = $1, queue_position = NULL, updated_at = $1 WHERE session_id = $2 AND state = 'waiting' AND removed_at IS NULL
 `
@@ -1043,6 +1053,27 @@ type RemoveWaitingMatchesParams struct {
 // A removed draft keeps its number and leaves the queue.
 func (q *Queries) RemoveWaitingMatches(ctx context.Context, arg RemoveWaitingMatchesParams) error {
 	_, err := q.db.Exec(ctx, removeWaitingMatches, arg.Now, arg.Ids)
+	return err
+}
+
+const rollbackToSavepointAutoFill = `-- name: RollbackToSavepointAutoFill :exec
+ROLLBACK TO SAVEPOINT auto_fill
+`
+
+// fillCourts: undoes the one placement that found its player on court at another club.
+func (q *Queries) RollbackToSavepointAutoFill(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, rollbackToSavepointAutoFill)
+	return err
+}
+
+const savepointAutoFill = `-- name: SavepointAutoFill :exec
+SAVEPOINT auto_fill
+`
+
+// fillCourts: each Auto Queue placement runs under this savepoint, so a placement that loses a race for a player to another
+// club's commit (insertPlayerHolds' playingElsewhere) can be undone alone and the fill go on (D-2026-11-29-02).
+func (q *Queries) SavepointAutoFill(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, savepointAutoFill)
 	return err
 }
 

@@ -1,6 +1,7 @@
 package queuewrites
 
 import (
+	"errors"
 	"net/http"
 	"slices"
 
@@ -36,6 +37,12 @@ type fillOptions struct {
 // fillCourts is autoFillCourts: when the locked session runs in Auto, each free open court (or only the named ones), in court order,
 // gets the next eligible waiting match On court. It never starts a match; each placement is keyed on an operation derived from the
 // trigger's, and the queue revision is bumped once when anything was placed. It answers the placed matches.
+//
+// D-2026-11-29-02: a match with a player held by another session's match is skipped and stays in the queue, so the command that
+// triggered the fill is never refused for it. The pre-check sees the holds already committed; a hold another club is committing at the
+// same instant is found only by the insert (insertPlayerHolds' playingElsewhere). So each placement runs under a savepoint: that refusal
+// undoes the one placement, the match is left out, and the fill goes on from a fresh read of the session. Every other error refuses
+// the command as before.
 func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, opts fillOptions) ([]signedin.Match, error) {
 	placed := []signedin.Match{}
 	if sess.State != sqlcgen.QueueSessionStateActive || sess.CourtFillMode != sqlcgen.CourtFillModeAuto {
@@ -45,14 +52,65 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 	if err != nil {
 		return nil, err
 	}
-	ctx := state.rules(t.s.at().UnixMilli())
+	clock := t.s.at().UnixMilli()
 	options := courtfill.FillOptions{ExceptMatchID: opts.exceptMatchID, OnlyCourtIDs: opts.onlyCourtIDs, ExceptCourtIDs: opts.exceptCourtIDs}
-	placements := courtfill.AutoFillPlacements(ctx, options)
-	if len(placements) == 0 {
+	skipped := map[string]bool{}
+	placements, err := t.autoFillPlacements(state, clock, options, skipped)
+	if err != nil || len(placements) == 0 {
+		return placed, err
+	}
+	now := t.stamp()
+	for len(placements) > 0 {
+		lost := ""
+		for _, p := range placements {
+			ok, err := t.autoPlace(p, state.stored, operationID, now)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				lost = p.MatchID
+				break
+			}
+			matchID, err := parseRowID(p.MatchID)
+			if err != nil {
+				return nil, err
+			}
+			m, err := t.matchOf(matchID)
+			if err != nil {
+				return nil, err
+			}
+			placed = append(placed, m)
+		}
+		if lost == "" {
+			break
+		}
+		// The race was lost: the match stays waiting, and the rest are chosen again from the session as it is now (the matches
+		// placed so far, and the other club's hold, now committed and seen by the pre-check).
+		skipped[lost] = true
+		if state, err = t.matchContext(); err != nil {
+			return nil, err
+		}
+		if placements, err = t.autoFillPlacements(state, clock, options, skipped); err != nil {
+			return nil, err
+		}
+	}
+	if len(placed) == 0 {
 		return placed, nil
 	}
-	// D-2026-11-29-02: a match with a player held by another session's match is skipped and stays in the queue, so the command that
-	// triggered the fill is never refused for it.
+	if err := t.q.BumpQueueRevision(t.ctx, sqlcgen.BumpQueueRevisionParams{Now: t.stamp(), ID: sess.ID}); err != nil {
+		return nil, err
+	}
+	return placed, nil
+}
+
+// autoFillPlacements is the shared rule's placements, without any waiting match that has a player held by another session's match
+// (D-2026-11-29-02) or that a placement of this fill already lost to another club (skipped).
+func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfill.FillOptions, skipped map[string]bool) ([]courtfill.Placement, error) {
+	ctx := state.rules(clock)
+	placements := courtfill.AutoFillPlacements(ctx, options)
+	if len(placements) == 0 {
+		return nil, nil
+	}
 	players := make([]pgtype.UUID, len(state.stored))
 	for i, e := range state.stored {
 		players[i] = e.PlayerIDAtEntry
@@ -61,48 +119,61 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 	if err != nil {
 		return nil, err
 	}
-	if len(elsewhere) > 0 {
-		away := map[string]bool{}
-		for _, e := range state.stored {
-			if _, held := elsewhere[e.PlayerIDAtEntry]; e.PlayerIDAtEntry.Valid && held {
-				away[e.ID.String()] = true
-			}
-		}
-		matches := []model.Match{}
-		for _, m := range ctx.Matches {
-			if m.State != "waiting" || !slices.ContainsFunc(slices.Concat(m.TeamA, m.TeamB), func(id string) bool { return away[id] }) {
-				matches = append(matches, m)
-			}
-		}
-		ctx.Matches = matches
-		if placements = courtfill.AutoFillPlacements(ctx, options); len(placements) == 0 {
-			return placed, nil
+	if len(elsewhere) == 0 && len(skipped) == 0 {
+		return placements, nil
+	}
+	away := map[string]bool{}
+	for _, e := range state.stored {
+		if _, held := elsewhere[e.PlayerIDAtEntry]; e.PlayerIDAtEntry.Valid && held {
+			away[e.ID.String()] = true
 		}
 	}
-	now := t.stamp()
-	for _, p := range placements {
-		matchID, err := parseRowID(p.MatchID)
-		if err != nil {
-			return nil, err
+	matches := []model.Match{}
+	for _, m := range ctx.Matches {
+		if m.State != "waiting" || !skipped[m.ID] && !slices.ContainsFunc(slices.Concat(m.TeamA, m.TeamB), func(id string) bool { return away[id] }) {
+			matches = append(matches, m)
 		}
-		courtID, err := parseRowID(p.CourtID)
-		if err != nil {
-			return nil, err
-		}
-		op := derivedID(operationID, "auto-fill:"+p.MatchID)
-		if err := t.putOnCourt(matchID, state.stored, []pgtype.UUID{courtID}, op.String(), now); err != nil {
-			return nil, err
-		}
-		m, err := t.matchOf(matchID)
-		if err != nil {
-			return nil, err
-		}
-		placed = append(placed, m)
 	}
-	if err := t.q.BumpQueueRevision(t.ctx, sqlcgen.BumpQueueRevisionParams{Now: t.stamp(), ID: sess.ID}); err != nil {
-		return nil, err
+	ctx.Matches = matches
+	return courtfill.AutoFillPlacements(ctx, options), nil
+}
+
+// autoPlace puts one Auto Queue placement on court under a savepoint. It answers false, with the placement undone, when the match has
+// a player another club put on court at the same instant (insertPlayerHolds' playingElsewhere); any other error is the command's.
+func (t *txn) autoPlace(p courtfill.Placement, stored []sqlcgen.SessionPlayer, operationID string, now pgtype.Timestamptz) (bool, error) {
+	matchID, err := parseRowID(p.MatchID)
+	if err != nil {
+		return false, err
 	}
-	return placed, nil
+	courtID, err := parseRowID(p.CourtID)
+	if err != nil {
+		return false, err
+	}
+	op := derivedID(operationID, "auto-fill:"+p.MatchID)
+	if err := t.q.SavepointAutoFill(t.ctx); err != nil {
+		return false, err
+	}
+	err = t.putOnCourt(matchID, stored, []pgtype.UUID{courtID}, op.String(), now)
+	if playingElsewhere(err) {
+		if err := t.q.RollbackToSavepointAutoFill(t.ctx); err != nil {
+			return false, err
+		}
+		return false, t.q.ReleaseSavepointAutoFill(t.ctx)
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, t.q.ReleaseSavepointAutoFill(t.ctx)
+}
+
+// playingElsewhere is whether err is insertPlayerHolds' refusal of a player on court at another club, and only that one.
+func playingElsewhere(err error) bool {
+	var fail *writes.Error
+	if !errors.As(err, &fail) || fail.Code != httpapi.ErrConflict {
+		return false
+	}
+	_, ok := fail.Fields["playingElsewhere"]
+	return ok
 }
 
 // courtFillAnswer is what the two court-fill routes answer inside the match command's result.

@@ -138,7 +138,8 @@ async function releaseCourts(
  * Takes one hold per roster entry. A hold that already exists is left alone by the insert, so the
  * transaction is still usable to say why: someone on court at another club is named; anything else,
  * such as a hold left in an earlier session of this club, stays the general conflict. Either way the
- * command is refused and rolls back.
+ * command is refused and rolls back, except inside Auto Queue (`autoFillCourts`), which undoes only
+ * the placement that met `playingElsewhere` and leaves that match waiting.
  */
 async function insertPlayerHolds(
   tx: Tx,
@@ -271,9 +272,14 @@ export type AutoFillOptions = {
  * `onlyCourtIds`), in court order, gets the next eligible waiting match On court. Never starts a
  * match; skips 5v5, courts not open yet and `exceptMatchId` (Send back); a court whose booking
  * ended still fills. A match with a player held by another session's match is skipped and stays in
- * the queue (D-2026-11-29-02), so the command that triggered the fill is never refused for it. Each
+ * the queue (D-2026-11-29-02), so the command that triggered the fill is never refused for it. The
+ * pre-check sees the holds already committed; a hold another club is committing at the same
+ * instant is found only by the insert (`insertPlayerHolds`' `playingElsewhere`), so each placement
+ * runs under a savepoint: that refusal undoes the one placement, the match is left out, and the
+ * fill goes on from a fresh read of the session. Every other error refuses the command. Each
  * placement is keyed on an operation derived from the trigger's, so it is as repeat-safe as the
- * trigger, and bumps the queue revision. Returns the placed matches.
+ * trigger, and the queue revision is bumped once when anything was placed. Returns the placed
+ * matches.
  */
 export async function autoFillCourts(
   tx: Tx,
@@ -287,37 +293,35 @@ export async function autoFillCourts(
   } & AutoFillOptions,
 ) {
   if (input.replay || session.state !== 'active' || session.courtFillMode !== 'auto') return []
-  const { ctx, rows, roster } = await matchContext(tx, session)
+  let state = await matchContext(tx, session)
   const options = {
     exceptMatchId: input.exceptMatchId,
     onlyCourtIds: input.onlyCourtIds,
     exceptCourtIds: input.exceptCourtIds,
   }
-  let placements = autoFillPlacements(ctx, options)
+  const skipped = new Set<string>()
+  let placements = await eligiblePlacements(tx, session, state, options, skipped)
   if (!placements.length) return []
-  const elsewhere = await heldElsewhere(
-    tx,
-    session,
-    roster.map((r) => r.playerIdAtEntry),
-  )
-  if (elsewhere.size) {
-    const away = new Set(
-      roster.filter((r) => r.playerIdAtEntry && elsewhere.has(r.playerIdAtEntry)).map((r) => r.id),
-    )
-    const matches = ctx.matches.filter(
-      (m) => m.state !== 'waiting' || ![...m.teamA, ...m.teamB].some((id) => away.has(id)),
-    )
-    placements = autoFillPlacements({ ...ctx, matches }, options)
-    if (!placements.length) return []
-  }
   const now = new Date()
   const placed = []
-  for (const { matchId, courtId } of placements) {
-    const row = rows.find((r) => r.id === matchId)
-    if (!row) continue
-    const operationId = await derivedId(input.operationId, `auto-fill:${matchId}`)
-    await putOnCourt(tx, session, row, roster, [courtId], operationId, now)
-    placed.push(matchDto((await loadMatch(tx, session.id, matchId)) as MatchRow))
+  while (placements.length) {
+    let lost: string | undefined
+    for (const { matchId, courtId } of placements) {
+      const row = state.rows.find((r) => r.id === matchId)
+      if (!row) continue
+      const operationId = await derivedId(input.operationId, `auto-fill:${matchId}`)
+      if (!(await autoPlace(tx, session, row, state.roster, courtId, operationId, now))) {
+        lost = matchId
+        break
+      }
+      placed.push(matchDto((await loadMatch(tx, session.id, matchId)) as MatchRow))
+    }
+    if (!lost) break
+    // The race was lost: the match stays waiting, and the rest are chosen again from the session as
+    // it is now (the matches placed so far, and the other club's hold, now committed and seen).
+    skipped.add(lost)
+    state = await matchContext(tx, session)
+    placements = await eligiblePlacements(tx, session, state, options, skipped)
   }
   if (!placed.length) return placed
   await tx.queueSession.update({
@@ -325,6 +329,68 @@ export async function autoFillCourts(
     data: { queueRevision: { increment: 1 } },
   })
   return placed
+}
+
+/**
+ * The shared rule's placements, without any waiting match that has a player held by another
+ * session's match (D-2026-11-29-02) or that a placement of this fill already lost to another club.
+ */
+async function eligiblePlacements(
+  tx: Tx,
+  session: QueueSession,
+  { ctx, roster }: Awaited<ReturnType<typeof matchContext>>,
+  options: Parameters<typeof autoFillPlacements>[1],
+  skipped: Set<string>,
+) {
+  const placements = autoFillPlacements(ctx, options)
+  if (!placements.length) return placements
+  const elsewhere = await heldElsewhere(
+    tx,
+    session,
+    roster.map((r) => r.playerIdAtEntry),
+  )
+  if (!elsewhere.size && !skipped.size) return placements
+  const away = new Set(
+    roster.filter((r) => r.playerIdAtEntry && elsewhere.has(r.playerIdAtEntry)).map((r) => r.id),
+  )
+  const matches = ctx.matches.filter(
+    (m) =>
+      m.state !== 'waiting' ||
+      (!skipped.has(m.id) && ![...m.teamA, ...m.teamB].some((id) => away.has(id))),
+  )
+  return autoFillPlacements({ ...ctx, matches }, options)
+}
+
+/**
+ * Puts one Auto Queue placement on court under a savepoint. False, with the placement undone, when
+ * the match has a player another club put on court at the same instant (`insertPlayerHolds`'
+ * `playingElsewhere`); any other error is the command's.
+ */
+async function autoPlace(
+  tx: Tx,
+  session: QueueSession,
+  row: MatchRow,
+  roster: Roster,
+  courtId: string,
+  operationId: string,
+  now: Date,
+) {
+  await tx.$executeRawUnsafe('SAVEPOINT auto_fill')
+  try {
+    await putOnCourt(tx, session, row, roster, [courtId], operationId, now)
+  } catch (error) {
+    if (
+      !(error instanceof ServiceError) ||
+      error.code !== 'conflict' ||
+      !error.fields?.playingElsewhere
+    )
+      throw error
+    await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT auto_fill')
+    await tx.$executeRawUnsafe('RELEASE SAVEPOINT auto_fill')
+    return false
+  }
+  await tx.$executeRawUnsafe('RELEASE SAVEPOINT auto_fill')
+  return true
 }
 
 /** A command reply with the Auto Queue placements it made (empty in Manual Queue or on replay). */

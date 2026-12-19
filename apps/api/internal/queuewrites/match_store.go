@@ -339,7 +339,8 @@ func (t *txn) holdPlayers(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, n
 
 // insertPlayerHolds is insertPlayerHolds: one hold per roster entry. A hold that already exists is left alone by the insert, so the
 // transaction is still usable to say why: someone on court at another club is named (D-2026-11-29-02); anything else, such as a hold left
-// in an earlier session of this club, stays the general conflict. Either way the command is refused and rolls back.
+// in an earlier session of this club, stays the general conflict. Either way the command is refused and rolls back, except inside Auto
+// Queue (fillCourts), which undoes only the placement that met playingElsewhere and leaves that match waiting.
 func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, entryIDs []pgtype.UUID, now pgtype.Timestamptz) error {
 	if len(entryIDs) == 0 {
 		return nil

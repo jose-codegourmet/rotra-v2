@@ -27,8 +27,8 @@ type txn struct {
 	s    *server
 	club pgtype.UUID
 	sess sqlcgen.LockQueueSessionRow
-	// lockedPlayers are the players whose join lock this transaction took before the session row (player_locks.go), as id text. The
-	// one-session check runs only for one of them.
+	// lockedPlayers are the join locks this transaction took before the session row, as their keys (player_locks.go: a Player's or an
+	// unclaimed player's shared entry's), and the entries it created. The one-session check runs only for one of them.
 	lockedPlayers []string
 }
 
@@ -116,7 +116,7 @@ func (s *server) rosterCommand(ctx context.Context, club pgtype.UUID, sessionID 
 	return s.rosterCommandAfter(ctx, club, sessionID, nil, change)
 }
 
-// rosterCommandAfter is rosterCommand that first locks the registered players the command may place (player_locks.go), before the
+// rosterCommandAfter is rosterCommand that first locks the players the command may place (player_locks.go), before the
 // session row: an add or a confirm, so it and another club's add or the Player's own join can't both pass the one-session check.
 // When the command finds, under the session lock, a player whose lock it did not take (their record changed after the first read),
 // it rolls back and runs again with that player locked too (playerLockNeeded); nothing of a rolled-back run is kept.
@@ -126,7 +126,7 @@ func (s *server) rosterCommandAfter(ctx context.Context, club pgtype.UUID, sessi
 		out, err := s.rosterCommandOnce(ctx, club, sessionID, players.lockFirst(extra), change)
 		var need *playerLockNeeded
 		if round < maxPlayerLockRounds && errors.As(err, &need) {
-			extra = append(extra, need.playerID)
+			extra = append(extra, need.key)
 			continue
 		}
 		return out, err

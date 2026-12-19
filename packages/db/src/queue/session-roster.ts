@@ -20,6 +20,8 @@ import { notifySavedPlayer, notifyWaitlistPlace } from '../player/notification-e
 import {
   emailWords,
   normalizeEmail,
+  openEntryByEmail,
+  openEntryBySocialKey,
   pointRecordAt,
   registeredPlayerByEmail,
   resolveEmail,
@@ -33,8 +35,10 @@ import { joinRequestDto, levelRestrictionDto, rosterEntryDto, waitlistDto } from
 import { countedGamesByEntry } from './finalization'
 import { closeStaleMatchRequests } from './match-request-store'
 import {
+  type HoldIdentity,
   holdTargetOf,
   lockPlayersToPlace,
+  noteCreatedEntry,
   PlayerLockNeeded,
   playerHoldsIn,
   requirePlayerLock,
@@ -74,7 +78,7 @@ const MAX_PLAYER_LOCK_ROUNDS = 5
 /**
  * Runs a roster command on a locked session. Every roster change bumps the session revision and
  * recomputes a calculated minimum while prepared. `playersToPlace`, for an add or a confirm, names
- * the registered players it may place: their join locks come first, before the session row
+ * who it may place (registered and unclaimed): their join locks come first, before the session row
  * (`lockPlayersToPlace`, D-2026-11-29-02). When the command finds, under the session lock, a player
  * whose lock it did not take (`PlayerLockNeeded`), it rolls back and runs again with that player
  * locked too; nothing of a rolled-back run is kept.
@@ -83,7 +87,7 @@ async function rosterCommand<T>(
   context: ClubContext,
   sessionId: string,
   change: (tx: Tx, session: QueueSession) => Promise<T>,
-  playersToPlace?: (tx: Tx) => Promise<(string | null)[]>,
+  playersToPlace?: (tx: Tx) => Promise<(HoldIdentity | null)[]>,
 ) {
   const extra: string[] = []
   for (let round = 1; ; round++) {
@@ -91,7 +95,7 @@ async function rosterCommand<T>(
       return await rosterCommandOnce(context, sessionId, change, playersToPlace, extra)
     } catch (error) {
       if (error instanceof PlayerLockNeeded && round < MAX_PLAYER_LOCK_ROUNDS) {
-        extra.push(error.playerId)
+        extra.push(error.key)
         continue
       }
       mapDatabaseError(error)
@@ -99,16 +103,16 @@ async function rosterCommand<T>(
   }
 }
 
-/** One run of `rosterCommand`; `extra` are players an earlier run found under the session lock. */
+/** One run of `rosterCommand`; `extra` are lock keys an earlier run found under the session lock. */
 function rosterCommandOnce<T>(
   context: ClubContext,
   sessionId: string,
   change: (tx: Tx, session: QueueSession) => Promise<T>,
-  playersToPlace: ((tx: Tx) => Promise<(string | null)[]>) | undefined,
+  playersToPlace: ((tx: Tx) => Promise<(HoldIdentity | null)[]>) | undefined,
   extra: string[],
 ) {
   return prisma.$transaction(async (tx) => {
-    await lockPlayersToPlace(tx, [...extra, ...(playersToPlace ? await playersToPlace(tx) : [])])
+    await lockPlayersToPlace(tx, extra, playersToPlace ? await playersToPlace(tx) : [])
     const session = await lockSession(tx, context, sessionId)
     await requireSessionAccess(context, session, tx)
     requireState(session, ['prepared', 'active'], 'This session is closed.')
@@ -121,33 +125,42 @@ function rosterCommandOnce<T>(
 }
 
 /*
- * One session at a time under simultaneous requests (D-2026-11-29-02): the registered player an add
- * or a confirm may place, read before the session is locked so their join lock comes first (see
- * `rosterCommand`). Plain reads; an id that is not one, or that matches nothing, is null (no lock),
- * and the command itself answers as it always did. A guest or an unclaimed player (no ROTRA account)
- * is null too, so two clubs placing one unclaimed person at once are not serialized.
+ * One session at a time under simultaneous requests (D-2026-11-29-02): who an add or a confirm may
+ * place across clubs, read before the session is locked so their join lock comes first (see
+ * `rosterCommand`): a ROTRA account, else an unclaimed player's shared entry (`lockKeyOf`). Plain
+ * reads; an id that is not one, or that matches nothing, is null (no lock), except a Player lookup id
+ * that is no Player's, which is taken as a shared entry's (as `identityOf` does) and locked even when
+ * it matches nothing; either way the command itself answers as it always did. A guest is null too:
+ * never checked.
  */
 
-/** Saved players: the saved player's ROTRA account, if any. */
-async function savedPlayerOf(tx: Tx, context: ClubContext, clubPlayerId: string) {
+/** Saved players: who the saved player is across clubs, if anyone. */
+async function savedPlayerOf(
+  tx: Tx,
+  context: ClubContext,
+  clubPlayerId: string,
+): Promise<HoldIdentity | null> {
   if (!UUID_RE.test(clubPlayerId)) return null
-  const saved = await tx.clubPlayer.findUnique({
+  return tx.clubPlayer.findUnique({
     where: { clubId_id: { clubId: context.clubId, id: clubPlayerId } },
-    select: { playerId: true },
+    select: { playerId: true, sharedEntryId: true },
   })
-  return saved?.playerId ?? null
 }
 
-/** Player lookup: the profile when it is a ROTRA player (not an unclaimed person's shared entry). */
-async function directoryPlayerOf(tx: Tx, profileId: string) {
+/** Player lookup: a ROTRA player, else the id is an unclaimed person's shared entry. */
+async function directoryPlayerOf(tx: Tx, profileId: string): Promise<HoldIdentity | null> {
   if (!UUID_RE.test(profileId)) return null
   const player = await tx.player.findUnique({ where: { id: profileId }, select: { id: true } })
-  return player?.id ?? null
+  return player
+    ? { playerId: player.id, sharedEntryId: null }
+    : { playerId: null, sharedEntryId: profileId }
 }
 
 /**
- * New player: the record a retry already made, else the registered player whose email it is
- * (`createClubPlayer` links them). A social link never links a registered player.
+ * New player: the record a retry already made, else the open shared entry whose key its social link
+ * is (the link decides who they are), else the registered player whose email it is
+ * (`createClubPlayer` links them), else the open shared entry of that email. A new email or link
+ * makes a new entry (`noteCreatedEntry`).
  */
 async function newPlayerOf(
   tx: Tx,
@@ -158,29 +171,43 @@ async function newPlayerOf(
     socialLink?: string | null
     clubPlayerId?: string | null
   },
-) {
+): Promise<HoldIdentity | null> {
   const id =
     input.clubPlayerId && UUID_RE.test(input.clubPlayerId)
       ? input.clubPlayerId
       : await derivedId(input.operationId, 'club-player')
   const existing = await tx.clubPlayer.findUnique({
     where: { clubId_id: { clubId: context.clubId, id } },
-    select: { playerId: true },
+    select: { playerId: true, sharedEntryId: true },
   })
-  if (existing) return existing.playerId
-  if (input.socialLink?.trim()) return null
+  if (existing) return existing
+  const entry = (found: { id: string } | null) =>
+    found ? { playerId: null, sharedEntryId: found.id } : null
+  if (input.socialLink?.trim()) {
+    const link = normalizeSocialLink(input.socialLink.trim())
+    return link ? entry(await openEntryBySocialKey(tx, link.key)) : null
+  }
   const email = normalizeEmail(input.email?.trim() || '')
-  return email ? registeredPlayerByEmail(tx, email) : null
+  if (!email) return null
+  const playerId = await registeredPlayerByEmail(tx, email)
+  if (playerId) return { playerId, sharedEntryId: null }
+  return entry(await openEntryByEmail(tx, email))
 }
 
-/** A join request of the club: its Player (a guest's has none). */
-async function requestPlayerOf(tx: Tx, context: ClubContext, requestId: string) {
+/** A join request of the club: its Player (a guest's has none). A request never names an entry. */
+async function requestPlayerOf(
+  tx: Tx,
+  context: ClubContext,
+  requestId: string,
+): Promise<HoldIdentity | null> {
   if (!UUID_RE.test(requestId)) return null
   const request = await tx.sessionJoinRequest.findUnique({
     where: { id: requestId },
     select: { clubId: true, playerId: true },
   })
-  return request?.clubId === context.clubId ? request.playerId : null
+  return request?.clubId === context.clubId
+    ? { playerId: request.playerId, sharedEntryId: null }
+    : null
 }
 
 /** An add of the roster batch, by its source. */
@@ -335,7 +362,7 @@ async function place(
   const waits = toWaitlist || (ordinaryFull && !allowOverfill && !reserved)
   // Only for a player whose join lock this transaction took first (`requirePlayerLock`): otherwise
   // the roster command runs again with it.
-  if (!allowOtherSession) requirePlayerLock(tx, clubPlayer.playerId)
+  if (!allowOtherSession) requirePlayerLock(tx, clubPlayer)
   const otherSession = allowOtherSession
     ? null
     : otherSessionOf(
@@ -563,6 +590,7 @@ export async function createClubPlayer(
     const resolvedLink =
       linked ?? (await resolveSocialKey(tx, context.clubId, link.key, now, true, email))
     if (!resolvedLink) throw new Error('Social link resolution failed')
+    if (resolvedLink.created) noteCreatedEntry(tx, resolvedLink.entryId)
     await pointRecordAt(tx, context.clubId, id, resolvedLink)
     // The link is public on the profile card: it is kept in this club's own details.
     await keepClubLink(tx, context.clubId, id, link, now)
@@ -574,6 +602,7 @@ export async function createClubPlayer(
   if (!email) return { clubPlayer, words: null }
   const resolved = resolution ?? (await resolveEmail(tx, context.clubId, email, now))
   if (!resolved) throw new Error('Email resolution failed')
+  if (resolved.kind === 'unclaimed' && resolved.created) noteCreatedEntry(tx, resolved.entryId)
   await pointRecordAt(tx, context.clubId, id, resolved)
   clubPlayer = await tx.clubPlayer.findUniqueOrThrow({
     where: { clubId_id: { clubId: context.clubId, id } },
@@ -1680,7 +1709,7 @@ export async function applyRosterBatch(
       return { results, roster: await readSessionRosterIn(tx, context, session) }
     },
     async (tx) => {
-      const ids: (string | null)[] = []
+      const ids: (HoldIdentity | null)[] = []
       for (const operation of operations) {
         if (operation.op === 'add') ids.push(await addPlayerOf(tx, context, operation))
         else if (operation.op === 'acceptRequest')

@@ -152,7 +152,7 @@ async function insertPlayerHolds(
   if (!entryIds.length) return
   const byId = new Map(roster.map((r) => [r.id, r]))
   const { count } = await tx.activePlayerHold.createMany({
-    data: entryIds.map((sessionPlayerId) => ({
+    data: holdOrder(entryIds, byId).map((sessionPlayerId) => ({
       sessionPlayerId,
       clubId: session.clubId,
       sessionId: session.id,
@@ -176,6 +176,26 @@ async function insertPlayerHolds(
       playingElsewhere: playingElsewhereError(await shortNameOf(tx, entry)),
     })
   throw new ServiceError('conflict')
+}
+
+/**
+ * The order `insertPlayerHolds` writes the holds in: registered players in ascending order of their
+ * id's text, then everyone else (no account) as given. A hold another transaction has written and
+ * not committed makes the insert wait, row by row even in one statement, so two clubs placing
+ * matches that share two players in opposite lineup orders would each hold one and wait on the
+ * other (a deadlock, which Postgres breaks by aborting one: a server error). In one order, the
+ * second waits holding neither, then finds the player held (`playingElsewhere`). This orders the
+ * holds of one placement; a command that places several matches (Auto Queue) writes each
+ * placement's holds in turn. The answer's names keep the lineup's order.
+ */
+function holdOrder(entryIds: string[], byId: Map<string, Roster[number]>) {
+  const playerOf = (id: string) => byId.get(id)?.playerIdAtEntry ?? null
+  return [...entryIds].sort((a, b) => {
+    const pa = playerOf(a)
+    const pb = playerOf(b)
+    if (pa && pb) return pa < pb ? -1 : pa > pb ? 1 : 0
+    return pa ? -1 : pb ? 1 : 0
+  })
 }
 
 /**

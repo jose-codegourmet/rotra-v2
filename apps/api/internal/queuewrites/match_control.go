@@ -161,6 +161,9 @@ func (t *txn) unplace(row *matchRow, operationID string, now pgtype.Timestamptz)
 	if err := t.q.DeleteMatchCourtHolds(t.ctx, row.m.ID); err != nil {
 		return err
 	}
+	if err := t.lockMatchHolds(row.m.ID); err != nil {
+		return err
+	}
 	if err := t.q.DeleteMatchPlayerHolds(t.ctx, row.m.ID); err != nil {
 		return err
 	}
@@ -474,6 +477,23 @@ func (s *server) swapWithQueue(r *http.Request, club pgtype.UUID) (writes.Result
 		for i, h := range row.holds {
 			courts[i] = h.CourtID
 		}
+		// The hold locks of both matches' players, together, before the holds of either are written (lockHolds).
+		byID := entriesByID(state.stored)
+		players, entering := []pgtype.UUID{}, []pgtype.UUID{}
+		for _, p := range slices.Concat(row.parts, incoming.parts) {
+			if !p.LeftAt.Valid {
+				players = append(players, byID[p.SessionPlayerID].PlayerIDAtEntry)
+			}
+		}
+		for _, p := range incoming.parts {
+			entering = append(entering, p.SessionPlayerID)
+		}
+		if busy, err := t.lockHolds(players); err != nil || busy.Valid {
+			if err == nil {
+				err = t.holdBusy(busy, entering, byID)
+			}
+			return nil, err
+		}
 		now := t.stamp()
 		if err := t.unplace(row, op, now); err != nil {
 			return nil, err
@@ -694,6 +714,14 @@ func (s *server) substitutePlayer(r *http.Request, club pgtype.UUID) (writes.Res
 		if err != nil {
 			return nil, err
 		}
+		// The hold locks of the player going out and the one coming in, together, before the delete (lockHolds).
+		byID := entriesByID(state.stored)
+		if busy, err := t.lockHolds([]pgtype.UUID{byID[out].PlayerIDAtEntry, byID[in].PlayerIDAtEntry}); err != nil || busy.Valid {
+			if err == nil {
+				err = t.holdBusy(busy, []pgtype.UUID{in}, byID)
+			}
+			return nil, err
+		}
 		// Prisma's delete of a hold that is not there is P2025, which the command maps to not found.
 		if n, err := t.q.DeleteActivePlayerHoldOf(t.ctx, out); err != nil {
 			return nil, err
@@ -835,6 +863,9 @@ func (s *server) decide(r *http.Request, club pgtype.UUID, operationID string, o
 			return nil, err
 		}
 		if err := t.q.DeleteMatchCourtHolds(t.ctx, row.m.ID); err != nil {
+			return nil, err
+		}
+		if err := t.lockMatchHolds(row.m.ID); err != nil {
 			return nil, err
 		}
 		if err := t.q.DeleteMatchPlayerHolds(t.ctx, row.m.ID); err != nil {

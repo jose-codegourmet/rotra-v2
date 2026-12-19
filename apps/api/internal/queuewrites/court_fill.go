@@ -43,17 +43,73 @@ type fillOptions struct {
 // same instant is found only by the insert (insertPlayerHolds' playingElsewhere). So each placement runs under a savepoint: that refusal
 // undoes the one placement, the match is left out, and the fill goes on from a fresh read of the session. Every other error refuses
 // the command as before.
+//
+// The whole fill runs under a savepoint of its own too. A placement waits for a Player's hold lock that sorts above every hold lock
+// the command holds (lockHolds); one that sorts below a lock an earlier placement of this fill took, and that another transaction
+// holds, may not be waited for (fillRelock). Then the fill undoes all its placements, which releases their hold locks, takes the hold
+// locks of every player it needs (the one it met and those of the placements it would make now) in order, waiting, and places again
+// from a fresh read. The locks it takes first only grow, so this ends. The other transaction either kept that Player (the pre-check or
+// the insert finds the hold, and the match is skipped as above) or not (the match goes On court).
 func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, opts fillOptions) ([]signedin.Match, error) {
-	placed := []signedin.Match{}
 	if sess.State != sqlcgen.QueueSessionStateActive || sess.CourtFillMode != sqlcgen.CourtFillModeAuto {
-		return placed, nil
+		return []signedin.Match{}, nil
 	}
+	clock := t.s.at().UnixMilli()
+	options := courtfill.FillOptions{ExceptMatchID: opts.exceptMatchID, OnlyCourtIDs: opts.onlyCourtIDs, ExceptCourtIDs: opts.exceptCourtIDs}
+	base := t.holds.snapshot()
+	defer func() { t.holds.fill, t.holds.floor = base.fill, base.floor }()
+	if err := t.q.SavepointAutoFillAll(t.ctx); err != nil {
+		return nil, err
+	}
+	var first []pgtype.UUID
+	for {
+		t.holds.fill, t.holds.floor = true, base.top
+		placed, err := t.fillOnce(sess, operationID, clock, options)
+		var relock *fillRelock
+		if !errors.As(err, &relock) {
+			if err != nil {
+				return nil, err
+			}
+			return placed, t.q.ReleaseSavepointAutoFillAll(t.ctx)
+		}
+		if err := t.q.RollbackToSavepointAutoFillAll(t.ctx); err != nil {
+			return nil, err
+		}
+		// The rollback released every hold lock the fill took.
+		t.holds = base.snapshot()
+		state, err := t.matchContext()
+		if err != nil {
+			return nil, err
+		}
+		placements, err := t.autoFillPlacements(state, clock, options, map[string]bool{})
+		if err != nil {
+			return nil, err
+		}
+		first = append(first, relock.player)
+		first = append(first, placementPlayers(state, clock, placements)...)
+		// Only keys above every hold lock held now, so each one waits and none is busy.
+		above := []pgtype.UUID{}
+		for _, p := range first {
+			if playerHoldKey(p) > base.top {
+				above = append(above, p)
+			}
+		}
+		if busy, err := t.lockHolds(above); err != nil || busy.Valid {
+			if err == nil {
+				err = writes.Fail(httpapi.ErrConflict, nil)
+			}
+			return nil, err
+		}
+	}
+}
+
+// fillOnce is one run of fillCourts' placements, from a fresh read of the session.
+func (t *txn) fillOnce(sess sqlcgen.LockQueueSessionRow, operationID string, clock int64, options courtfill.FillOptions) ([]signedin.Match, error) {
+	placed := []signedin.Match{}
 	state, err := t.matchContext()
 	if err != nil {
 		return nil, err
 	}
-	clock := t.s.at().UnixMilli()
-	options := courtfill.FillOptions{ExceptMatchID: opts.exceptMatchID, OnlyCourtIDs: opts.onlyCourtIDs, ExceptCourtIDs: opts.exceptCourtIDs}
 	skipped := map[string]bool{}
 	placements, err := t.autoFillPlacements(state, clock, options, skipped)
 	if err != nil || len(placements) == 0 {
@@ -103,6 +159,28 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 	return placed, nil
 }
 
+// placementPlayers are the registered Players of these placements' matches.
+func placementPlayers(state matchState, clock int64, placements []courtfill.Placement) []pgtype.UUID {
+	byID := map[string]pgtype.UUID{}
+	for _, e := range state.stored {
+		byID[e.ID.String()] = e.PlayerIDAtEntry
+	}
+	matches := map[string]model.Match{}
+	for _, m := range state.rules(clock).Matches {
+		matches[m.ID] = m
+	}
+	players := []pgtype.UUID{}
+	for _, p := range placements {
+		m := matches[p.MatchID]
+		for _, id := range slices.Concat(m.TeamA, m.TeamB) {
+			if player := byID[id]; player.Valid {
+				players = append(players, player)
+			}
+		}
+	}
+	return players
+}
+
 // autoFillPlacements is the shared rule's placements, without any waiting match that has a player held by another session's match
 // (D-2026-11-29-02) or that a placement of this fill already lost to another club (skipped).
 func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfill.FillOptions, skipped map[string]bool) ([]courtfill.Placement, error) {
@@ -139,7 +217,9 @@ func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfil
 }
 
 // autoPlace puts one Auto Queue placement on court under a savepoint. It answers false, with the placement undone, when the match has
-// a player another club put on court at the same instant (insertPlayerHolds' playingElsewhere); any other error is the command's.
+// a player another club put on court at the same instant (insertPlayerHolds' playingElsewhere); any other error is the command's,
+// including fillRelock (fillCourts starts the fill again) and holdLocksNeeded (the command runs again). It waits for a hold lock only
+// as lockHolds allows.
 func (t *txn) autoPlace(p courtfill.Placement, stored []sqlcgen.SessionPlayer, operationID string, now pgtype.Timestamptz) (bool, error) {
 	matchID, err := parseRowID(p.MatchID)
 	if err != nil {
@@ -153,11 +233,14 @@ func (t *txn) autoPlace(p courtfill.Placement, stored []sqlcgen.SessionPlayer, o
 	if err := t.q.SavepointAutoFill(t.ctx); err != nil {
 		return false, err
 	}
+	before := t.holds.snapshot()
 	err = t.putOnCourt(matchID, stored, []pgtype.UUID{courtID}, op.String(), now)
 	if playingElsewhere(err) {
 		if err := t.q.RollbackToSavepointAutoFill(t.ctx); err != nil {
 			return false, err
 		}
+		// The rollback released the hold locks this placement took.
+		t.holds = before
 		return false, t.q.ReleaseSavepointAutoFill(t.ctx)
 	}
 	if err != nil {

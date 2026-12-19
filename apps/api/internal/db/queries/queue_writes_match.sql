@@ -237,3 +237,16 @@ ROLLBACK TO SAVEPOINT auto_fill;
 -- name: ReleaseSavepointAutoFill :exec
 -- fillCourts: the placement under the savepoint is kept (or was undone); the savepoint is no longer needed.
 RELEASE SAVEPOINT auto_fill;
+
+-- name: SavepointAutoFillAll :exec
+-- fillCourts: the whole fill runs under this savepoint, so a fill that needs a Player's hold lock it may not wait for (lockHolds)
+-- can undo all its placements, and the hold locks they took, and start again with that lock taken first.
+SAVEPOINT auto_fill_all;
+
+-- name: RollbackToSavepointAutoFillAll :exec
+-- fillCourts: undoes every placement of the fill and releases the hold locks they took.
+ROLLBACK TO SAVEPOINT auto_fill_all;
+
+-- name: ReleaseSavepointAutoFillAll :exec
+-- fillCourts: the fill is kept; the savepoint is no longer needed.
+RELEASE SAVEPOINT auto_fill_all;

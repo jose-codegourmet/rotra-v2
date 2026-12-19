@@ -64,6 +64,15 @@ SELECT pg_advisory_xact_lock(hashtextextended('player-join:' || @player_id::text
 -- no Player's can be. The key is the TypeScript's.
 SELECT pg_advisory_xact_lock(hashtextextended('shared-entry-join:' || @shared_entry_id::text, 0));
 
+-- name: LockPlayerHold :exec
+-- lockHolds: one writer of a Player's match hold at a time, for the rest of the transaction. Every insert and delete of a hold takes it
+-- first, so an insert never waits on another transaction's uncommitted hold. Go only, under a key of its own.
+SELECT pg_advisory_xact_lock(hashtextextended('player-hold:' || @player_id::text, 0));
+
+-- name: TryLockPlayerHold :one
+-- lockHolds: the same lock without waiting. False is another transaction writing a hold of this Player right now.
+SELECT pg_try_advisory_xact_lock(hashtextextended('player-hold:' || @player_id::text, 0));
+
 -- name: GetHeldSessionPage :one
 -- requireNotHeld: the holding session's public slug and the state of its publication (empty when it has none).
 SELECT s.public_slug, COALESCE(p.state::text, '')::text AS publication_state

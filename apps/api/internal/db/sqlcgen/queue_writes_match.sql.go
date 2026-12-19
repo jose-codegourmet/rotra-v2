@@ -1012,6 +1012,16 @@ func (q *Queries) ReleaseSavepointAutoFill(ctx context.Context) error {
 	return err
 }
 
+const releaseSavepointAutoFillAll = `-- name: ReleaseSavepointAutoFillAll :exec
+RELEASE SAVEPOINT auto_fill_all
+`
+
+// fillCourts: the fill is kept; the savepoint is no longer needed.
+func (q *Queries) ReleaseSavepointAutoFillAll(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, releaseSavepointAutoFillAll)
+	return err
+}
+
 const removeAllWaitingMatches = `-- name: RemoveAllWaitingMatches :exec
 UPDATE matches SET removed_at = $1, queue_position = NULL, updated_at = $1 WHERE session_id = $2 AND state = 'waiting' AND removed_at IS NULL
 `
@@ -1066,6 +1076,16 @@ func (q *Queries) RollbackToSavepointAutoFill(ctx context.Context) error {
 	return err
 }
 
+const rollbackToSavepointAutoFillAll = `-- name: RollbackToSavepointAutoFillAll :exec
+ROLLBACK TO SAVEPOINT auto_fill_all
+`
+
+// fillCourts: undoes every placement of the fill and releases the hold locks they took.
+func (q *Queries) RollbackToSavepointAutoFillAll(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, rollbackToSavepointAutoFillAll)
+	return err
+}
+
 const savepointAutoFill = `-- name: SavepointAutoFill :exec
 SAVEPOINT auto_fill
 `
@@ -1074,6 +1094,17 @@ SAVEPOINT auto_fill
 // club's commit (insertPlayerHolds' playingElsewhere) can be undone alone and the fill go on (D-2026-11-29-02).
 func (q *Queries) SavepointAutoFill(ctx context.Context) error {
 	_, err := q.db.Exec(ctx, savepointAutoFill)
+	return err
+}
+
+const savepointAutoFillAll = `-- name: SavepointAutoFillAll :exec
+SAVEPOINT auto_fill_all
+`
+
+// fillCourts: the whole fill runs under this savepoint, so a fill that needs a Player's hold lock it may not wait for (lockHolds)
+// can undo all its placements, and the hold locks they took, and start again with that lock taken first.
+func (q *Queries) SavepointAutoFillAll(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, savepointAutoFillAll)
 	return err
 }
 

@@ -30,6 +30,8 @@ type txn struct {
 	// lockedPlayers are the join locks this transaction took before the session row, as their keys (player_locks.go: a Player's or an
 	// unclaimed player's shared entry's), and the entries it created. The one-session check runs only for one of them.
 	lockedPlayers []string
+	// holds is the Player hold locks this transaction holds (lockHolds, match_store.go).
+	holds holdLocks
 }
 
 // stamp is `new Date()` for a row, at the moment of the call.
@@ -74,15 +76,35 @@ func (s *server) lockedSession(ctx context.Context, club pgtype.UUID, sessionID 
 
 // lockedSessionAfter is lockedSession with a first step: before, when not nil, runs in the transaction before the session row is locked
 // (a lock that must come first in the lock order, such as the Player's join lock). It answers the players whose join lock it took.
+//
+// A command whose Auto Queue fill needs a Player's hold lock below one the command already took (holdLocksNeeded, match_store.go) rolls
+// back and runs again, with those hold locks taken right after the session row, before anything else; nothing of the rolled-back run
+// is kept. The last run (maxPlayerLockRounds) cannot ask again.
 func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessionID string, access bool, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), change func(t *txn) (any, error)) (any, error) {
 	id, err := parseSessionID(sessionID)
 	if err != nil {
 		return nil, err
 	}
+	var holds []pgtype.UUID
+	for round := 1; ; round++ {
+		out, err := s.lockedSessionOnce(ctx, club, id, access, before, holds, round < maxPlayerLockRounds, change)
+		var need *holdLocksNeeded
+		if round < maxPlayerLockRounds && errors.As(err, &need) {
+			holds = append(holds, need.players...)
+			continue
+		}
+		return out, err
+	}
+}
+
+// lockedSessionOnce is one run of lockedSessionAfter: holds are the Players whose hold locks are taken right after the session row, and
+// rerun is whether the command may ask for more (holdLocksNeeded).
+func (s *server) lockedSessionOnce(ctx context.Context, club, id pgtype.UUID, access bool, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), holds []pgtype.UUID, rerun bool, change func(t *txn) (any, error)) (any, error) {
 	var out any
-	err = writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
+	err := writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
 		var locked []string
 		if before != nil {
+			var err error
 			if locked, err = before(ctx, q); err != nil {
 				return err
 			}
@@ -95,6 +117,14 @@ func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessi
 			return err
 		}
 		t := &txn{ctx: ctx, q: q, s: s, club: club, sess: sess, lockedPlayers: locked}
+		// Holding no hold lock yet, it waits for each of these in order (lockHolds).
+		if busy, err := t.lockHolds(holds); err != nil || busy.Valid {
+			if err == nil {
+				err = writes.Fail(httpapi.ErrConflict, nil)
+			}
+			return err
+		}
+		t.holds.rerun = rerun
 		if access {
 			if err := t.requireSessionAccess(); err != nil {
 				return err

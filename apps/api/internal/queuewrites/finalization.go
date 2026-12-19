@@ -441,6 +441,9 @@ func (t *txn) dropUnstarted(now pgtype.Timestamptz, operation pgtype.UUID) error
 		if err := t.q.DeleteHeldCourtsOf(t.ctx, placed); err != nil {
 			return err
 		}
+		if err := t.lockMatchHolds(placed...); err != nil {
+			return err
+		}
 		if err := t.q.DeleteHeldPlayersOf(t.ctx, placed); err != nil {
 			return err
 		}

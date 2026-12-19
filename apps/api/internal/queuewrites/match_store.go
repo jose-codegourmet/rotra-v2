@@ -3,6 +3,7 @@ package queuewrites
 import (
 	"context"
 	"errors"
+	"maps"
 	"net/http"
 	"regexp"
 	"slices"
@@ -296,6 +297,7 @@ func (t *txn) acquireCourts(matchID pgtype.UUID, courtIDs []pgtype.UUID, operati
 }
 
 // holdPlayers is holdPlayers: the player holds match the current lineup, a hold for every open segment and none for anyone who left it.
+// The hold locks of the holds it removes and of those it writes are taken together, before either (lockHolds).
 func (t *txn) holdPlayers(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, now pgtype.Timestamptz) error {
 	parts, err := t.q.ListQueueMatchParticipations(t.ctx, matchID)
 	if err != nil {
@@ -312,16 +314,12 @@ func (t *txn) holdPlayers(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, n
 		return err
 	}
 	have := map[pgtype.UUID]bool{}
-	var stale []pgtype.UUID
+	var stale, players []pgtype.UUID
 	for _, h := range held {
 		have[h.SessionPlayerID] = true
 		if !lineup[h.SessionPlayerID] {
 			stale = append(stale, h.SessionPlayerID)
-		}
-	}
-	if len(stale) > 0 {
-		if err := t.q.DeleteActivePlayerHolds(t.ctx, sqlcgen.DeleteActivePlayerHoldsParams{MatchID: matchID, SessionPlayerIds: stale}); err != nil {
-			return err
+			players = append(players, h.PlayerID)
 		}
 	}
 	// The TypeScript walks a Set in insertion order, which is the order of the participations.
@@ -334,23 +332,47 @@ func (t *txn) holdPlayers(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, n
 		have[id] = true
 		missing = append(missing, id)
 	}
+	byID := entriesByID(stored)
+	for _, id := range missing {
+		players = append(players, byID[id].PlayerIDAtEntry)
+	}
+	if busy, err := t.lockHolds(players); err != nil || busy.Valid {
+		if err == nil {
+			err = t.holdBusy(busy, missing, byID)
+		}
+		return err
+	}
+	if len(stale) > 0 {
+		if err := t.q.DeleteActivePlayerHolds(t.ctx, sqlcgen.DeleteActivePlayerHoldsParams{MatchID: matchID, SessionPlayerIds: stale}); err != nil {
+			return err
+		}
+	}
 	return t.insertPlayerHolds(matchID, stored, missing, now)
 }
 
 // insertPlayerHolds is insertPlayerHolds: one hold per roster entry. A hold that already exists is left alone by the insert, so the
 // transaction is still usable to say why: someone on court at another club is named (D-2026-11-29-02); anything else, such as a hold left
-// in an earlier session of this club, stays the general conflict. Either way the command is refused and rolls back, except inside Auto
+// in an earlier session of this club, stays the general conflict. It takes the players' hold locks first (lockHolds); outside Auto
+// Queue, a player whose lock another club holds right now and that it may not wait for is playingElsewhere too. Either way the command is refused and rolls back, except inside Auto
 // Queue (fillCourts), which undoes only the placement that met playingElsewhere and leaves that match waiting.
 func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPlayer, entryIDs []pgtype.UUID, now pgtype.Timestamptz) error {
 	if len(entryIDs) == 0 {
 		return nil
 	}
-	byID := map[pgtype.UUID]sqlcgen.SessionPlayer{}
-	for _, e := range stored {
-		byID[e.ID] = e
+	byID := entriesByID(stored)
+	order := holdOrder(entryIDs, byID)
+	holders := make([]pgtype.UUID, len(order))
+	for i, id := range order {
+		holders[i] = byID[id].PlayerIDAtEntry
+	}
+	if busy, err := t.lockHolds(holders); err != nil || busy.Valid {
+		if err == nil {
+			err = t.holdBusy(busy, entryIDs, byID)
+		}
+		return err
 	}
 	var count int64
-	for _, id := range holdOrder(entryIDs, byID) {
+	for _, id := range order {
 		n, err := t.q.InsertActivePlayerHoldIfFree(t.ctx, sqlcgen.InsertActivePlayerHoldIfFreeParams{
 			SessionPlayerID: id, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: matchID, PlayerID: byID[id].PlayerIDAtEntry, Now: now,
 		})
@@ -385,11 +407,8 @@ func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPla
 }
 
 // holdOrder is the order insertPlayerHolds writes the holds in: registered players in ascending order of their id's text, then
-// everyone else (no account) as given. A hold another transaction has written and not committed makes the insert wait, so two clubs
-// placing matches that share two players in opposite lineup orders would each hold one and wait on the other (a deadlock, which
-// Postgres breaks by aborting one: a server error). In one order, the second waits holding neither, then finds the player held
-// (playingElsewhere). This orders the holds of one placement; a command that places several matches (Auto Queue) writes each
-// placement's holds in turn. The answer's names keep the lineup's order.
+// everyone else (no account) as given: the order of their hold locks too (lockHolds), which are all taken before the first insert.
+// The answer's names keep the lineup's order.
 func holdOrder(entryIDs []pgtype.UUID, byID map[pgtype.UUID]sqlcgen.SessionPlayer) []pgtype.UUID {
 	ordered := slices.Clone(entryIDs)
 	slices.SortStableFunc(ordered, func(a, b pgtype.UUID) int {
@@ -405,6 +424,148 @@ func holdOrder(entryIDs []pgtype.UUID, byID map[pgtype.UUID]sqlcgen.SessionPlaye
 		return 0
 	})
 	return ordered
+}
+
+// One writer of a Player's match hold at a time (D-2026-11-29-02). A hold insert waits on any uncommitted insert or delete of the same
+// Player's hold, and Auto Queue places several matches in one transaction, so two clubs' fills sharing two players in crossed order
+// would each hold one and wait on the other: a deadlock. So every insert and delete of a registered Player's hold first takes that
+// Player's hold lock (LockPlayerHold, key "player-hold:<id>", a key space of its own), held to the commit. A transaction holding it is
+// the only one with an uncommitted change to that Player's hold, so an insert never waits on another Go transaction's hold. (The
+// TypeScript writers in packages/db do not take this lock.)
+//
+// The order rule: a transaction waits for a hold lock only when its key sorts above every hold lock it already holds; otherwise it
+// tries it without waiting (TryLockPlayerHold). So no two transactions can wait on each other for hold locks. A lock that is busy and
+// may not be waited for is answered like this:
+//   - Outside Auto Queue: another club is placing or releasing that Player right now. A placement answers playingElsewhere, a delete
+//     (which in practice takes its locks first) a general conflict. Swap with the queue takes both matches' locks in one call.
+//   - In Auto Queue (fillCourts) when the lock sorts above every hold lock the command held before the fill: fillRelock. The fill
+//     undoes all its placements, which releases the hold locks they took, takes that lock and the others it needs first (waiting, in
+//     order), and places again. In this case the fill skips the match only when its player is really on court elsewhere.
+//   - In Auto Queue when the lock sorts at or below a hold lock the command took before the fill (Send back, Team wins or Invalid
+//     release the finished match's holds first): holdLocksNeeded. The whole command runs again with those locks taken right after
+//     the session row (lockedSessionAfter). On its last run (maxPlayerLockRounds) the match is skipped as playingElsewhere instead.
+
+// holdLocks are the hold locks a transaction holds (key to Player) and the highest key, and what a busy lock answers in a fill.
+type holdLocks struct {
+	held map[string]pgtype.UUID
+	top  string
+	// fill is set while Auto Queue fills courts; floor is top as the fill began.
+	fill  bool
+	floor string
+	// rerun is whether the command can run again with more hold locks taken first (holdLocksNeeded).
+	rerun bool
+}
+
+// snapshot is a copy to restore after a rollback to a savepoint, which also releases the locks taken since.
+func (h holdLocks) snapshot() holdLocks {
+	h.held = maps.Clone(h.held)
+	return h
+}
+
+// players are the Players whose hold locks are held.
+func (h holdLocks) players() []pgtype.UUID {
+	return slices.Collect(maps.Values(h.held))
+}
+
+// fillRelock is the internal refusal of an Auto Queue fill that needs this Player's hold lock while another transaction holds it, and
+// may not wait for it (it holds a higher hold lock of its own). fillCourts starts the fill again with the lock taken first.
+type fillRelock struct{ player pgtype.UUID }
+
+func (e *fillRelock) Error() string {
+	return "queuewrites: the fill needs the hold lock of " + e.player.String()
+}
+
+// holdLocksNeeded is the internal refusal of a command whose fill needs a hold lock that sorts below one the command took before the
+// fill. lockedSessionAfter runs the command again with all of these taken right after the session row. Never an answer by itself.
+type holdLocksNeeded struct{ players []pgtype.UUID }
+
+func (e *holdLocksNeeded) Error() string {
+	return "queuewrites: the command needs hold locks taken first"
+}
+
+func playerHoldKey(player pgtype.UUID) string { return "player-hold:" + player.String() }
+
+// lockHolds takes the hold locks of these players (a player with no account needs none) in ascending order of their keys, each once.
+// It answers the first player whose lock another transaction holds, if any; the locks taken before it are kept. In a fill it answers
+// fillRelock or holdLocksNeeded instead, as above.
+func (t *txn) lockHolds(players []pgtype.UUID) (pgtype.UUID, error) {
+	keys := map[string]pgtype.UUID{}
+	for _, p := range players {
+		if _, held := t.holds.held[playerHoldKey(p)]; p.Valid && !held {
+			keys[playerHoldKey(p)] = p
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(keys)) {
+		player := keys[key]
+		got := true
+		var err error
+		if key > t.holds.top {
+			err = t.q.LockPlayerHold(t.ctx, player.String())
+		} else {
+			got, err = t.q.TryLockPlayerHold(t.ctx, player.String())
+		}
+		if err != nil {
+			return pgtype.UUID{}, err
+		}
+		if !got {
+			switch {
+			case t.holds.fill && key > t.holds.floor:
+				return pgtype.UUID{}, &fillRelock{player: player}
+			case t.holds.fill && t.holds.rerun:
+				return pgtype.UUID{}, &holdLocksNeeded{players: append(t.holds.players(), player)}
+			}
+			return player, nil
+		}
+		if t.holds.held == nil {
+			t.holds.held = map[string]pgtype.UUID{}
+		}
+		t.holds.held[key] = player
+		t.holds.top = max(t.holds.top, key)
+	}
+	return pgtype.UUID{}, nil
+}
+
+// lockMatchHolds takes the hold locks of every hold of these matches, before they are deleted.
+func (t *txn) lockMatchHolds(matchIDs ...pgtype.UUID) error {
+	var players []pgtype.UUID
+	for _, id := range matchIDs {
+		held, err := t.q.ListActivePlayerHolds(t.ctx, id)
+		if err != nil {
+			return err
+		}
+		for _, h := range held {
+			players = append(players, h.PlayerID)
+		}
+	}
+	busy, err := t.lockHolds(players)
+	if err == nil && busy.Valid {
+		err = writes.Fail(httpapi.ErrConflict, nil)
+	}
+	return err
+}
+
+// holdBusy is the refusal when lockHolds found busy's lock taken: playingElsewhere for one of the entries being placed, else the
+// general conflict.
+func (t *txn) holdBusy(busy pgtype.UUID, placing []pgtype.UUID, byID map[pgtype.UUID]sqlcgen.SessionPlayer) error {
+	for _, id := range placing {
+		if e, ok := byID[id]; ok && e.PlayerIDAtEntry == busy {
+			name, err := t.shortName(e)
+			if err != nil {
+				return err
+			}
+			return writes.Fail(httpapi.ErrConflict, map[string]string{"playingElsewhere": playingElsewhereError(name)})
+		}
+	}
+	return writes.Fail(httpapi.ErrConflict, nil)
+}
+
+// entriesByID is the roster by entry id.
+func entriesByID(stored []sqlcgen.SessionPlayer) map[pgtype.UUID]sqlcgen.SessionPlayer {
+	byID := make(map[pgtype.UUID]sqlcgen.SessionPlayer, len(stored))
+	for _, e := range stored {
+		byID[e.ID] = e
+	}
+	return byID
 }
 
 // heldElsewhere is heldElsewhere: which of these players a match of another session holds now, and whether that session is another

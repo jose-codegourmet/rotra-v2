@@ -227,6 +227,17 @@ func (q *Queries) ListPlayerHoldsElsewhere(ctx context.Context, arg ListPlayerHo
 	return items, nil
 }
 
+const lockPlayerHold = `-- name: LockPlayerHold :exec
+SELECT pg_advisory_xact_lock(hashtextextended('player-hold:' || $1::text, 0))
+`
+
+// lockHolds: one writer of a Player's match hold at a time, for the rest of the transaction. Every insert and delete of a hold takes it
+// first, so an insert never waits on another transaction's uncommitted hold. Go only, under a key of its own.
+func (q *Queries) LockPlayerHold(ctx context.Context, playerID string) error {
+	_, err := q.db.Exec(ctx, lockPlayerHold, playerID)
+	return err
+}
+
 const lockPlayerJoins = `-- name: LockPlayerJoins :exec
 SELECT pg_advisory_xact_lock(hashtextextended('player-join:' || $1::text, 0))
 `
@@ -257,4 +268,16 @@ func (q *Queries) PlayerExists(ctx context.Context, id pgtype.UUID) (bool, error
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const tryLockPlayerHold = `-- name: TryLockPlayerHold :one
+SELECT pg_try_advisory_xact_lock(hashtextextended('player-hold:' || $1::text, 0))
+`
+
+// lockHolds: the same lock without waiting. False is another transaction writing a hold of this Player right now.
+func (q *Queries) TryLockPlayerHold(ctx context.Context, playerID string) (bool, error) {
+	row := q.db.QueryRow(ctx, tryLockPlayerHold, playerID)
+	var pg_try_advisory_xact_lock bool
+	err := row.Scan(&pg_try_advisory_xact_lock)
+	return pg_try_advisory_xact_lock, err
 }

@@ -59,6 +59,11 @@ WHERE player_id = ANY(@player_ids::uuid[]) AND session_id <> @session_id;
 -- lockPlayerJoins: one join at a time per Player, for the rest of the transaction. The key is the TypeScript's.
 SELECT pg_advisory_xact_lock(hashtextextended('player-join:' || @player_id::text, 0));
 
+-- name: LockSharedEntryJoins :exec
+-- lockSharedEntryJoins: the same lock for an unclaimed player (no ROTRA account), by their shared entry, under a key of its own that
+-- no Player's can be. The key is the TypeScript's.
+SELECT pg_advisory_xact_lock(hashtextextended('shared-entry-join:' || @shared_entry_id::text, 0));
+
 -- name: GetHeldSessionPage :one
 -- requireNotHeld: the holding session's public slug and the state of its publication (empty when it has none).
 SELECT s.public_slug, COALESCE(p.state::text, '')::text AS publication_state

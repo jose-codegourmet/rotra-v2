@@ -130,6 +130,10 @@ func (t *txn) createSharedEntryWith(email, socialKey string, at pgtype.Timestamp
 		ID: id, Email: pgtype.Text{String: email, Valid: email != ""}, SocialKey: pgtype.Text{String: socialKey, Valid: socialKey != ""}, RtrID: rtr, CreatingClubID: t.club, LocationCodeID: loc.ID,
 		CountryCode: loc.CountryCode, CityCode: loc.CityCode, SyncDate: day, Sequence: seq, AllocatedAt: at, Now: t.stamp(),
 	})
+	if err == nil {
+		// Placing the new person needs no join lock: nobody else can find the entry yet (player_locks.go).
+		t.noteCreatedEntry(id)
+	}
 	return id, rtr, err
 }
 

@@ -237,6 +237,17 @@ func (q *Queries) LockPlayerJoins(ctx context.Context, playerID string) error {
 	return err
 }
 
+const lockSharedEntryJoins = `-- name: LockSharedEntryJoins :exec
+SELECT pg_advisory_xact_lock(hashtextextended('shared-entry-join:' || $1::text, 0))
+`
+
+// lockSharedEntryJoins: the same lock for an unclaimed player (no ROTRA account), by their shared entry, under a key of its own that
+// no Player's can be. The key is the TypeScript's.
+func (q *Queries) LockSharedEntryJoins(ctx context.Context, sharedEntryID string) error {
+	_, err := q.db.Exec(ctx, lockSharedEntryJoins, sharedEntryID)
+	return err
+}
+
 const playerExists = `-- name: PlayerExists :one
 SELECT EXISTS (SELECT 1 FROM players WHERE id = $1)
 `

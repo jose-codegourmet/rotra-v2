@@ -256,7 +256,7 @@ func (s *server) joinSession(r *http.Request, p session.Principal) (writes.Resul
 	// sessions can't both pass the one-session check. A Queue Master's add or confirm of this Player takes the same lock (player_locks.go).
 	// Lock order: this lock, then the session row.
 	lockJoins := func(ctx context.Context, q *sqlcgen.Queries) ([]string, error) {
-		return []string{player.String()}, q.LockPlayerJoins(ctx, player.String())
+		return []string{playerJoinKey(player)}, q.LockPlayerJoins(ctx, player.String())
 	}
 	_, err = s.lockedSessionAfter(r.Context(), ps.club, ps.id.String(), false, lockJoins, func(t *txn) (any, error) {
 		cur := t.sess

@@ -44,16 +44,42 @@ WHERE s.state IN ('prepared', 'active', 'finalizing')
   AND s.scheduled_end_at > @now::timestamptz;
 
 -- name: InsertActivePlayerHoldIfFree :execrows
--- insertPlayerHolds: createMany with skipDuplicates. A hold that already exists (this entry, or the player held by another
--- match) is left alone, so the transaction can still say why; the caller compares the count.
-INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, held_at)
-VALUES (@session_player_id, @club_id, @session_id, @match_id, @player_id, @now)
+-- insertPlayerHolds: createMany with skipDuplicates. A hold that already exists (this entry, or the player or the shared entry
+-- held by another match) is left alone, so the transaction can still say why; the caller compares the count.
+INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, shared_entry_id, held_at)
+VALUES (@session_player_id, @club_id, @session_id, @match_id, @player_id, @shared_entry_id, @now)
 ON CONFLICT DO NOTHING;
 
 -- name: ListPlayerHoldsElsewhere :many
--- heldElsewhere: which of these players a match of another session holds now, and that session's club.
-SELECT player_id, club_id FROM active_player_holds
-WHERE player_id = ANY(@player_ids::uuid[]) AND session_id <> @session_id;
+-- heldElsewhere: which of these people (by account or by shared entry) a match of another session holds now, and that session's club.
+SELECT player_id, shared_entry_id, club_id FROM active_player_holds
+WHERE (player_id = ANY(@player_ids::uuid[]) OR shared_entry_id = ANY(@shared_entry_ids::uuid[])) AND session_id <> @session_id;
+
+-- name: ListPersonHoldsInSession :many
+-- heldInSession: the holds in this session of these people (by account or by shared entry). One club can list a person twice (its
+-- record of their shared entry, left unjoined at the claim because the club already listed the account), and both records share the
+-- one shared entry hold.
+SELECT session_player_id, player_id, shared_entry_id FROM active_player_holds
+WHERE session_id = @session_id AND (player_id = ANY(@player_ids::uuid[]) OR shared_entry_id = ANY(@shared_entry_ids::uuid[]));
+
+-- name: ListHoldIdentities :many
+-- holdIdentitiesOf: who these roster entries of the session are across clubs, for their match holds (D-2026-11-29-02), always one
+-- person's own keys. player_id_at_entry is the account key, as stored on the hold. The shared entry key goes by the entry's account,
+-- the one at entry, else the one the club record is linked to now: with an account, only the shared entry that account claimed,
+-- never the record's (a record linked by phone can keep someone else's email entry); with none (the record is still unlinked), the
+-- record's shared entry, which is that unclaimed person's, or, once claimed, the claimant's (the claim leaves a record unjoined only
+-- when the club already lists the claimant). So one person keeps one shared entry key before and after they claim it, whichever
+-- club's record a session lists. A guest or a club-only record has neither.
+SELECT p.id, p.player_id_at_entry,
+  (CASE
+    WHEN COALESCE(p.player_id_at_entry, c.player_id) IS NOT NULL THEN (
+      SELECT e.id FROM shared_player_entries e WHERE e.claimed_player_id = COALESCE(p.player_id_at_entry, c.player_id)
+    )
+    ELSE c.shared_entry_id
+  END)::uuid AS shared_entry_id
+FROM session_players p
+JOIN club_players c ON c.club_id = p.club_id AND c.id = p.club_player_id
+WHERE p.session_id = @session_id AND p.id = ANY(@ids::uuid[]);
 
 -- name: LockPlayerJoins :exec
 -- lockPlayerJoins: one join at a time per Player, for the rest of the transaction. The key is the TypeScript's.
@@ -72,6 +98,15 @@ SELECT pg_advisory_xact_lock(hashtextextended('player-hold:' || @player_id::text
 -- name: TryLockPlayerHold :one
 -- lockHolds: the same lock without waiting. False is another transaction writing a hold of this Player right now.
 SELECT pg_try_advisory_xact_lock(hashtextextended('player-hold:' || @player_id::text, 0));
+
+-- name: LockSharedEntryHold :exec
+-- lockHolds: the same lock for an unclaimed player's shared entry, under a key of its own that no Player's can be. A hold that has
+-- both an account and a shared entry takes both. Go only.
+SELECT pg_advisory_xact_lock(hashtextextended('shared-entry-hold:' || @shared_entry_id::text, 0));
+
+-- name: TryLockSharedEntryHold :one
+-- lockHolds: the same lock without waiting. False is another transaction writing a hold of this shared entry right now.
+SELECT pg_try_advisory_xact_lock(hashtextextended('shared-entry-hold:' || @shared_entry_id::text, 0));
 
 -- name: GetHeldSessionPage :one
 -- requireNotHeld: the holding session's public slug and the state of its publication (empty when it has none).

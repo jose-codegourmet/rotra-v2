@@ -52,6 +52,56 @@ func lockKeyOf(who holdIdentity) string {
 	return ""
 }
 
+// The match hold locks (match_store.go, lockHolds), a key space of their own apart from the join locks: a Player's (LockPlayerHold) and
+// an unclaimed player's shared entry's (LockSharedEntryHold). They sort in one order with each other, by the key's text.
+const (
+	playerHoldPrefix      = "player-hold:"
+	sharedEntryHoldPrefix = "shared-entry-hold:"
+)
+
+func playerHoldKey(player pgtype.UUID) string { return playerHoldPrefix + player.String() }
+
+func sharedEntryHoldKey(entry pgtype.UUID) string { return sharedEntryHoldPrefix + entry.String() }
+
+// holdKeysOf is the hold locks of who, in ascending order: their account's and their shared entry's, each that they have; none for a
+// guest. Unlike the join lock (lockKeyOf) a person with both takes both, so the same person meets the same shared entry key before and
+// after they claim it (holdIdentitiesOf reads the shared entry their account claimed), and their account's key as before.
+func holdKeysOf(who holdIdentity) []string {
+	keys := []string{}
+	if who.playerID.Valid {
+		keys = append(keys, playerHoldKey(who.playerID))
+	}
+	if who.sharedEntryID.Valid {
+		keys = append(keys, sharedEntryHoldKey(who.sharedEntryID))
+	}
+	return keys
+}
+
+// heldKeysOf is the hold locks of a stored hold: of the account and the shared entry written on it, which a delete of the row must take
+// (who the entry is may have changed since it was written).
+func heldKeysOf(h sqlcgen.ActivePlayerHold) []string {
+	return holdKeysOf(holdIdentity{playerID: h.PlayerID, sharedEntryID: h.SharedEntryID})
+}
+
+// holdIdentitiesOf is who these roster entries of the locked session are across clubs, for their match holds (ListHoldIdentities): the
+// account at entry, and the shared entry claimed by the entry's account (at entry, else the club record's now); with no account at all,
+// the still unlinked club record's shared entry.
+// Always one person's own keys. An id that is no entry of the session is left out (a guest's zero identity).
+func (t *txn) holdIdentitiesOf(entryIDs []pgtype.UUID) (map[pgtype.UUID]holdIdentity, error) {
+	out := make(map[pgtype.UUID]holdIdentity, len(entryIDs))
+	if len(entryIDs) == 0 {
+		return out, nil
+	}
+	rows, err := t.q.ListHoldIdentities(t.ctx, sqlcgen.ListHoldIdentitiesParams{SessionID: t.sess.ID, Ids: entryIDs})
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		out[r.ID] = holdIdentity{playerID: r.PlayerIDAtEntry, sharedEntryID: r.SharedEntryID}
+	}
+	return out, nil
+}
+
 // lockJoinKey takes the advisory lock of one key.
 func lockJoinKey(ctx context.Context, q *sqlcgen.Queries, key string) error {
 	if id, ok := strings.CutPrefix(key, sharedEntryJoinPrefix); ok {

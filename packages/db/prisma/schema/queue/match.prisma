@@ -167,7 +167,8 @@ model ActiveCourtHold {
   @@map("active_court_holds")
 }
 
-/// One row per active roster player. A known global player can be held once across all sessions.
+/// One row per active roster player. A known global player, or an unclaimed player's shared entry,
+/// can be held once across all sessions (D-2026-11-29-02).
 model ActivePlayerHold {
   sessionPlayerId String   @id @map("session_player_id") @db.Uuid
   clubId          String   @map("club_id") @db.Uuid
@@ -175,11 +176,16 @@ model ActivePlayerHold {
   matchId         String   @map("match_id") @db.Uuid
   /// Canonical player when known; unique across all active holds.
   playerId        String?  @unique @map("player_id") @db.Uuid
+  /// The person's own shared entry when known (with an account, at entry or on the club record, only
+  /// the one it claimed; without, the still unlinked club record's);
+  /// unique across all active holds, so an unclaimed player is held once too.
+  sharedEntryId   String?  @unique @map("shared_entry_id") @db.Uuid
   heldAt          DateTime @map("held_at") @db.Timestamptz(6)
 
-  entry  SessionPlayer @relation(fields: [clubId, sessionId, sessionPlayerId], references: [clubId, sessionId, id], onDelete: Restrict)
-  match  Match         @relation(fields: [clubId, sessionId, matchId], references: [clubId, sessionId, id], onDelete: Restrict)
-  player Player?       @relation("ActivePlayerHold", fields: [playerId], references: [id], onDelete: Restrict)
+  entry       SessionPlayer      @relation(fields: [clubId, sessionId, sessionPlayerId], references: [clubId, sessionId, id], onDelete: Restrict)
+  match       Match              @relation(fields: [clubId, sessionId, matchId], references: [clubId, sessionId, id], onDelete: Restrict)
+  player      Player?            @relation("ActivePlayerHold", fields: [playerId], references: [id], onDelete: Restrict)
+  sharedEntry SharedPlayerEntry? @relation(fields: [sharedEntryId], references: [id], onDelete: Restrict)
 
   @@unique([clubId, sessionId, sessionPlayerId])
   @@index([matchId])

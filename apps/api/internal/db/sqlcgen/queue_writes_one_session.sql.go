@@ -58,8 +58,8 @@ func (q *Queries) GetJoinRequestForHold(ctx context.Context, id pgtype.UUID) (Ge
 }
 
 const insertActivePlayerHoldIfFree = `-- name: InsertActivePlayerHoldIfFree :execrows
-INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, held_at)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO active_player_holds (session_player_id, club_id, session_id, match_id, player_id, shared_entry_id, held_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT DO NOTHING
 `
 
@@ -69,11 +69,12 @@ type InsertActivePlayerHoldIfFreeParams struct {
 	SessionID       pgtype.UUID
 	MatchID         pgtype.UUID
 	PlayerID        pgtype.UUID
+	SharedEntryID   pgtype.UUID
 	Now             pgtype.Timestamptz
 }
 
-// insertPlayerHolds: createMany with skipDuplicates. A hold that already exists (this entry, or the player held by another
-// match) is left alone, so the transaction can still say why; the caller compares the count.
+// insertPlayerHolds: createMany with skipDuplicates. A hold that already exists (this entry, or the player or the shared entry
+// held by another match) is left alone, so the transaction can still say why; the caller compares the count.
 func (q *Queries) InsertActivePlayerHoldIfFree(ctx context.Context, arg InsertActivePlayerHoldIfFreeParams) (int64, error) {
 	result, err := q.db.Exec(ctx, insertActivePlayerHoldIfFree,
 		arg.SessionPlayerID,
@@ -81,12 +82,104 @@ func (q *Queries) InsertActivePlayerHoldIfFree(ctx context.Context, arg InsertAc
 		arg.SessionID,
 		arg.MatchID,
 		arg.PlayerID,
+		arg.SharedEntryID,
 		arg.Now,
 	)
 	if err != nil {
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const listHoldIdentities = `-- name: ListHoldIdentities :many
+SELECT p.id, p.player_id_at_entry,
+  (CASE
+    WHEN COALESCE(p.player_id_at_entry, c.player_id) IS NOT NULL THEN (
+      SELECT e.id FROM shared_player_entries e WHERE e.claimed_player_id = COALESCE(p.player_id_at_entry, c.player_id)
+    )
+    ELSE c.shared_entry_id
+  END)::uuid AS shared_entry_id
+FROM session_players p
+JOIN club_players c ON c.club_id = p.club_id AND c.id = p.club_player_id
+WHERE p.session_id = $1 AND p.id = ANY($2::uuid[])
+`
+
+type ListHoldIdentitiesParams struct {
+	SessionID pgtype.UUID
+	Ids       []pgtype.UUID
+}
+
+type ListHoldIdentitiesRow struct {
+	ID              pgtype.UUID
+	PlayerIDAtEntry pgtype.UUID
+	SharedEntryID   pgtype.UUID
+}
+
+// holdIdentitiesOf: who these roster entries of the session are across clubs, for their match holds (D-2026-11-29-02), always one
+// person's own keys. player_id_at_entry is the account key, as stored on the hold. The shared entry key goes by the entry's account,
+// the one at entry, else the one the club record is linked to now: with an account, only the shared entry that account claimed,
+// never the record's (a record linked by phone can keep someone else's email entry); with none (the record is still unlinked), the
+// record's shared entry, which is that unclaimed person's, or, once claimed, the claimant's (the claim leaves a record unjoined only
+// when the club already lists the claimant). So one person keeps one shared entry key before and after they claim it, whichever
+// club's record a session lists. A guest or a club-only record has neither.
+func (q *Queries) ListHoldIdentities(ctx context.Context, arg ListHoldIdentitiesParams) ([]ListHoldIdentitiesRow, error) {
+	rows, err := q.db.Query(ctx, listHoldIdentities, arg.SessionID, arg.Ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListHoldIdentitiesRow
+	for rows.Next() {
+		var i ListHoldIdentitiesRow
+		if err := rows.Scan(&i.ID, &i.PlayerIDAtEntry, &i.SharedEntryID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPersonHoldsInSession = `-- name: ListPersonHoldsInSession :many
+SELECT session_player_id, player_id, shared_entry_id FROM active_player_holds
+WHERE session_id = $1 AND (player_id = ANY($2::uuid[]) OR shared_entry_id = ANY($3::uuid[]))
+`
+
+type ListPersonHoldsInSessionParams struct {
+	SessionID      pgtype.UUID
+	PlayerIds      []pgtype.UUID
+	SharedEntryIds []pgtype.UUID
+}
+
+type ListPersonHoldsInSessionRow struct {
+	SessionPlayerID pgtype.UUID
+	PlayerID        pgtype.UUID
+	SharedEntryID   pgtype.UUID
+}
+
+// heldInSession: the holds in this session of these people (by account or by shared entry). One club can list a person twice (its
+// record of their shared entry, left unjoined at the claim because the club already listed the account), and both records share the
+// one shared entry hold.
+func (q *Queries) ListPersonHoldsInSession(ctx context.Context, arg ListPersonHoldsInSessionParams) ([]ListPersonHoldsInSessionRow, error) {
+	rows, err := q.db.Query(ctx, listPersonHoldsInSession, arg.SessionID, arg.PlayerIds, arg.SharedEntryIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPersonHoldsInSessionRow
+	for rows.Next() {
+		var i ListPersonHoldsInSessionRow
+		if err := rows.Scan(&i.SessionPlayerID, &i.PlayerID, &i.SharedEntryID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listPlayerHoldCandidates = `-- name: ListPlayerHoldCandidates :many
@@ -192,23 +285,25 @@ func (q *Queries) ListPlayerHoldCandidates(ctx context.Context, arg ListPlayerHo
 }
 
 const listPlayerHoldsElsewhere = `-- name: ListPlayerHoldsElsewhere :many
-SELECT player_id, club_id FROM active_player_holds
-WHERE player_id = ANY($1::uuid[]) AND session_id <> $2
+SELECT player_id, shared_entry_id, club_id FROM active_player_holds
+WHERE (player_id = ANY($1::uuid[]) OR shared_entry_id = ANY($2::uuid[])) AND session_id <> $3
 `
 
 type ListPlayerHoldsElsewhereParams struct {
-	PlayerIds []pgtype.UUID
-	SessionID pgtype.UUID
+	PlayerIds      []pgtype.UUID
+	SharedEntryIds []pgtype.UUID
+	SessionID      pgtype.UUID
 }
 
 type ListPlayerHoldsElsewhereRow struct {
-	PlayerID pgtype.UUID
-	ClubID   pgtype.UUID
+	PlayerID      pgtype.UUID
+	SharedEntryID pgtype.UUID
+	ClubID        pgtype.UUID
 }
 
-// heldElsewhere: which of these players a match of another session holds now, and that session's club.
+// heldElsewhere: which of these people (by account or by shared entry) a match of another session holds now, and that session's club.
 func (q *Queries) ListPlayerHoldsElsewhere(ctx context.Context, arg ListPlayerHoldsElsewhereParams) ([]ListPlayerHoldsElsewhereRow, error) {
-	rows, err := q.db.Query(ctx, listPlayerHoldsElsewhere, arg.PlayerIds, arg.SessionID)
+	rows, err := q.db.Query(ctx, listPlayerHoldsElsewhere, arg.PlayerIds, arg.SharedEntryIds, arg.SessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +311,7 @@ func (q *Queries) ListPlayerHoldsElsewhere(ctx context.Context, arg ListPlayerHo
 	var items []ListPlayerHoldsElsewhereRow
 	for rows.Next() {
 		var i ListPlayerHoldsElsewhereRow
-		if err := rows.Scan(&i.PlayerID, &i.ClubID); err != nil {
+		if err := rows.Scan(&i.PlayerID, &i.SharedEntryID, &i.ClubID); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -245,6 +340,17 @@ SELECT pg_advisory_xact_lock(hashtextextended('player-join:' || $1::text, 0))
 // lockPlayerJoins: one join at a time per Player, for the rest of the transaction. The key is the TypeScript's.
 func (q *Queries) LockPlayerJoins(ctx context.Context, playerID string) error {
 	_, err := q.db.Exec(ctx, lockPlayerJoins, playerID)
+	return err
+}
+
+const lockSharedEntryHold = `-- name: LockSharedEntryHold :exec
+SELECT pg_advisory_xact_lock(hashtextextended('shared-entry-hold:' || $1::text, 0))
+`
+
+// lockHolds: the same lock for an unclaimed player's shared entry, under a key of its own that no Player's can be. A hold that has
+// both an account and a shared entry takes both. Go only.
+func (q *Queries) LockSharedEntryHold(ctx context.Context, sharedEntryID string) error {
+	_, err := q.db.Exec(ctx, lockSharedEntryHold, sharedEntryID)
 	return err
 }
 
@@ -277,6 +383,18 @@ SELECT pg_try_advisory_xact_lock(hashtextextended('player-hold:' || $1::text, 0)
 // lockHolds: the same lock without waiting. False is another transaction writing a hold of this Player right now.
 func (q *Queries) TryLockPlayerHold(ctx context.Context, playerID string) (bool, error) {
 	row := q.db.QueryRow(ctx, tryLockPlayerHold, playerID)
+	var pg_try_advisory_xact_lock bool
+	err := row.Scan(&pg_try_advisory_xact_lock)
+	return pg_try_advisory_xact_lock, err
+}
+
+const tryLockSharedEntryHold = `-- name: TryLockSharedEntryHold :one
+SELECT pg_try_advisory_xact_lock(hashtextextended('shared-entry-hold:' || $1::text, 0))
+`
+
+// lockHolds: the same lock without waiting. False is another transaction writing a hold of this shared entry right now.
+func (q *Queries) TryLockSharedEntryHold(ctx context.Context, sharedEntryID string) (bool, error) {
+	row := q.db.QueryRow(ctx, tryLockSharedEntryHold, sharedEntryID)
 	var pg_try_advisory_xact_lock bool
 	err := row.Scan(&pg_try_advisory_xact_lock)
 	return pg_try_advisory_xact_lock, err

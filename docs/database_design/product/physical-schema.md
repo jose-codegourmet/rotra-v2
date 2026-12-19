@@ -1,6 +1,6 @@
 # Physical schema (drafted)
 
-**Last verified:** 2026-11-25 (`session_courts.position`, live-label unique index dropped; migration `20261125000100_session_court_position`); 2026-11-22 (session host snapshots, session hosts and trusted club hosts sections; leftover merge markers removed, both November 20 sections kept); 2026-11-20 (P12.7 Admin link section); 2026-11-18 (P15.8 section); 2026-11-07.
+**Last verified:** 2026-12-19 (`active_player_holds.shared_entry_id`, migration `20261219000100_active_player_hold_shared_entry`); 2026-11-25 (`session_courts.position`, live-label unique index dropped; migration `20261125000100_session_court_position`); 2026-11-22 (session host snapshots, session hosts and trusted club hosts sections; leftover merge markers removed, both November 20 sections kept); 2026-11-20 (P12.7 Admin link section); 2026-11-18 (P15.8 section); 2026-11-07.
 
 **Status:** Draft Prisma models and **unapplied** migration SQL in `packages/db/prisma/`. Each migration
 needs human sign-off before it touches any database ([coding conventions §13](../../coding-conventions.md#13-database-later-epic)).
@@ -217,7 +217,7 @@ close of a stream that never wrote, conflict categories and who may resolve one.
 | `match_participations` | PK `id`; unique `(match_id, session_player_id, segment_no)` | segment > 0; left time ⇔ left operation; finished ⇒ not left; `credit_to` ≠ none ⇒ not started with the match; **frozen** trigger (no change once decided, so `credit_to` freezes too; no delete once started, i.e. after waiting/on_court) | `(club_id, session_id, match_id)`, `(club_id, session_id, session_player_id)` |
 | `match_court_usage` | PK `id`; unique `(match_id, court_id)` | release time ⇔ release operation; no delete | match and `(club_id, session_id, court_id)` |
 | `active_court_holds` | PK `court_id` (one hold per court) | hold needs an **on_court or active** match | court and match, scoped |
-| `active_player_holds` | PK `session_player_id`; unique `player_id` (a known player is held once across all sessions) | hold needs an **on_court or active** match | roster entry and match, scoped |
+| `active_player_holds` | PK `session_player_id`; unique `player_id` (a known player is held once across all sessions); unique `shared_entry_id` (an unclaimed player, by their shared entry, is held once too; migration `20261219000100_active_player_hold_shared_entry`, [D-2026-11-29-02](../../mvp/decisions/2026-11-29.md#d-2026-11-29-02)) | hold needs an **on_court or active** match | roster entry and match, scoped |
 | `match_decisions` | PK `match_id`; unique `source_operation_id`, `(club_id, session_id, match_id)` | completed ⇒ winner; invalid ⇒ no winner/scores; scores both null (winner-only) or both ≥ 0 and agreeing with the winner (no ties); actor = club; **append-only** | match, `(club_id, device_id)` |
 
 - **Occupancy.** A court or player can be held by one on_court or active match only (primary keys). A 5v5 match

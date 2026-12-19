@@ -2408,6 +2408,7 @@ type ActivePlayerHold struct {
 	MatchID         pgtype.UUID
 	PlayerID        pgtype.UUID
 	HeldAt          pgtype.Timestamptz
+	SharedEntryID   pgtype.UUID
 }
 
 type AdminAccount struct {

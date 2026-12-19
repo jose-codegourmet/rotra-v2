@@ -1,13 +1,13 @@
 # Backend open decisions
 
-**Last verified:** 2026-11-18 · **Status:** B-38 and B-40 open (B-40 parked as BL-9); **B-63 opened November 18, 2026** from the merge of `main` into the Go work, settled November 19; **B-53 to B-61 opened November 17, 2026** from the go-public-reads port, all settled November 18; **B-62** from the go-sign-in plan, settled November 18. B-01 to B-20 decided November 13, 2026
+**Last verified:** 2026-12-19 · **Status:** B-38, B-40 and B-64 open (B-40 parked as BL-9); **B-64 opened December 19, 2026** from an e2e run; **B-63 opened November 18, 2026** from the merge of `main` into the Go work, settled November 19; **B-53 to B-61 opened November 17, 2026** from the go-public-reads port, all settled November 18; **B-62** from the go-sign-in plan, settled November 18. B-01 to B-20 decided November 13, 2026
 ([D-2026-11-13-01](../mvp/decisions/2026-11-13.md#d-2026-11-13-01)); B-21 to B-23 decided November 14, 2026 ([D-2026-11-14-01](../mvp/decisions/2026-11-14.md#d-2026-11-14-01)). **B-24 to B-37 opened November 14, 2026** from an architecture review of the plan on `main`; B-24 to B-33 settled the same day, B-34 to B-37 on November 15; **B-40 to B-47 opened November 15, 2026** from a second review; B-41 to B-47 settled the same day; B-38 and B-39 raised by the owner, B-39 settled; **B-48 to B-50 opened November 15, 2026** from a review of the live-update event design; B-48 and B-49 settled the same day and amended after a table review (transaction-order cursor); B-50 settled the same day. Never fill a question in by guessing.
 
 ## Open
 
 Raised by the architecture reviews on November 14 and 15, 2026. Each row names the track it blocks; a track
 doesn't start the blocked requirement until its row is answered. The recommendation is the
-reviewer's, not a decision. New backend questions take the next B-id (B-64).
+reviewer's, not a decision. New backend questions take the next B-id (B-65).
 
 ### Blocks a track
 
@@ -19,6 +19,7 @@ reviewer's, not a decision. New backend questions take the next B-id (B-64).
 | ID | Question | Why it matters | Recommendation | Pick up before |
 |---|---|---|---|---|
 | B-40 | **Backups and a restore drill.** Docs say backups / point-in-time recovery are "turned on" but set no schedule, no restore drill, and nobody has checked what Railway Hobby includes | Railway offers scheduled volume backups (daily kept 6 days, weekly 27, monthly 89) and point-in-time recovery (about 4 weeks, stored in a Railway bucket at extra cost). Restoring makes a fresh volume; wiping a volume deletes its backups. Every copy is on Railway; an unrestored backup is untested | Confirm what Hobby includes; daily + weekly schedule; a restore drill on staging before ship (timed, row counts checked); decide whether an off-Railway copy is needed. Kept separate from B-34 cleanup | **Parked in the backlog ([BL-9](../../conductor/tracks.md#backlog)) by the owner, November 15, 2026.** Pick up before ship-and-retire R1 |
+| B-64 | **A refresh whose answer never reaches the browser ends the session later.** [B-29](#settled) assumes the browser keeps the newest refresh pass. If a page load cancels the refresh call after the API has rotated the pass, the browser still holds the retired one. Its next refresh inside 30 seconds gets an access pass only, so it keeps the retired pass; the refresh after that, past the window, counts as reuse and revokes the session (`refresh_reused`). Should a retired pass count as reuse only once the new pass has been used, or should the rule stay as it is? Seen once in the e2e suite on December 19, 2026 (UI-12: the Queue Master's browser was signed out before Start session); the revoke reason was read from the code, not from that run's log | Rare for a real device: a reload or full page change must land on a refresh in flight, at most once per 15-minute access pass. The cost is a Queue Master signed out about 15 minutes later, mid-session, with no warning. Loosening reuse detection gives a stolen retired pass more room, so it is a sign-in decision | Not discussed yet. Until decided, the browser journeys renew each page's pass after every clock jump so the suite does not hit it ([regression](../regression.md)) | go-sign-in live work (track 6) resumes |
 
 
 ### Raised by the owner

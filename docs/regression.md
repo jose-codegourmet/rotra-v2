@@ -26,6 +26,11 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   over, so a reset does not leave a key blocked.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
+- The browser journeys renew each page's access pass right after every clock jump (`jumpTo` in
+  `apps/e2e/src/ui/time.ts`), outside the page, and wait for the page's `/api` calls to answer first.
+  A jump runs out the access pass and the 30 second refresh grace window together, so a page load that
+  cut off the page's own refresh ended the session at the next jump (backend open decision
+  [B-64](backend/open-decisions.md#open)). This keeps the suite steady; it does not fix B-64.
 - When a test fails, the Go API's log since the test started is attached as `go-api-log`, and a failed
   call's error carries `[request <id>]`, the Go `request_id` to look for in that slice. The whole log is
   `apps/e2e/.e2e/go-api.log`.

@@ -1,4 +1,10 @@
-import { type Browser, expect, type Page } from '@playwright/test'
+import {
+  type Browser,
+  type BrowserContext,
+  expect,
+  type Page,
+  type Request,
+} from '@playwright/test'
 import { clubAccount, readAccounts } from '../accounts.ts'
 import { type AppName, appUrl } from '../stack.ts'
 
@@ -15,7 +21,36 @@ export async function rolePage(browser: Browser) {
     reducedMotion: 'reduce',
   })
   await context.clock.install()
+  trackApiCalls(context)
   return context.newPage()
+}
+
+/** Each role context's `/api` calls that have not answered yet (live-update streams left out). */
+const apiCallsInFlight = new WeakMap<BrowserContext, Set<Request>>()
+
+function trackApiCalls(context: BrowserContext) {
+  const calls = new Set<Request>()
+  apiCallsInFlight.set(context, calls)
+  context.on('request', (request) => {
+    if (request.resourceType() === 'eventsource') return
+    if (new URL(request.url()).pathname.startsWith('/api/')) calls.add(request)
+  })
+  context.on('requestfinished', (request) => calls.delete(request))
+  context.on('requestfailed', (request) => calls.delete(request))
+}
+
+/**
+ * Waits until the page's `/api` calls have answered, a refresh among them, so a page load that
+ * follows cannot cut one off. Gives up quietly after `timeoutMs` (a call that hangs is the test's
+ * own failure to report, not this wait's).
+ */
+export async function apiCallsSettled(page: Page, timeoutMs = 5_000) {
+  const calls = apiCallsInFlight.get(page.context())
+  if (!calls) return
+  const deadline = Date.now() + timeoutMs
+  while (calls.size > 0 && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
 }
 
 async function fill(

@@ -350,7 +350,7 @@ func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPla
 		byID[e.ID] = e
 	}
 	var count int64
-	for _, id := range entryIDs {
+	for _, id := range holdOrder(entryIDs, byID) {
 		n, err := t.q.InsertActivePlayerHoldIfFree(t.ctx, sqlcgen.InsertActivePlayerHoldIfFreeParams{
 			SessionPlayerID: id, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: matchID, PlayerID: byID[id].PlayerIDAtEntry, Now: now,
 		})
@@ -382,6 +382,29 @@ func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPla
 		return writes.Fail(httpapi.ErrConflict, map[string]string{"playingElsewhere": playingElsewhereError(name)})
 	}
 	return writes.Fail(httpapi.ErrConflict, nil)
+}
+
+// holdOrder is the order insertPlayerHolds writes the holds in: registered players in ascending order of their id's text, then
+// everyone else (no account) as given. A hold another transaction has written and not committed makes the insert wait, so two clubs
+// placing matches that share two players in opposite lineup orders would each hold one and wait on the other (a deadlock, which
+// Postgres breaks by aborting one: a server error). In one order, the second waits holding neither, then finds the player held
+// (playingElsewhere). This orders the holds of one placement; a command that places several matches (Auto Queue) writes each
+// placement's holds in turn. The answer's names keep the lineup's order.
+func holdOrder(entryIDs []pgtype.UUID, byID map[pgtype.UUID]sqlcgen.SessionPlayer) []pgtype.UUID {
+	ordered := slices.Clone(entryIDs)
+	slices.SortStableFunc(ordered, func(a, b pgtype.UUID) int {
+		pa, pb := byID[a].PlayerIDAtEntry, byID[b].PlayerIDAtEntry
+		switch {
+		case pa.Valid && pb.Valid:
+			return strings.Compare(pa.String(), pb.String())
+		case pa.Valid:
+			return -1
+		case pb.Valid:
+			return 1
+		}
+		return 0
+	})
+	return ordered
 }
 
 // heldElsewhere is heldElsewhere: which of these players a match of another session holds now, and whether that session is another

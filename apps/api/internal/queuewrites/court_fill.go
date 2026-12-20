@@ -62,6 +62,7 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 	if err := t.q.SavepointAutoFillAll(t.ctx); err != nil {
 		return nil, err
 	}
+	mark := t.signals.mark()
 	var first []string
 	for {
 		t.holds.fill, t.holds.floor = true, base.top
@@ -76,13 +77,14 @@ func (t *txn) fillCourts(sess sqlcgen.LockQueueSessionRow, operationID string, o
 		if err := t.q.RollbackToSavepointAutoFillAll(t.ctx); err != nil {
 			return nil, err
 		}
-		// The rollback released every hold lock the fill took.
+		// The rollback released every hold lock the fill took, and undid what the fill noted.
 		t.holds = base.snapshot()
+		t.signals.restore(mark)
 		state, err := t.matchContext()
 		if err != nil {
 			return nil, err
 		}
-		placements, err := t.autoFillPlacements(state, clock, options, map[string]bool{})
+		placements, err := t.autoFillPlacements(state, clock, options, map[string]bool{}, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -116,20 +118,29 @@ func (t *txn) fillOnce(sess sqlcgen.LockQueueSessionRow, operationID string, clo
 		return nil, err
 	}
 	skipped := map[string]bool{}
-	placements, err := t.autoFillPlacements(state, clock, options, skipped)
-	if err != nil || len(placements) == 0 {
-		return placed, err
+	// The matches this run leaves waiting because of another club (telemetry only): kept only if the run is not undone (fillRelock).
+	waiting := map[string]bool{}
+	placements, err := t.autoFillPlacements(state, clock, options, skipped, waiting)
+	if err != nil {
+		return nil, err
+	}
+	if len(placements) == 0 {
+		t.signals.addLeftWaiting(waiting)
+		return placed, nil
 	}
 	now := t.stamp()
 	for len(placements) > 0 {
 		lost := ""
 		for _, p := range placements {
-			ok, err := t.autoPlace(p, state.stored, operationID, now)
+			ok, lostElsewhere, err := t.autoPlace(p, state.stored, operationID, now)
 			if err != nil {
 				return nil, err
 			}
 			if !ok {
 				lost = p.MatchID
+				if lostElsewhere {
+					waiting[lost] = true
+				}
 				break
 			}
 			matchID, err := parseRowID(p.MatchID)
@@ -151,10 +162,11 @@ func (t *txn) fillOnce(sess sqlcgen.LockQueueSessionRow, operationID string, clo
 		if state, err = t.matchContext(); err != nil {
 			return nil, err
 		}
-		if placements, err = t.autoFillPlacements(state, clock, options, skipped); err != nil {
+		if placements, err = t.autoFillPlacements(state, clock, options, skipped, waiting); err != nil {
 			return nil, err
 		}
 	}
+	t.signals.addLeftWaiting(waiting)
 	if len(placed) == 0 {
 		return placed, nil
 	}
@@ -194,8 +206,9 @@ func (t *txn) placementKeys(state matchState, clock int64, placements []courtfil
 
 // autoFillPlacements is the shared rule's placements, without any waiting match that has a player held by another session's match
 // (D-2026-11-29-02), or held in this session under another of the club's records of them, or that a placement of this fill already lost
-// to another club (skipped).
-func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfill.FillOptions, skipped map[string]bool) ([]courtfill.Placement, error) {
+// to another club (skipped). When waiting is not nil it gets the matches the rule would have placed but that are left out for a player
+// On court at another club (telemetry only; nothing else reads it).
+func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfill.FillOptions, skipped, waiting map[string]bool) ([]courtfill.Placement, error) {
 	ctx := state.rules(clock)
 	placements := courtfill.AutoFillPlacements(ctx, options)
 	if len(placements) == 0 {
@@ -220,13 +233,19 @@ func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfil
 	if len(elsewhere) == 0 && len(inSession) == 0 && len(skipped) == 0 {
 		return placements, nil
 	}
-	away := map[string]bool{}
-	for id := range elsewhere {
+	away, otherClubs := map[string]bool{}, map[string]bool{}
+	for id, where := range elsewhere {
 		away[id.String()] = true
+		if where == otherClub {
+			otherClubs[id.String()] = true
+		}
 	}
 	// The same person On court in this session under another roster entry of the club (heldInThisSession).
 	for id := range inSession {
 		away[id.String()] = true
+	}
+	if waiting != nil {
+		noteLeftWaiting(ctx, options, skipped, away, otherClubs, waiting)
 	}
 	matches := []model.Match{}
 	for _, m := range ctx.Matches {
@@ -238,39 +257,69 @@ func (t *txn) autoFillPlacements(state matchState, clock int64, options courtfil
 	return courtfill.AutoFillPlacements(ctx, options), nil
 }
 
+// noteLeftWaiting adds to waiting each match the rule would place on a free court if the left-out matches were not left out, and that is
+// left out for a player On court at another club (otherClubs). It works on a copy of the rule's context, one pass at a time: each pass
+// drops the placements that are left out, so a match that would have had a court only after one ahead of it was left out is found too.
+// Telemetry only: what the fill places is decided by autoFillPlacements alone.
+func noteLeftWaiting(ctx model.Context, options courtfill.FillOptions, skipped, away, otherClubs, waiting map[string]bool) {
+	matches := slices.Clone(ctx.Matches)
+	for {
+		ctx.Matches = matches
+		out := map[string]bool{}
+		for _, p := range courtfill.AutoFillPlacements(ctx, options) {
+			for _, m := range matches {
+				if m.ID != p.MatchID {
+					continue
+				}
+				players := slices.Concat(m.TeamA, m.TeamB)
+				if slices.ContainsFunc(players, func(id string) bool { return otherClubs[id] }) {
+					waiting[m.ID] = true
+					out[m.ID] = true
+				} else if skipped[m.ID] || slices.ContainsFunc(players, func(id string) bool { return away[id] }) {
+					out[m.ID] = true
+				}
+			}
+		}
+		if len(out) == 0 {
+			return
+		}
+		matches = slices.DeleteFunc(slices.Clone(matches), func(m model.Match) bool { return out[m.ID] })
+	}
+}
+
 // autoPlace puts one Auto Queue placement on court under a savepoint. It answers false, with the placement undone, when the match has
 // a player another club put on court at the same instant (insertPlayerHolds' playingElsewhere), or one this session already holds under
 // another roster entry (heldInThisSession); any other error is the command's,
 // including fillRelock (fillCourts starts the fill again) and holdLocksNeeded (the command runs again). It waits for a hold lock only
-// as lockHolds allows.
-func (t *txn) autoPlace(p courtfill.Placement, stored []sqlcgen.SessionPlayer, operationID string, now pgtype.Timestamptz) (bool, error) {
+// as lockHolds allows. elsewhere says whether an undone placement met playingElsewhere (telemetry only).
+func (t *txn) autoPlace(p courtfill.Placement, stored []sqlcgen.SessionPlayer, operationID string, now pgtype.Timestamptz) (placed, elsewhere bool, err error) {
 	matchID, err := parseRowID(p.MatchID)
 	if err != nil {
-		return false, err
+		return false, false, err
 	}
 	courtID, err := parseRowID(p.CourtID)
 	if err != nil {
-		return false, err
+		return false, false, err
 	}
 	op := derivedID(operationID, "auto-fill:"+p.MatchID)
 	if err := t.q.SavepointAutoFill(t.ctx); err != nil {
-		return false, err
+		return false, false, err
 	}
 	before := t.holds.snapshot()
 	err = t.putOnCourt(matchID, stored, []pgtype.UUID{courtID}, op.String(), now)
 	var inSession *heldInThisSession
-	if playingElsewhere(err) || errors.As(err, &inSession) {
+	if elsewhere = playingElsewhere(err); elsewhere || errors.As(err, &inSession) {
 		if err := t.q.RollbackToSavepointAutoFill(t.ctx); err != nil {
-			return false, err
+			return false, false, err
 		}
 		// The rollback released the hold locks this placement took.
 		t.holds = before
-		return false, t.q.ReleaseSavepointAutoFill(t.ctx)
+		return false, elsewhere, t.q.ReleaseSavepointAutoFill(t.ctx)
 	}
 	if err != nil {
-		return false, err
+		return false, false, err
 	}
-	return true, t.q.ReleaseSavepointAutoFill(t.ctx)
+	return true, false, t.q.ReleaseSavepointAutoFill(t.ctx)
 }
 
 // playingElsewhere is whether err is insertPlayerHolds' refusal of a player on court at another club, and only that one.

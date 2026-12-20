@@ -24,6 +24,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/liveupdates"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/telemetry"
 )
 
 // Error is a ServiceError of the TypeScript services: a catalog code and optional field messages.
@@ -78,6 +79,10 @@ func Handle(log *slog.Logger, cmd Command) http.Handler {
 func Write(w http.ResponseWriter, r *http.Request, log *slog.Logger, err error) {
 	var se *Error
 	if errors.As(err, &se) {
+		if _, ok := se.Fields["playingElsewhere"]; ok && se.Code == httpapi.ErrConflict {
+			// The one-session refusal reaches the client (telemetry only). Auto Queue's own, undone at a savepoint, never gets here.
+			telemetry.QueueLocks().OneSessionRefusal(r.Context())
+		}
 		httpapi.WriteError(w, se.Code, se.Fields)
 		return
 	}

@@ -55,12 +55,6 @@ func run() error {
 	}
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel})).
 		With(slog.String("service", "rotra-api"))
-	pool, err := db.Open(context.Background(), cfg.DatabaseURL, db.Options{MaxConns: cfg.DBMaxConns, IdleInTxTimeout: cfg.DBIdleInTxTimeout})
-	if err != nil {
-		return err
-	}
-	defer pool.Close()
-
 	tracing, err := telemetry.New(context.Background(), os.LookupEnv)
 	if err != nil {
 		return err
@@ -71,6 +65,12 @@ func run() error {
 		defer cancel()
 		_ = tracing.Shutdown(ctx)
 	}()
+	// Tracing comes first so the pool knows whether to make query spans (nil provider: tracing off, no tracer).
+	pool, err := db.Open(context.Background(), cfg.DatabaseURL, db.Options{MaxConns: cfg.DBMaxConns, IdleInTxTimeout: cfg.DBIdleInTxTimeout, TracerProvider: tracing.Provider()})
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
 	// The clock every business time reads. It is time.Now, except in the regression suite's binary (build tag e2e).
 	now, serveClock, err := testClock(os.LookupEnv, cfg.DatabaseURL, log)
 	if err != nil {

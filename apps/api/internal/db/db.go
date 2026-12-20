@@ -3,13 +3,19 @@ package db
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/url"
 	"strconv"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel/metric/noop"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 )
@@ -23,6 +29,10 @@ type Options struct {
 	// IdleInTxTimeout ends a transaction left idle that long (idle_in_transaction_session_timeout, set on every connection
 	// the pool makes). A write left open holds back every live update (B-48), so the API's connections end it. Zero sets none.
 	IdleInTxTimeout time.Duration
+	// TracerProvider, when not nil, makes every statement the pool runs a span under the caller's span (the request's): the
+	// statement's SQL text, never its parameter values, and no Postgres error message (it can echo a value). Nil (tracing off)
+	// installs no tracer at all.
+	TracerProvider trace.TracerProvider
 }
 
 // Pool wraps the pgx pool. It satisfies httpapi.Pinger.
@@ -53,6 +63,14 @@ func Open(ctx context.Context, databaseURL string, o Options) (*Pool, error) {
 			return err
 		}
 	}
+	if o.TracerProvider != nil {
+		cfg.ConnConfig.Tracer = queryTracer{otelpgx.NewTracer(
+			otelpgx.WithTracerProvider(o.TracerProvider),
+			// Metric export is not set up (docs/observability.md): the tracer's own query metrics go nowhere.
+			otelpgx.WithMeterProvider(noop.NewMeterProvider()),
+			// Parameter values stay out of spans: otelpgx records them only with WithIncludeQueryParameters, never passed here.
+		)}
+	}
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("creating pool: %w", err)
@@ -71,3 +89,59 @@ func (p *Pool) Queries() *sqlcgen.Queries { return sqlcgen.New(p.pool) }
 
 // Raw exposes the pgx pool for code that needs more than the generated queries (housekeeping).
 func (p *Pool) Raw() *pgxpool.Pool { return p.pool }
+
+// queryTracer is otelpgx's tracer with every error it records replaced by one that carries no text from Postgres or pgx: a message
+// such as "invalid input syntax for type uuid" quotes the value it refused. The SQLSTATE and the error status stay.
+type queryTracer struct{ *otelpgx.Tracer }
+
+func (t queryTracer) TraceQueryEnd(ctx context.Context, c *pgx.Conn, d pgx.TraceQueryEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceQueryEnd(ctx, c, d)
+}
+
+func (t queryTracer) TraceBatchQuery(ctx context.Context, c *pgx.Conn, d pgx.TraceBatchQueryData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceBatchQuery(ctx, c, d)
+}
+
+func (t queryTracer) TraceBatchEnd(ctx context.Context, c *pgx.Conn, d pgx.TraceBatchEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceBatchEnd(ctx, c, d)
+}
+
+func (t queryTracer) TraceCopyFromEnd(ctx context.Context, c *pgx.Conn, d pgx.TraceCopyFromEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceCopyFromEnd(ctx, c, d)
+}
+
+func (t queryTracer) TracePrepareEnd(ctx context.Context, c *pgx.Conn, d pgx.TracePrepareEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TracePrepareEnd(ctx, c, d)
+}
+
+func (t queryTracer) TraceConnectEnd(ctx context.Context, d pgx.TraceConnectEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceConnectEnd(ctx, d)
+}
+
+func (t queryTracer) TraceAcquireEnd(ctx context.Context, p *pgxpool.Pool, d pgxpool.TraceAcquireEndData) {
+	d.Err = spanError(d.Err)
+	t.Tracer.TraceAcquireEnd(ctx, p, d)
+}
+
+// spanError is what a span records of err: no rows as it is (otelpgx records nothing for it), a Postgres error as its SQLSTATE only,
+// a cancelled or timed-out context as that, and anything else as its type.
+func spanError(err error) error {
+	var pg *pgconn.PgError
+	switch {
+	case err == nil, errors.Is(err, sql.ErrNoRows):
+		return err
+	case errors.As(err, &pg):
+		return &pgconn.PgError{Severity: pg.Severity, SeverityUnlocalized: pg.SeverityUnlocalized, Code: pg.Code, Message: "message withheld"}
+	case errors.Is(err, context.Canceled):
+		return context.Canceled
+	case errors.Is(err, context.DeadlineExceeded):
+		return context.DeadlineExceeded
+	}
+	return fmt.Errorf("%T", err)
+}

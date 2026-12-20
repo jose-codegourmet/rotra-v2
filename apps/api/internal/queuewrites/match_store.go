@@ -597,6 +597,9 @@ func (t *txn) lockHolds(keys []string) (string, error) {
 				return "", &fillRelock{key: key}
 			case t.holds.fill && t.holds.rerun:
 				return "", &holdLocksNeeded{keys: append(t.holds.keys(), key)}
+			case t.holds.fill:
+				// The last run: the match is left waiting instead (telemetry only).
+				t.signals.missedHoldLock()
 			}
 			return key, nil
 		}

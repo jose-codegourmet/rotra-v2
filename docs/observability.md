@@ -111,6 +111,7 @@ service name `rotra-api` (`OTEL_SERVICE_NAME` overrides it). Export is OTLP over
 | Query spans | `internal/db/db.go` (`github.com/exaring/otelpgx`) | Every statement, prepare, batch, connect and pool acquire of the pool from `db.Open` is a child of the request span. Spans carry the SQL text and connection details (host, port, database, user), **never parameter values**; a database error is recorded as its SQLSTATE only (the message can quote a value). With tracing off the pool has no tracer. The `internal/testpg` pools have none either. |
 | Request log | `internal/http` | One JSON line per request, with `request_id`. |
 | Lock-scheme signals | `internal/telemetry/concurrency.go`, counted from `internal/queuewrites` and `internal/writes` | Below. |
+| Claim and refresh signals | `internal/telemetry/auth.go`, counted from `internal/auth/claim` and `internal/auth/session` | Below. |
 
 **Lock-scheme signals** (the lock order of [transactions](database_design/product/transactions.md), D-2026-11-29-02). Each is an
 event on the request span when tracing is on, and an in-process counter (`telemetry.QueueLocks().Snapshot()`), written to the
@@ -123,6 +124,17 @@ club player, shared entry, club or session ID, a name or a lock key.
 | `rotra.queue.command_reruns_exhausted` | Once when a command stops at its last run (5) with locks still missing: the join-lock refusal (a 500, as before), or an Auto Queue fill that met a hold lock it could neither take nor ask for and left the match waiting. Also an error-level log line, `queue command ran out of runs with locks still missing`. | `rotra.lock`, `rotra.runs` |
 | `rotra.queue.auto_queue_left_waiting` | Once per match, per committed command, that an Auto Queue fill would have given a free court but left waiting because a player is On court at another club (the pre-check; a match that would have had a court only once one ahead of it was left out counts too) or being placed there at the same instant (the placement's savepoint). A fill undone to take a busy hold lock first (`fillRelock`) keeps nothing of its undone run; a command that rolls back or runs again counts none. | `rotra.matches` (count) |
 | `rotra.queue.one_session_refusal` | Once per request answered 409 with `playingElsewhere`, where the answer is written (`writes.Write`). Auto Queue's own refusal, caught at its savepoint, is not one. | none |
+
+**Claim and refresh signals.** The same way (`telemetry.Auth().Snapshot()`), they count what a claim (POST `/api/claim/{token}`)
+and a refresh decide under concurrency. Counting changes no answer, cookie, rate limit, event row or statement. They record only a
+fixed word, a SQLSTATE, the outcome and counts: never a constraint name, an ID, a digest, a pass, an email, a phone, a name, an IP
+or a login key.
+
+| Signal (event and counter) | Counted | Attributes |
+|---|---|---|
+| `rotra.auth.claim_rerun` | Once when a claim's first pass meets a conflict and runs again from the link lookup: a field conflict of the checks or of the transaction's own re-checks, or a transaction error answered as a conflict. A claim that completes on its first pass counts none. | `rotra.cause` = `field_taken` (the email or phone is taken) \| `login_key_taken` (the identity insert, no Postgres error) \| the SQLSTATE (`23505`, `40P01`, `40001`) |
+| `rotra.auth.claim_conflict_answered` | Once when a claim is answered as a conflict (409) on its second pass, after the rerun was used. A rerun that signs in counts none. Counted where the refusal is written, so also when guest registration answers it in its own words. | none |
+| `rotra.auth.refresh_outcome` | Once per committed refresh decision: `rotated` (the current pass), `grace` (the previous pass inside the window), `reused` (the previous pass after it; the session is revoked) or `refused` (a revoked or expired session, or an account that cannot sign in). A rate-limited refresh, a pass that matches nothing or is older than the previous one, and a database error count none. The counter has every outcome; a `rotated` refresh, the routine one, adds no span event. | `rotra.outcome` (span event); `outcome` (counter) |
 
 **Not built yet:** metric export (no meter provider or OTLP metric exporter, so the counters and otelpgx's own query metrics go
 nowhere outside the process; no route reads the snapshot yet), the Postgres exporter (Alloy), Grafana panels and alerts for the

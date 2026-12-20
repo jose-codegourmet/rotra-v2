@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/telemetry"
 )
 
 // refreshOutcome is what a refresh transaction decided. Refusals are outcomes, not errors, because the
@@ -63,10 +64,29 @@ func (s *Service) Refresh(ctx context.Context, refreshPass string, ip *netip.Add
 	if err != nil {
 		return Refreshed{}, err
 	}
+	countRefresh(ctx, out)
 	if out.revoked {
 		s.authn.forgetSessions(sess.ID)
 	}
 	return out.res, out.err
+}
+
+// countRefresh counts a committed refresh decision (telemetry only). ErrInvalidRefresh is no decision and is not counted.
+func countRefresh(ctx context.Context, out refreshOutcome) {
+	var outcome string
+	switch {
+	case out.err == nil && out.res.Rotated:
+		outcome = telemetry.RefreshRotated
+	case out.err == nil:
+		outcome = telemetry.RefreshGrace
+	case errors.Is(out.err, ErrRefreshReused):
+		outcome = telemetry.RefreshReused
+	case errors.Is(out.err, ErrRefreshRefused):
+		outcome = telemetry.RefreshRefused
+	default:
+		return
+	}
+	telemetry.Auth().RefreshOutcome(ctx, outcome)
 }
 
 // findByDigest finds the session a pass belongs to, current digest first, then previous. This read is outside

@@ -1,6 +1,6 @@
 # Observability
 
-**Last verified:** 2026-11-13 (planned Railway section) · Decision: [D-2026-11-11-01](mvp/decisions/2026-11-11.md#d-2026-11-11-01)
+**Last verified:** 2026-12-20 (Go API section) · 2026-11-13 (planned Railway section) · Decisions: [D-2026-11-11-01](mvp/decisions/2026-11-11.md#d-2026-11-11-01), [D-2026-12-20-01](mvp/decisions/2026-12-20.md#d-2026-12-20-01)
 
 The Queue, Player and Admin apps send **OpenTelemetry traces** over OTLP: to **Grafana Cloud** in
 production and to a **local Grafana stack** during development. Telemetry is off unless
@@ -98,6 +98,35 @@ paid observability add-on is needed. If a Vercel tracing integration were ever c
 retention limits; check the current ones on the stack's billing page.
 
 To turn production telemetry off, delete `OTEL_EXPORTER_OTLP_ENDPOINT` in Vercel and redeploy.
+
+## Go API: what it emits now
+
+Built in `apps/api` ([D-2026-12-20-01](mvp/decisions/2026-12-20.md#d-2026-12-20-01)). Tracing is on only when
+`OTEL_EXPORTER_OTLP_ENDPOINT` (or `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`) is set and `OTEL_SDK_DISABLED` is not `true`;
+service name `rotra-api` (`OTEL_SERVICE_NAME` overrides it). Export is OTLP over HTTP, batched.
+
+| What | Where | Notes |
+|---|---|---|
+| Request spans | `internal/telemetry/telemetry.go` (`otelhttp`) | One server span per request, named `METHOD /path`, continuing the caller's `traceparent`. `/healthz` and `/readyz` are not traced. |
+| Query spans | `internal/db/db.go` (`github.com/exaring/otelpgx`) | Every statement, prepare, batch, connect and pool acquire of the pool from `db.Open` is a child of the request span. Spans carry the SQL text and connection details (host, port, database, user), **never parameter values**; a database error is recorded as its SQLSTATE only (the message can quote a value). With tracing off the pool has no tracer. The `internal/testpg` pools have none either. |
+| Request log | `internal/http` | One JSON line per request, with `request_id`. |
+| Lock-scheme signals | `internal/telemetry/concurrency.go`, counted from `internal/queuewrites` and `internal/writes` | Below. |
+
+**Lock-scheme signals** (the lock order of [transactions](database_design/product/transactions.md), D-2026-11-29-02). Each is an
+event on the request span when tracing is on, and an in-process counter (`telemetry.QueueLocks().Snapshot()`), written to the
+OpenTelemetry metric API under the same name. They record only the kind of lock, the run number and counts: never a player,
+club player, shared entry, club or session ID, a name or a lock key.
+
+| Signal (event and counter) | Counted | Attributes |
+|---|---|---|
+| `rotra.queue.command_rerun` | Once per extra run of a Queue command that needed join locks (`rosterCommandAfter`) or hold locks (`lockedSessionAfter`) it did not hold. A command that completes on its first run counts none. | `rotra.lock` = `player` \| `hold`, `rotra.run` (the run that starts, 2–5) |
+| `rotra.queue.command_reruns_exhausted` | Once when a command stops at its last run (5) with locks still missing: the join-lock refusal (a 500, as before), or an Auto Queue fill that met a hold lock it could neither take nor ask for and left the match waiting. Also an error-level log line, `queue command ran out of runs with locks still missing`. | `rotra.lock`, `rotra.runs` |
+| `rotra.queue.auto_queue_left_waiting` | Once per match, per committed command, that an Auto Queue fill would have given a free court but left waiting because a player is On court at another club (the pre-check; a match that would have had a court only once one ahead of it was left out counts too) or being placed there at the same instant (the placement's savepoint). A fill undone to take a busy hold lock first (`fillRelock`) keeps nothing of its undone run; a command that rolls back or runs again counts none. | `rotra.matches` (count) |
+| `rotra.queue.one_session_refusal` | Once per request answered 409 with `playingElsewhere`, where the answer is written (`writes.Write`). Auto Queue's own refusal, caught at its savepoint, is not one. | none |
+
+**Not built yet:** metric export (no meter provider or OTLP metric exporter, so the counters and otelpgx's own query metrics go
+nowhere outside the process; no route reads the snapshot yet), the Postgres exporter (Alloy), Grafana panels and alerts for the
+signals, a lock-wait signal, and the rest of the planned list below.
 
 ## Planned: Go API, Postgres and pictures on Railway
 

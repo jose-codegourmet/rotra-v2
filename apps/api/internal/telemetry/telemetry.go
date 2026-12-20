@@ -15,6 +15,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // ServiceName is the default service.name; OTEL_SERVICE_NAME overrides it.
@@ -83,6 +84,15 @@ func New(ctx context.Context, lookup func(string) (string, bool), opts ...Option
 
 // Enabled reports whether spans are being recorded.
 func (t *Tracing) Enabled() bool { return t.provider != nil }
+
+// Provider is the tracer provider, for the database pool's query spans (db.Options.TracerProvider). It is nil when tracing is off,
+// so the pool gets no tracer at all.
+func (t *Tracing) Provider() trace.TracerProvider {
+	if t.provider == nil {
+		return nil
+	}
+	return t.provider
+}
 
 // Shutdown flushes pending spans; it respects ctx so a dead collector cannot hold up the exit.
 func (t *Tracing) Shutdown(ctx context.Context) error {

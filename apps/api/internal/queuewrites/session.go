@@ -15,6 +15,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/sessionsetup"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/telemetry"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
 
@@ -32,6 +33,8 @@ type txn struct {
 	lockedPlayers []string
 	// holds is the hold locks this transaction holds, a Player's or an unclaimed player's shared entry's (lockHolds, match_store.go).
 	holds holdLocks
+	// signals is what this run of a command noted for telemetry (signals.go); nil on a transaction no command loop made.
+	signals *runSignals
 }
 
 // stamp is `new Date()` for a row, at the moment of the call.
@@ -87,20 +90,26 @@ func (s *server) lockedSessionAfter(ctx context.Context, club pgtype.UUID, sessi
 	}
 	var holds []string
 	for round := 1; ; round++ {
-		out, err := s.lockedSessionOnce(ctx, club, id, access, before, holds, round < maxPlayerLockRounds, change)
+		out, sig, err := s.lockedSessionOnce(ctx, club, id, access, before, holds, round < maxPlayerLockRounds, change)
 		var need *holdLocksNeeded
 		if round < maxPlayerLockRounds && errors.As(err, &need) {
 			holds = append(holds, need.keys...)
+			s.noteRerun(ctx, telemetry.LockHold, round+1)
 			continue
+		}
+		if sig.holdsMissing {
+			s.noteRerunsExhausted(ctx, telemetry.LockHold)
 		}
 		return out, err
 	}
 }
 
 // lockedSessionOnce is one run of lockedSessionAfter: holds are the hold locks (their keys) taken right after the session row, and
-// rerun is whether the command may ask for more (holdLocksNeeded).
-func (s *server) lockedSessionOnce(ctx context.Context, club, id pgtype.UUID, access bool, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), holds []string, rerun bool, change func(t *txn) (any, error)) (any, error) {
+// rerun is whether the command may ask for more (holdLocksNeeded). It also answers what the run noted for telemetry; the matches its
+// Auto Queue fills left waiting are counted here, once the run has committed.
+func (s *server) lockedSessionOnce(ctx context.Context, club, id pgtype.UUID, access bool, before func(ctx context.Context, q *sqlcgen.Queries) ([]string, error), holds []string, rerun bool, change func(t *txn) (any, error)) (any, *runSignals, error) {
 	var out any
+	sig := &runSignals{lastRun: !rerun}
 	err := writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
 		var locked []string
 		if before != nil {
@@ -116,7 +125,7 @@ func (s *server) lockedSessionOnce(ctx context.Context, club, id pgtype.UUID, ac
 		if err != nil {
 			return err
 		}
-		t := &txn{ctx: ctx, q: q, s: s, club: club, sess: sess, lockedPlayers: locked}
+		t := &txn{ctx: ctx, q: q, s: s, club: club, sess: sess, lockedPlayers: locked, signals: sig}
 		// Holding no hold lock yet, it waits for each of these in order (lockHolds).
 		if busy, err := t.lockHolds(holds); err != nil || busy != "" {
 			if err == nil {
@@ -137,7 +146,10 @@ func (s *server) lockedSessionOnce(ctx context.Context, club, id pgtype.UUID, ac
 		}
 		return err
 	})
-	return out, err
+	if err == nil {
+		telemetry.QueueLocks().AutoQueueLeftWaiting(ctx, len(sig.leftWaiting))
+	}
+	return out, sig, err
 }
 
 // rosterCommand is rosterCommand: change runs on a locked, prepared or active session. Every roster change closes the match
@@ -157,7 +169,11 @@ func (s *server) rosterCommandAfter(ctx context.Context, club pgtype.UUID, sessi
 		var need *playerLockNeeded
 		if round < maxPlayerLockRounds && errors.As(err, &need) {
 			extra = append(extra, need.key)
+			s.noteRerun(ctx, telemetry.LockPlayer, round+1)
 			continue
+		}
+		if errors.As(err, &need) {
+			s.noteRerunsExhausted(ctx, telemetry.LockPlayer)
 		}
 		return out, err
 	}

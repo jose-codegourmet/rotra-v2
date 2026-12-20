@@ -48,6 +48,7 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-11-13-08](../decisions/2026-11-13.md#d-2026-11-13-08) — **approved 2026-11-13**: only queue and matchmaking rules are shared; money and every other rule move to Go; TypeScript copies deleted and the UI updated on the `go-stack` branch (B-20).
 - [D-2026-11-14-01](../decisions/2026-11-14.md#d-2026-11-14-01) — **approved 2026-11-14**: the shared queue rules get one Go copy, run on the device as WebAssembly, after a spike (fallback: two copies with guards). Tool and hosting decided in B-21 (standard Go if it passes, else TinyGo; ships with the apps on Vercel); versioned per Queue Session in B-22; types generated with `tygo` in B-23.
 - [D-2026-11-13-01](../decisions/2026-11-13.md#d-2026-11-13-01) — **approved 2026-11-13**: Go API on Railway, Go-owned sign-in, Railway Buckets, live updates ([proposal](../../backend/decisions/2026-11-13-go-railway-backend/01-proposal.md), [backend open decisions](../../backend/open-decisions.md)).
+- [D-2026-12-20-01](../decisions/2026-12-20.md#d-2026-12-20-01) — **approved 2026-12-20**: Go API query spans through `github.com/exaring/otelpgx` (the one new dependency) and four lock-scheme signals ([observability](../../observability.md#go-api-what-it-emits-now)).
 
 ## Blocking open decisions
 

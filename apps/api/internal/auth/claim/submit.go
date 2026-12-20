@@ -17,6 +17,7 @@ import (
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/profile"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/telemetry"
 )
 
 // submit is POST /api/claim/{token}: finish registering. In order:
@@ -86,6 +87,13 @@ func (h *handlers) attempt(w http.ResponseWriter, r *http.Request, s submission,
 	conflict := func(p *problem) bool {
 		return canRerun && p != nil && p.code == httpapi.ErrConflict && len(p.fields) > 0
 	}
+	// answer writes a refusal of the checks or the transaction; a conflict once the rerun was used is counted (telemetry only).
+	answer := func(p *problem) {
+		if !canRerun && p.code == httpapi.ErrConflict {
+			telemetry.Auth().ClaimConflictAnswered(ctx)
+		}
+		s.write(w, p)
+	}
 	l, err := findLink(ctx, sqlcgen.New(h.pool), digest)
 	if err != nil {
 		h.unexpected(w, r, "reading a claim link failed", err)
@@ -104,10 +112,11 @@ func (h *handlers) attempt(w http.ResponseWriter, r *http.Request, s submission,
 		return nil, true
 	}
 	if conflict(dec.problem) {
+		telemetry.Auth().ClaimRerun(ctx, telemetry.ClaimCauseFieldTaken)
 		return nil, false
 	}
 	if dec.problem != nil {
-		s.write(w, dec.problem)
+		answer(dec.problem)
 		return nil, true
 	}
 	if dec.retry != uuid.Nil {
@@ -135,18 +144,20 @@ func (h *handlers) attempt(w http.ResponseWriter, r *http.Request, s submission,
 		// A unique violation, deadlock or serialization failure of the transaction itself is always worth one pass:
 		// it is what a concurrent claim holding the same rows does.
 		if canRerun && p.code == httpapi.ErrConflict {
+			telemetry.Auth().ClaimRerun(ctx, rerunCause(err))
 			return nil, false
 		}
-		s.write(w, p)
+		answer(p)
 		return nil, true
 	}
 	switch {
 	case err != nil:
 		h.unexpected(w, r, "claiming a link failed", err)
 	case conflict(out.problem):
+		telemetry.Auth().ClaimRerun(ctx, telemetry.ClaimCauseFieldTaken)
 		return nil, false
 	case out.problem != nil:
-		s.write(w, out.problem)
+		answer(out.problem)
 	case out.retry != uuid.Nil: // the link was used while this request waited for it
 		h.retry(w, r, s, out.retry, then)
 	default:

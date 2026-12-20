@@ -39,11 +39,12 @@ model SharedPlayerEntry {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   revision        BigInt    @default(1)
 
-  creatingClub  Club            @relation(fields: [creatingClubId], references: [id], onDelete: Restrict)
-  location      LocationCode    @relation(fields: [locationCodeId], references: [id], onDelete: Restrict)
-  counter       PlayerIdCounter @relation(fields: [locationCodeId, syncDate], references: [locationCodeId, syncDate], onDelete: Restrict)
-  claimedPlayer Player?         @relation(fields: [claimedPlayerId], references: [id], onDelete: Restrict)
+  creatingClub  Club              @relation(fields: [creatingClubId], references: [id], onDelete: Restrict)
+  location      LocationCode      @relation(fields: [locationCodeId], references: [id], onDelete: Restrict)
+  counter       PlayerIdCounter   @relation(fields: [locationCodeId, syncDate], references: [locationCodeId, syncDate], onDelete: Restrict)
+  claimedPlayer Player?           @relation(fields: [claimedPlayerId], references: [id], onDelete: Restrict)
   clubPlayers   ClubPlayer[]
+  activeHold    ActivePlayerHold?
 
   @@unique([locationCodeId, syncDate, sequence])
   @@index([creatingClubId])

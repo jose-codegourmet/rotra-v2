@@ -77,7 +77,7 @@ Sources: [clubs/licenses](admin/modules/clubs-licenses.md), [configuration/conta
 | `matches` | Scoped session | Numbering #246; queue position is separate from permanent match number |
 | `match_participations` | Scoped match and roster; joined/left operations | Segment evidence survives substitutions; left operation nullable |
 | `match_court_usage` | Scoped match/court; acquire/release operations | One game may use two courts |
-| `active_player_holds` | Roster/match; optional canonical player | Unique active roster/global player where known; unknown duplicates cannot be inferred |
+| `active_player_holds` | Roster/match; optional canonical player; optional shared entry | Unique active roster/global player and shared entry (unclaimed player) where known; guests and club-only duplicates cannot be inferred |
 | `active_court_holds` | Court/session/match | Acquire all holds together, release with terminal commit |
 | `match_decisions` | Match/session/club, unique accepted confirmation operation; actor/device | Append once; ordinary app roles including Admin cannot edit/delete |
 | `inventory_items` | Club | Soft removal preserves planned references |

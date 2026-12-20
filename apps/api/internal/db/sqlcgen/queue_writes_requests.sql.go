@@ -335,7 +335,7 @@ func (q *Queries) InsertQueueMatch(ctx context.Context, arg InsertQueueMatchPara
 }
 
 const listActivePlayerHolds = `-- name: ListActivePlayerHolds :many
-SELECT session_player_id, club_id, session_id, match_id, player_id, held_at FROM active_player_holds WHERE match_id = $1
+SELECT session_player_id, club_id, session_id, match_id, player_id, held_at, shared_entry_id FROM active_player_holds WHERE match_id = $1
 `
 
 func (q *Queries) ListActivePlayerHolds(ctx context.Context, matchID pgtype.UUID) ([]ActivePlayerHold, error) {
@@ -354,6 +354,7 @@ func (q *Queries) ListActivePlayerHolds(ctx context.Context, matchID pgtype.UUID
 			&i.MatchID,
 			&i.PlayerID,
 			&i.HeldAt,
+			&i.SharedEntryID,
 		); err != nil {
 			return nil, err
 		}

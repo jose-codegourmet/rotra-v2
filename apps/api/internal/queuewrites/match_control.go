@@ -477,20 +477,32 @@ func (s *server) swapWithQueue(r *http.Request, club pgtype.UUID) (writes.Result
 		for i, h := range row.holds {
 			courts[i] = h.CourtID
 		}
-		// The hold locks of both matches' players, together, before the holds of either are written (lockHolds).
+		// The hold locks of both matches' players, together, before the holds of either are written (lockHolds): the outgoing match's
+		// stored holds and everyone of both lineups.
 		byID := entriesByID(state.stored)
-		players, entering := []pgtype.UUID{}, []pgtype.UUID{}
+		lineups, entering := []pgtype.UUID{}, []pgtype.UUID{}
 		for _, p := range slices.Concat(row.parts, incoming.parts) {
 			if !p.LeftAt.Valid {
-				players = append(players, byID[p.SessionPlayerID].PlayerIDAtEntry)
+				lineups = append(lineups, p.SessionPlayerID)
 			}
 		}
 		for _, p := range incoming.parts {
 			entering = append(entering, p.SessionPlayerID)
 		}
-		if busy, err := t.lockHolds(players); err != nil || busy.Valid {
+		who, err := t.holdIdentitiesOf(lineups)
+		if err != nil {
+			return nil, err
+		}
+		keys, err := t.matchHoldKeys(row.m.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range lineups {
+			keys = append(keys, holdKeysOf(who[id])...)
+		}
+		if busy, err := t.lockHolds(keys); err != nil || busy != "" {
 			if err == nil {
-				err = t.holdBusy(busy, entering, byID)
+				err = t.holdBusy(busy, entering, who, byID)
 			}
 			return nil, err
 		}
@@ -714,11 +726,25 @@ func (s *server) substitutePlayer(r *http.Request, club pgtype.UUID) (writes.Res
 		if err != nil {
 			return nil, err
 		}
-		// The hold locks of the player going out and the one coming in, together, before the delete (lockHolds).
+		// The hold locks of the player going out (their stored hold's) and the one coming in, together, before the delete (lockHolds).
 		byID := entriesByID(state.stored)
-		if busy, err := t.lockHolds([]pgtype.UUID{byID[out].PlayerIDAtEntry, byID[in].PlayerIDAtEntry}); err != nil || busy.Valid {
+		who, err := t.holdIdentitiesOf([]pgtype.UUID{out, in})
+		if err != nil {
+			return nil, err
+		}
+		held, err := t.q.ListActivePlayerHolds(t.ctx, row.m.ID)
+		if err != nil {
+			return nil, err
+		}
+		keys := slices.Concat(holdKeysOf(who[out]), holdKeysOf(who[in]))
+		for _, h := range held {
+			if h.SessionPlayerID == out {
+				keys = append(keys, heldKeysOf(h)...)
+			}
+		}
+		if busy, err := t.lockHolds(keys); err != nil || busy != "" {
 			if err == nil {
-				err = t.holdBusy(busy, []pgtype.UUID{in}, byID)
+				err = t.holdBusy(busy, []pgtype.UUID{in}, who, byID)
 			}
 			return nil, err
 		}

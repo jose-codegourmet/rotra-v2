@@ -36,6 +36,7 @@ var uiAction = map[string]string{
 	"player.created":                       "player_created",
 	"player.profile_updated":               "player_updated",
 	"player.password_set":                  "player_updated",
+	"player.gender_set":                    "player_gender_set",
 	"player.archived":                      "player_archived",
 	"player.restored":                      "player_restored",
 	"player.verification_override_set":     "player_verification_override_set",
@@ -422,6 +423,19 @@ func summaryOf(e auditEvent, clubByID map[string]sqlcgen.ListAuditClubsRow, term
 			return nil
 		}
 		return say("Created " + *name + " by ROTRA Admin.")
+	case "player.gender_set":
+		name := str(m["name"])
+		if !truthy(name) {
+			return nil
+		}
+		word := "Not given"
+		switch gender, _ := m["gender"].(string); gender {
+		case "male":
+			word = "Male"
+		case "female":
+			word = "Female"
+		}
+		return say("Set gender for " + *name + " to " + word + ".")
 	case "player.archived", "player.restored":
 		name, rtrID, reason := str(m["name"]), str(m["rtrId"]), str(m["reason"])
 		if !truthy(name) || !truthy(reason) {

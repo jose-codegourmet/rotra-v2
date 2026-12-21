@@ -84,8 +84,8 @@ func heldKeysOf(h sqlcgen.ActivePlayerHold) []string {
 }
 
 // holdIdentitiesOf is who these roster entries of the locked session are across clubs, for their match holds (ListHoldIdentities): the
-// account at entry, and the shared entry claimed by the entry's account (at entry, else the club record's now); with no account at all,
-// the still unlinked club record's shared entry.
+// entry's account (at entry, else the one the club record is linked to now), and the shared entry that account claimed; with no account
+// at all, the still unlinked club record's shared entry. The hold stores the same account (insertHolds), so its locks and lookups agree.
 // Always one person's own keys. An id that is no entry of the session is left out (a guest's zero identity).
 func (t *txn) holdIdentitiesOf(entryIDs []pgtype.UUID) (map[pgtype.UUID]holdIdentity, error) {
 	out := make(map[pgtype.UUID]holdIdentity, len(entryIDs))
@@ -97,7 +97,7 @@ func (t *txn) holdIdentitiesOf(entryIDs []pgtype.UUID) (map[pgtype.UUID]holdIden
 		return nil, err
 	}
 	for _, r := range rows {
-		out[r.ID] = holdIdentity{playerID: r.PlayerIDAtEntry, sharedEntryID: r.SharedEntryID}
+		out[r.ID] = holdIdentity{playerID: r.PlayerID, sharedEntryID: r.SharedEntryID}
 	}
 	return out, nil
 }

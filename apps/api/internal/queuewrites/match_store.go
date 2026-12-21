@@ -367,10 +367,10 @@ func (t *txn) insertPlayerHolds(matchID pgtype.UUID, stored []sqlcgen.SessionPla
 	return t.insertHolds(matchID, entriesByID(stored), entryIDs, who, now)
 }
 
-// insertHolds writes the holds of insertPlayerHolds. Each hold keeps the entry's account (player_id) and shared entry (shared_entry_id),
-// both unique across all holds, so a registered or an unclaimed player is held once. A hold that already exists is left alone by the
-// insert, so the transaction is still usable to say why: someone on court at another club is named (D-2026-11-29-02); anything else,
-// such as a hold left in an earlier session of this club, stays the general conflict. It takes the hold locks of those people first
+// insertHolds writes the holds of insertPlayerHolds. Each hold keeps who the entry is (holdIdentitiesOf): its account (player_id, the one
+// at entry, else the one its club record is linked to now) and its shared entry (shared_entry_id), both unique across all holds, so a
+// registered or an unclaimed player is held once. A hold that already exists is left alone by the insert, so the transaction is still
+// usable to say why: someone on court at another club is named (D-2026-11-29-02); anything else, such as a hold left in an earlier session of this club, stays the general conflict. It takes the hold locks of those people first
 // (lockHolds); outside Auto Queue, a person whose lock another club holds right now and that it may not wait for is playingElsewhere too.
 // Either way the command is refused and rolls back, except inside Auto Queue (fillCourts), which undoes only the placement that met
 // playingElsewhere and leaves that match waiting.
@@ -393,7 +393,7 @@ func (t *txn) insertHolds(matchID pgtype.UUID, byID map[pgtype.UUID]sqlcgen.Sess
 	for _, id := range order {
 		n, err := t.q.InsertActivePlayerHoldIfFree(t.ctx, sqlcgen.InsertActivePlayerHoldIfFreeParams{
 			SessionPlayerID: id, ClubID: t.sess.ClubID, SessionID: t.sess.ID, MatchID: matchID,
-			PlayerID: byID[id].PlayerIDAtEntry, SharedEntryID: who[id].sharedEntryID, Now: now,
+			PlayerID: who[id].playerID, SharedEntryID: who[id].sharedEntryID, Now: now,
 		})
 		if err != nil {
 			return err

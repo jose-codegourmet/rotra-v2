@@ -139,3 +139,34 @@ func TestAuditHelpers(t *testing.T) {
 		t.Error("an order outside 0..8 has no band")
 	}
 }
+
+// player.gender_set is on the record of actions: "Set gender for X to Male/Female/Not given." (audit.ts), and an event
+// with no saved name is left out.
+func TestGenderSetAuditSummary(t *testing.T) {
+	if uiAction["player.gender_set"] != "player_gender_set" {
+		t.Errorf("ui action: %q", uiAction["player.gender_set"])
+	}
+	summary := func(m meta) *string {
+		e := auditEvent{meta: m}
+		e.row.Action = "player.gender_set"
+		return summaryOf(e, nil, nil, nil, nil, nil)
+	}
+	for _, c := range []struct {
+		gender any
+		want   string
+	}{
+		{"male", "Set gender for Cory Only to Male."},
+		{"female", "Set gender for Cory Only to Female."},
+		{nil, "Set gender for Cory Only to Not given."},
+		{"other", "Set gender for Cory Only to Not given."},
+	} {
+		if got := summary(meta{"name": "Cory Only", "before": nil, "gender": c.gender}); got == nil || *got != c.want {
+			t.Errorf("gender %v: %v, want %q", c.gender, got, c.want)
+		}
+	}
+	for _, m := range []meta{{"gender": "male"}, {"name": "", "gender": "male"}, {"name": 7, "gender": "male"}} {
+		if got := summary(m); got != nil {
+			t.Errorf("%v has no name to show: %q", m, *got)
+		}
+	}
+}

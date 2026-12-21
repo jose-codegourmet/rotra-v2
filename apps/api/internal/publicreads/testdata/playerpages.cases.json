@@ -413,12 +413,12 @@
       "path": "/api/players/d1000000-0000-4000-8000-000000000002/rank"
     },
     {
-      "name": "rank_carla_always_private_name_not_masked",
+      "name": "rank_carla_always_private_refused",
       "scenario": "base",
       "path": "/api/players/d1000000-0000-4000-8000-000000000003/rank"
     },
     {
-      "name": "rank_dan_no_rank_row_always_private_name_not_masked",
+      "name": "rank_dan_no_rank_row_always_private_refused",
       "scenario": "base",
       "path": "/api/players/d1000000-0000-4000-8000-000000000004/rank"
     },
@@ -448,7 +448,7 @@
       "path": "/api/players/nope/rank"
     },
     {
-      "name": "rank_alice_always_private_name_not_masked",
+      "name": "rank_alice_always_private_refused",
       "scenario": "alice_always_private",
       "path": "/api/players/d1000000-0000-4000-8000-000000000001/rank"
     },

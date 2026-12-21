@@ -36,13 +36,18 @@ func TestViewerReadsAreServedToTheSignedInPlayerAndTheVisitorOfThePlayerAppOnly(
 		if p == "/api/leaderboard" {
 			queueCode = 200
 		}
+		// Carla is always private: her rank read refuses everyone but her, signed in or not (D-2026-12-15-01).
+		playerCode := 200
+		if p == "/api/players/"+carlaID+"/rank" {
+			playerCode = 403
+		}
 		for _, c := range []struct {
 			name string
 			req  req
 			code int
 		}{
-			{"visitor of the Player app", req{path: p, app: "player"}, 200},
-			{"signed in", req{path: p, app: "player", bearer: e.accessPass(t, aliceSubject)}, 200},
+			{"visitor of the Player app", req{path: p, app: "player"}, playerCode},
+			{"signed in", req{path: p, app: "player", bearer: e.accessPass(t, aliceSubject)}, playerCode},
 			{"no app header", req{path: p}, 404},
 			{"Admin app", req{path: p, app: "admin"}, adminCode},
 			{"Queue app", req{path: p, app: "club"}, queueCode},

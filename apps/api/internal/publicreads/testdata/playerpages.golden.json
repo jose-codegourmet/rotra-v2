@@ -1458,45 +1458,31 @@
       }
     }
   },
-  "rank_carla_always_private_name_not_masked": {
-    "status": 200,
+  "rank_carla_always_private_refused": {
+    "status": 403,
     "headers": {
       "cache-control": "private, no-store",
       "content-type": "application/json",
       "vary": "Cookie"
     },
     "body": {
-      "rank": {
-        "playerId": "d1000000-0000-4000-8000-000000000003",
-        "fullName": "C*** D***",
-        "nickname": null,
-        "levelIndex": null,
-        "state": "provisional",
-        "updatePending": null,
-        "position": null,
-        "recentCount": 0,
-        "olderCount": 0
+      "error": {
+        "code": "forbidden",
+        "message": "You do not have access to this."
       }
     }
   },
-  "rank_dan_no_rank_row_always_private_name_not_masked": {
-    "status": 200,
+  "rank_dan_no_rank_row_always_private_refused": {
+    "status": 403,
     "headers": {
       "cache-control": "private, no-store",
       "content-type": "application/json",
       "vary": "Cookie"
     },
     "body": {
-      "rank": {
-        "playerId": "d1000000-0000-4000-8000-000000000004",
-        "fullName": "😀*** S*** L***",
-        "nickname": null,
-        "levelIndex": null,
-        "state": "provisional",
-        "updatePending": null,
-        "position": null,
-        "recentCount": 0,
-        "olderCount": 0
+      "error": {
+        "code": "forbidden",
+        "message": "You do not have access to this."
       }
     }
   },
@@ -1575,24 +1561,17 @@
       "rank": null
     }
   },
-  "rank_alice_always_private_name_not_masked": {
-    "status": 200,
+  "rank_alice_always_private_refused": {
+    "status": 403,
     "headers": {
       "cache-control": "private, no-store",
       "content-type": "application/json",
       "vary": "Cookie"
     },
     "body": {
-      "rank": {
-        "playerId": "d1000000-0000-4000-8000-000000000001",
-        "fullName": "A*** R***",
-        "nickname": null,
-        "levelIndex": null,
-        "state": "provisional",
-        "updatePending": null,
-        "position": null,
-        "recentCount": 0,
-        "olderCount": 0
+      "error": {
+        "code": "forbidden",
+        "message": "You do not have access to this."
       }
     }
   },

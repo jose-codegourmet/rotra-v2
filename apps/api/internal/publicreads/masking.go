@@ -12,11 +12,12 @@ type viewerRef struct {
 	ok bool
 }
 
-// isMasked is the one masking rule of every public player read (B-54), as isMasked in
-// packages/db/src/player/masking.ts. An always-private player is masked for every caller but themself; a
-// private one only for a caller who is not signed in. A masked player is sent as the masked name only: no
-// full name or nickname, no playing level, no player ID that opens the profile, no game history; the picture
-// and the banner stay.
+// isMasked is the masking rule of the public player reads (B-54), as isMasked in packages/db/src/player/masking.ts.
+// An always-private player is masked for every caller but themself; a private one only for a caller who is not
+// signed in. A masked player is sent as the masked name only: no full name or nickname, no playing level, no game
+// history; the picture and the banner stay. Faces on game rows and the rank read follow D-2026-12-15-01 instead
+// (owner, December 21, 2026): a signed-in viewer keeps a masked face's player ID (courtPlayer), and the rank read
+// refuses an always-private player with 403 (requireProfileAccess).
 func isMasked(visibility sqlcgen.ProfileVisibility, v viewerRef, playerID pgtype.UUID) bool {
 	if v.ok && v.id == playerID {
 		return false

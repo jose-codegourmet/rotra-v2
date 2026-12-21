@@ -106,10 +106,10 @@ One virtual clock for the Go API, with the same rules as the Node one: never ear
 
 **Accepted when:**
 
-- [ ] The Regression workflow sets up Go and Postgres, drops the Supabase CLI, and one run is recorded in the plan
-- [ ] `docs/regression.md`, the `apps/e2e` lines in `AGENTS.md` and the `Makefile` comments say what is true
-- [ ] A decision entry replaces the local-Supabase part of [D-2026-11-12-05](../../../docs/mvp/decisions/2026-11-12.md#d-2026-11-12-05)
-- [ ] `make check` passes on the last commit
+- [x] The Regression workflow sets up Go and Postgres, drops the Supabase CLI, and one run is recorded in the plan
+- [x] `docs/regression.md`, the `apps/e2e` lines in `AGENTS.md` and the `Makefile` comments say what is true
+- [x] A decision entry replaces the local-Supabase part of [D-2026-11-12-05](../../../docs/mvp/decisions/2026-11-12.md#d-2026-11-12-05)
+- [x] `make check` passes on the last commit
 
 ## Scope
 

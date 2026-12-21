@@ -234,9 +234,10 @@ function requireProfileAudience(
 }
 
 /**
- * The same refusal as the profile page read (`readPublicProfile`, `mask`) for a read beside the
- * profile that carries the player's name (the rank read, D-2026-12-15-01): an always-private player
- * passes and that read masks them (B-63). An id with no `players` row passes: the read answers for it.
+ * The refusal for a read beside the profile that carries the player's name (the rank read,
+ * D-2026-12-15-01), in the profile's order with `refuse`: an always-private player answers 403 to
+ * everyone but the player, a visitor included (owner, December 21, 2026, amending B-63 for this
+ * read). An id with no `players` row passes: the read answers for it.
  */
 export async function requireProfileAccess(playerId: string, viewerId: string | null) {
   if (viewerId === playerId || !UUID.test(playerId)) return
@@ -249,7 +250,7 @@ export async function requireProfileAccess(playerId: string, viewerId: string | 
       clubPlayers: PUBLIC_PLAYER_SELECT.clubPlayers,
     },
   })
-  if (row) requireProfileAudience(row, viewerId, 'mask')
+  if (row) requireProfileAudience(row, viewerId, 'refuse')
 }
 
 /** Loads the profile for this viewer, refused or masked per `requireProfileAudience`. */

@@ -18,8 +18,9 @@ import (
 )
 
 // P-MATCH-HISTORY: GET /api/players/{playerId}/games, readPublicMatchHistory(playerId, viewerId): the games of a
-// masked player are not sent, and a masked face on a court has the masked name, no player ID and opensProfile false
-// (D-2026-12-15-01 with B-54 on top). An id that is an open unclaimed shared entry reads the games of each of its
+// masked player are not sent (B-54). A face on a court follows projectPlayerName (D-2026-12-15-01; owner, December 21,
+// 2026): a masked face has the masked name; a visitor gets no player ID and opensProfile false, a signed-in viewer
+// keeps the player ID. An id that is an open unclaimed shared entry reads the games of each of its
 // club records (readClubPlayerMatchHistory). The Admin-only unmasked form is not reachable here: no query string
 // changes it.
 
@@ -333,9 +334,11 @@ func deref(s *string) string {
 	return *s
 }
 
-// courtPlayer is courtPlayer() in projections.ts: a face the masking rule hides (when maskFaces is on) for its
-// effective visibility (an unclaimed player is public until they register) has the masked name, no player ID and
-// opensProfile false, signed in or not (B-54); the picture stays.
+// courtPlayer is courtPlayer() in projections.ts: when maskFaces is on, a face follows projectPlayerName
+// (D-2026-12-15-01) for its effective visibility (an unclaimed player is public until they register). A face masked
+// for this viewer has the masked name; a visitor gets no player ID and opensProfile false, while a signed-in viewer
+// keeps the ID of an always-private player (it opens the private card; owner, December 21, 2026, amending B-54). The
+// picture stays.
 func courtPlayer(entries map[pgtype.UUID]sqlcgen.ListSessionEntriesRow, id pgtype.UUID, v viewerRef, maskFaces bool) courtPlayerDTO {
 	e, ok := entries[id]
 	if !ok {
@@ -346,8 +349,11 @@ func courtPlayer(entries map[pgtype.UUID]sqlcgen.ListSessionEntriesRow, id pgtyp
 	}
 	c := courtPlayerDTO{Name: e.NameSnapshot, Picture: textPtr(e.AvatarRef)}
 	if maskFaces && e.ProfileVisibility.Valid && isMasked(effectiveVisibility(e.ProfileVisibility, e.ProfileState), v, e.PlayerID) {
-		c.Name, c.OpensProfile = maskPublicName(e.NameSnapshot), opensNothing()
-		return c
+		c.Name = maskPublicName(e.NameSnapshot)
+		if !v.ok {
+			c.OpensProfile = opensNothing()
+			return c
+		}
 	}
 	pid := e.PlayerID.String()
 	c.PlayerID = &pid

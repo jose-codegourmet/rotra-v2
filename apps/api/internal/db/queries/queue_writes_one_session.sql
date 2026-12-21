@@ -64,13 +64,14 @@ WHERE session_id = @session_id AND (player_id = ANY(@player_ids::uuid[]) OR shar
 
 -- name: ListHoldIdentities :many
 -- holdIdentitiesOf: who these roster entries of the session are across clubs, for their match holds (D-2026-11-29-02), always one
--- person's own keys. player_id_at_entry is the account key, as stored on the hold. The shared entry key goes by the entry's account,
--- the one at entry, else the one the club record is linked to now: with an account, only the shared entry that account claimed,
+-- person's own keys. The account key is the entry's account: the one at entry, else the one the club record is linked to now (a record
+-- added unlinked and linked later), as stored on the hold. An entry with an account at entry keeps it even when its record is now linked
+-- to someone else. The shared entry key goes by that same account: with an account, only the shared entry that account claimed,
 -- never the record's (a record linked by phone can keep someone else's email entry); with none (the record is still unlinked), the
 -- record's shared entry, which is that unclaimed person's, or, once claimed, the claimant's (the claim leaves a record unjoined only
 -- when the club already lists the claimant). So one person keeps one shared entry key before and after they claim it, whichever
 -- club's record a session lists. A guest or a club-only record has neither.
-SELECT p.id, p.player_id_at_entry,
+SELECT p.id, COALESCE(p.player_id_at_entry, c.player_id)::uuid AS player_id,
   (CASE
     WHEN COALESCE(p.player_id_at_entry, c.player_id) IS NOT NULL THEN (
       SELECT e.id FROM shared_player_entries e WHERE e.claimed_player_id = COALESCE(p.player_id_at_entry, c.player_id)

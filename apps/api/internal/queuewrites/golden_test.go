@@ -26,6 +26,10 @@ func TestClubWritesGolden(t *testing.T) { writetest.Replay(t, "testdata", "club"
 
 // Join and match requests: confirm and decline a join request, add and decline a match request, the Auto Queue court fill and the
 // drop-out notices (Keep, Remove from roster). The court fill's operation ids are random, so its case files hide them (Case.redact).
+//
+// The active_player_holds rows of S3's roster entries with no account at entry, Ann (a7…0022) and Ben (a7…0023), store the account
+// their club record is linked to (player_id d4…0001, d4…0002). That differs from the TypeScript capture on purpose: it is the Go hold
+// identity (holdIdentitiesOf, D-2026-11-29-02). Keep those player_ids when re-capturing the golden.
 func TestRequestsGolden(t *testing.T) { writetest.Replay(t, "testdata", "requests", build) }
 
 // Edit details of a saved player (PATCH /api/club/players/{id}): the name, the email once, the phone when none is on file, and the
@@ -42,6 +46,10 @@ func TestPublicSessionWritesGolden(t *testing.T) { writetest.Replay(t, "testdata
 // queue and Regenerate (the server generates from `n`), and the Auto Queue fill a court command triggers. The ids Auto Queue's fill takes
 // from a random operation are hidden by the case files (Case.redact). A write that fails after its changes (a contradicting decision)
 // commits the sync conflict row it quarantines the attempt in; the golden rows pin that.
+//
+// The active_player_holds rows of S3's roster entries with no account at entry, Ann (a7…0022) and Ben (a7…0023), store the account
+// their club record is linked to (player_id d4…0001, d4…0002). That differs from the TypeScript capture on purpose: it is the Go hold
+// identity (holdIdentitiesOf, D-2026-11-29-02). Keep those player_ids when re-capturing the golden.
 func TestMatchControlGolden(t *testing.T) { writetest.Replay(t, "testdata", "match", build) }
 
 // Session-level commands: Set end time, Extend, Cancel session and Mark session invalid. Session done is TestFinalizeGolden.

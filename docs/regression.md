@@ -151,10 +151,25 @@ one Playwright worker:
 - Session done in one club leaves the other sessions Active, and the finished session keeps no rows in
   `active_player_holds`.
 
-No watch mode for these scenarios: `E2E_WATCH` is ignored. A trial with one Queue Master browser per
-club (three at once) sent about 470,000 `GET /api/sync` calls, the Go API answered 500 and then the
-proxy 503, and the run never got past the roster. Not investigated yet: it may be the app's sync
-retry, or the browsers' installed clock.
+No watch mode for these scenarios: `E2E_WATCH` is ignored. A trial on December 3, 2026 with one Queue
+Master browser per club (three at once) sent about 470,000 `GET /api/sync` calls, the Go API answered
+500 and then the proxy 503, and the run never got past the roster. Watch mode has not been tried again
+since.
+
+Investigated on December 21, 2026:
+
+- **Cause:** a loop in the Queue app's data layer, not the Go API and not the installed clock. After a
+  form sign-in the app did not know the account yet, so every read of the outbox told its listeners,
+  and the listeners read `/api/sync` again with no delay.
+- **Stopped by two changes:** sign-in now records the account (#1231), and the outbox tells its
+  listeners only when it changed (#1244).
+- **Measured on `go-stack` at `f7a7e78b`:** 0 to 2 sync calls per browser per minute while idle, with 1
+  and with 3 browsers, on the real clock and the installed clock; every call answered 200.
+- **With the December 3 data-layer code put back:** 34,000 to 38,000 calls per minute from one browser.
+- **The 503:** seen once, under that restored storm. The Go API answered a roster batch with 200 after
+  10.7 s; the proxy gives up at 10 s (`GO_FORWARD_TIMEOUT_MS`) and answered 503 for a write that was
+  saved. The Go process stayed up.
+- **The 500:** not seen in any run, so the trial's 500 is still unexplained.
 
 **One player, two clubs (REG-38).** The rule is [D-2026-11-29-02](mvp/decisions/2026-11-29.md#d-2026-11-29-02):
 a player is in one session at a time across clubs; the earliest place or request holds them, and the

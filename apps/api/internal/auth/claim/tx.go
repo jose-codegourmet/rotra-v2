@@ -40,9 +40,10 @@ var errNoWrite = errors.New("claim: nothing to write")
 //
 // Lock order, the same for every claim, so two claims can never wait on each other: the link row; then the
 // player row (a player's link) or the new player and its contact (a record's link), whose unique phone and email
-// keys make claims for the same phone or email queue up; then the club record; then the email advisory locks of the
-// shared entries (the record's email first, then the registering one) and the RTR counter row; then the rest. A second
-// claim of the same link waits on the link row and finds it consumed.
+// keys make claims for the same phone or email queue up; then the club record (after which a changed shared entry is
+// refused); then, unless the record's own open shared entry decides (read by id, no lock taken), the email advisory
+// locks of the shared entries (the record's email first, then the registering one); then the RTR counter row when a new
+// RTR ID is needed; then the rest. A second claim of the same link waits on the link row and finds it consumed.
 func (h *handlers) claim(ctx context.Context, digest []byte, s submission, d profile.Details, hash string, now time.Time) (outcome, error) {
 	var out outcome
 	err := h.st.InTxWith(ctx, func(tx pgx.Tx, sq *store.Queries) error {
@@ -150,6 +151,11 @@ func (w *writer) staleRecord(l *recordLink, phone string) (outcome, bool, error)
 	switch {
 	case r.RemovedAt.Valid, r.State != sqlcgen.PlayerClaimLinkStateActive && !r.PlayerID.Valid, !r.ExpiresAt.Time.After(w.now) && !r.PlayerID.Valid:
 		return outcome{problem: refuse(httpapi.ErrForbidden, "link", msgExpired)}, true, nil
+	// The record's shared entry changed (a club linked, unlinked or replaced it) while the claim waited: refused like a removed
+	// record, so nothing attaches through the entry the claim first read. This deliberately differs from the TypeScript
+	// (completeRecordClaim in packages/db/src/player/claim.ts has no such check; owner's decision).
+	case r.SharedEntryID != l.SharedEntryID:
+		return outcome{problem: refuse(httpapi.ErrForbidden, "link", msgExpired)}, true, nil
 	case r.PlayerID.Valid && r.State == sqlcgen.PlayerClaimLinkStateConsumed:
 		return outcome{retry: uuidOf(r.PlayerID)}, true, nil
 	case r.PlayerID.Valid:
@@ -229,16 +235,17 @@ func (w *writer) player(l *playerLink, phone string) (outcome, error) {
 }
 
 // record is completeRecordClaim's transaction for a link on a club's own record: it creates the claimed player and
-// its contact, then the RTR ID (the one of an open shared entry held by the record's email or the registering email, else
-// a new one for the inviting club's founding city), the account, links this record, claims that shared entry and joins its
-// other records, links every other club's record with the same phone, saves the details and consumes the link.
+// its contact, then the RTR ID (the one of the record's own open shared entry, else of an open entry held by the record's
+// email or the registering email, else a new one for the inviting club's founding city), the account, links this record,
+// claims that shared entry and joins its other records, links every other club's record with the same phone, saves the
+// details and consumes the link.
 func (w *writer) record(l *recordLink, phone string) (outcome, error) {
 	pid, err := uuid.NewV7()
 	if err != nil {
 		return outcome{}, fmt.Errorf("claim: new player id: %w", err)
 	}
 	if err := w.q.InsertClaimedPlayer(w.ctx, sqlcgen.InsertClaimedPlayerParams{
-		ID: pgUUID(pid), FullName: l.DisplayName, Nickname: l.Nickname, Now: pgTime(w.now),
+		ID: pgUUID(pid), FullName: l.DisplayName, Nickname: l.Nickname, AvatarRef: l.AvatarRef, Now: pgTime(w.now),
 	}); err != nil {
 		return outcome{}, fmt.Errorf("claim: creating the player: %w", err)
 	}
@@ -255,9 +262,9 @@ func (w *writer) record(l *recordLink, phone string) (outcome, error) {
 	if o, changed, err := w.staleRecord(l, phone); err != nil || changed {
 		return o, err
 	}
-	// The record's own shared entry (saved with an email) keeps its RTR ID, as does an entry under the registering email
-	// (D-2026-11-16-04); the record's email is tried first.
-	_, err = identity.AllocateRTRIDFor(w.ctx, w.tx, pid, uuidOf(l.ClubID), w.now, orEmpty(l.SharedEntryEmail), w.s.email)
+	// The record's own shared entry (saved with an email or a link, #1019) keeps its RTR ID, as does an entry under the
+	// registering email (D-2026-11-16-04); the record's own entry decides first, then the record's email.
+	_, err = identity.AllocateRTRIDFor(w.ctx, w.tx, pid, uuidOf(l.ClubID), w.now, uuidOf(l.SharedEntryID), orEmpty(l.SharedEntryEmail), w.s.email)
 	if err != nil {
 		return outcome{}, err
 	}
@@ -269,7 +276,7 @@ func (w *writer) record(l *recordLink, phone string) (outcome, error) {
 		return outcome{}, fmt.Errorf("claim: linking the club record: %w", err)
 	}
 	// Every other club's record under the same shared entry joins the account too (the entry is claimed and closed).
-	if _, err := identity.ClaimSharedEntry(w.ctx, w.tx, pid, []string{orEmpty(l.SharedEntryEmail), w.s.email}, w.now); err != nil {
+	if _, err := identity.ClaimSharedEntryOf(w.ctx, w.tx, pid, uuidOf(l.SharedEntryID), []string{orEmpty(l.SharedEntryEmail), w.s.email}, w.now); err != nil {
 		return outcome{}, err
 	}
 	if l.HasInput {

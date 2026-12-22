@@ -115,3 +115,23 @@ func TestIdentityCardsAreNullForAClaimedRetiredOrEmptyEntry(t *testing.T) {
 		}
 	}
 }
+
+// D6: an identity card masks the club's phone with maskPhone in packages/schema/src/phone.ts (unclaimed-identities.ts): a number
+// of ten digits or fewer keeps two digits as the country code, so +123456789 reads as +12 345 ••• ••89.
+func TestAnIdentityCardMasksThePhoneWithTheSharedRule(t *testing.T) {
+	e := newEnv(t)
+	e.flag(t, true)
+	club := e.club(t, "Lahug Smash Club")
+	entry := e.sharedEntry(t, club, "sam@example.test", "RTR-PH-CEB-111726-0042")
+	e.savedRecord(t, club, entry, "Samuel Reyes", "", "+123456789", "", base.Add(-72*time.Hour))
+	b := e.browser()
+	b.trip(t, "register", "invite", "/register/x", claims{"email": "sam@example.test", "name": "Sam Google"})
+	out := readOutcome(t, b)
+	recs := decode(t, out)["unclaimed"].(obj)["records"].([]any)
+	if len(recs) != 1 {
+		t.Fatalf("%s", out.Body.String())
+	}
+	if got := recs[0].(obj)["maskedPhone"]; got != "+12 345 ••• ••89" {
+		t.Errorf("maskedPhone %v", got)
+	}
+}

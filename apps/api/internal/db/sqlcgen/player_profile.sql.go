@@ -56,7 +56,9 @@ SET full_name = $1,
     nickname = $2,
     experience_months = $3,
     experience_recorded_at = $4,
-    personal_details = $5::jsonb,
+    -- mergeDetails: the change is laid over the stored object (a shallow spread), so keys saved by other screens survive; a
+    -- stored value that is not an object reads as {}.
+    personal_details = (CASE WHEN jsonb_typeof(personal_details) = 'object' THEN personal_details ELSE '{}'::jsonb END) || $5::jsonb,
     details_version = 1,
     revision = revision + 1,
     updated_at = $6

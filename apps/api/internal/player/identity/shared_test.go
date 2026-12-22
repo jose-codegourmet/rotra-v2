@@ -47,12 +47,12 @@ func TestSharedEntryAdoptAndClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rtr, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, "nobody", "Shared@Example.test")
+	rtr, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, uuid.Nil, "nobody", "Shared@Example.test")
 	if err != nil || rtr != "RTR-PH-CEB-102926-0041" {
 		t.Fatalf("adopt: %q %v", rtr, err)
 	}
 	// Again, by the same player: the allocation is theirs, so the entry's ID is still their ID.
-	if again, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, "shared@example.test"); err != nil || again != rtr {
+	if again, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, uuid.Nil, "shared@example.test"); err != nil || again != rtr {
 		t.Fatalf("retry: %q %v", again, err)
 	}
 	linked, err := identity.ClaimSharedEntry(ctx, tx, player, []string{"shared@example.test"}, noon)
@@ -83,7 +83,7 @@ func TestSharedEntryAdoptAndClaim(t *testing.T) {
 	// A second person with the same (now claimed) email finds no open entry: a new RTR ID.
 	other := newPlayer(t, pool)
 	tx2, _ := pool.Begin(ctx)
-	got, err := identity.AllocateRTRIDFor(ctx, tx2, other, smash, noon, "shared@example.test")
+	got, err := identity.AllocateRTRIDFor(ctx, tx2, other, smash, noon, uuid.Nil, "shared@example.test")
 	_ = tx2.Commit(ctx)
 	if err != nil || got == "RTR-PH-CEB-102926-0041" {
 		t.Fatalf("a claimed entry is not adopted: %q %v", got, err)
@@ -103,9 +103,43 @@ func TestSharedEntryWithATakenRTRIDIsNotAdopted(t *testing.T) {
 		VALUES ($1, 'shared@example.test', 'RTR-PH-CEB-102926-0041', $2, $3, 'PH', 'CEB', DATE '2026-10-29', 41, now(), now(), now())`, uuid.New(), smash, ceb)
 	player := newPlayer(t, pool)
 	tx, _ := pool.Begin(ctx)
-	got, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, "shared@example.test")
+	got, err := identity.AllocateRTRIDFor(ctx, tx, player, smash, noon, uuid.Nil, "shared@example.test")
 	_ = tx.Commit(ctx)
 	if err != nil || got != "RTR-PH-CEB-102926-0042" {
 		t.Fatalf("%q %v", got, err)
+	}
+}
+
+// D4: claimSharedEntry clears the social link key with the email when it claims an entry (#1019), so an entry saved with an email
+// and a link can be claimed (shared_player_entries_state_check allows no key on a claimed entry).
+func TestClaimingAnEntryClearsItsSocialKey(t *testing.T) {
+	pool := testpg.NewMigratedPool(t, 4)
+	ceb := location(t, pool, "PH", "CEB")
+	smash := newClub(t, pool, "Smash", ceb)
+	exec(t, pool, `INSERT INTO player_id_counters (location_code_id, sync_date, last_sequence) VALUES ($1, DATE '2026-10-29', 41)`, ceb)
+	entry := uuid.New()
+	exec(t, pool, `INSERT INTO shared_player_entries (id, email, social_key, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, allocated_at, created_at, updated_at)
+		VALUES ($1, 'shared@example.test', 'facebook.com/shared', 'RTR-PH-CEB-102926-0041', $2, $3, 'PH', 'CEB', DATE '2026-10-29', 41, now(), now(), now())`, entry, smash, ceb)
+	exec(t, pool, `INSERT INTO club_players (id, club_id, display_name, shared_entry_id, added_at, updated_at) VALUES ($1, $2, 'Shared', $3, now(), now())`, uuid.New(), smash, entry)
+	player := newPlayer(t, pool)
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	linked, err := identity.ClaimSharedEntry(ctx, tx, player, []string{"shared@example.test"}, noon)
+	if err != nil || len(linked) != 1 {
+		_ = tx.Rollback(ctx)
+		t.Fatalf("claim: %v %v", linked, err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var email, key *string
+	var claimed uuid.UUID
+	if err := pool.QueryRow(ctx, `SELECT email, social_key, claimed_player_id FROM shared_player_entries WHERE id = $1`, entry).Scan(&email, &key, &claimed); err != nil {
+		t.Fatal(err)
+	}
+	if email != nil || key != nil || claimed != player {
+		t.Fatalf("entry: email %v key %v claimed by %v", email, key, claimed)
 	}
 }

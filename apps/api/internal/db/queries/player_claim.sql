@@ -86,10 +86,10 @@ SELECT player_id FROM player_private_contacts WHERE phone_e164 = @phone;
 -- name: FindContactPlayerByEmail :one
 SELECT player_id FROM player_private_contacts WHERE email = @email;
 
--- A new registration: the player row is claimed from the start.
+-- A new registration: the player row is claimed from the start, with the picture the club set (D-2026-11-09-12).
 -- name: InsertClaimedPlayer :exec
-INSERT INTO players (id, full_name, nickname, profile_state, created_at, updated_at)
-VALUES (@id, @full_name, sqlc.narg('nickname'), 'claimed', @now, @now);
+INSERT INTO players (id, full_name, nickname, avatar_ref, profile_state, created_at, updated_at)
+VALUES (@id, @full_name, sqlc.narg('nickname'), sqlc.narg('avatar_ref'), 'claimed', @now, @now);
 
 -- name: InsertPrivateContact :one
 INSERT INTO player_private_contacts (player_id, phone_e164, email, created_at, updated_at)

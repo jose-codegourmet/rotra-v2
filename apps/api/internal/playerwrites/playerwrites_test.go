@@ -300,3 +300,81 @@ func TestBigRevisionIsExact(t *testing.T) {
 		t.Errorf("revision %s", got)
 	}
 }
+
+// D1: saving the profile lays playingStyle over the stored personal_details (mergeDetails in profile.ts: a shallow spread), so the
+// getting-to-know answers saved by the other screen survive. A stored value that is not an object reads as {}.
+func TestProfileSaveKeepsTheGettingToKnowAnswers(t *testing.T) {
+	e := fresh(t)
+	e.Exec(t, `UPDATE players SET personal_details = '{"playingStyle":"Old","court_position":"front","skills":["smash","drop"]}'::jsonb WHERE id = $1`, aliceID)
+	if w := send(e, t, alice, "PATCH", "/api/me/profile", `{"expectedRevision":"3","fullName":"Alice Reyes","playingStyle":" Net player "}`); w.Code != 200 {
+		t.Fatalf("save: %d %s", w.Code, w.Body)
+	}
+	got := scalar(t, e, `SELECT personal_details::text FROM players WHERE id = $1`, aliceID)
+	if want := `{"skills": ["smash", "drop"], "playingStyle": "Net player", "court_position": "front"}`; got != want {
+		t.Errorf("personal_details %s, want %s", got, want)
+	}
+
+	e.Exec(t, `UPDATE players SET personal_details = '["not", "an", "object"]'::jsonb WHERE id = $1`, aliceID)
+	if w := send(e, t, alice, "PATCH", "/api/me/profile", `{"expectedRevision":"4","fullName":"Alice Reyes","playingStyle":"Baseline"}`); w.Code != 200 {
+		t.Fatalf("second save: %d %s", w.Code, w.Body)
+	}
+	if got := scalar(t, e, `SELECT personal_details::text FROM players WHERE id = $1`, aliceID); got != `{"playingStyle": "Baseline"}` {
+		t.Errorf("a stored array reads as {}: %s", got)
+	}
+}
+
+// D2: leaving a club ends the club's current trusted-host rows of the player's record and of records moved into it (Same person);
+// leaveMyClub in my-clubs.ts sets removed_at and bumps the revision. Another club's row, another player's row and a row that had
+// already ended are untouched.
+func TestLeaveClubEndsTheTrustedHostRows(t *testing.T) {
+	e := fresh(t)
+	const (
+		smash   = "c9000000-0000-4000-8000-000000000001"
+		birdie  = "c9000000-0000-4000-8000-000000000002"
+		aliceCP = "e7000000-0000-4000-8000-000000000001"
+		danCP   = "e7000000-0000-4000-8000-000000000002"
+		movedCP = "e7000000-0000-4000-8000-0000000000a1"
+		birdCP  = "e7000000-0000-4000-8000-0000000000a2"
+	)
+	e.Exec(t, `INSERT INTO club_players (id, club_id, player_id, display_name, added_at, removed_at, linked_to_club_player_id, updated_at)
+		VALUES ($1, $2, NULL, 'Alice (moved)', TIMESTAMPTZ '2026-02-01 00:00:00+00', TIMESTAMPTZ '2026-02-02 00:00:00+00', $3, now())`, movedCP, smash, aliceCP)
+	e.Exec(t, `INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ($1, $2, $3, 'Alice Reyes', TIMESTAMPTZ '2026-02-01 00:00:00+00', now())`, birdCP, birdie, aliceID)
+	hosts := map[string][2]string{ // id -> club, club player
+		"7a000000-0000-4000-8000-000000000001": {smash, aliceCP},
+		"7a000000-0000-4000-8000-000000000002": {smash, movedCP},
+		"7a000000-0000-4000-8000-000000000003": {smash, danCP},
+		"7a000000-0000-4000-8000-000000000004": {birdie, birdCP},
+	}
+	for id, h := range hosts {
+		e.Exec(t, `INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, updated_at) VALUES ($1, $2, $3, TIMESTAMPTZ '2026-11-01 00:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00')`, id, h[0], h[1])
+	}
+	const ended = "7a000000-0000-4000-8000-000000000005"
+	e.Exec(t, `INSERT INTO club_trusted_hosts (id, club_id, club_player_id, added_at, removed_at, updated_at) VALUES ($1, $2, $3, TIMESTAMPTZ '2026-10-01 00:00:00+00', TIMESTAMPTZ '2026-10-02 00:00:00+00', TIMESTAMPTZ '2026-10-02 00:00:00+00')`, ended, smash, aliceCP)
+
+	if w := send(e, t, alice, "DELETE", "/api/me/clubs/"+smash, ""); w.Code != 200 {
+		t.Fatalf("leave: %d %s", w.Code, w.Body)
+	}
+	row := func(id string) string {
+		return scalar(t, e, `SELECT coalesce(to_char(removed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS'), '-') || ' ' || revision || ' ' || to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS') FROM club_trusted_hosts WHERE id = $1`, id)
+	}
+	const at = "2026-11-20T04:00:00"
+	for id, want := range map[string]string{
+		"7a000000-0000-4000-8000-000000000001": at + " 2 " + at, // Alice's own row
+		"7a000000-0000-4000-8000-000000000002": at + " 2 " + at, // the record moved into hers
+		"7a000000-0000-4000-8000-000000000003": "- 1 2026-11-01T00:00:00",
+		"7a000000-0000-4000-8000-000000000004": "- 1 2026-11-01T00:00:00",
+		ended:                                  "2026-10-02T00:00:00 1 2026-10-02T00:00:00",
+	} {
+		if got := row(id); got != want {
+			t.Errorf("trusted host %s: %q, want %q", id, got, want)
+		}
+	}
+	// Leaving again touches nothing.
+	e.Exec(t, `UPDATE club_trusted_hosts SET removed_at = NULL WHERE id = '7a000000-0000-4000-8000-000000000003'`)
+	if w := send(e, t, alice, "DELETE", "/api/me/clubs/"+smash, ""); w.Code != 200 {
+		t.Fatalf("leave again: %d %s", w.Code, w.Body)
+	}
+	if got := row("7a000000-0000-4000-8000-000000000001"); got != at+" 2 "+at {
+		t.Errorf("leaving again changed Alice's row: %q", got)
+	}
+}

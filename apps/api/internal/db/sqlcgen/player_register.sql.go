@@ -97,6 +97,42 @@ func (q *Queries) GetOpenSharedEntryByEmail(ctx context.Context, email pgtype.Te
 	return i, err
 }
 
+const getOpenSharedEntryForClaim = `-- name: GetOpenSharedEntryForClaim :one
+SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, archived_at
+FROM shared_player_entries
+WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
+`
+
+type GetOpenSharedEntryForClaimRow struct {
+	ID             pgtype.UUID
+	RtrID          string
+	CreatingClubID pgtype.UUID
+	LocationCodeID pgtype.UUID
+	CountryCode    string
+	CityCode       string
+	SyncDate       pgtype.Date
+	Sequence       int32
+	ArchivedAt     pgtype.Timestamptz
+}
+
+// openEntryById: the open shared entry with this id (#1019: the claimed record's own entry; one saved with a link has no email).
+func (q *Queries) GetOpenSharedEntryForClaim(ctx context.Context, id pgtype.UUID) (GetOpenSharedEntryForClaimRow, error) {
+	row := q.db.QueryRow(ctx, getOpenSharedEntryForClaim, id)
+	var i GetOpenSharedEntryForClaimRow
+	err := row.Scan(
+		&i.ID,
+		&i.RtrID,
+		&i.CreatingClubID,
+		&i.LocationCodeID,
+		&i.CountryCode,
+		&i.CityCode,
+		&i.SyncDate,
+		&i.Sequence,
+		&i.ArchivedAt,
+	)
+	return i, err
+}
+
 const getSessionForRegistration = `-- name: GetSessionForRegistration :one
 SELECT s.club_id, s.title, s.public_slug, COALESCE(p.state::text, '') AS publication_state
 FROM queue_sessions s
@@ -344,7 +380,7 @@ func (q *Queries) LoginKeyReserved(ctx context.Context, loginKey string) (bool, 
 
 const markSharedEntryClaimed = `-- name: MarkSharedEntryClaimed :exec
 UPDATE shared_player_entries
-SET claimed_player_id = $1, claimed_at = $2, email = NULL, revision = revision + 1, updated_at = $2
+SET claimed_player_id = $1, claimed_at = $2, email = NULL, social_key = NULL, revision = revision + 1, updated_at = $2
 WHERE id = $3
 `
 
@@ -354,6 +390,7 @@ type MarkSharedEntryClaimedParams struct {
 	ID       pgtype.UUID
 }
 
+// #1019: once claimed, the link is only a profile link: the social key is cleared with the email.
 func (q *Queries) MarkSharedEntryClaimed(ctx context.Context, arg MarkSharedEntryClaimedParams) error {
 	_, err := q.db.Exec(ctx, markSharedEntryClaimed, arg.PlayerID, arg.Now, arg.ID)
 	return err

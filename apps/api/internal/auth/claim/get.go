@@ -10,8 +10,8 @@ import (
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
-	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/profile"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/phone"
 )
 
 // The body of the read: { link: { status, clubName, preview, preset } } (readClaimLink, claim.ts).
@@ -189,7 +189,7 @@ func maskedPhone(t pgtype.Text) string {
 	if !t.Valid {
 		return ""
 	}
-	return fields.MaskPhone(t.String)
+	return phone.Mask(t.String)
 }
 
 // playingStyle is playingStyle() in profile.ts: personal_details.playingStyle when it is a string, else ”.

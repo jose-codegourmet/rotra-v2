@@ -58,7 +58,8 @@ func (s *server) joinClub(r *http.Request, p session.Principal) (writes.Result, 
 }
 
 // leaveClub is Leave club (owner decision): it marks the player's own row removed and keeps it for history; never a hard delete, and every pending slot transfer the player is part of in the
-// club (sender, or recipient or claimant of a transfer link) is cancelled with it (#1018). The club's trusted-host row is not ended here yet.
+// club (sender, or recipient or claimant of a transfer link) is cancelled with it (#1018), and the club's current trusted-host rows of the
+// player's record and of records moved into it end (removed_at set, history kept; session hosts untouched), so rejoining never restores them.
 // Leaving again, leaving a club never joined and a club ID that is no UUID are no-ops that answer the same.
 func (s *server) leaveClub(r *http.Request, p session.Principal) (writes.Result, error) {
 	clubText := r.PathValue("clubId")
@@ -72,6 +73,10 @@ func (s *server) leaveClub(r *http.Request, p session.Principal) (writes.Result,
 			// #1018: leaving ends every pending slot transfer the player is part of in this club. Leaving again (no row left) touches nothing.
 			if left > 0 {
 				if err := q.CancelPlayerPendingSlotTransfers(ctx, sqlcgen.CancelPlayerPendingSlotTransfersParams{Now: s.stamp(), ClubID: club, PlayerID: self(p)}); err != nil {
+					return err
+				}
+				// The current trusted-host row ends (history kept), with those of records moved into it (Same person).
+				if err := q.EndPlayerTrustedHosts(ctx, sqlcgen.EndPlayerTrustedHostsParams{Now: s.stamp(), ClubID: club, PlayerID: self(p)}); err != nil {
 					return err
 				}
 			}

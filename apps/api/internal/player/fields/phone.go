@@ -1,5 +1,5 @@
 // Package fields holds the small field rules and text conversions the player endpoints share, ported from
-// @rotra/schema (phone) and packages/db/src/player/claim.ts (maskPhone, firstNameOf).
+// @rotra/schema (phone) and packages/db/src/player/claim.ts (firstNameOf).
 package fields
 
 import (

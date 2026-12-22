@@ -154,7 +154,7 @@ How it differs from the TypeScript version (all logged in the track's plan):
   `signsInWithGoogle` while the flag is on.
 - **Google callbacks are rate limited** per IP, once per trip (starting is not counted), under their own counter `google_trip` (100 per 15 minutes, `ROTRA_AUTH_LIMIT_GOOGLE_TRIP_IP`), apart from the sign-in attempts every app's password sign-in shares. Outcome and link are not counted.
 - **The cookies are signed** (key derived from the pass signing key); the flow, result and return cookie names are the same.
-- **The Admin link's registration** (`/register`, picked city) is not in Go, for password or Google; it stays in the Player app, so
-  `/api/register` is not in the moved areas. Google registration moves with the exact-path entry `=/api/register/*/google`; password `/api/register/{clubId}` cannot be separated from `/api/register/google` by a path pattern and stays in the Player app (BL-19).
+- **The Admin link's registration** (`/register`, picked city) is in Go for password and Google (`POST /api/register`, `POST /api/register/google`), but
+  `/api/register` is not in the moved areas yet: `GET /api/register/{clubId}` is not in Go (BL-50). Google registration moves with the exact-path entry `=/api/register/*/google`; password `/api/register/{clubId}` cannot be separated from `/api/register/google` by a path pattern and stays in the Player app until then (BL-19, BL-50).
 - **The deadline gate** runs on Go's Player routes as before; Go also keeps the proxy's `rotra-player-google-gate` hint in step on the
   password sign-in and the session read, and Google sign-in, Connect and the player's yes clear it.

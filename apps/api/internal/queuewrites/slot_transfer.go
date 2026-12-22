@@ -694,7 +694,7 @@ func (s *server) claimTransferLink(r *http.Request, p session.Principal) (writes
 		}
 		// #1018: signing up or in through a transfer link makes the claimant a member of the club (create or reactivate the one membership
 		// row, no owner approval, no queue rights).
-		if err := clubjoin.AddToClub(t.ctx, t.q, t.stamp(), player, t.sess.ClubID); err != nil {
+		if err := t.joinClubOnClaim(player); err != nil {
 			return nil, err
 		}
 		liveupdates.NoteKind(t.ctx, liveupdates.KindPlayers, t.sess.ClubID, pgtype.UUID{})
@@ -704,6 +704,24 @@ func (s *server) claimTransferLink(r *http.Request, p session.Principal) (writes
 		return transferAnswer{tr.ID.String(), transferClaimedToast}, nil
 	})
 	return writes.Result{Body: out}, err
+}
+
+// joinClubOnClaim is activateClubMembership for a claim: a Join club that made the same (club, player) row while this one checked
+// for it already made them a member (createMany … skipDuplicates), so that insert is undone alone under a savepoint and the claim
+// goes on; a failed statement would otherwise abort the whole transaction.
+func (t *txn) joinClubOnClaim(player pgtype.UUID) error {
+	if err := t.q.SavepointClaimMembership(t.ctx); err != nil {
+		return err
+	}
+	err := clubjoin.AddToClub(t.ctx, t.q, t.stamp(), player, t.sess.ClubID)
+	if writes.IsUniqueViolation(err) {
+		if err := t.q.RollbackToSavepointClaimMembership(t.ctx); err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+	return t.q.ReleaseSavepointClaimMembership(t.ctx)
 }
 
 // withdrawTransferClaim is Withdraw claim: the claimant gives the slot back before the Queue Master decides. The transfer closes as withdrawn (by

@@ -208,8 +208,8 @@ func (p *publicSessions) build(ctx context.Context, slug string) (snapshot, erro
 			return err
 		}
 		var results *orderedObject
-		// Record games off (D-2026-11-18-06): the session has no results, whatever rows exist.
-		if s.State == sqlcgen.QueueSessionStateCompleted && s.RecordGames {
+		// Record games off is "Not ranked" (D-2026-11-20-02): the published results show as usual.
+		if s.State == sqlcgen.QueueSessionStateCompleted {
 			raw, err := q.GetPublishedResults(ctx, s.ID)
 			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 				return fmt.Errorf("reading published results: %w", err)

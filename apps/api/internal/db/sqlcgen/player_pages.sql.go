@@ -34,6 +34,30 @@ func (q *Queries) CountPlayerCountedFacts(ctx context.Context, playerID pgtype.U
 	return count, err
 }
 
+const countPlayerRankedFacts = `-- name: CountPlayerRankedFacts :one
+SELECT count(*)
+FROM player_match_facts f
+WHERE (f.player_id_at_finalization = $1
+       OR EXISTS (SELECT 1
+                  FROM player_history_attributions h
+                  WHERE h.player_id = $1
+                    AND h.revoked_at IS NULL
+                    AND h.club_id = f.club_id
+                    AND h.club_player_id = f.club_player_id))
+  AND f.full_participation
+  AND f.standard_match
+  AND NOT EXISTS (SELECT 1 FROM queue_sessions s WHERE s.id = f.session_id AND s.record_games = false)
+`
+
+// rankedFacts: the counted facts of a player (as CountPlayerCountedFacts) from a ranked session only. A session run
+// with Record games off is not ranked (D-2026-11-20-02) and never counts toward the rank's game counts.
+func (q *Queries) CountPlayerRankedFacts(ctx context.Context, playerID pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countPlayerRankedFacts, playerID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const entryIsOpen = `-- name: EntryIsOpen :one
 SELECT EXISTS (SELECT 1 FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL)::bool
 `
@@ -807,8 +831,10 @@ SELECT e.id,
        pl.avatar_ref,
        pl.profile_visibility,
        pl.profile_state,
-       (a.player_id IS NOT NULL)::bool AS has_rtr_id
+       (a.player_id IS NOT NULL)::bool AS has_rtr_id,
+       cp.avatar_ref          AS club_avatar_ref
 FROM session_players e
+LEFT JOIN club_players cp ON cp.id = e.club_player_id
 LEFT JOIN players pl ON pl.id = e.player_id_at_entry
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.session_id = ANY ($1::uuid[])
@@ -823,6 +849,7 @@ type ListSessionEntriesRow struct {
 	ProfileVisibility NullProfileVisibility
 	ProfileState      NullPlayerProfileState
 	HasRtrID          bool
+	ClubAvatarRef     pgtype.Text
 }
 
 func (q *Queries) ListSessionEntries(ctx context.Context, sessionIds []pgtype.UUID) ([]ListSessionEntriesRow, error) {
@@ -843,6 +870,7 @@ func (q *Queries) ListSessionEntries(ctx context.Context, sessionIds []pgtype.UU
 			&i.ProfileVisibility,
 			&i.ProfileState,
 			&i.HasRtrID,
+			&i.ClubAvatarRef,
 		); err != nil {
 			return nil, err
 		}

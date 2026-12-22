@@ -117,6 +117,34 @@ func (q *Queries) GetMyShareSessionPublication(ctx context.Context, sessionID pg
 	return i, err
 }
 
+const getSessionInviter = `-- name: GetSessionInviter :one
+SELECT ic.session_id, p.id AS player_id, p.full_name, p.nickname
+FROM session_invite_codes ic
+JOIN players p ON p.id = ic.player_id
+WHERE ic.code = $1
+`
+
+type GetSessionInviterRow struct {
+	SessionID pgtype.UUID
+	PlayerID  pgtype.UUID
+	FullName  string
+	Nickname  pgtype.Text
+}
+
+// The Session invite code a session link carries (`invite`), and the player who made it: readSessionInviter. The
+// caller checks that the code is this session's.
+func (q *Queries) GetSessionInviter(ctx context.Context, code string) (GetSessionInviterRow, error) {
+	row := q.db.QueryRow(ctx, getSessionInviter, code)
+	var i GetSessionInviterRow
+	err := row.Scan(
+		&i.SessionID,
+		&i.PlayerID,
+		&i.FullName,
+		&i.Nickname,
+	)
+	return i, err
+}
+
 const hasLiveSlotAtSession = `-- name: HasLiveSlotAtSession :one
 SELECT EXISTS (
   SELECT 1 FROM session_players e
@@ -401,4 +429,35 @@ func (q *Queries) ListSharedStandingSessions(ctx context.Context, sessionIds []p
 		return nil, err
 	}
 	return items, nil
+}
+
+const releaseSavepointSessionInviter = `-- name: ReleaseSavepointSessionInviter :exec
+RELEASE SAVEPOINT session_inviter
+`
+
+// readSessionInviter: the lookup under the savepoint is done (or was undone); the savepoint is no longer needed.
+func (q *Queries) ReleaseSavepointSessionInviter(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, releaseSavepointSessionInviter)
+	return err
+}
+
+const rollbackToSavepointSessionInviter = `-- name: RollbackToSavepointSessionInviter :exec
+ROLLBACK TO SAVEPOINT session_inviter
+`
+
+// readSessionInviter: undoes a failed lookup, so the read transaction is usable again.
+func (q *Queries) RollbackToSavepointSessionInviter(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, rollbackToSavepointSessionInviter)
+	return err
+}
+
+const savepointSessionInviter = `-- name: SavepointSessionInviter :exec
+SAVEPOINT session_inviter
+`
+
+// readSessionInviter: the lookup runs under this savepoint, so a failed lookup can be undone alone and the read
+// go on with no inviter (the TypeScript's lookup runs outside any transaction and degrades to none).
+func (q *Queries) SavepointSessionInviter(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, savepointSessionInviter)
+	return err
 }

@@ -93,7 +93,7 @@ WHERE w.session_id = @session_id;
 
 -- The published copy of the results, or nothing. Only a publication in state 'published' has any; the
 -- CHECK constraints keep the copy to names and counts (standings, awards, and Off Day only when this publish
--- chose it). The handler asks only for a completed session that records its games (record_games).
+-- chose it). The handler asks only for a completed session (Record games off still shows them, D-2026-11-20-02).
 -- name: GetPublishedResults :one
 SELECT public_results
 FROM session_publications

@@ -137,7 +137,7 @@ WHERE session_id = $1
 
 // The published copy of the results, or nothing. Only a publication in state 'published' has any; the
 // CHECK constraints keep the copy to names and counts (standings, awards, and Off Day only when this publish
-// chose it). The handler asks only for a completed session that records its games (record_games).
+// chose it). The handler asks only for a completed session (Record games off still shows them, D-2026-11-20-02).
 func (q *Queries) GetPublishedResults(ctx context.Context, sessionID pgtype.UUID) ([]byte, error) {
 	row := q.db.QueryRow(ctx, getPublishedResults, sessionID)
 	var public_results []byte

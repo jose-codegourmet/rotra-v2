@@ -81,6 +81,16 @@ WHERE club_id = @club_id AND player_id = @player_id AND removed_at IS NULL;
 UPDATE session_slot_transfers SET status = 'cancelled', decided_at = @now
 WHERE club_id = @club_id AND status = 'pending' AND (sender_player_id = @player_id OR recipient_player_id = @player_id);
 
+-- name: EndPlayerTrustedHosts :exec
+-- leaveMyClub: the club's current trusted-host rows of the player's record (one per club and player; already marked removed by
+-- RemoveClubPlayer) and of records moved into it (Same person) end; history is kept. Session hosts are untouched.
+UPDATE club_trusted_hosts t SET removed_at = @now, revision = t.revision + 1, updated_at = @now
+FROM club_players cp
+WHERE t.club_id = @club_id AND t.removed_at IS NULL AND cp.club_id = t.club_id AND cp.id = t.club_player_id
+  AND (cp.player_id = @player_id OR cp.linked_to_club_player_id IN (
+    SELECT own.id FROM club_players own WHERE own.club_id = @club_id AND own.player_id = @player_id
+  ));
+
 -- name: GetPlayerGenderState :one
 -- setMyGender: tx.player.findUniqueOrThrow, no lock.
 SELECT gender, revision FROM players WHERE id = @id;

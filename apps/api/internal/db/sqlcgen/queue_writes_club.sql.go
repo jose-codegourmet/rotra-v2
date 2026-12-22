@@ -637,23 +637,29 @@ SET post_template = CASE WHEN $1::boolean THEN $2::text ELSE post_template END,
     description = CASE WHEN $3::boolean THEN $4::text ELSE description END,
     court_rules = CASE WHEN $5::boolean THEN $6::text ELSE court_rules END,
     self_check_in_enabled = CASE WHEN $7::boolean THEN $8::boolean ELSE self_check_in_enabled END,
-    revision = revision + 1, updated_at = $9
-WHERE id = $10
+    default_players_per_court = CASE WHEN $9::boolean THEN $10::smallint ELSE default_players_per_court END,
+    default_entrance_fee_minor = CASE WHEN $11::boolean THEN $12::int ELSE default_entrance_fee_minor END,
+    revision = revision + 1, updated_at = $13
+WHERE id = $14
 RETURNING id, name, logo_ref, default_players_per_court, default_entrance_fee_minor, currency, description, court_rules, post_template,
           self_check_in_enabled, revision
 `
 
 type UpdateClubSettingsParams struct {
-	SetPostTemplate    bool
-	PostTemplate       pgtype.Text
-	SetDescription     bool
-	Description        pgtype.Text
-	SetCourtRules      bool
-	CourtRules         pgtype.Text
-	SetSelfCheckIn     bool
-	SelfCheckInEnabled bool
-	Now                pgtype.Timestamptz
-	ID                 pgtype.UUID
+	SetPostTemplate           bool
+	PostTemplate              pgtype.Text
+	SetDescription            bool
+	Description               pgtype.Text
+	SetCourtRules             bool
+	CourtRules                pgtype.Text
+	SetSelfCheckIn            bool
+	SelfCheckInEnabled        bool
+	SetDefaultPlayersPerCourt bool
+	DefaultPlayersPerCourt    int16
+	SetDefaultEntranceFee     bool
+	DefaultEntranceFeeMinor   pgtype.Int4
+	Now                       pgtype.Timestamptz
+	ID                        pgtype.UUID
 }
 
 type UpdateClubSettingsRow struct {
@@ -670,7 +676,7 @@ type UpdateClubSettingsRow struct {
 	Revision                int64
 }
 
-// updateClubSettings: only the fields the caller sent change (the set_ flags); the revision bumps.
+// updateClubSettings: only the fields the caller sent change (the set_ flags; a null entrance fee clears it); the revision bumps.
 func (q *Queries) UpdateClubSettings(ctx context.Context, arg UpdateClubSettingsParams) (UpdateClubSettingsRow, error) {
 	row := q.db.QueryRow(ctx, updateClubSettings,
 		arg.SetPostTemplate,
@@ -681,6 +687,10 @@ func (q *Queries) UpdateClubSettings(ctx context.Context, arg UpdateClubSettings
 		arg.CourtRules,
 		arg.SetSelfCheckIn,
 		arg.SelfCheckInEnabled,
+		arg.SetDefaultPlayersPerCourt,
+		arg.DefaultPlayersPerCourt,
+		arg.SetDefaultEntranceFee,
+		arg.DefaultEntranceFeeMinor,
 		arg.Now,
 		arg.ID,
 	)

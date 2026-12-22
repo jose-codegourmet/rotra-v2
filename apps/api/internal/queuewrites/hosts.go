@@ -18,7 +18,8 @@ import (
 
 // This file ports the club's trusted hosts and a Queue Session's hosts (D-2026-11-22-01): packages/db/src/queue/club-hosts.ts and session-hosts.ts, and the
 // Route Handlers under apps/queue/src/app/api/club/trusted-hosts and apps/queue/src/app/api/sessions/{sessionId}/hosts. The two GETs are in signedin.
-// The setup save's hostClubPlayerIds (assignSessionHostsIn for a whole list) is assignHosts below; the freeze of a finished session's hosts is not ported here.
+// The setup save's hostClubPlayerIds (assignSessionHostsIn for a whole list) is assignHosts below; freezeSessionHosts is the freeze of a finished
+// session's hosts (session-host-snapshots.ts), called by Session done and Mark session invalid.
 
 func (s *server) registerHosts(rt *signedin.Router) {
 	club := store.AudienceClub
@@ -55,6 +56,24 @@ func (t *txn) hostPlayer(raw string, current bool) (sqlcgen.GetQueueHostPlayerRo
 		return row, "", err
 	}
 	return row, hostName(row.DisplayName, row.FullName), nil
+}
+
+// freezeSessionHosts is freezeSessionHostsIn (#1008): Session done or Mark session invalid, inside that command's transaction, after the
+// session's state changed (the guard trigger freezes rows only on an ended session). The rows still current get the host's name once more
+// and are frozen; rows removed earlier stay unfrozen history; a saved player the club deleted or moved keeps the last name its row had.
+// Like the TypeScript it reads the rows first and then updates each by id, so a row a concurrent Same person move commits while the freeze
+// waits on it is still frozen (with the name read), never skipped.
+func (t *txn) freezeSessionHosts(now pgtype.Timestamptz) error {
+	rows, err := t.q.ListFreezableSessionHosts(t.ctx, t.sess.ID)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if err := t.q.FreezeSessionHostRow(t.ctx, sqlcgen.FreezeSessionHostRowParams{Name: row.Name, Now: now, ID: row.ID}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ---- POST and DELETE /api/club/trusted-hosts

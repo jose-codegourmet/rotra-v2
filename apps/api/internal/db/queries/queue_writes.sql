@@ -146,13 +146,37 @@ SELECT * FROM club_players WHERE club_id = @club_id AND shared_entry_id = @share
 UPDATE club_players
 SET removed_at = NULL, linked_to_club_player_id = NULL,
     display_name = CASE WHEN @set_name::bool THEN @display_name::text ELSE display_name END,
+    avatar_ref = CASE WHEN @set_avatar::bool THEN sqlc.narg('avatar_ref')::text ELSE avatar_ref END,
     revision = revision + 1, updated_at = @now
 WHERE club_id = @club_id AND id = @id AND removed_at IS NOT NULL;
 
 -- name: InsertProfileClubPlayer :exec
 -- clubPlayerForProfile: the club's record of a registered player or of an unclaimed person's shared entry.
-INSERT INTO club_players (id, club_id, player_id, shared_entry_id, display_name, added_at, created_at, updated_at)
-VALUES (@id, @club_id, @player_id, @shared_entry_id, @display_name, @now, @now, @now);
+-- An unclaimed person's record starts with the picture Player lookup showed (D-2026-11-23-01); null for none.
+INSERT INTO club_players (id, club_id, player_id, shared_entry_id, display_name, avatar_ref, added_at, created_at, updated_at)
+VALUES (@id, @club_id, @player_id, @shared_entry_id, @display_name, sqlc.narg('avatar_ref')::text, @now, @now, @now);
+
+-- name: GetFirstClubPictureOfEntry :one
+-- clubPlayerForProfile (D-2026-11-23-01): the picture of the club that saved an unclaimed person first, the one Player lookup showed:
+-- the earliest other club's open, unlinked, unclaimed record of the shared entry, whether or not it has a picture.
+SELECT avatar_ref FROM club_players
+WHERE shared_entry_id = @shared_entry_id AND removed_at IS NULL AND linked_to_club_player_id IS NULL AND player_id IS NULL
+  AND club_id <> @club_id
+ORDER BY added_at ASC, id ASC
+LIMIT 1;
+
+-- name: SavepointClaimMembership :exec
+-- claimTransferLink: the membership is made under this savepoint, so a Join club that made the same (club, player) row first is
+-- undone alone and the claim goes on (createMany … skipDuplicates in activateClubMembership).
+SAVEPOINT claim_membership;
+
+-- name: RollbackToSavepointClaimMembership :exec
+-- claimTransferLink: undoes the insert that met the row a concurrent join made; the player is already a member.
+ROLLBACK TO SAVEPOINT claim_membership;
+
+-- name: ReleaseSavepointClaimMembership :exec
+-- claimTransferLink: the membership is kept (or was already there); the savepoint is no longer needed.
+RELEASE SAVEPOINT claim_membership;
 
 -- name: GetDirectoryPlayerForRoster :one
 -- clubPlayerForProfile: a registered (claimed) player with an RTR ID allocation, or no row.

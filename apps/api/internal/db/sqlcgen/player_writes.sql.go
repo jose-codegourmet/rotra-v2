@@ -39,6 +39,28 @@ func (q *Queries) ClubExists(ctx context.Context, id pgtype.UUID) (pgtype.UUID, 
 	return id, err
 }
 
+const endPlayerTrustedHosts = `-- name: EndPlayerTrustedHosts :exec
+UPDATE club_trusted_hosts t SET removed_at = $1, revision = t.revision + 1, updated_at = $1
+FROM club_players cp
+WHERE t.club_id = $2 AND t.removed_at IS NULL AND cp.club_id = t.club_id AND cp.id = t.club_player_id
+  AND (cp.player_id = $3 OR cp.linked_to_club_player_id IN (
+    SELECT own.id FROM club_players own WHERE own.club_id = $2 AND own.player_id = $3
+  ))
+`
+
+type EndPlayerTrustedHostsParams struct {
+	Now      pgtype.Timestamptz
+	ClubID   pgtype.UUID
+	PlayerID pgtype.UUID
+}
+
+// leaveMyClub: the club's current trusted-host rows of the player's record (one per club and player; already marked removed by
+// RemoveClubPlayer) and of records moved into it (Same person) end; history is kept. Session hosts are untouched.
+func (q *Queries) EndPlayerTrustedHosts(ctx context.Context, arg EndPlayerTrustedHostsParams) error {
+	_, err := q.db.Exec(ctx, endPlayerTrustedHosts, arg.Now, arg.ClubID, arg.PlayerID)
+	return err
+}
+
 const findVisibleNotification = `-- name: FindVisibleNotification :one
 SELECT id FROM player_notifications
 WHERE player_id = $1 AND created_at > $2 AND id = $3

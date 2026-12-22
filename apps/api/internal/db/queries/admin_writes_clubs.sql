@@ -127,3 +127,24 @@ INSERT INTO club_entitlements (club_id, refreshed_at, updated_at) VALUES ($1, $2
 UPDATE club_accounts
 SET auth_subject = $2, provisioned_at = $3, revision = revision + 1, updated_at = $3
 WHERE club_id = $1;
+
+-- ---- club price (admin/clubs.ts setClubPricing) ----
+
+-- name: LockClubForPrice :one
+-- lockClub for a price change: the club row for the transaction (SELECT ... FOR UPDATE), with its price and revision.
+SELECT id, license_pricing, license_monthly_minor, license_yearly_minor, revision
+FROM clubs WHERE id = $1 FOR UPDATE;
+
+-- name: SetClubPaidPrice :one
+-- A paid price: both amounts are replaced and the revision counts the change.
+UPDATE clubs
+SET license_pricing = 'paid', license_monthly_minor = $2, license_yearly_minor = $3, revision = revision + 1, updated_at = $4
+WHERE id = $1
+RETURNING license_pricing, license_monthly_minor, license_yearly_minor;
+
+-- name: SetClubFreePrice :one
+-- Switching to Free keeps the last paid amounts, so switching back starts from them (#245).
+UPDATE clubs
+SET license_pricing = 'free', revision = revision + 1, updated_at = $2
+WHERE id = $1
+RETURNING license_pricing, license_monthly_minor, license_yearly_minor;

@@ -15,7 +15,9 @@ SET full_name = @full_name,
     nickname = sqlc.narg('nickname'),
     experience_months = sqlc.narg('experience_months'),
     experience_recorded_at = sqlc.narg('experience_recorded_at'),
-    personal_details = @personal_details::jsonb,
+    -- mergeDetails: the change is laid over the stored object (a shallow spread), so keys saved by other screens survive; a
+    -- stored value that is not an object reads as {}.
+    personal_details = (CASE WHEN jsonb_typeof(personal_details) = 'object' THEN personal_details ELSE '{}'::jsonb END) || @personal_details::jsonb,
     details_version = 1,
     revision = revision + 1,
     updated_at = @now

@@ -185,6 +185,10 @@ WITH shared AS MATERIALIZED (
          c.finished_at::timestamptz AS finished_at, c.session_id::uuid AS session_id, c.session_title::text AS session_title,
          c.club_id::uuid AS club_id, c.club_name::text AS club_name, c.mine::jsonb AS mine, c.theirs::jsonb AS theirs
   FROM public.rotra_player_compare(@viewer_id::uuid, @other_id::uuid) AS c
+  -- A session with Record games off is not ranked (D-2026-11-20-02): out of the win rates.
+  WHERE NOT EXISTS (
+    SELECT 1 FROM queue_sessions s WHERE s.id = c.session_id AND s.record_games = false
+  )
 ), totals AS (
   SELECT count(*)::integer AS all_count,
     (count(*) FILTER (WHERE NOT together))::integer AS h2h_count,

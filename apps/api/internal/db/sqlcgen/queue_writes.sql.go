@@ -305,6 +305,28 @@ func (q *Queries) GetDirectoryPlayerForRoster(ctx context.Context, id pgtype.UUI
 	return i, err
 }
 
+const getFirstClubPictureOfEntry = `-- name: GetFirstClubPictureOfEntry :one
+SELECT avatar_ref FROM club_players
+WHERE shared_entry_id = $1 AND removed_at IS NULL AND linked_to_club_player_id IS NULL AND player_id IS NULL
+  AND club_id <> $2
+ORDER BY added_at ASC, id ASC
+LIMIT 1
+`
+
+type GetFirstClubPictureOfEntryParams struct {
+	SharedEntryID pgtype.UUID
+	ClubID        pgtype.UUID
+}
+
+// clubPlayerForProfile (D-2026-11-23-01): the picture of the club that saved an unclaimed person first, the one Player lookup showed:
+// the earliest other club's open, unlinked, unclaimed record of the shared entry, whether or not it has a picture.
+func (q *Queries) GetFirstClubPictureOfEntry(ctx context.Context, arg GetFirstClubPictureOfEntryParams) (pgtype.Text, error) {
+	row := q.db.QueryRow(ctx, getFirstClubPictureOfEntry, arg.SharedEntryID, arg.ClubID)
+	var avatar_ref pgtype.Text
+	err := row.Scan(&avatar_ref)
+	return avatar_ref, err
+}
+
 const getOpenSharedEntryByID = `-- name: GetOpenSharedEntryByID :one
 SELECT id, archived_at FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND retired_at IS NULL
 `
@@ -807,8 +829,8 @@ func (q *Queries) InsertGuestPrivateInput(ctx context.Context, arg InsertGuestPr
 }
 
 const insertProfileClubPlayer = `-- name: InsertProfileClubPlayer :exec
-INSERT INTO club_players (id, club_id, player_id, shared_entry_id, display_name, added_at, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5, $6, $6, $6)
+INSERT INTO club_players (id, club_id, player_id, shared_entry_id, display_name, avatar_ref, added_at, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6::text, $7, $7, $7)
 `
 
 type InsertProfileClubPlayerParams struct {
@@ -817,10 +839,12 @@ type InsertProfileClubPlayerParams struct {
 	PlayerID      pgtype.UUID
 	SharedEntryID pgtype.UUID
 	DisplayName   string
+	AvatarRef     pgtype.Text
 	Now           pgtype.Timestamptz
 }
 
 // clubPlayerForProfile: the club's record of a registered player or of an unclaimed person's shared entry.
+// An unclaimed person's record starts with the picture Player lookup showed (D-2026-11-23-01); null for none.
 func (q *Queries) InsertProfileClubPlayer(ctx context.Context, arg InsertProfileClubPlayerParams) error {
 	_, err := q.db.Exec(ctx, insertProfileClubPlayer,
 		arg.ID,
@@ -828,6 +852,7 @@ func (q *Queries) InsertProfileClubPlayer(ctx context.Context, arg InsertProfile
 		arg.PlayerID,
 		arg.SharedEntryID,
 		arg.DisplayName,
+		arg.AvatarRef,
 		arg.Now,
 	)
 	return err
@@ -1235,6 +1260,16 @@ func (q *Queries) ReactivateSessionPlayer(ctx context.Context, arg ReactivateSes
 	return i, err
 }
 
+const releaseSavepointClaimMembership = `-- name: ReleaseSavepointClaimMembership :exec
+RELEASE SAVEPOINT claim_membership
+`
+
+// claimTransferLink: the membership is kept (or was already there); the savepoint is no longer needed.
+func (q *Queries) ReleaseSavepointClaimMembership(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, releaseSavepointClaimMembership)
+	return err
+}
+
 const releaseSessionPlayer = `-- name: ReleaseSessionPlayer :exec
 UPDATE session_players SET released_at = $1, release_reason = 'removed', revision = revision + 1, updated_at = $1 WHERE id = $2
 `
@@ -1254,13 +1289,16 @@ const restoreClubPlayer = `-- name: RestoreClubPlayer :execrows
 UPDATE club_players
 SET removed_at = NULL, linked_to_club_player_id = NULL,
     display_name = CASE WHEN $1::bool THEN $2::text ELSE display_name END,
-    revision = revision + 1, updated_at = $3
-WHERE club_id = $4 AND id = $5 AND removed_at IS NOT NULL
+    avatar_ref = CASE WHEN $3::bool THEN $4::text ELSE avatar_ref END,
+    revision = revision + 1, updated_at = $5
+WHERE club_id = $6 AND id = $7 AND removed_at IS NOT NULL
 `
 
 type RestoreClubPlayerParams struct {
 	SetName     bool
 	DisplayName string
+	SetAvatar   bool
+	AvatarRef   pgtype.Text
 	Now         pgtype.Timestamptz
 	ClubID      pgtype.UUID
 	ID          pgtype.UUID
@@ -1271,6 +1309,8 @@ func (q *Queries) RestoreClubPlayer(ctx context.Context, arg RestoreClubPlayerPa
 	result, err := q.db.Exec(ctx, restoreClubPlayer,
 		arg.SetName,
 		arg.DisplayName,
+		arg.SetAvatar,
+		arg.AvatarRef,
 		arg.Now,
 		arg.ClubID,
 		arg.ID,
@@ -1279,6 +1319,27 @@ func (q *Queries) RestoreClubPlayer(ctx context.Context, arg RestoreClubPlayerPa
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const rollbackToSavepointClaimMembership = `-- name: RollbackToSavepointClaimMembership :exec
+ROLLBACK TO SAVEPOINT claim_membership
+`
+
+// claimTransferLink: undoes the insert that met the row a concurrent join made; the player is already a member.
+func (q *Queries) RollbackToSavepointClaimMembership(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, rollbackToSavepointClaimMembership)
+	return err
+}
+
+const savepointClaimMembership = `-- name: SavepointClaimMembership :exec
+SAVEPOINT claim_membership
+`
+
+// claimTransferLink: the membership is made under this savepoint, so a Join club that made the same (club, player) row first is
+// undone alone and the claim goes on (createMany … skipDuplicates in activateClubMembership).
+func (q *Queries) SavepointClaimMembership(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, savepointClaimMembership)
+	return err
 }
 
 const selectSessionPlayerAssessment = `-- name: SelectSessionPlayerAssessment :exec

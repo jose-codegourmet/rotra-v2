@@ -317,6 +317,10 @@ func (t *txn) finalize(command pgtype.UUID) (finalized, error) {
 	if err := t.q.CompleteQueueSession(t.ctx, sqlcgen.CompleteQueueSessionParams{Now: now, ID: t.sess.ID}); err != nil {
 		return finalized{}, err
 	}
+	// #1008: the hosts current at the end are this session's hosts from now on (name refreshed).
+	if err := t.freezeSessionHosts(now); err != nil {
+		return finalized{}, err
+	}
 	if err := t.q.DeleteQueueSessionReservations(t.ctx, sqlcgen.DeleteQueueSessionReservationsParams{ClubID: t.club, SessionID: t.sess.ID}); err != nil {
 		return finalized{}, err
 	}

@@ -249,23 +249,25 @@ func (q *Queries) GetPlayerClaimResult(ctx context.Context, playerID pgtype.UUID
 }
 
 const insertClaimedPlayer = `-- name: InsertClaimedPlayer :exec
-INSERT INTO players (id, full_name, nickname, profile_state, created_at, updated_at)
-VALUES ($1, $2, $3, 'claimed', $4, $4)
+INSERT INTO players (id, full_name, nickname, avatar_ref, profile_state, created_at, updated_at)
+VALUES ($1, $2, $3, $4, 'claimed', $5, $5)
 `
 
 type InsertClaimedPlayerParams struct {
-	ID       pgtype.UUID
-	FullName string
-	Nickname pgtype.Text
-	Now      pgtype.Timestamptz
+	ID        pgtype.UUID
+	FullName  string
+	Nickname  pgtype.Text
+	AvatarRef pgtype.Text
+	Now       pgtype.Timestamptz
 }
 
-// A new registration: the player row is claimed from the start.
+// A new registration: the player row is claimed from the start, with the picture the club set (D-2026-11-09-12).
 func (q *Queries) InsertClaimedPlayer(ctx context.Context, arg InsertClaimedPlayerParams) error {
 	_, err := q.db.Exec(ctx, insertClaimedPlayer,
 		arg.ID,
 		arg.FullName,
 		arg.Nickname,
+		arg.AvatarRef,
 		arg.Now,
 	)
 	return err

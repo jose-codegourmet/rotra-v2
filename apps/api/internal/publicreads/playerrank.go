@@ -117,7 +117,8 @@ func readRank(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, v viewerR
 		dto.LevelIndex = &row.DisplayOrder.Int16
 	}
 	dto.RecentCount = row.RecentStandardMatchCount.Int32
-	counted, err := q.CountPlayerCountedFacts(ctx, id)
+	// rankedFacts: counted facts of ranked sessions only (Record games off is not ranked, D-2026-11-20-02).
+	counted, err := q.CountPlayerRankedFacts(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("counting facts: %w", err)
 	}

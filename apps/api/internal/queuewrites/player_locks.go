@@ -210,7 +210,7 @@ func directoryPlayerOf(ctx context.Context, q *sqlcgen.Queries, profileText stri
 // link is (the link decides who they are), else the registered player whose email it is (createClubPlayer links them), else the open
 // shared entry of that email. A new email or link makes a new entry (noteCreatedEntry).
 func newPlayerOf(ctx context.Context, q *sqlcgen.Queries, club pgtype.UUID, in newPlayerAdd) (holdIdentity, error) {
-	cp, err := q.GetQueueClubPlayerOfClub(ctx, sqlcgen.GetQueueClubPlayerOfClubParams{ClubID: club, ID: derivedID(in.operationID, "club-player")})
+	cp, err := q.GetQueueClubPlayerOfClub(ctx, sqlcgen.GetQueueClubPlayerOfClubParams{ClubID: club, ID: newClubPlayerID(in.operationID, in.person)})
 	if err == nil {
 		return identityOfClubPlayer(cp), nil
 	}

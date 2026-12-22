@@ -48,6 +48,12 @@ SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, 
 FROM shared_player_entries
 WHERE email = @email AND claimed_player_id IS NULL AND retired_at IS NULL;
 
+-- name: GetOpenSharedEntryForClaim :one
+-- openEntryById: the open shared entry with this id (#1019: the claimed record's own entry; one saved with a link has no email).
+SELECT id, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, archived_at
+FROM shared_player_entries
+WHERE id = @id AND claimed_player_id IS NULL AND retired_at IS NULL;
+
 -- name: GetAllocationPlayerByRtrID :one
 SELECT player_id FROM player_id_allocations WHERE rtr_id = @rtr_id;
 
@@ -64,8 +70,9 @@ SELECT id FROM shared_player_entries WHERE claimed_player_id = @player_id;
 SELECT id, club_id, player_id FROM club_players WHERE shared_entry_id = @entry_id AND removed_at IS NULL ORDER BY added_at ASC, id ASC;
 
 -- name: MarkSharedEntryClaimed :exec
+-- #1019: once claimed, the link is only a profile link: the social key is cleared with the email.
 UPDATE shared_player_entries
-SET claimed_player_id = @player_id, claimed_at = @now, email = NULL, revision = revision + 1, updated_at = @now
+SET claimed_player_id = @player_id, claimed_at = @now, email = NULL, social_key = NULL, revision = revision + 1, updated_at = @now
 WHERE id = @id;
 
 -- name: LinkSharedEntryRecord :exec

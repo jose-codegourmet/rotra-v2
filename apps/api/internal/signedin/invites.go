@@ -3,6 +3,8 @@ package signedin
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"strings"
@@ -34,8 +36,8 @@ type inviteSessionDTO struct {
 	VenueName string `json:"venueName"`
 }
 
-// inviteCard is InviteCardData: a club link, a session link or "unavailable" with a reason. inviter is always
-// null and continueUrl is filled in by the app (no session invite codes are stored yet).
+// inviteCard is InviteCardData: a club link, a session link or "unavailable" with a reason. A session card always
+// carries inviter (the player whose Session invite code the link names, or null); continueUrl is filled in by the app.
 type inviteCard struct {
 	Kind        string            `json:"kind"`
 	Reason      string            `json:"reason,omitempty"`
@@ -46,12 +48,20 @@ type inviteCard struct {
 	ContinueURL *string           `json:"continueUrl,omitempty"`
 }
 
-// inviteViewer is InviteViewerState: visitor, ready, already-member, already-in, request-pending or on-waitlist.
+// inviteViewer is InviteViewerState: visitor, ready, already-member, own-invite, already-in, request-pending or
+// on-waitlist.
 type inviteViewer struct {
 	Status   string `json:"status"`
 	PlayerID string `json:"playerId,omitempty"`
 	Name     string `json:"name,omitempty"`
 	Position *int   `json:"position,omitempty"`
+}
+
+// inviteInviter is the card's inviter: the full name, and the nickname or first name for "Invited by".
+type inviteInviter struct {
+	PlayerID  string `json:"playerId"`
+	Name      string `json:"name"`
+	ShortName string `json:"shortName"`
 }
 
 type inviteLanding struct {
@@ -85,12 +95,13 @@ func (s *server) invite() http.Handler {
 		}
 		sessionSlug, _ := publicreads.QueryValue(r.URL.RawQuery, "session")
 		clubCode, _ := publicreads.QueryValue(r.URL.RawQuery, "k")
-		return readInviteLanding(r, q, who, r.PathValue("clubId"), sessionSlug, clubCode)
+		sessionCode, _ := publicreads.QueryValue(r.URL.RawQuery, "invite")
+		return readInviteLanding(r, q, s.log, who, r.PathValue("clubId"), sessionSlug, clubCode, sessionCode)
 	})
 }
 
-// readInviteLanding is readInviteLanding. An empty session or k reads as absent. Reading it never joins anyone.
-func readInviteLanding(r *http.Request, q *sqlcgen.Queries, who *viewer, clubID, sessionSlug, clubCode string) (any, error) {
+// readInviteLanding is readInviteLanding. An empty session, k or invite reads as absent. Reading it never joins anyone.
+func readInviteLanding(r *http.Request, q *sqlcgen.Queries, log *slog.Logger, who *viewer, clubID, sessionSlug, clubCode, sessionCode string) (any, error) {
 	ctx := r.Context()
 	ready := inviteViewer{Status: "visitor"}
 	var player *sqlcgen.GetInvitePlayerRow
@@ -156,8 +167,22 @@ func readInviteLanding(r *http.Request, q *sqlcgen.Queries, who *viewer, clubID,
 	if session.State != sqlcgen.QueueSessionStatePrepared {
 		return unavailable("started", ready), nil
 	}
+	inviter, err := readSessionInviter(r, q, log, session.ID, sessionCode)
+	if err != nil {
+		return nil, err
+	}
+	inviterJSON := json.RawMessage("null")
+	if inviter != nil {
+		if inviterJSON, err = json.Marshal(inviter); err != nil {
+			return nil, err
+		}
+	}
 	viewer := ready
-	if player != nil {
+	switch {
+	case player != nil && inviter != nil && inviter.PlayerID == player.ID.String():
+		// The inviter themself, before any standing in the session.
+		viewer = withStatus("own-invite")
+	case player != nil:
 		viewer, err = sessionStanding(r, q, player, session.ID, ready, withStatus)
 		if err != nil {
 			return nil, err
@@ -166,7 +191,7 @@ func readInviteLanding(r *http.Request, q *sqlcgen.Queries, who *viewer, clubID,
 	continueURL := ""
 	return inviteLanding{
 		Card: inviteCard{
-			Kind: "session", Club: cardClub, ContinueURL: &continueURL, Inviter: json.RawMessage("null"),
+			Kind: "session", Club: cardClub, ContinueURL: &continueURL, Inviter: inviterJSON,
 			Session: &inviteSessionDTO{
 				Slug: session.PublicSlug, Title: session.Title, StartsAt: session.ScheduledStartAt.Time.UnixMilli(),
 				EndsAt: session.ScheduledEndAt.Time.UnixMilli(), VenueName: session.VenueName.String,
@@ -174,6 +199,56 @@ func readInviteLanding(r *http.Request, q *sqlcgen.Queries, who *viewer, clubID,
 		},
 		Viewer: viewer,
 	}, nil
+}
+
+// sessionInviteCodeShape is a Session invite code as session_invite_codes stores it (its CHECK); else it is unknown.
+var sessionInviteCodeShape = regexp.MustCompile(`^[a-z0-9]{6,16}$`)
+
+// readSessionInviter is readSessionInviter: the player who made this Session invite code for this session, or nil.
+// An unknown, malformed or other session's code is no inviter, never an error; a lookup failure degrades to none,
+// as the TypeScript's does. The lookup runs under a savepoint: a failed statement would otherwise abort the read
+// transaction and fail the viewer's standing after it. Only a failure to undo the lookup is an error.
+func readSessionInviter(r *http.Request, q *sqlcgen.Queries, log *slog.Logger, sessionID pgtype.UUID, typed string) (*inviteInviter, error) {
+	// jsLower (queue_sync.go) keeps JavaScript's full mapping: a dotted capital I stays malformed.
+	code := jsLower(publicreads.JSTrim(typed))
+	if !sessionInviteCodeShape.MatchString(code) {
+		return nil, nil
+	}
+	ctx := r.Context()
+	if err := q.SavepointSessionInviter(ctx); err != nil {
+		return nil, fmt.Errorf("session inviter savepoint: %w", err)
+	}
+	saved, err := q.GetSessionInviter(ctx, code)
+	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			if log != nil {
+				log.LogAttrs(ctx, slog.LevelError, "invite landing: session invite code", slog.String("error", err.Error()))
+			}
+			if rbErr := q.RollbackToSavepointSessionInviter(ctx); rbErr != nil {
+				return nil, fmt.Errorf("undoing the session inviter lookup: %w", rbErr)
+			}
+		}
+		return nil, q.ReleaseSavepointSessionInviter(ctx)
+	}
+	if err := q.ReleaseSavepointSessionInviter(ctx); err != nil {
+		return nil, fmt.Errorf("releasing the session inviter savepoint: %w", err)
+	}
+	if saved.SessionID != sessionID {
+		return nil, nil
+	}
+	return &inviteInviter{PlayerID: saved.PlayerID.String(), Name: saved.FullName, ShortName: shortPlayerName(saved.FullName, saved.Nickname)}, nil
+}
+
+// shortPlayerName is shortPlayerName in @rotra/data/google-sign-in: the nickname, or the first word of the full
+// name (split on a single space), or the full name.
+func shortPlayerName(fullName string, nickname pgtype.Text) string {
+	if nickname.Valid && nickname.String != "" {
+		return nickname.String
+	}
+	if first, _, _ := strings.Cut(fullName, " "); first != "" {
+		return first
+	}
+	return fullName
 }
 
 // sessionStanding is readPlayerSessionStanding folded into the viewer state: the player's own place in the

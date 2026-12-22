@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
-	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/identity"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/profile"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/phone"
 )
 
 // IdentityCard is one club's version of an unclaimed person (UnclaimedIdentities.records in unclaimed-identities.ts). Club
@@ -94,7 +94,7 @@ func (h *Handlers) identityCards(ctx context.Context, typed string, now time.Tim
 			card.Level, card.LevelLabel = &level, ptr(levelLabel(level))
 		}
 		if r.PhoneE164.Valid {
-			card.MaskedPhone = ptr(fields.MaskPhone(r.PhoneE164.String))
+			card.MaskedPhone = ptr(phone.Mask(r.PhoneE164.String))
 		}
 		if months := profile.CurrentExperienceMonths(own.months, own.recordedAt, now); months != nil {
 			card.PlayingSince = ptr(now.UTC().AddDate(0, -int(*months), 0).In(manila).Format("January 2006"))

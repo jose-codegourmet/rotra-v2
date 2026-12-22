@@ -11,12 +11,14 @@ UPDATE clubs SET invite_code = @code, revision = revision + 1, updated_at = @now
 SELECT id, revision FROM clubs WHERE id = @id FOR UPDATE;
 
 -- name: UpdateClubSettings :one
--- updateClubSettings: only the fields the caller sent change (the set_ flags); the revision bumps.
+-- updateClubSettings: only the fields the caller sent change (the set_ flags; a null entrance fee clears it); the revision bumps.
 UPDATE clubs
 SET post_template = CASE WHEN @set_post_template::boolean THEN sqlc.narg('post_template')::text ELSE post_template END,
     description = CASE WHEN @set_description::boolean THEN sqlc.narg('description')::text ELSE description END,
     court_rules = CASE WHEN @set_court_rules::boolean THEN sqlc.narg('court_rules')::text ELSE court_rules END,
     self_check_in_enabled = CASE WHEN @set_self_check_in::boolean THEN @self_check_in_enabled::boolean ELSE self_check_in_enabled END,
+    default_players_per_court = CASE WHEN @set_default_players_per_court::boolean THEN @default_players_per_court::smallint ELSE default_players_per_court END,
+    default_entrance_fee_minor = CASE WHEN @set_default_entrance_fee::boolean THEN sqlc.narg('default_entrance_fee_minor')::int ELSE default_entrance_fee_minor END,
     revision = revision + 1, updated_at = @now
 WHERE id = @id
 RETURNING id, name, logo_ref, default_players_per_court, default_entrance_fee_minor, currency, description, court_rules, post_template,

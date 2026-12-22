@@ -150,6 +150,7 @@ var routes = map[string]Route{
 	"player POST /api/public-sessions/{slug}/check-in":                    kind(KindRoster),
 	"player POST /api/public-sessions/{slug}/leave":                       kind(KindRoster),
 	"player POST /api/public-sessions/{slug}/drop-out":                    kind(KindRoster),
+	"player POST /api/public-sessions/{slug}/join-request":                kind(KindRequests),
 	"player POST /api/public-sessions/{slug}/match-request":               kind(KindRequests),
 	"player POST /api/public-sessions/{slug}/match-request/cancel":        kind(KindRequests),
 	"player POST /api/public-sessions/{slug}/invite-code":                 skip("makes the player's own invite code; changes nothing a screen shows"),
@@ -177,6 +178,7 @@ var routes = map[string]Route{
 	// ---- Admin app
 	"admin POST /api/clubs":                                       kind(KindClub),
 	"admin PATCH /api/clubs/{clubId}":                             kind(KindClub),
+	"admin PATCH /api/clubs/{clubId}/price":                       kind(KindClub),
 	"admin POST /api/clubs/{clubId}/licenses":                     kind(KindClub),
 	"admin POST /api/feature-flags":                               left(noClub),
 	"admin PATCH /api/feature-flags/{key}":                        left(noClub),

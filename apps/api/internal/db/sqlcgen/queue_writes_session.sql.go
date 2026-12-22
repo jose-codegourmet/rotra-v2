@@ -193,6 +193,16 @@ func (q *Queries) DeleteQueueSessionCourts(ctx context.Context, sessionID pgtype
 	return err
 }
 
+const deleteQueueSessionHosts = `-- name: DeleteQueueSessionHosts :exec
+DELETE FROM session_hosts WHERE session_id = $1
+`
+
+// deleteSession: host records go with the session (#1004), current and ended rows alike. A deletable session is prepared, so none is frozen.
+func (q *Queries) DeleteQueueSessionHosts(ctx context.Context, sessionID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteQueueSessionHosts, sessionID)
+	return err
+}
+
 const deleteQueueSessionJoinRequests = `-- name: DeleteQueueSessionJoinRequests :exec
 DELETE FROM session_join_requests WHERE session_id = $1
 `

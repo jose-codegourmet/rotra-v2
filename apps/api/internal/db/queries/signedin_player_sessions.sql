@@ -87,6 +87,27 @@ FROM queue_sessions qs
 LEFT JOIN session_publications sp ON sp.session_id = qs.id
 WHERE qs.public_slug = @slug;
 
+-- The Session invite code a session link carries (`invite`), and the player who made it: readSessionInviter. The
+-- caller checks that the code is this session's.
+-- name: GetSessionInviter :one
+SELECT ic.session_id, p.id AS player_id, p.full_name, p.nickname
+FROM session_invite_codes ic
+JOIN players p ON p.id = ic.player_id
+WHERE ic.code = @code;
+
+-- name: SavepointSessionInviter :exec
+-- readSessionInviter: the lookup runs under this savepoint, so a failed lookup can be undone alone and the read
+-- go on with no inviter (the TypeScript's lookup runs outside any transaction and degrades to none).
+SAVEPOINT session_inviter;
+
+-- name: RollbackToSavepointSessionInviter :exec
+-- readSessionInviter: undoes a failed lookup, so the read transaction is usable again.
+ROLLBACK TO SAVEPOINT session_inviter;
+
+-- name: ReleaseSavepointSessionInviter :exec
+-- readSessionInviter: the lookup under the savepoint is done (or was undone); the savepoint is no longer needed.
+RELEASE SAVEPOINT session_inviter;
+
 -- name: HasLiveSlotAtSession :one
 SELECT EXISTS (
   SELECT 1 FROM session_players e

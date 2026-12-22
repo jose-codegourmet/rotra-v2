@@ -28,7 +28,7 @@ import (
 // receipt, an HMAC of the request id under a server secret (ROTRA_VISITOR_RECEIPT_SECRET, proposal pending #248), kept in an httpOnly, same-site
 // cookie that only this slug's public-session routes receive. No receipt is stored in the database, and the secret is never logged.
 //
-// The routes are registered for the Queue app whether or not the secret is set, as the Route Handlers are: with no secret the TypeScript answers
+// The routes are registered for the Queue app and the Player app (apps/player has the same Route Handlers) whether or not the secret is set, as the Route Handlers are: with no secret the TypeScript answers
 // 503 (unavailable) where it needs one (receiptFor), after it has checked the body and the slug.
 
 const (
@@ -47,6 +47,10 @@ var (
 func (s *server) registerVisitor(rt *signedin.Router) {
 	rt.Handle("POST /api/public-sessions/{slug}/join-request", store.AudienceClub, http.HandlerFunc(s.visitorJoin))
 	rt.Handle("GET /api/public-sessions/{slug}/my-request", store.AudienceClub, http.HandlerFunc(s.visitorMine))
+	// The public session page lives in the Player app now (X-Rotra-App: player). Its Route Handlers are the Queue's copies, so it gets
+	// the same handlers.
+	rt.Handle("POST /api/public-sessions/{slug}/join-request", store.AudiencePlayer, http.HandlerFunc(s.visitorJoin))
+	rt.Handle("GET /api/public-sessions/{slug}/my-request", store.AudiencePlayer, http.HandlerFunc(s.visitorMine))
 }
 
 // receiptFor is receiptFor: HMAC-SHA256 of "join-request:<id>" under the secret, base64url without padding. With no secret it is unavailable.

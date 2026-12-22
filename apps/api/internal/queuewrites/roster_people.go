@@ -197,6 +197,20 @@ type newClubPlayer struct {
 	email    string // empty is none
 	// socialLink is a profile link (#1019): an entry key like the email, and it wins over the email.
 	socialLink string
+	// clubPlayerID is the record's id chosen on the device (session Add player); empty, or one that fails the UUID test, is derived
+	// from the operation.
+	clubPlayerID string
+}
+
+// newClubPlayerID is the id of a New player's record: the one chosen on the device when it passes the TypeScript's UUID test
+// (UUID_RE, hyphenatedUUID), else the one derived from the operation. A retried operation carries the same id, so it finds its record.
+func newClubPlayerID(operationID string, in newClubPlayer) pgtype.UUID {
+	if hyphenatedUUID.MatchString(in.clubPlayerID) {
+		if id, ok := writes.ParseUUID(in.clubPlayerID); ok {
+			return id
+		}
+	}
+	return derivedID(operationID, "club-player")
 }
 
 // createClubPlayer creates a new guest or phone-entered player (Q-ROSTER New player). A phone is kept only as private intake
@@ -204,7 +218,7 @@ type newClubPlayer struct {
 // registered player); one the club already saved is refused, naming that player. It returns the record and the words for the
 // toast (nil for a guest, and for a retry).
 func (t *txn) createClubPlayer(operationID string, in newClubPlayer, at pgtype.Timestamptz) (sqlcgen.ClubPlayer, *string, error) {
-	id := derivedID(operationID, "club-player")
+	id := newClubPlayerID(operationID, in)
 	existing, err := t.q.GetQueueClubPlayerOfClub(t.ctx, sqlcgen.GetQueueClubPlayerOfClubParams{ClubID: t.club, ID: id})
 	if err == nil {
 		return existing, nil, nil
@@ -331,8 +345,9 @@ const ownNameError = "Enter a name."
 
 // clubPlayerForProfile is the club's saved player for a Player lookup match (D-2026-11-16-04), created when the club has not
 // saved them yet. profileID is a registered player's id, or the id of an unclaimed person's shared entry: then the club's own
-// record is made with ownName (another club's name, picture and level are never shown). A deleted saved player is restored
-// rather than duplicated. A registered player's row keeps no nickname.
+// record is made with ownName and no nickname, starting with the picture of the club that saved them first, the one Player lookup
+// showed (D-2026-11-23-01; the level is never copied). A deleted saved player is restored rather than duplicated. A registered
+// player's row keeps no nickname.
 func (t *txn) clubPlayerForProfile(operationID string, profileText string, at pgtype.Timestamptz, ownName string) (cp sqlcgen.ClubPlayer, created bool, err error) {
 	profileID, err := parseRowID(profileText)
 	if err != nil {
@@ -381,10 +396,22 @@ func (t *txn) clubPlayerForProfile(operationID string, profileText string, at pg
 	if name == "" {
 		return saved, false, writes.Fail(httpapi.ErrInvalid, map[string]string{"name": ownNameError})
 	}
+	// D-2026-11-23-01: an unclaimed person keeps the picture lookup showed (the first club's record).
+	var picture pgtype.Text
+	if isEntry {
+		picture, err = t.q.GetFirstClubPictureOfEntry(t.ctx, sqlcgen.GetFirstClubPictureOfEntryParams{SharedEntryID: entryID, ClubID: t.club})
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return saved, false, err
+		}
+	}
 	// A deleted saved player is restored rather than duplicated (one saved row per person per club). The guarded write
 	// restores once, so a replayed operation tells a registered player once.
 	if hasSaved {
-		restored, err := t.q.RestoreClubPlayer(t.ctx, sqlcgen.RestoreClubPlayerParams{SetName: isEntry, DisplayName: name, Now: t.stamp(), ClubID: t.club, ID: saved.ID})
+		// The picture only for a record that has none of its own (`picture && !saved.avatarRef`).
+		setAvatar := picture.String != "" && saved.AvatarRef.String == ""
+		restored, err := t.q.RestoreClubPlayer(t.ctx, sqlcgen.RestoreClubPlayerParams{
+			SetName: isEntry, DisplayName: name, SetAvatar: setAvatar, AvatarRef: picture, Now: t.stamp(), ClubID: t.club, ID: saved.ID,
+		})
 		if err != nil {
 			return saved, false, err
 		}
@@ -401,7 +428,7 @@ func (t *txn) clubPlayerForProfile(operationID string, profileText string, at pg
 		return cp, restored > 0, err
 	}
 	id := derivedID(operationID, "club-player")
-	params := sqlcgen.InsertProfileClubPlayerParams{ID: id, ClubID: t.club, DisplayName: name, Now: t.stamp()}
+	params := sqlcgen.InsertProfileClubPlayerParams{ID: id, ClubID: t.club, DisplayName: name, AvatarRef: picture, Now: t.stamp()}
 	if isEntry {
 		params.SharedEntryID = entryID
 	} else {

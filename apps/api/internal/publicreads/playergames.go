@@ -25,7 +25,7 @@ import (
 // changes it.
 
 // courtPlayerDTO is one person on a game court: the entry's name snapshot, the player's picture reference and
-// player ID. A guest or a record with no RTR ID has no picture and no player ID. OpensProfile is only ever sent as
+// player ID. A guest or a record with no RTR ID has the picture the club set for it (or none) and no player ID. OpensProfile is only ever sent as
 // false: a registered player this viewer may not open, told apart from a guest, who has no player ID either.
 type courtPlayerDTO struct {
 	Name              string  `json:"name"`
@@ -345,7 +345,8 @@ func courtPlayer(entries map[pgtype.UUID]sqlcgen.ListSessionEntriesRow, id pgtyp
 		return courtPlayerDTO{}
 	}
 	if !e.PlayerID.Valid || !e.HasRtrID {
-		return courtPlayerDTO{Name: e.NameSnapshot}
+		// No RTR-ID profile: the picture the club set for it (D-2026-11-09-12), else none.
+		return courtPlayerDTO{Name: e.NameSnapshot, Picture: textPtr(e.ClubAvatarRef)}
 	}
 	c := courtPlayerDTO{Name: e.NameSnapshot, Picture: textPtr(e.AvatarRef)}
 	if maskFaces && e.ProfileVisibility.Valid && isMasked(effectiveVisibility(e.ProfileVisibility, e.ProfileState), v, e.PlayerID) {

@@ -16,6 +16,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/sessionresult"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -71,12 +72,12 @@ func pick(from map[string]any, keys ...string) map[string]any {
 	return out
 }
 
-// publicCopy is publicCopy: names and counts only.
+// publicCopy is publicCopy: names and counts only. The standings take shared positions first (sharePositions), whatever the snapshot saved.
 func publicCopy(standings, awards, offDay []byte, slides []string, includeOffDay bool) ([]byte, error) {
 	out := map[string]any{}
 	if slices.Contains(slides, "standings") {
 		var rows []map[string]any
-		if err := decodeJSON(standings, &rows); err != nil {
+		if err := decodeJSON(sessionresult.SharePositions(standings), &rows); err != nil {
 			return nil, err
 		}
 		list := make([]map[string]any, len(rows))

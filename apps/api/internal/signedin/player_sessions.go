@@ -175,7 +175,7 @@ type shareDTO struct {
 }
 
 // readMyShareSession is readMyShareSession: the share card's saved results for one finished session of the
-// player. Only games the player played are read; a guest shows a masked name and no picture, as on public pages.
+// player. Only games the player played are read; a guest shows a masked name and the picture the club set for it (or none), as on public pages.
 func readMyShareSession(r *http.Request, q *sqlcgen.Queries, who viewer) (shareDTO, error) {
 	empty := shareDTO{Games: map[string]shareGameDTO{}}
 	sessionID, ok := parseUUIDString(r.PathValue("sessionId"))
@@ -215,7 +215,8 @@ func readMyShareSession(r *http.Request, q *sqlcgen.Queries, who viewer) (shareD
 	for _, e := range entryRows {
 		switch {
 		case !e.PlayerID.Valid || !e.HasRtrID:
-			byID[e.ID] = shareFaceDTO{Name: publicreads.MaskPublicName(e.NameSnapshot)}
+			// No RTR-ID profile: the picture the club set for it, else none.
+			byID[e.ID] = shareFaceDTO{Name: publicreads.MaskPublicName(e.NameSnapshot), Picture: textPtr(e.ClubAvatarRef)}
 		case e.ProfileVisibility.Valid && e.ProfileVisibility.ProfileVisibility == sqlcgen.ProfileVisibilityAlwaysPrivate:
 			byID[e.ID] = shareFaceDTO{Name: publicreads.MaskPublicName(e.NameSnapshot), Picture: textPtr(e.AvatarRef)}
 		default:

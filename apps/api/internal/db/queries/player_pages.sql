@@ -100,6 +100,22 @@ WHERE (f.player_id_at_finalization = @player_id
   AND f.full_participation
   AND f.standard_match;
 
+-- rankedFacts: the counted facts of a player (as CountPlayerCountedFacts) from a ranked session only. A session run
+-- with Record games off is not ranked (D-2026-11-20-02) and never counts toward the rank's game counts.
+-- name: CountPlayerRankedFacts :one
+SELECT count(*)
+FROM player_match_facts f
+WHERE (f.player_id_at_finalization = @player_id
+       OR EXISTS (SELECT 1
+                  FROM player_history_attributions h
+                  WHERE h.player_id = @player_id
+                    AND h.revoked_at IS NULL
+                    AND h.club_id = f.club_id
+                    AND h.club_player_id = f.club_player_id))
+  AND f.full_participation
+  AND f.standard_match
+  AND NOT EXISTS (SELECT 1 FROM queue_sessions s WHERE s.id = f.session_id AND s.record_games = false);
+
 -- The latest session of the player whose rank job has not finished. A session never finalized sorts first
 -- (Postgres puts NULL first in descending order, as the Prisma query does).
 -- name: GetPendingRankSession :one
@@ -178,8 +194,10 @@ SELECT e.id,
        pl.avatar_ref,
        pl.profile_visibility,
        pl.profile_state,
-       (a.player_id IS NOT NULL)::bool AS has_rtr_id
+       (a.player_id IS NOT NULL)::bool AS has_rtr_id,
+       cp.avatar_ref          AS club_avatar_ref
 FROM session_players e
+LEFT JOIN club_players cp ON cp.id = e.club_player_id
 LEFT JOIN players pl ON pl.id = e.player_id_at_entry
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.session_id = ANY (@session_ids::uuid[]);

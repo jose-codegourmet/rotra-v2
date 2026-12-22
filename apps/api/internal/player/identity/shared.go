@@ -47,11 +47,12 @@ func lockEmail(ctx context.Context, q *sqlcgen.Queries, email string) error {
 	return nil
 }
 
-// AllocateRTRIDFor is allocateRtrId with emails: when an open shared entry has one of them (the registering ROTRA or Google
-// email) the player keeps that entry's RTR ID, which the allocation copies (adoptEntryAllocation); otherwise it is
-// AllocateRTRID. The first email with an open entry decides, as in the TypeScript.
-func AllocateRTRIDFor(ctx context.Context, tx pgx.Tx, playerID, clubID uuid.UUID, at time.Time, emails ...string) (string, error) {
-	adopted, err := adoptEntryAllocation(ctx, tx, playerID, emails)
+// AllocateRTRIDFor is allocateRtrId with an entry id and emails: when entryID (the claimed record's own entry, #1019: one saved
+// with a link has no email) is an open shared entry, or else when an open shared entry has one of the emails (the registering
+// ROTRA or Google email), the player keeps that entry's RTR ID, which the allocation copies (adoptEntryAllocation); otherwise it
+// is AllocateRTRID. uuid.Nil is no entry id. The first email with an open entry decides, as in the TypeScript.
+func AllocateRTRIDFor(ctx context.Context, tx pgx.Tx, playerID, clubID uuid.UUID, at time.Time, entryID uuid.UUID, emails ...string) (string, error) {
+	adopted, err := adoptEntryAllocation(ctx, tx, playerID, emails, entryID)
 	if err != nil {
 		return "", err
 	}
@@ -75,7 +76,7 @@ type Place struct {
 // allocation without a club has a creating club); otherwise the club's founding city or the picked one gives it, and without either it is
 // ErrCityRequired.
 func AllocateRTRIDAt(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, place Place, at time.Time, emails ...string) (string, error) {
-	adopted, err := adoptEntryAllocation(ctx, tx, playerID, emails)
+	adopted, err := adoptEntryAllocation(ctx, tx, playerID, emails, uuid.Nil)
 	if err != nil {
 		return "", err
 	}
@@ -114,8 +115,32 @@ func AllocateRTRIDAt(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, place P
 	return rtrID, nil
 }
 
-func adoptEntryAllocation(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, emails []string) (string, error) {
+// openEntryByID is openEntryById: the open shared entry with this id, or ok false. uuid.Nil is none.
+func openEntryByID(ctx context.Context, q *sqlcgen.Queries, id uuid.UUID) (entry sqlcgen.GetOpenSharedEntryByEmailRow, ok bool, err error) {
+	if id == uuid.Nil {
+		return entry, false, nil
+	}
+	row, err := q.GetOpenSharedEntryForClaim(ctx, pgUUID(id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return entry, false, nil
+	}
+	if err != nil {
+		return entry, false, fmt.Errorf("identity: reading the shared entry: %w", err)
+	}
+	return sqlcgen.GetOpenSharedEntryByEmailRow(row), true, nil
+}
+
+// adoptEntryAllocation: the open entry with entryID alone decides when there is one (no email is locked or tried); otherwise the
+// emails are tried in order and the first with an open entry decides.
+func adoptEntryAllocation(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, emails []string, entryID uuid.UUID) (string, error) {
 	q := sqlcgen.New(tx)
+	own, found, err := openEntryByID(ctx, q, entryID)
+	if err != nil {
+		return "", err
+	}
+	if found {
+		return adoptEntry(ctx, q, playerID, own)
+	}
 	for _, typed := range emails {
 		email, ok := NormalizeEmail(typed)
 		if !ok {
@@ -131,34 +156,47 @@ func adoptEntryAllocation(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, em
 		if err != nil {
 			return "", fmt.Errorf("identity: reading the shared entry: %w", err)
 		}
-		holder, err := q.GetAllocationPlayerByRtrID(ctx, entry.RtrID)
-		if err == nil {
-			// The RTR ID is already some player's: this player keeps it only when it is theirs (a retry).
-			if holder == pgUUID(playerID) {
-				return entry.RtrID, nil
-			}
-			return "", nil
-		}
-		if !errors.Is(err, pgx.ErrNoRows) {
-			return "", fmt.Errorf("identity: reading the allocation: %w", err)
-		}
-		err = q.InsertAdoptedAllocation(ctx, sqlcgen.InsertAdoptedAllocationParams{
-			PlayerID: pgUUID(playerID), RtrID: entry.RtrID, CreatingClubID: entry.CreatingClubID, LocationCodeID: entry.LocationCodeID,
-			CountryCode: entry.CountryCode, CityCode: entry.CityCode, SyncDate: entry.SyncDate, Sequence: entry.Sequence,
-		})
-		if err != nil {
-			return "", fmt.Errorf("identity: recording the adopted allocation: %w", err)
-		}
-		return entry.RtrID, nil
+		return adoptEntry(ctx, q, playerID, entry)
 	}
 	return "", nil
 }
 
-// ClaimSharedEntry is claimSharedEntry: the open shared entry whose email is one of emails (the person's ROTRA email or Google
-// email) is claimed by the player, and every current club record pointing to it joins the account, with its games (the record
-// keeps its club_player_id). One record per club: a club that already lists the account keeps that row. It is repeat-safe: an
-// entry the player already claimed is found by the player. It returns the records that joined. The caller commits.
+// adoptEntry copies the entry's RTR ID into the player's allocation, or returns "" when the RTR ID is some other player's.
+func adoptEntry(ctx context.Context, q *sqlcgen.Queries, playerID uuid.UUID, entry sqlcgen.GetOpenSharedEntryByEmailRow) (string, error) {
+	holder, err := q.GetAllocationPlayerByRtrID(ctx, entry.RtrID)
+	if err == nil {
+		// The RTR ID is already some player's: this player keeps it only when it is theirs (a retry).
+		if holder == pgUUID(playerID) {
+			return entry.RtrID, nil
+		}
+		return "", nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("identity: reading the allocation: %w", err)
+	}
+	err = q.InsertAdoptedAllocation(ctx, sqlcgen.InsertAdoptedAllocationParams{
+		PlayerID: pgUUID(playerID), RtrID: entry.RtrID, CreatingClubID: entry.CreatingClubID, LocationCodeID: entry.LocationCodeID,
+		CountryCode: entry.CountryCode, CityCode: entry.CityCode, SyncDate: entry.SyncDate, Sequence: entry.Sequence,
+	})
+	if err != nil {
+		return "", fmt.Errorf("identity: recording the adopted allocation: %w", err)
+	}
+	return entry.RtrID, nil
+}
+
+// ClaimSharedEntry is claimSharedEntry with no entry id, as registration calls it: the open shared entry whose email is one of
+// emails (the person's ROTRA email or Google email) is claimed by the player (its email and social link key are cleared), and
+// every current club record pointing to it joins the account, with its games (the record keeps its club_player_id). One record
+// per club: a club that already lists the account keeps that row. It is repeat-safe: an entry the player already claimed is
+// found by the player. It returns the records that joined. The caller commits.
 func ClaimSharedEntry(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, emails []string, now time.Time) ([]Linked, error) {
+	return ClaimSharedEntryOf(ctx, tx, playerID, uuid.Nil, emails, now)
+}
+
+// ClaimSharedEntryOf is claimSharedEntry with an entry id (completeRecordClaim, #1019): the open shared entry with entryID (the
+// claimed record's own entry; one saved with a link has no email) is the one claimed, else the emails are tried as in
+// ClaimSharedEntry. uuid.Nil is no entry id.
+func ClaimSharedEntryOf(ctx context.Context, tx pgx.Tx, playerID, entryID uuid.UUID, emails []string, now time.Time) ([]Linked, error) {
 	q := sqlcgen.New(tx)
 	var entry uuid.UUID
 	claimed, err := q.GetSharedEntryClaimedBy(ctx, pgUUID(playerID))
@@ -169,6 +207,14 @@ func ClaimSharedEntry(ctx context.Context, tx pgx.Tx, playerID uuid.UUID, emails
 	case !errors.Is(err, pgx.ErrNoRows):
 		return nil, fmt.Errorf("identity: reading the claimed entry: %w", err)
 	default:
+		own, found, err := openEntryByID(ctx, q, entryID)
+		if err != nil {
+			return nil, err
+		}
+		if found {
+			entry = uuid.UUID(own.ID.Bytes)
+			break
+		}
 		for _, typed := range emails {
 			email, ok := NormalizeEmail(typed)
 			if !ok {

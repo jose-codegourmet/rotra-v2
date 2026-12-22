@@ -827,6 +827,8 @@ func (s *server) deleteSession(r *http.Request, club pgtype.UUID) (writes.Result
 		}
 		id := t.sess.ID
 		steps := []func() error{
+			// Host records go with the session (#1004), current and ended rows alike; a deletable session has no confirmed player.
+			func() error { return t.q.DeleteQueueSessionHosts(t.ctx, id) },
 			func() error { return t.q.DeleteQueueSessionWaitlist(t.ctx, id) },
 			func() error { return t.q.DeleteQueueSessionJoinRequests(t.ctx, id) },
 			func() error { return t.q.DeleteQueueSessionPaymentMarks(t.ctx, id) },

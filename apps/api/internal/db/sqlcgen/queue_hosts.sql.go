@@ -56,6 +56,37 @@ func (q *Queries) EndQueueTrustedHost(ctx context.Context, arg EndQueueTrustedHo
 	return result.RowsAffected(), nil
 }
 
+const endSessionHostRow = `-- name: EndSessionHostRow :exec
+UPDATE session_hosts SET removed_at = $1, revision = revision + 1, updated_at = $1 WHERE id = $2
+`
+
+type EndSessionHostRowParams struct {
+	Now pgtype.Timestamptz
+	ID  pgtype.UUID
+}
+
+// The moved row ends where the kept record already hosts the session.
+func (q *Queries) EndSessionHostRow(ctx context.Context, arg EndSessionHostRowParams) error {
+	_, err := q.db.Exec(ctx, endSessionHostRow, arg.Now, arg.ID)
+	return err
+}
+
+const freezeSessionHostRow = `-- name: FreezeSessionHostRow :exec
+UPDATE session_hosts SET name_snapshot = $1, frozen_at = $2, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type FreezeSessionHostRowParams struct {
+	Name string
+	Now  pgtype.Timestamptz
+	ID   pgtype.UUID
+}
+
+// Each row read is frozen by its id with the name read, so a row a concurrent Same person move hands to another record is still frozen.
+func (q *Queries) FreezeSessionHostRow(ctx context.Context, arg FreezeSessionHostRowParams) error {
+	_, err := q.db.Exec(ctx, freezeSessionHostRow, arg.Name, arg.Now, arg.ID)
+	return err
+}
+
 const getQueueCurrentTrustedHost = `-- name: GetQueueCurrentTrustedHost :one
 SELECT id FROM club_trusted_hosts WHERE club_id = $1 AND club_player_id = $2 AND removed_at IS NULL
 `
@@ -255,6 +286,23 @@ func (q *Queries) InsertQueueTrustedHost(ctx context.Context, arg InsertQueueTru
 	return i, err
 }
 
+const isCurrentSessionHost = `-- name: IsCurrentSessionHost :one
+SELECT EXISTS (SELECT 1 FROM session_hosts WHERE session_id = $1 AND club_player_id = $2 AND removed_at IS NULL)
+`
+
+type IsCurrentSessionHostParams struct {
+	SessionID    pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+// The kept record already hosts the session (a current row).
+func (q *Queries) IsCurrentSessionHost(ctx context.Context, arg IsCurrentSessionHostParams) (bool, error) {
+	row := q.db.QueryRow(ctx, isCurrentSessionHost, arg.SessionID, arg.ClubPlayerID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const isQueueClubPlayerTrusted = `-- name: IsQueueClubPlayerTrusted :one
 SELECT EXISTS (SELECT 1 FROM club_trusted_hosts WHERE club_id = $1 AND club_player_id = $2 AND removed_at IS NULL)
 `
@@ -269,6 +317,83 @@ func (q *Queries) IsQueueClubPlayerTrusted(ctx context.Context, arg IsQueueClubP
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const listFreezableSessionHosts = `-- name: ListFreezableSessionHosts :many
+SELECT h.id,
+       (CASE WHEN cp.removed_at IS NOT NULL THEN h.name_snapshot ELSE COALESCE(NULLIF(p.full_name, ''), cp.display_name) END)::text AS name
+FROM session_hosts h
+JOIN club_players cp ON cp.club_id = h.club_id AND cp.id = h.club_player_id
+LEFT JOIN players p ON p.id = cp.player_id
+WHERE h.session_id = $1 AND h.removed_at IS NULL AND h.frozen_at IS NULL
+ORDER BY h.id
+`
+
+type ListFreezableSessionHostsRow struct {
+	ID   pgtype.UUID
+	Name string
+}
+
+// freezeSessionHostsIn (#1008): at Session done or Mark session invalid, after the session's state changed and in that command's transaction,
+// the rows still current, read first (as the TypeScript's findMany), each with the name it gets: the last name its row had for a saved player
+// the club deleted or moved, else hostName (the ROTRA full name of a linked record, else the club's name). Rows removed earlier stay unfrozen.
+func (q *Queries) ListFreezableSessionHosts(ctx context.Context, sessionID pgtype.UUID) ([]ListFreezableSessionHostsRow, error) {
+	rows, err := q.db.Query(ctx, listFreezableSessionHosts, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListFreezableSessionHostsRow
+	for rows.Next() {
+		var i ListFreezableSessionHostsRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMovableSessionHosts = `-- name: ListMovableSessionHosts :many
+SELECT h.id, h.session_id
+FROM session_hosts h JOIN queue_sessions s ON s.id = h.session_id
+WHERE h.club_id = $1 AND h.club_player_id = $2 AND h.removed_at IS NULL AND h.frozen_at IS NULL
+  AND s.state IN ('prepared', 'active')
+ORDER BY h.id
+`
+
+type ListMovableSessionHostsParams struct {
+	ClubID       pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+type ListMovableSessionHostsRow struct {
+	ID        pgtype.UUID
+	SessionID pgtype.UUID
+}
+
+// moveSavedPlayer (#1008): the moved record's current host rows of a prepared or active session (a finished session's rows are frozen).
+func (q *Queries) ListMovableSessionHosts(ctx context.Context, arg ListMovableSessionHostsParams) ([]ListMovableSessionHostsRow, error) {
+	rows, err := q.db.Query(ctx, listMovableSessionHosts, arg.ClubID, arg.ClubPlayerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListMovableSessionHostsRow
+	for rows.Next() {
+		var i ListMovableSessionHostsRow
+		if err := rows.Scan(&i.ID, &i.SessionID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listQueueCurrentHostPlayers = `-- name: ListQueueCurrentHostPlayers :many
@@ -383,6 +508,28 @@ func (q *Queries) ListQueueTrustedHosts(ctx context.Context, clubID pgtype.UUID)
 		return nil, err
 	}
 	return items, nil
+}
+
+const moveSessionHostRowTo = `-- name: MoveSessionHostRowTo :exec
+UPDATE session_hosts SET club_player_id = $1, name_snapshot = $2, revision = revision + 1, updated_at = $3 WHERE id = $4
+`
+
+type MoveSessionHostRowToParams struct {
+	Target pgtype.UUID
+	Name   string
+	Now    pgtype.Timestamptz
+	ID     pgtype.UUID
+}
+
+// The moved row goes to the kept record, taking its name.
+func (q *Queries) MoveSessionHostRowTo(ctx context.Context, arg MoveSessionHostRowToParams) error {
+	_, err := q.db.Exec(ctx, moveSessionHostRowTo,
+		arg.Target,
+		arg.Name,
+		arg.Now,
+		arg.ID,
+	)
+	return err
 }
 
 const reactivateHostSessionPlayer = `-- name: ReactivateHostSessionPlayer :exec

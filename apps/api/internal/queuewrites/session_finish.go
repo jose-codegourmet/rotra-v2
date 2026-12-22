@@ -239,6 +239,10 @@ func (s *server) invalidateSession(r *http.Request, club pgtype.UUID) (writes.Re
 		if err := t.q.InvalidateQueueSession(t.ctx, sqlcgen.InvalidateQueueSessionParams{Now: t.stamp(), InvalidReason: pgtype.Text{String: reason, Valid: true}, ID: t.sess.ID}); err != nil {
 			return nil, err
 		}
+		// #1008: an invalid session keeps the hosts it had when it ended, like a finished one.
+		if err := t.freezeSessionHosts(t.stamp()); err != nil {
+			return nil, err
+		}
 		if err := t.q.DeleteQueueSessionReservations(t.ctx, sqlcgen.DeleteQueueSessionReservationsParams{ClubID: t.club, SessionID: t.sess.ID}); err != nil {
 			return nil, err
 		}

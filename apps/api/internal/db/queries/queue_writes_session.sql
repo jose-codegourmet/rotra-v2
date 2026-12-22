@@ -150,6 +150,10 @@ WHERE club_id = @club_id AND session_id = @session_id AND status = 'pending';
 -- name: ListClubPlayerAccounts :many
 SELECT id, player_id FROM club_players WHERE id = ANY(@ids::uuid[]) ORDER BY id;
 
+-- name: DeleteQueueSessionHosts :exec
+-- deleteSession: host records go with the session (#1004), current and ended rows alike. A deletable session is prepared, so none is frozen.
+DELETE FROM session_hosts WHERE session_id = @session_id;
+
 -- name: DeleteQueueSessionWaitlist :exec
 DELETE FROM session_waitlist WHERE session_id = @session_id;
 

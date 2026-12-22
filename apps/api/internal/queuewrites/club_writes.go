@@ -230,9 +230,9 @@ func optionalText(b writes.Body, key string) (value pgtype.Text, set bool, err e
 	return pgtype.Text{String: text, Valid: true}, true, nil
 }
 
-// updateClubSettings is PATCH club without a logo: the Facebook post fields (template, description, court rules) and the Players can
-// check themselves in switch, at the club's displayed revision. `template: null` restores the default template. The logo write
-// uploads a picture, which is out of this track's scope.
+// updateClubSettings is PATCH club without a logo: the Facebook post fields (template, description, court rules), the Players can
+// check themselves in switch and the session defaults (players per court, entrance fee), at the club's displayed revision.
+// `template: null` restores the default template. The logo write uploads a picture, which is out of this track's scope.
 func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -261,6 +261,16 @@ func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.R
 		}
 		params.SelfCheckInEnabled, params.SetSelfCheckIn = on, true
 	}
+	// The session defaults' types: players per court, when sent, is a number (null is not); the entrance fee, when sent, is a number or
+	// null. A JSON number is never NaN, so NaN is "not a number".
+	_, hasPlayers := body["defaultPlayersPerCourt"]
+	if hasPlayers && math.IsNaN(body.Number("defaultPlayersPerCourt")) {
+		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"playersPerCourt": "Enter a number."})
+	}
+	feeRaw, hasFee := body["defaultEntranceFeeMinor"]
+	if hasFee && feeRaw != nil && math.IsNaN(body.Number("defaultEntranceFeeMinor")) {
+		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"entranceFee": "Enter an amount."})
+	}
 	if params.Description, params.SetDescription, err = optionalText(body, "description"); err != nil {
 		return writes.Result{}, err
 	}
@@ -271,6 +281,21 @@ func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.R
 	if err := s.entitled(r.Context(), club); err != nil {
 		return writes.Result{}, err
 	}
+	// updateClubSettings, after the entitlement: players per court is a whole number from 2 to 20; the entrance fee (money, minor units) is
+	// null (cleared) or a safe integer of zero or more. Omitted leaves a column alone. A fee that passes and does not fit the Int column is
+	// refused where the club is written (after the revision check), as Prisma does.
+	if hasPlayers {
+		n := body.Number("defaultPlayersPerCourt")
+		if !(n >= 2 && n <= 20 && n == math.Trunc(n)) {
+			return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"playersPerCourt": "Players per court must be between 2 and 20."})
+		}
+		params.SetDefaultPlayersPerCourt, params.DefaultPlayersPerCourt = true, int16(n)
+	}
+	fee, feeTooBig, badFee := feeOf(body, "defaultEntranceFeeMinor")
+	if badFee {
+		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"entranceFee": "Enter an amount of zero or more."})
+	}
+	params.SetDefaultEntranceFee, params.DefaultEntranceFeeMinor = hasFee, fee
 	out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
 		locked, err := t.q.LockClub(t.ctx, club)
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -281,6 +306,9 @@ func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.R
 		}
 		if err := requireRevision(locked.Revision, expected); err != nil {
 			return nil, err
+		}
+		if feeTooBig {
+			return nil, errTypeError // Prisma refuses a number beyond an Int column
 		}
 		params.Now, params.ID = t.stamp(), club
 		c, err := t.q.UpdateClubSettings(t.ctx, params)
@@ -534,9 +562,10 @@ const (
 )
 
 // moveSavedPlayer is moveSavedPlayer, the Same person step (D-2026-11-16-04): the email typed in Edit details for a guest already
-// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". Live slots, waitlist spots
-// and pending join requests move to the other record; where both hold a live slot in one session the move is refused. Finished
-// sessions, assessments and facts stay on the moved record, which is hidden and points to the other.
+// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". Live slots, current host rows
+// of prepared and active sessions (#1008), waitlist spots and pending join requests move to the other record; where both hold a live
+// slot in one session the move is refused. Finished sessions (their frozen host rows included), assessments and facts stay on the
+// moved record, which is hidden and points to the other.
 func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -629,6 +658,27 @@ func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error
 			err = t.q.DeleteSessionWaitlistEntry(t.ctx, spot.ID)
 		} else {
 			err = t.q.MoveWaitlistEntryTo(t.ctx, sqlcgen.MoveWaitlistEntryToParams{Target: target.ID, Now: now, ID: spot.ID})
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	// Epic #1002 (#1008): a current host row of a prepared or active session moves with the slot, taking the other player's name; where the
+	// other player already hosts that session, this row ends instead. Finished sessions keep their frozen host rows (and snapshot name) on
+	// this record.
+	hostRows, err := t.q.ListMovableSessionHosts(t.ctx, sqlcgen.ListMovableSessionHostsParams{ClubID: t.club, ClubPlayerID: moved.ID})
+	if err != nil {
+		return nil, err
+	}
+	for _, host := range hostRows {
+		hosting, err := t.q.IsCurrentSessionHost(t.ctx, sqlcgen.IsCurrentSessionHostParams{SessionID: host.SessionID, ClubPlayerID: target.ID})
+		if err != nil {
+			return nil, err
+		}
+		if hosting {
+			err = t.q.EndSessionHostRow(t.ctx, sqlcgen.EndSessionHostRowParams{Now: now, ID: host.ID})
+		} else {
+			err = t.q.MoveSessionHostRowTo(t.ctx, sqlcgen.MoveSessionHostRowToParams{Target: target.ID, Name: name, Now: now, ID: host.ID})
 		}
 		if err != nil {
 			return nil, err

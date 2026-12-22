@@ -38,8 +38,8 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
-  browser's session form, and all four pass outright. Known defects are marked with `knownDefect` and pass only while their exact failure happens
-  (REG-08 is [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)).
+  browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
+  (none is marked now).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
   one test club, and the smoke test (last in `sim`) leaves its session live. So before Start session each
@@ -262,8 +262,15 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   `match_court_usage_release_check`. The release now names the Session done command (Go and
   TypeScript). Back to preparation had the same fault and names a server id. REG-DEF-01 and UI-08
   run as ordinary tests. The simulations still switch to Manual Queue at the planned end.
-- **REG-09 #3:** Longest Wait breaks ties by roster order, not games played. Seed 2189437517, Small,
-  spread 3.
+- **REG-08 and REG-09 #3 (no longer happen, wrappers removed 2026-12-22):** REG-08 (seed 3505436714)
+  left P14, present all night, at 7 games against 8, spread 3
+  ([#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098)); REG-09 #3 (seed 2189437517,
+  Small) showed Longest Wait breaking wait ties by roster order, spread 3. Both happen on `0f1340ee`
+  and neither on `ac251c58`, the merge of `main` of 2026-11-26, which changed Generate matches (match
+  making factors #1112, Plan Ahead #1067, the exemption list #1068; which of the three was not
+  isolated). The new rules draft a different night for these seeds (in REG-08, P14 is now injured at
+  minute 87), so this does not show the defects are gone for other nights: #1098 stays open, and so
+  does the question under Match-request defects.
 - **Not a defect:** sheets that stayed on screen after closing (UI-08, UI-17) were the tests: with
   the browser clock installed, close animations never finished. The UI tests now use reduced
   motion, as watch mode does.
@@ -294,5 +301,6 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
 
 No route defects (REG-17..21 pass). One open product question: adding match requests can push a
 player below the pass rule. With the requests plugin on its own random stream, REG-08 left P14
-(present all 180 min) at 7 games against a target of 8. REG-08 is green only on the shared stream.
+(present all 180 min) at 7 games against a target of 8, before the merge of `main` of 2026-11-26;
+since then that run no longer happens on its seed (see Known app defects).
 Undecided: should the Queue Master's Add to queue guard players below the minimum?

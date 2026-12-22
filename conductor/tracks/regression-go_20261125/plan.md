@@ -57,6 +57,7 @@ Order of work: get one test through the whole new stack first (Phase 2, no clock
 | Date | Scenario | Finding | Issue |
 |---|---|---|---|
 | 2026-11-25 | REG-08 | A player present all night ends one game under the floor, spread 3. Identical to the TypeScript baseline, so a queue-rules defect. Test marked `knownDefect` | [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098) |
+| 2026-12-22 | REG-08, REG-09 #3 | Neither known defect happens on its seed since the merge of `main` of 2026-11-26 (`ac251c58`; both happen on `0f1340ee`): Generate matches changed and drafts a different night. `knownDefect` wrappers removed; the tests run as ordinary tests. Not proof the defect is gone on other nights | [#1098](https://github.com/jose-codegourmet/rotra-v2/issues/1098) stays open |
 | 2026-11-25 | REG-33 | Stale test expectation: the claim link status is `valid`, not `active`. Fixed in the test | none |
 | 2026-11-25 | all `sim` | 45 passed through Go (REG-09 #3 and REG-DEF-01 were already `knownDefect`), 100 refreshes on `expired` all answered 200, no 429 | none |
 | 2026-11-25 | UI-01, UI-08, UI-12, UI-17 | Trusted club hosts and Session hosts (`/api/club/trusted-hosts`, `/api/sessions/{id}/hosts`) have no Go route, so the Queue session form shows "Couldn't load your trusted hosts. Not found." The cookies work in Chromium (Admin signed in, Clubs listed). A missing route, so a backlog item and a skip, not a bug. Spec 1.1 missed it: D-2026-11-22-01 landed after the 215-route comparison | BL-22 |

@@ -1,5 +1,4 @@
 import { test } from '../../src/fixtures.ts'
-import { knownDefect } from '../../src/known-defect.ts'
 import { eating, injured, invalidMatches, late, subbed, tired } from '../../src/sim/disruptions.ts'
 import { matchRequests } from '../../src/sim/requests.ts'
 import { config, seedCount, seedFor, simulate } from '../../src/sim/run.ts'
@@ -120,80 +119,51 @@ test('REG-07 all disruptions, low end (Not full)', async () => {
   )
 })
 /**
- * APP FINDING #1098 (REG-08, Fewest Games, Not full): a player present all night ends one game under the floor
- * (P14: 7 against 8) and the fairness spread is 3. The same numbers came out of the TypeScript run before
- * the suite moved to Go, so it is the queue rules and not the transport. A pinned E2E_SEED runs it as an
- * ordinary test.
+ * #1098 (Fewest Games, Not full) was seen here until the merge of `main` of 2026-11-26: P14, present all
+ * night, ended at 7 games against 8, spread 3. The match making factors drafted a different night for
+ * this seed, so that failure no longer happens. It runs as an ordinary test; #1098 itself stays open.
  */
-const REG08_DEFECT = !process.env.E2E_SEED
-test(`REG-08 all disruptions, high end, with match requests (Not full)${REG08_DEFECT ? ' [known bug: #1098]' : ''}`, async () => {
-  await knownDefect(
-    {
+test('REG-08 all disruptions, high end, with match requests (Not full)', async () => {
+  await simulate(
+    config({
       id: 'REG-08',
-      bug: 'A player present all night ends under the floor, spread 3 (#1098)',
-      // Pinned to this run (seed 3505436714): one player, P14, 7 games against 8. Any other pass-rule failure stays red.
-      match: /FAIL PASS RULE: 1 player\(s\) below floor[^\n]*P14 present=180m target=8 actual=7/,
-      when: REG08_DEFECT,
-    },
-    () =>
-      simulate(
-        config({
-          id: 'REG-08',
-          scenario: 'all high',
-          shape: SHAPES.notFull,
-          plugins: [...highEnd(), matchRequests()],
-        }),
-      ),
+      scenario: 'all high',
+      shape: SHAPES.notFull,
+      plugins: [...highEnd(), matchRequests()],
+    }),
   )
 })
 
 const ROTATION: StrategyName[] = ['Fewest Games', 'Available Players', 'Longest Wait', 'Plan Ahead']
 const MIX_SHAPES = [SHAPES.standard, SHAPES.notFull, SHAPES.small]
 /**
- * APP FINDING (REG-09 #3, Longest Wait, Small): the Longest Wait tab (`generateAutoQueueMatches`,
- * mode `wait`, packages/data/src/match/autoQueue.rules.ts) orders by queued load, then wait
- * minutes, then ROSTER ORDER. When a court frees, the players who just finished (and anyone just
- * back from a break, whose wait restarts at Present on) all wait 0 minutes, so the tie goes to
- * the earliest roster entries every time; games played never break the tie. In this run P07 plays
- * six matches back to back (7 games) while P10 and P11, Present the whole session, get 4: the
- * fairness spread is 3 (> 2). Expected to fail for the default seeds until the tab's rule is
- * decided (#247 draft-mode weights); a pinned E2E_SEED runs it as an ordinary test.
+ * REG-09 #3 (Longest Wait, Small) keeps its schedule free of match requests. Until the merge of `main` of
+ * 2026-11-26 its seed showed Longest Wait breaking wait ties by roster order (fairness spread 3, #247);
+ * that failure no longer happens on this seed, so it runs as an ordinary test.
  */
-const LONGEST_WAIT_TIES =
-  'Longest Wait breaks wait ties by roster order, not games played: fairness spread 3 (#247)'
-
 for (let i = 0; i < seedCount(); i++) {
   const strategy = ROTATION[i % ROTATION.length] as StrategyName
   const shape = MIX_SHAPES[i % MIX_SHAPES.length] as (typeof MIX_SHAPES)[number]
-  const tie = !process.env.E2E_SEED && i === 2
-  test(`REG-09 random mix #${i + 1} (${strategy}, ${shape.name})${i === 2 ? '' : ' with match requests'}${tie ? ' [known bug: Longest Wait spread 3]' : ''}`, async () => {
+  test(`REG-09 random mix #${i + 1} (${strategy}, ${shape.name})${i === 2 ? '' : ' with match requests'}`, async () => {
     const end = shape.hours * 60
-    const defect = {
-      id: `REG-09 #${i + 1}`,
-      bug: LONGEST_WAIT_TIES,
-      match: /fairness: games of players present the whole session spread \d+ \(> 2\)/,
-      when: tie,
-    }
-    await knownDefect(defect, () =>
-      simulate(
-        config({
-          id: `REG-09.${i + 1}`,
-          scenario: 'random mix',
-          shape,
-          strategy,
-          seed: seedFor('REG-09 random mix', i),
-          plugins: [
-            late({ fraction: [0.1, 0.3], minutes: [1, 90] }),
-            injured({ fraction: [0.01, 0.1], window: [5, end - 10] }),
-            subbed({ fraction: [0.01, 0.1], window: [5, end - 10] }),
-            tired({ fraction: [0.01, 0.15], window: [10, end - 30] }),
-            eating({ count: [1, 3], duration: [10, 90] }),
-            invalidMatches({ count: 1, window: [10, end - 20] }),
-            // #3 keeps the Longest Wait finding's exact run (requests would change its schedule).
-            ...(i === 2 ? [] : [matchRequests()]),
-          ],
-        }),
-      ),
+    await simulate(
+      config({
+        id: `REG-09.${i + 1}`,
+        scenario: 'random mix',
+        shape,
+        strategy,
+        seed: seedFor('REG-09 random mix', i),
+        plugins: [
+          late({ fraction: [0.1, 0.3], minutes: [1, 90] }),
+          injured({ fraction: [0.01, 0.1], window: [5, end - 10] }),
+          subbed({ fraction: [0.01, 0.1], window: [5, end - 10] }),
+          tired({ fraction: [0.01, 0.15], window: [10, end - 30] }),
+          eating({ count: [1, 3], duration: [10, 90] }),
+          invalidMatches({ count: 1, window: [10, end - 20] }),
+          // #3 has no match requests (they would change its schedule).
+          ...(i === 2 ? [] : [matchRequests()]),
+        ],
+      }),
     )
   })
 }

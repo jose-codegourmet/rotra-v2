@@ -72,6 +72,7 @@ func (s *server) registerRoutes(rt *signedin.Router) {
 	s.registerRanking(rt)
 	s.registerLicenses(rt)
 	s.registerClubNames(rt)
+	s.registerClubPrice(rt)
 	s.registerClubs(rt)
 	s.registerProfiles(rt)
 	s.registerPlayers(rt)

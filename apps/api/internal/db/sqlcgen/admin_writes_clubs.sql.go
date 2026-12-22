@@ -462,6 +462,35 @@ func (q *Queries) LatestStartedLicenseTerm(ctx context.Context, arg LatestStarte
 	return i, err
 }
 
+const lockClubForPrice = `-- name: LockClubForPrice :one
+
+SELECT id, license_pricing, license_monthly_minor, license_yearly_minor, revision
+FROM clubs WHERE id = $1 FOR UPDATE
+`
+
+type LockClubForPriceRow struct {
+	ID                  pgtype.UUID
+	LicensePricing      LicensePricing
+	LicenseMonthlyMinor pgtype.Int4
+	LicenseYearlyMinor  pgtype.Int4
+	Revision            int64
+}
+
+// ---- club price (admin/clubs.ts setClubPricing) ----
+// lockClub for a price change: the club row for the transaction (SELECT ... FOR UPDATE), with its price and revision.
+func (q *Queries) LockClubForPrice(ctx context.Context, id pgtype.UUID) (LockClubForPriceRow, error) {
+	row := q.db.QueryRow(ctx, lockClubForPrice, id)
+	var i LockClubForPriceRow
+	err := row.Scan(
+		&i.ID,
+		&i.LicensePricing,
+		&i.LicenseMonthlyMinor,
+		&i.LicenseYearlyMinor,
+		&i.Revision,
+	)
+	return i, err
+}
+
 const lockClubForWrite = `-- name: LockClubForWrite :one
 
 
@@ -536,6 +565,32 @@ func (q *Queries) RetainPublicationsUnderCycle(ctx context.Context, arg RetainPu
 	return err
 }
 
+const setClubFreePrice = `-- name: SetClubFreePrice :one
+UPDATE clubs
+SET license_pricing = 'free', revision = revision + 1, updated_at = $2
+WHERE id = $1
+RETURNING license_pricing, license_monthly_minor, license_yearly_minor
+`
+
+type SetClubFreePriceParams struct {
+	ID        pgtype.UUID
+	UpdatedAt pgtype.Timestamptz
+}
+
+type SetClubFreePriceRow struct {
+	LicensePricing      LicensePricing
+	LicenseMonthlyMinor pgtype.Int4
+	LicenseYearlyMinor  pgtype.Int4
+}
+
+// Switching to Free keeps the last paid amounts, so switching back starts from them (#245).
+func (q *Queries) SetClubFreePrice(ctx context.Context, arg SetClubFreePriceParams) (SetClubFreePriceRow, error) {
+	row := q.db.QueryRow(ctx, setClubFreePrice, arg.ID, arg.UpdatedAt)
+	var i SetClubFreePriceRow
+	err := row.Scan(&i.LicensePricing, &i.LicenseMonthlyMinor, &i.LicenseYearlyMinor)
+	return i, err
+}
+
 const setClubName = `-- name: SetClubName :exec
 UPDATE clubs SET name = $2, name_key = $3, revision = revision + 1, updated_at = $4 WHERE id = $1
 `
@@ -555,6 +610,39 @@ func (q *Queries) SetClubName(ctx context.Context, arg SetClubNameParams) error 
 		arg.UpdatedAt,
 	)
 	return err
+}
+
+const setClubPaidPrice = `-- name: SetClubPaidPrice :one
+UPDATE clubs
+SET license_pricing = 'paid', license_monthly_minor = $2, license_yearly_minor = $3, revision = revision + 1, updated_at = $4
+WHERE id = $1
+RETURNING license_pricing, license_monthly_minor, license_yearly_minor
+`
+
+type SetClubPaidPriceParams struct {
+	ID                  pgtype.UUID
+	LicenseMonthlyMinor pgtype.Int4
+	LicenseYearlyMinor  pgtype.Int4
+	UpdatedAt           pgtype.Timestamptz
+}
+
+type SetClubPaidPriceRow struct {
+	LicensePricing      LicensePricing
+	LicenseMonthlyMinor pgtype.Int4
+	LicenseYearlyMinor  pgtype.Int4
+}
+
+// A paid price: both amounts are replaced and the revision counts the change.
+func (q *Queries) SetClubPaidPrice(ctx context.Context, arg SetClubPaidPriceParams) (SetClubPaidPriceRow, error) {
+	row := q.db.QueryRow(ctx, setClubPaidPrice,
+		arg.ID,
+		arg.LicenseMonthlyMinor,
+		arg.LicenseYearlyMinor,
+		arg.UpdatedAt,
+	)
+	var i SetClubPaidPriceRow
+	err := row.Scan(&i.LicensePricing, &i.LicenseMonthlyMinor, &i.LicenseYearlyMinor)
+	return i, err
 }
 
 const upsertClubEntitlement = `-- name: UpsertClubEntitlement :exec

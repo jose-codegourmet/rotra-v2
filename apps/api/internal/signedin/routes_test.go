@@ -127,7 +127,7 @@ func TestAReadThatFailsAnswersTheUnexpectedErrorBody(t *testing.T) {
 }
 
 // The session page reads are the Player app's. Queue and Admin have no such path in Go, and the Queue's own
-// /my-request and /join-request stay where they are today (not served here).
+// /my-request and /join-request are served by queuewrites (visitor.go), not by this package.
 func TestSessionPageReadsBelongToThePlayerApp(t *testing.T) {
 	e := newEnv(t, testNow)
 	paths := []string{
@@ -151,7 +151,7 @@ func TestSessionPageReadsBelongToThePlayerApp(t *testing.T) {
 	for _, path := range []string{"/api/public-sessions/live-now/my-request", "/api/public-sessions/live-now/join-request"} {
 		for _, app := range []string{"club", "player"} {
 			if w := e.do(req{path: path, app: app, origin: queueOrigin}); w.Code != http.StatusNotFound {
-				t.Errorf("%s as %q is not served by the Go API yet: %d", path, app, w.Code)
+				t.Errorf("%s as %q is not served by this package: %d", path, app, w.Code)
 			}
 		}
 	}

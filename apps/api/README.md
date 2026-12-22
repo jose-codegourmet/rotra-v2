@@ -185,8 +185,8 @@ before a step, `snapshot` pins the rows after it, `save` and `{{name}}` pass a g
 not decided is tested in `race_test.go`, not pinned.
 
 The club's trusted hosts and a Queue Session's hosts (`hosts.go`, and the two GETs in `internal/signedin/queue_hosts.go`, D-2026-11-22-01) have the golden `hosts`
-(cases from `gen-writes-queue-hosts-cases.py`; the generated ids of an added host are redacted). The setup save's `hostClubPlayerIds` and the freeze of a
-finished session's hosts are not in Go yet.
+(cases from `gen-writes-queue-hosts-cases.py`; the generated ids of an added host are redacted). The setup save's `hostClubPlayerIds` (`session_prep.go`) and the freeze of a
+finished session's hosts (`finalization.go`, `session_finish.go`) are in Go since #1273.
 
 Preparation, courts and the roster (`session_prep.go`, `courts.go`, `roster_ops.go`) and the club's own writes (`club_writes.go`) are in the same package.
 Their goldens are `prep`, `rosterops` and `club` (cases from `gen-writes-queue-prep-cases.py`, `gen-writes-queue-ops-cases.py` and
@@ -229,7 +229,7 @@ decide). Rank notifications are keyed by the job id; the cases seed a rank row, 
 case file installs) and job rows in every state to reach each branch of the drive.
 
 The Queue visitor routes (`visitor.go`, goldens `visitor` and `visitor-nosecret`, cases from `gen-writes-queue-visitor-cases.py`): Request to join
-(`POST /api/public-sessions/{slug}/join-request`) and My request (`GET .../my-request`), registered for the Queue app (`X-Rotra-App: club`) with no
+(`POST /api/public-sessions/{slug}/join-request`) and My request (`GET .../my-request`), registered for the Queue app (`X-Rotra-App: club`) and, since #1273, the Player app, with no
 pass. The receipt cookie is written as Next writes it (`Path`, `Secure` when the request came over https, `HttpOnly`, `SameSite=lax`); the capture
 reads Next's own serializer through the `next/headers` stub, and a step may send a `cookie`.
 

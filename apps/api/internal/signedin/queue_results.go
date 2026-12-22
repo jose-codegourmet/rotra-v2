@@ -16,7 +16,7 @@ import (
 // GET /api/sessions/{sessionId}/results: the private snapshot, the current publication and the exports (Q-RESULTS).
 // Port of readSessionResults in packages/db/src/queue/results.ts. The snapshot is what the finalization stored: its
 // standings already carry the shared positions (D-2026-11-18-05), so nothing is ranked here. An invalid session has no
-// results, nor has one with Record games off (D-2026-11-18-06): both read null before the access check.
+// results: it reads null before the access check. A session with Record games off keeps its results, as in the TypeScript.
 
 type finalizationProgress struct {
 	State string `json:"state"`

@@ -52,6 +52,11 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-22-01](../decisions/2026-12-22.md#d-2026-12-22-01) — **approved 2026-12-22**: the Go API refuses a claim from a record link when the record's shared entry changed while the claim waited; a deliberate difference from the TypeScript (BL-49, closed December 23: Go only).
 - [D-2026-12-23-01](../decisions/2026-12-23.md#d-2026-12-23-01) — **approved 2026-12-23**: the wider On court hold at the match step stays a Go-only difference from the TypeScript (BL-56).
 - [D-2026-12-23-02](../decisions/2026-12-23.md#d-2026-12-23-02) — **approved 2026-12-23**: three registration answers stay as Go has them (weak password 422, the rate limit, a bad `clubId` 422; BL-58).
+- [D-2026-12-23-03](../decisions/2026-12-23.md#d-2026-12-23-03) — **approved 2026-12-23**: Go API: its live-update event kinds are the intended ones.
+- [D-2026-12-23-04](../decisions/2026-12-23.md#d-2026-12-23-04) — **approved 2026-12-23**: Go API: audit rows keep a target id in lower case.
+- [D-2026-12-23-05](../decisions/2026-12-23.md#d-2026-12-23-05) — **approved 2026-12-23**: Go API: two public reads also answer the Queue app.
+- [D-2026-12-23-06](../decisions/2026-12-23.md#d-2026-12-23-06) — **approved 2026-12-23**: Go API: three claim and Google sign-in answers stay as Go has them.
+- [D-2026-12-23-07](../decisions/2026-12-23.md#d-2026-12-23-07) — **approved 2026-12-23**: Go API: only a plain-text path is accepted as a Google sign-in return path.
 
 ## Blocking open decisions
 

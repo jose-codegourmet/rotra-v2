@@ -2,6 +2,7 @@ package google_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -241,5 +242,159 @@ func TestAStaleHeldGoogleAccountDoesNotSurviveALaterTrip(t *testing.T) {
 	w = b2.do(t, req{method: "POST", path: "/api/claim/" + token + "/google", body: claimBody(nil)})
 	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "Couldn't finish with Google") {
 		t.Fatalf("%d %s", w.Code, w.Body.String())
+	}
+}
+
+// A second trip that starts and never comes back still drops the held account, as startGoogleFlow's dropPendingGoogle does in
+// google-oauth.ts: the claim is then the plain failure, never made with the account the first trip held.
+func TestAnUnfinishedLaterTripDropsTheHeldGoogleAccount(t *testing.T) {
+	e := newEnv(t)
+	e.flag(t, true)
+	club := e.club(t, "Lahug Smash Club")
+	token, rec := e.recordLink(t, club, recordOpts{})
+	b := e.browser()
+	holdGoogle(t, b, "gary@example.test")
+	b.startFlow(t, "claim", "claim", "/claim/x") // never finished: no callback
+	if b.has("rotra-player-google-held") {
+		t.Fatal("the start drops the held account")
+	}
+	want := e.browser().do(t, req{method: "POST", path: "/api/claim/" + token + "/google", body: claimBody(nil)})
+	w := b.do(t, req{method: "POST", path: "/api/claim/" + token + "/google", body: claimBody(nil)})
+	if w.Code != http.StatusUnprocessableEntity || w.Body.String() != want.Body.String() {
+		t.Fatalf("%d %s, want %s", w.Code, w.Body.String(), want.Body.String())
+	}
+	got := decode(t, w)["error"].(obj)
+	if got["code"] != "invalid" || got["fields"].(obj)["google"] != "Couldn't finish with Google. Try again." {
+		t.Fatalf("%s", w.Body.String())
+	}
+	if b.has(accessCookie()) || e.count(t, `SELECT count(*) FROM player_accounts`) != 0 ||
+		e.count(t, `SELECT count(*) FROM player_accounts WHERE google_email = 'gary@example.test'`) != 0 ||
+		e.count(t, `SELECT count(*) FROM club_players WHERE id = $1 AND player_id IS NOT NULL`, rec) != 0 ||
+		e.count(t, `SELECT count(*) FROM club_player_claim_links WHERE state = 'consumed'`) != 0 {
+		t.Fatal("nothing is claimed and no Google is linked")
+	}
+}
+
+// The start clears the held cookie with the callback's attributes only when one was sent, and a refused start leaves it alone.
+func TestStartDropsAHeldGoogleAccountOnlyWhenTheTripCanStart(t *testing.T) {
+	e := newEnv(t)
+	e.flag(t, true)
+	start := func(b *browser, h http.Handler, body obj) *httptest.ResponseRecorder {
+		return b.doWith(t, h, req{method: "POST", path: "/api/auth/google/start", body: body})
+	}
+	held := func(b *browser) {
+		holdGoogle(t, b, "gary@example.test")
+		if !b.has("rotra-player-google-held") {
+			t.Fatal("the trip holds its Google account")
+		}
+	}
+
+	b := e.browser()
+	held(b)
+	w := start(b, e.handler, obj{"intent": "login", "key": "login"})
+	c := cookieNamed(w, "rotra-player-google-held")
+	if w.Code != http.StatusOK || c == nil || c.Value != "" || c.MaxAge >= 0 || c.Path != "/" || !c.HttpOnly || c.SameSite != http.SameSiteLaxMode || !c.Secure {
+		t.Fatalf("%d held %+v", w.Code, c)
+	}
+
+	// Presence is enough, as in dropPendingGoogle: a held cookie that would not open is cleared too.
+	junk := e.browser()
+	junk.cookies["rotra-player-google-held"] = &http.Cookie{Name: "rotra-player-google-held", Value: "not-a-sealed-value"}
+	if w := start(junk, e.handler, obj{"intent": "login", "key": "login"}); w.Code != http.StatusOK || cookieNamed(w, "rotra-player-google-held") == nil || junk.has("rotra-player-google-held") {
+		t.Fatalf("an unopenable held cookie: %d %+v", w.Code, cookieNamed(w, "rotra-player-google-held"))
+	}
+
+	if w := start(e.browser(), e.handler, obj{"intent": "login", "key": "login"}); w.Code != http.StatusOK || cookieNamed(w, "rotra-player-google-held") != nil {
+		t.Fatalf("nothing held, nothing to clear: %d %+v", w.Code, cookieNamed(w, "rotra-player-google-held"))
+	}
+
+	for name, run := range map[string]func(*browser) *httptest.ResponseRecorder{
+		"invalid intent": func(b *browser) *httptest.ResponseRecorder {
+			return start(b, e.handler, obj{"intent": "admin", "key": "login"})
+		},
+		"connect without a player": func(b *browser) *httptest.ResponseRecorder {
+			return start(b, e.handler, obj{"intent": "connect", "key": "connect"})
+		},
+		"unconfigured": func(b *browser) *httptest.ResponseRecorder {
+			return start(b, e.withoutClient(t), obj{"intent": "login", "key": "login"})
+		},
+	} {
+		b := e.browser()
+		held(b)
+		w := run(b)
+		if w.Code == http.StatusOK || cookieNamed(w, "rotra-player-google-held") != nil || !b.has("rotra-player-google-held") {
+			t.Fatalf("%s: %d, a refused start keeps the held account: %+v", name, w.Code, cookieNamed(w, "rotra-player-google-held"))
+		}
+	}
+}
+
+// A second trip that starts and never comes back also clears the first trip's result, as startGoogleFlow's clearGoogleResult does
+// in google-oauth.ts: a claim trip that decided taken (only peeked at) is then neither the claim's answer nor the outcome's.
+func TestAnUnfinishedLaterTripClearsTheEarlierResult(t *testing.T) {
+	e := newEnv(t)
+	e.flag(t, true)
+	e.player(t, playerOpts{email: "taken@example.test", google: "taken@example.test"})
+	club := e.club(t, "Lahug Smash Club")
+	token, rec := e.recordLink(t, club, recordOpts{})
+	b := e.browser()
+	b.trip(t, "claim", "claim", "/claim/x", claims{"email": "taken@example.test"})
+	if p := b.do(t, req{method: "GET", path: "/api/auth/google/outcome"}); !strings.Contains(p.Body.String(), `"key":"claim"`) {
+		t.Fatalf("the first trip's result is waiting: %s", p.Body.String())
+	}
+	w := b.doWith(t, e.handler, req{method: "POST", path: "/api/auth/google/start", body: obj{"intent": "claim", "key": "claim", "returnTo": "/claim/x"}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("start: %d %s", w.Code, w.Body.String())
+	}
+	for name, httpOnly := range map[string]bool{"rotra-player-google-result": true, "rotra-player-google-return": false} {
+		c := cookieNamed(w, name)
+		if c == nil || c.Value != "" || c.MaxAge >= 0 || c.Path != "/" || c.HttpOnly != httpOnly || c.SameSite != http.SameSiteLaxMode || !c.Secure || b.has(name) {
+			t.Fatalf("%s must be cleared: %+v", name, c)
+		}
+	}
+	if p := b.do(t, req{method: "GET", path: "/api/auth/google/outcome"}); p.Code != http.StatusOK || strings.TrimSpace(p.Body.String()) != `{"waiting":null}` {
+		t.Fatalf("nothing is waiting after the new start: %d %s", p.Code, p.Body.String())
+	}
+	want := e.browser().do(t, req{method: "POST", path: "/api/claim/" + token + "/google", body: claimBody(nil)})
+	w = b.do(t, req{method: "POST", path: "/api/claim/" + token + "/google", body: claimBody(nil)})
+	if w.Code != http.StatusUnprocessableEntity || w.Body.String() != want.Body.String() {
+		t.Fatalf("%d %s, want %s", w.Code, w.Body.String(), want.Body.String())
+	}
+	got := decode(t, w)["error"].(obj)
+	if got["code"] != "invalid" || got["fields"].(obj)["google"] != "Couldn't finish with Google. Try again." {
+		t.Fatalf("%s", w.Body.String())
+	}
+	if b.has(accessCookie()) || e.count(t, `SELECT count(*) FROM player_accounts WHERE google_email <> 'taken@example.test'`) != 0 ||
+		e.count(t, `SELECT count(*) FROM club_players WHERE id = $1 AND player_id IS NOT NULL`, rec) != 0 ||
+		e.count(t, `SELECT count(*) FROM club_player_claim_links WHERE state = 'consumed'`) != 0 {
+		t.Fatal("nothing is claimed and no Google is linked")
+	}
+}
+
+// A refused start clears no result: the earlier trip's answer is still there to read.
+func TestARefusedStartLeavesTheEarlierResult(t *testing.T) {
+	e := newEnv(t)
+	e.flag(t, true)
+	e.player(t, playerOpts{email: "taken@example.test", google: "taken@example.test"})
+	for name, run := range map[string]func(*browser) *httptest.ResponseRecorder{
+		"invalid intent": func(b *browser) *httptest.ResponseRecorder {
+			return b.do(t, req{method: "POST", path: "/api/auth/google/start", body: obj{"intent": "admin", "key": "login"}})
+		},
+		"connect without a player": func(b *browser) *httptest.ResponseRecorder {
+			return b.do(t, req{method: "POST", path: "/api/auth/google/start", body: obj{"intent": "connect", "key": "connect"}})
+		},
+		"unconfigured": func(b *browser) *httptest.ResponseRecorder {
+			return b.doWith(t, e.withoutClient(t), req{method: "POST", path: "/api/auth/google/start", body: obj{"intent": "login", "key": "login"}})
+		},
+	} {
+		b := e.browser()
+		b.trip(t, "claim", "claim", "/claim/x", claims{"email": "taken@example.test"})
+		w := run(b)
+		if w.Code == http.StatusOK || cookieNamed(w, "rotra-player-google-result") != nil || cookieNamed(w, "rotra-player-google-return") != nil ||
+			!b.has("rotra-player-google-result") || !b.has("rotra-player-google-return") {
+			t.Fatalf("%s: %d, a refused start keeps the result", name, w.Code)
+		}
+		if p := b.do(t, req{method: "GET", path: "/api/auth/google/outcome"}); !strings.Contains(p.Body.String(), `"key":"claim"`) || !strings.Contains(p.Body.String(), "taken@example.test") {
+			t.Fatalf("%s: the earlier result is still waiting: %s", name, p.Body.String())
+		}
 	}
 }

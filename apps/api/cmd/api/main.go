@@ -132,9 +132,9 @@ func run() error {
 			return err
 		}
 		routes = append(routes, claimRoutes)
-		// Guest registration through a club or session link (POST only; its page read stays in Next.js). It finishes a claim,
-		// so it takes the claim's dependencies and counts against the claim's per-address limit.
-		registerRoutes, err := register.Register(register.Deps{Pool: pool.Raw(), Service: svc, Store: authStore, Logger: log, Clock: now})
+		// Guest registration through a club or session link. It finishes a claim, so it takes the claim's dependencies: its read
+		// shares the public-read budget and its submit counts against the claim's per-address limit.
+		registerRoutes, err := register.Register(register.Deps{Pool: pool.Raw(), Service: svc, Store: authStore, ReadLimiter: publicLimiter, Logger: log, Clock: now})
 		if err != nil {
 			return err
 		}

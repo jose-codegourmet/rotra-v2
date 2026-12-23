@@ -79,7 +79,7 @@ func (h *handlers) postGoogle(g *google.Handlers, admin bool) http.HandlerFunc {
 		clubText := r.PathValue("clubId")
 		var where link
 		if !admin {
-			if where, err = linkOf(ctx, sqlcgen.New(h.pool), clubText, r.URL.Query()); err != nil {
+			if where, err = linkOf(ctx, sqlcgen.New(h.pool), clubText, searchParams(r.URL.RawQuery)); err != nil {
 				writes.Write(w, r, h.log, err)
 				return
 			}

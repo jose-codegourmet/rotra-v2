@@ -77,13 +77,21 @@ type linkContext struct {
 	SessionPageURL *string `json:"sessionPageUrl"`
 }
 
-// get is GET /api/register/{clubId}: the registration page's context. In order: the app header (as the POST); the link
-// (linkOf, the same 404s as the POST's). It reads only, so it has no limit, like the TypeScript route.
+// forPlayerApp refuses every request that is not from the Player app (the catalog's 404), before anything is counted.
+func forPlayerApp(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if store.Audience(r.Header.Get(AppHeader)) != store.AudiencePlayer {
+			httpapi.WriteError(w, httpapi.ErrNotFound, nil)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// get is GET /api/register/{clubId}: the registration page's context. In order: the app header (forPlayerApp, as the POST);
+// the public-read budget (B-43, 300 a minute per address: a Go-only protection the TypeScript route lacks, BL-67); the link
+// (linkOf, the same 404s as the POST's).
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	if store.Audience(r.Header.Get(AppHeader)) != store.AudiencePlayer {
-		httpapi.WriteError(w, httpapi.ErrNotFound, nil)
-		return
-	}
 	where, err := linkOf(r.Context(), sqlcgen.New(h.pool), r.PathValue("clubId"), searchParams(r.URL.RawQuery))
 	if err != nil {
 		writes.Write(w, r, h.log, err)
@@ -118,10 +126,11 @@ func encodeURIComponent(s string) string {
 	return b.String()
 }
 
-// searchParams reads the query as the TypeScript route does (`new URL(request.url).searchParams`, the URL standard's
-// application/x-www-form-urlencoded parser), not as url.ParseQuery does: only `&` separates pairs (a `;` is part of the value),
-// `+` is a space, a `%` not followed by two hex digits stays as it is, and bytes that are not UTF-8 become U+FFFD. So
-// `?session=friday-night;x`, `?session=bad%zz` and `?session=%FF` are session links that are not available, as in TypeScript.
+// searchParams reads the query of the GET and the POST as the TypeScript route does (`new URL(request.url).searchParams`,
+// the URL standard's application/x-www-form-urlencoded parser), not as url.ParseQuery does: only `&` separates pairs (a `;`
+// is part of the value), `+` is a space, a `%` not followed by two hex digits stays as it is, and bytes that are not UTF-8 become U+FFFD. So
+// `?session=friday-night;x`, `?session=bad%zz` and `?session=%FF` are session links that are not available, as in TypeScript,
+// for the read and the registration alike (BL-66).
 func searchParams(raw string) url.Values {
 	v := url.Values{}
 	for _, pair := range strings.Split(raw, "&") {

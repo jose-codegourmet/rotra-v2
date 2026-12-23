@@ -337,3 +337,30 @@ var unclaimedRecords = []string{
 	`INSERT INTO club_players (id, club_id, player_id, display_name, nickname, added_at, updated_at) VALUES ('e7000000-0000-4000-8000-0000000000a1', '` + smash + `', NULL, 'Newbie Tan', 'Newb', now(), now())`,
 	`INSERT INTO club_player_private_inputs (club_player_id, club_id, phone_e164, state, captured_at, updated_at) VALUES ('e7000000-0000-4000-8000-0000000000a1', '` + smash + `', '+639175550301', 'pending', now(), now())`,
 }
+
+// BL-66: the POST reads the query as `new URL(request.url).searchParams` does, like the GET: each of these is a session link
+// (whatever the code) that is not available, so nothing is staged.
+func TestPostReadsTheQueryLikeURLSearchParams(t *testing.T) {
+	e := newEnv(t, sessionLinks(t)...)
+	body, _ := json.Marshal(map[string]any{"attempt": attempt1, "values": form(nil)})
+	for name, query := range map[string]string{
+		"semicolon, no code":     "?session=a;b",
+		"bad escape, no code":    "?session=bad%zz",
+		"not UTF-8":              "?session=%FF",
+		"semicolon, valid code":  "?k=SMASHSS123&session=friday-night;x",
+		"bad escape, valid code": "?k=SMASHSS123&session=bad%zz",
+		"not UTF-8, valid code":  "?k=SMASHSS123&session=%FF",
+	} {
+		w := e.Do(writetest.Request{Method: "POST", Path: "/api/register/" + smash + query, App: "player", Body: string(body)})
+		if w.Code != 404 {
+			t.Fatalf("%s: %d %s", name, w.Code, w.Body)
+		}
+		same(t, name, decode(t, w), sessionGone)
+	}
+	if n := count(t, e, `SELECT count(*) FROM player_private_contacts WHERE phone_e164 = '+639175550301'`); n != 0 {
+		t.Fatalf("%d contacts staged", n)
+	}
+	if n := count(t, e, `SELECT count(*) FROM auth_identities WHERE login_key = 'newbie@example.test'`); n != 0 {
+		t.Fatalf("%d logins", n)
+	}
+}

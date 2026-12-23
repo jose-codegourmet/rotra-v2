@@ -18,6 +18,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/register"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/session"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
+	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writetest"
 )
 
@@ -34,7 +35,7 @@ var sealerKey = func() ed25519.PrivateKey {
 }()
 
 func buildGoogle(pool *pgxpool.Pool, svc *session.Service, st *store.Store, log *slog.Logger, now func() time.Time) func(*http.ServeMux) {
-	deps := register.Deps{Pool: pool, Service: svc, Store: st, Logger: log, Clock: now}
+	deps := register.Deps{Pool: pool, Service: svc, Store: st, ReadLimiter: httpapi.NewRateLimiter(httpapi.PublicReadsPerMinute, now), Logger: log, Clock: now}
 	g, err := google.New(google.Deps{Pool: pool, Service: svc, Store: st, Sealer: google.NewSealer(sealerKey), RedirectBase: "https://player.test", Clock: now, Logger: log})
 	if err != nil {
 		panic(err)
@@ -282,3 +283,31 @@ func TestGoogleRegistrationIgnoresTheIdentityCardPicked(t *testing.T) {
 }
 
 var _ = httptest.NewRecorder
+
+// BL-66: the Google registration reads the query as `new URL(request.url).searchParams` does, like the password one: each of
+// these is a session link (whatever the code) that is not available, so nothing is staged and the held account stays.
+func TestGoogleRegistrationReadsTheQueryLikeURLSearchParams(t *testing.T) {
+	e := newGoogleEnv(t, true, sessionLinks(t)...)
+	for name, query := range map[string]string{
+		"semicolon, no code":     "?session=a;b",
+		"bad escape, no code":    "?session=bad%zz",
+		"not UTF-8, no code":     "?session=%FF",
+		"semicolon, valid code":  "?k=SMASHSS123&session=a;b",
+		"bad escape, valid code": "?k=SMASHSS123&session=bad%zz",
+		"not UTF-8, valid code":  "?k=SMASHSS123&session=%FF",
+	} {
+		r := googleRequest(smash, held("gina@example.test"), nil)
+		r.Path = "/api/register/" + smash + "/google" + query
+		w := e.Do(r)
+		if w.Code != 404 {
+			t.Fatalf("%s: %d %s", name, w.Code, w.Body)
+		}
+		same(t, name, decode(t, w), sessionGone)
+		if c := cookie(w, google2HeldName); c != nil && c.MaxAge < 0 {
+			t.Fatalf("%s: the held Google account was dropped", name)
+		}
+	}
+	if n := count(t, e, `SELECT count(*) FROM player_private_contacts WHERE phone_e164 = '+639175550301'`); n != 0 {
+		t.Fatalf("%d contacts staged", n)
+	}
+}

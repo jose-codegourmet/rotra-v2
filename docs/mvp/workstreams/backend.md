@@ -57,6 +57,7 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-23-05](../decisions/2026-12-23.md#d-2026-12-23-05) — **approved 2026-12-23**: Go API: two public reads also answer the Queue app.
 - [D-2026-12-23-06](../decisions/2026-12-23.md#d-2026-12-23-06) — **approved 2026-12-23**: Go API: three claim and Google sign-in answers stay as Go has them.
 - [D-2026-12-23-07](../decisions/2026-12-23.md#d-2026-12-23-07) — **approved 2026-12-23**: Go API: only a plain-text path is accepted as a Google sign-in return path.
+- [D-2026-12-23-08](../decisions/2026-12-23.md#d-2026-12-23-08) — **approved 2026-12-23**: Go API: the registration link read sits behind the public-read limiter.
 
 ## Blocking open decisions
 

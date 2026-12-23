@@ -51,8 +51,13 @@ func linkOf(ctx context.Context, q *sqlcgen.Queries, clubText string, query url.
 	if err != nil {
 		return link{}, err
 	}
-	s, err := q.GetSessionForRegistration(ctx, slug)
 	unavailable := writes.Fail(httpapi.ErrNotFound, map[string]string{"session": "This session link is not available."})
+	// BL-69: no slug can contain NUL, and Postgres refuses NUL in text (a 500), so a slug with one is a session link that is
+	// not available, as an unknown slug is, and is never sent to the query. A deliberate Go-only difference (2026-12-23).
+	if strings.IndexByte(slug, 0) >= 0 {
+		return link{}, unavailable
+	}
+	s, err := q.GetSessionForRegistration(ctx, slug)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return link{}, unavailable
 	}

@@ -3,6 +3,7 @@ package register_test
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"testing"
@@ -60,6 +61,31 @@ func same(t *testing.T, name string, got, want map[string]any) {
 		t.Fatalf("%s:\n got %s\nwant %s", name, gj, wj)
 	}
 }
+
+// sameAnswer fails unless got is want: the status, the body byte for byte, and the headers a client reads. Neither may be a 500.
+func sameAnswer(t *testing.T, name string, got, want *httptest.ResponseRecorder) {
+	t.Helper()
+	if got.Code == http.StatusInternalServerError || want.Code == http.StatusInternalServerError {
+		t.Fatalf("%s: a 500: %s / %s", name, got.Body, want.Body)
+	}
+	if got.Code != want.Code || got.Body.String() != want.Body.String() {
+		t.Fatalf("%s:\n got %d %s\nwant %d %s", name, got.Code, got.Body, want.Code, want.Body)
+	}
+	for _, h := range []string{"Content-Type", "Cache-Control", "Retry-After", "Set-Cookie"} {
+		if g, w := got.Header().Values(h), want.Header().Values(h); !reflect.DeepEqual(g, w) {
+			t.Fatalf("%s: %s %q, want %q", name, h, g, w)
+		}
+	}
+}
+
+// BL-69: session values with a NUL, alone and at the start, middle and end of a seeded slug. No slug can hold one and Postgres
+// refuses NUL in text, so each answers what an unknown slug (`?session=no-such-session`) does, in every state of the club id:
+// Smash (a known club), a club that does not exist and an id that is no UUID; with no code and with Smash's.
+var (
+	nulSessions = []string{"%00", "%00friday-night", "fri%00day-night", "friday-night%00"}
+	nulClubs    = []string{smash, "c9000000-0000-4000-8000-000000000099", "smash"}
+	nulCodes    = []string{"", "k=SMASHSS123&"}
+)
 
 var (
 	notFound    = map[string]any{"error": map[string]any{"code": "not_found", "message": "Not found."}}
@@ -224,5 +250,36 @@ func TestTheQueryIsReadLikeURLSearchParams(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("%q: got %q, want %q", raw, got, want)
 		}
+	}
+}
+
+// BL-69: a session value with a NUL answers what an unknown one does, and the app header is still checked first.
+func TestGetASessionValueWithANulIsAnUnknownSession(t *testing.T) {
+	e := newEnv(t, sessionLinks(t)...)
+	get := func(club, query, app string) *httptest.ResponseRecorder {
+		return e.Do(writetest.Request{Method: "GET", Path: "/api/register/" + club + query, App: app})
+	}
+	for _, club := range nulClubs {
+		for _, code := range nulCodes {
+			want := get(club, "?"+code+"session=no-such-session", "player")
+			if club == smash {
+				same(t, "unknown session", decode(t, want), sessionGone)
+			} else {
+				same(t, "unknown session of no club", decode(t, want), notFound)
+			}
+			for _, s := range nulSessions {
+				query := "?" + code + "session=" + s
+				sameAnswer(t, club+query, get(club, query, "player"), want)
+			}
+		}
+	}
+	for _, app := range []string{"", "club"} {
+		w := get(smash, "?session=%00", app)
+		sameAnswer(t, "app "+app, w, get(smash, "?session=no-such-session", app))
+		same(t, "app "+app, decode(t, w), notFound)
+	}
+	// The 404 means the value never reached a query: Postgres refuses it.
+	if _, err := e.Pool.Exec(e.Ctx, `SELECT $1::text`, "friday-night\x00"); err == nil {
+		t.Fatal("Postgres took text with a NUL")
 	}
 }

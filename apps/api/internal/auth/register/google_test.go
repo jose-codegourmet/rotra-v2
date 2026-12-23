@@ -311,3 +311,44 @@ func TestGoogleRegistrationReadsTheQueryLikeURLSearchParams(t *testing.T) {
 		t.Fatalf("%d contacts staged", n)
 	}
 }
+
+// BL-69: a session value with a NUL answers what an unknown one does and keeps the held Google account; the checks before the
+// link (the app, the held account) still answer first.
+func TestGoogleRegistrationTakesASessionValueWithANulAsAnUnknownSession(t *testing.T) {
+	e := newGoogleEnv(t, true, sessionLinks(t)...)
+	post := func(club, query, cookie, app string) *httptest.ResponseRecorder {
+		r := googleRequest(smash, cookie, nil)
+		r.Path = "/api/register/" + club + "/google" + query
+		r.App = app
+		return e.Do(r)
+	}
+	gina := held("gina@example.test")
+	for _, club := range nulClubs {
+		for _, code := range nulCodes {
+			e.Exec(t, `DELETE FROM auth_rate_limits`) // the claims-per-address limit (30) is not what is tried here
+			want := post(club, "?"+code+"session=no-such-session", gina, "player")
+			for _, s := range nulSessions {
+				query := "?" + code + "session=" + s
+				w := post(club, query, gina, "player")
+				sameAnswer(t, club+query, w, want)
+				if c := cookie(w, google2HeldName); c != nil && c.MaxAge < 0 {
+					t.Fatalf("%s: the held Google account was dropped", club+query)
+				}
+			}
+		}
+	}
+	e.Exec(t, `DELETE FROM auth_rate_limits`)
+	for name, c := range map[string]struct{ cookie, app string }{
+		"another app":  {gina, "queue"},
+		"nothing held": {"", "player"},
+	} {
+		w := post(smash, "?session=%00", c.cookie, c.app)
+		sameAnswer(t, name, w, post(smash, "?session=no-such-session", c.cookie, c.app))
+		if want := map[string]int{"another app": 404, "nothing held": 422}[name]; w.Code != want {
+			t.Fatalf("%s: %d %s", name, w.Code, w.Body)
+		}
+	}
+	if n := count(t, e, `SELECT count(*) FROM player_private_contacts WHERE phone_e164 = '+639175550301'`); n != 0 {
+		t.Fatalf("%d contacts staged", n)
+	}
+}

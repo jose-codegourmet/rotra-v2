@@ -2,11 +2,13 @@ package register_test
 
 import (
 	"encoding/json"
+	"net/http"
 	"os"
 	"reflect"
 	"testing"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/register"
+	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writetest"
 )
 
@@ -144,17 +146,33 @@ func TestGetAnswersOnlyThePlayerApp(t *testing.T) {
 	}
 }
 
-// The TypeScript route has no limit on the read, and neither has this one: it does not count against the claim's budget.
-func TestGetHasNoLimit(t *testing.T) {
+// BL-67: the read shares the public-read budget (B-43, 300 a minute per address), a Go-only protection the TypeScript route
+// lacks. Another app's request is refused before it is counted, the refusal is GET /api/claim/{token}'s, and the reads do not
+// spend the POST's own (claim) limit.
+func TestGetSharesThePublicReadBudget(t *testing.T) {
 	e := newEnv(t)
-	for i := 1; i <= 40; i++ {
-		if w := e.Do(writetest.Request{Method: "GET", Path: "/api/register/" + smash + "?k=SMASHSS123", App: "player"}); w.Code != 200 {
-			t.Fatalf("request %d: %d %s", i, w.Code, w.Body)
+	read := writetest.Request{Method: "GET", Path: "/api/register/" + smash + "?k=SMASHSS123", App: "player"}
+	for _, app := range []string{"", "club", "admin"} {
+		if w := e.Do(writetest.Request{Method: "GET", Path: read.Path, App: app}); w.Code != 404 {
+			t.Fatalf("app %q: %d %s", app, w.Code, w.Body)
 		}
 	}
-	bad := writetest.Request{Method: "POST", Path: "/api/register/" + smash + "?k=SMASHSS123", App: "player", Body: "not json"}
+	for i := 1; i <= httpapi.PublicReadsPerMinute; i++ {
+		if w := e.Do(read); w.Code != 200 {
+			t.Fatalf("read %d: %d %s", i, w.Code, w.Body)
+		}
+	}
+	w := e.Do(read)
+	if w.Code != http.StatusTooManyRequests || w.Header().Get("Retry-After") == "" {
+		t.Fatalf("read %d: %d %v", httpapi.PublicReadsPerMinute+1, w.Code, w.Header())
+	}
+	if got := w.Header().Get("Cache-Control"); got != "private, no-store" {
+		t.Fatalf("cache-control %q", got)
+	}
+	same(t, "over the budget", decode(t, w), map[string]any{"error": map[string]any{"code": "rate_limited", "message": "Too many requests. Try again in a minute."}})
+	bad := writetest.Request{Method: "POST", Path: read.Path, App: "player", Body: "not json"}
 	if w := e.Do(bad); w.Code != 422 {
-		t.Fatalf("the POST after 40 reads: %d %s", w.Code, w.Body)
+		t.Fatalf("the POST after the reads: %d %s", w.Code, w.Body)
 	}
 }
 

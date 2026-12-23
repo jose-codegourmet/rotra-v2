@@ -13,8 +13,9 @@
 //
 // The routes answer only the Player app (X-Rotra-App: player, set by its proxy.ts); another app or none is the catalog's 404.
 // They are not in the proxy guard's open list, so they answer 404 without the proxy secret. The POST counts against the claim's
-// per-address limit (R4: 30 per hour), which the TypeScript route has no limit for; the GET only reads and, like the
-// TypeScript, has no limit. Errors use the Route Handler envelope.
+// per-address limit (R4: 30 per hour), which the TypeScript route has no limit for; the GET shares the public-read budget
+// (B-43, 300 a minute per address), a Go-only protection the owner decided on 2026-12-23 (BL-67). Both read the query as
+// `new URL(request.url).searchParams` does (searchParams, BL-66). Errors use the Route Handler envelope.
 package register
 
 import (
@@ -59,20 +60,21 @@ type handlers struct {
 	svc  *session.Service
 	st   *store.Store
 	fin  *claim.Finisher
+	read *httpapi.RateLimiter
 	now  func() time.Time
 	log  *slog.Logger
 }
 
 // Register builds the route.
 func Register(d Deps) (func(*http.ServeMux), error) {
-	if d.Pool == nil || d.Service == nil || d.Store == nil {
-		return nil, errors.New("register: the route needs a pool, a session service and a store")
+	if d.Pool == nil || d.Service == nil || d.Store == nil || d.ReadLimiter == nil {
+		return nil, errors.New("register: the route needs a pool, a session service, a store and a read limiter")
 	}
 	fin, err := claim.NewFinisher(d)
 	if err != nil {
 		return nil, err
 	}
-	h := &handlers{pool: d.Pool, svc: d.Service, st: d.Store, fin: fin, now: d.Clock, log: d.Logger}
+	h := &handlers{pool: d.Pool, svc: d.Service, st: d.Store, fin: fin, read: d.ReadLimiter, now: d.Clock, log: d.Logger}
 	if h.now == nil {
 		h.now = time.Now
 	}
@@ -80,7 +82,8 @@ func Register(d Deps) (func(*http.ServeMux), error) {
 		h.log = slog.New(slog.DiscardHandler)
 	}
 	return func(mux *http.ServeMux) {
-		mux.Handle("GET /api/register/{clubId}", http.HandlerFunc(h.get))
+		// The app header is checked before the read is counted, as GET /api/claim/{token} does.
+		mux.Handle("GET /api/register/{clubId}", forPlayerApp(httpapi.RateLimit(h.read, limitMessage, http.HandlerFunc(h.get))))
 		mux.Handle("POST /api/register/{clubId}", http.HandlerFunc(h.post))
 		// The Admin link (D-2026-11-20-01): no club and no session; the player picks a city for the RTR ID.
 		mux.Handle("POST /api/register", http.HandlerFunc(h.postAdmin))
@@ -123,7 +126,7 @@ func (h *handlers) handle(w http.ResponseWriter, r *http.Request, admin bool) {
 	var where link
 	if !admin {
 		var err error
-		if where, err = linkOf(ctx, sqlcgen.New(h.pool), clubText, r.URL.Query()); err != nil {
+		if where, err = linkOf(ctx, sqlcgen.New(h.pool), clubText, searchParams(r.URL.RawQuery)); err != nil {
 			writes.Write(w, r, h.log, err)
 			return
 		}

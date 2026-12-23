@@ -58,6 +58,7 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-23-06](../decisions/2026-12-23.md#d-2026-12-23-06) — **approved 2026-12-23**: Go API: three claim and Google sign-in answers stay as Go has them.
 - [D-2026-12-23-07](../decisions/2026-12-23.md#d-2026-12-23-07) — **approved 2026-12-23**: Go API: only a plain-text path is accepted as a Google sign-in return path.
 - [D-2026-12-23-08](../decisions/2026-12-23.md#d-2026-12-23-08) — **approved 2026-12-23**: Go API: the registration link read sits behind the public-read limiter.
+- [D-2026-12-23-09](../decisions/2026-12-23.md#d-2026-12-23-09) — **approved 2026-12-23**: Go API: a registration session value with a null character answers 404.
 
 ## Blocking open decisions
 

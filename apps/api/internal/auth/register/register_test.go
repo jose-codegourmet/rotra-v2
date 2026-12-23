@@ -364,3 +364,42 @@ func TestPostReadsTheQueryLikeURLSearchParams(t *testing.T) {
 		t.Fatalf("%d logins", n)
 	}
 }
+
+// BL-69: a session value with a NUL answers what an unknown one does, and the checks before the link (the app header, the
+// body) still answer first. Nothing is staged.
+func TestPostASessionValueWithANulIsAnUnknownSession(t *testing.T) {
+	e := newEnv(t, sessionLinks(t)...)
+	body, _ := json.Marshal(map[string]any{"attempt": attempt1, "values": form(nil)})
+	post := func(club, query, app, body string) *httptest.ResponseRecorder {
+		return e.Do(writetest.Request{Method: "POST", Path: "/api/register/" + club + query, App: app, Body: body})
+	}
+	for _, club := range nulClubs {
+		for _, code := range nulCodes {
+			e.Exec(t, `DELETE FROM auth_rate_limits`) // the claims-per-address limit (30) is not what is tried here
+			want := post(club, "?"+code+"session=no-such-session", "player", string(body))
+			for _, s := range nulSessions {
+				query := "?" + code + "session=" + s
+				sameAnswer(t, club+query, post(club, query, "player", string(body)), want)
+			}
+		}
+	}
+	e.Exec(t, `DELETE FROM auth_rate_limits`)
+	for name, c := range map[string]struct{ app, body string }{
+		"no app header":  {"", string(body)},
+		"another app":    {"club", string(body)},
+		"not json":       {"player", "not json"},
+		"invalid values": {"player", `{"attempt":"x","values":{}}`},
+	} {
+		w := post(smash, "?session=%00", c.app, c.body)
+		sameAnswer(t, name, w, post(smash, "?session=no-such-session", c.app, c.body))
+		if w.Code == 404 && name != "no app header" && name != "another app" {
+			t.Fatalf("%s: the link was read before the body: %s", name, w.Body)
+		}
+	}
+	if n := count(t, e, `SELECT count(*) FROM player_private_contacts WHERE phone_e164 = '+639175550301'`); n != 0 {
+		t.Fatalf("%d contacts staged", n)
+	}
+	if n := count(t, e, `SELECT count(*) FROM auth_identities WHERE login_key = 'newbie@example.test'`); n != 0 {
+		t.Fatalf("%d logins", n)
+	}
+}

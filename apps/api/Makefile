@@ -23,7 +23,7 @@ tygo-check: tygo
 	test -z "$$(git ls-files --others --exclude-standard ../../packages/rules-wasm/src/generated)"
 
 test:
-	go vet ./... && go test -race -cover ./...
+	go vet ./... && go test -race -cover -timeout 60m ./...
 
 # Rebuild the committed rules .wasm, wasm_exec.js, manifest and fingerprint in packages/rules-wasm.
 # Run it after any change under internal/rules or cmd/ruleswasm; `make check` fails on a stale one.

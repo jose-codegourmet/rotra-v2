@@ -6,7 +6,7 @@ Ticket: none yet (one issue for the whole track, under epic #869).
 
 ## Phase 1: Beta project and data
 
-- [ ] **1.1** Create the `go-stack` branch (BL-5), the Vercel project, env vars and domains (stop and ask: infrastructure)
+- [ ] **1.1** Create the `go-stack` branch (BL-5), the Vercel project, env vars (the `ROTRA_GO_MOVED_AREAS` values are the per-app lists in `docs/architecture.md` §3; BL-51) and domains (stop and ask: infrastructure)
 - [ ] **1.2** Copy Supabase → Railway staging, compare counts, rehearse the account import (stop and ask: data copy)
 - [ ] **1.3** No Supabase variables on beta; Railway default domain test
 

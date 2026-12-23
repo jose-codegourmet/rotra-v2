@@ -85,23 +85,9 @@ LEFT JOIN player_rank_current r ON r.player_id = p.id
 LEFT JOIN skill_levels sl ON sl.id = r.skill_level_id
 WHERE p.id = @player_id;
 
--- Facts that belong to a player: their own snapshots plus confirmed, unrevoked guest history (playerFacts).
--- The same fact is never listed twice: (match_id, session_player_id) is unique.
--- name: CountPlayerCountedFacts :one
-SELECT count(*)
-FROM player_match_facts f
-WHERE (f.player_id_at_finalization = @player_id
-       OR EXISTS (SELECT 1
-                  FROM player_history_attributions h
-                  WHERE h.player_id = @player_id
-                    AND h.revoked_at IS NULL
-                    AND h.club_id = f.club_id
-                    AND h.club_player_id = f.club_player_id))
-  AND f.full_participation
-  AND f.standard_match;
-
--- rankedFacts: the counted facts of a player (as CountPlayerCountedFacts) from a ranked session only. A session run
--- with Record games off is not ranked (D-2026-11-20-02) and never counts toward the rank's game counts.
+-- rankedFacts: the counted facts of a player (their own snapshots plus confirmed, unrevoked guest history, full
+-- participation in a standard match) from a ranked session only. A session run with Record games off is not ranked
+-- (D-2026-11-20-02) and never counts toward the rank's game counts.
 -- name: CountPlayerRankedFacts :one
 SELECT count(*)
 FROM player_match_facts f

@@ -3,12 +3,16 @@ package register
 import (
 	"context"
 	"errors"
+	"net/http"
 	"net/url"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/clubjoin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
@@ -62,4 +66,112 @@ func linkOf(ctx context.Context, q *sqlcgen.Queries, clubText string, query url.
 	}
 	title, public := s.Title, s.PublicSlug
 	return link{clubName: name, club: club, sessionTitle: &title, sessionSlug: &public}, nil
+}
+
+// linkContext is what GET /api/register/{clubId} answers (guestRegistrationClub's return): the club's name and, from a session
+// link, the session's title, its slug and its page's path. From a club link the three session keys are null.
+type linkContext struct {
+	ClubName       string  `json:"clubName"`
+	SessionTitle   *string `json:"sessionTitle"`
+	SessionSlug    *string `json:"sessionSlug"`
+	SessionPageURL *string `json:"sessionPageUrl"`
+}
+
+// get is GET /api/register/{clubId}: the registration page's context. In order: the app header (as the POST); the link
+// (linkOf, the same 404s as the POST's). It reads only, so it has no limit, like the TypeScript route.
+func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
+	if store.Audience(r.Header.Get(AppHeader)) != store.AudiencePlayer {
+		httpapi.WriteError(w, httpapi.ErrNotFound, nil)
+		return
+	}
+	where, err := linkOf(r.Context(), sqlcgen.New(h.pool), r.PathValue("clubId"), searchParams(r.URL.RawQuery))
+	if err != nil {
+		writes.Write(w, r, h.log, err)
+		return
+	}
+	body := linkContext{ClubName: where.clubName, SessionTitle: where.sessionTitle, SessionSlug: where.sessionSlug}
+	if where.sessionSlug != nil {
+		page := "/s/" + encodeURIComponent(*where.sessionSlug)
+		body.SessionPageURL = &page
+	}
+	httpapi.WriteJSON(w, http.StatusOK, body, httpapi.Private)
+}
+
+// encodeURIComponent is JavaScript's: every byte of the UTF-8 text is percent-encoded (uppercase hex) except the letters, the
+// digits and - _ . ! ~ * ' ( ). Go's url.PathEscape and url.QueryEscape keep or encode a different set. A stored slug is
+// [a-z0-9-] (queue_sessions_public_slug_check), so today it passes through unchanged.
+func encodeURIComponent(s string) string {
+	const hex = "0123456789ABCDEF"
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case 'A' <= c && c <= 'Z', 'a' <= c && c <= 'z', '0' <= c && c <= '9', strings.IndexByte("-_.!~*'()", c) >= 0:
+			b.WriteByte(c)
+		default:
+			b.WriteByte('%')
+			b.WriteByte(hex[c>>4])
+			b.WriteByte(hex[c&15])
+		}
+	}
+	return b.String()
+}
+
+// searchParams reads the query as the TypeScript route does (`new URL(request.url).searchParams`, the URL standard's
+// application/x-www-form-urlencoded parser), not as url.ParseQuery does: only `&` separates pairs (a `;` is part of the value),
+// `+` is a space, a `%` not followed by two hex digits stays as it is, and bytes that are not UTF-8 become U+FFFD. So
+// `?session=friday-night;x`, `?session=bad%zz` and `?session=%FF` are session links that are not available, as in TypeScript.
+func searchParams(raw string) url.Values {
+	v := url.Values{}
+	for _, pair := range strings.Split(raw, "&") {
+		if pair == "" {
+			continue
+		}
+		name, value, _ := strings.Cut(pair, "=")
+		v.Add(formDecode(name), formDecode(value))
+	}
+	return v
+}
+
+// formDecode is the parser's decoding of one name or value: `+` to a space, lenient percent-decoding, then UTF-8 decoding
+// with U+FFFD for each byte that is not part of a valid sequence.
+func formDecode(s string) string {
+	b := make([]byte, 0, len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c == '+':
+			b = append(b, ' ')
+		case c == '%' && i+2 < len(s) && isHex(s[i+1]) && isHex(s[i+2]):
+			b = append(b, unhex(s[i+1])<<4|unhex(s[i+2]))
+			i += 2
+		default:
+			b = append(b, c)
+		}
+	}
+	if utf8.Valid(b) {
+		return string(b)
+	}
+	var out strings.Builder
+	for len(b) > 0 {
+		r, n := utf8.DecodeRune(b)
+		out.WriteRune(r)
+		b = b[n:]
+	}
+	return out.String()
+}
+
+func isHex(c byte) bool {
+	return '0' <= c && c <= '9' || 'a' <= c && c <= 'f' || 'A' <= c && c <= 'F'
+}
+
+func unhex(c byte) byte {
+	switch {
+	case c >= 'a':
+		return c - 'a' + 10
+	case c >= 'A':
+		return c - 'A' + 10
+	}
+	return c - '0'
 }

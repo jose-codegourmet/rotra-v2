@@ -118,3 +118,81 @@ func TestRecordSharedEntryChangedWhileWaitingIsRefused(t *testing.T) {
 		t.Error("the entry was claimed")
 	}
 }
+
+// D9: a record with no shared entry that the Queue Master links to one (here another club's entry) while the claim waited for
+// the record's row is refused the same way, and nothing attaches: no RTR ID from the new entry, no other club's record joined,
+// the entry left open.
+func TestRecordSharedEntryLinkedWhileWaitingIsRefused(t *testing.T) {
+	e := newEnv(t)
+	clubA, clubB := e.club(t, "Lahug Smash Club"), e.club(t, "Other Club")
+	entry, _ := e.socialEntry(t, clubB, "facebook.com/ana")
+	token, recA := e.recordLink(t, clubA, recordOpts{name: "Ben Cruz", phone: phoneA})
+	recB := uuid.New()
+	e.exec(t, `INSERT INTO club_players (id, club_id, display_name, shared_entry_id, added_at, updated_at) VALUES ($1, $2, 'Ana Reyes', $3, now(), now())`, recB, clubB, entry)
+	players := e.count(t, `SELECT count(*) FROM players`)
+
+	w := e.holdThen(t, `SELECT id FROM club_players WHERE id = '`+recA.String()+`' FOR UPDATE`,
+		func(tx pgx.Tx) {
+			exec(t, tx, `UPDATE club_players SET shared_entry_id = $1 WHERE id = $2`, entry, recA)
+		},
+		func() *httptest.ResponseRecorder { return e.post(token, claimBody(nil)) })
+	wantErr(t, w, http.StatusForbidden, "forbidden", fields1("link", msgExpired))
+	if len(w.Result().Cookies()) != 0 {
+		t.Error("no cookies")
+	}
+	if got := e.count(t, `SELECT count(*) FROM players`); got != players {
+		t.Errorf("players %d, want %d", got, players)
+	}
+	if e.count(t, `SELECT count(*) FROM player_id_allocations`) != 0 || e.count(t, `SELECT count(*) FROM auth_identities`) != 0 || e.count(t, `SELECT count(*) FROM player_accounts`) != 0 {
+		t.Error("the refused claim left an allocation, identity or account behind")
+	}
+	if e.count(t, `SELECT count(*) FROM club_players WHERE id = $1 AND player_id IS NULL`, recB) != 1 {
+		t.Error("the other club's record joined")
+	}
+	if e.count(t, `SELECT count(*) FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND social_key = 'facebook.com/ana'`, entry) != 1 {
+		t.Error("the entry was claimed")
+	}
+}
+
+// D9: a record whose shared entry the Queue Master replaces with another (a wrong link fixed in Edit details) while the claim
+// waited for the record's row is refused the same way, and nothing attaches: neither entry is claimed and no other club's record
+// under either joins.
+func TestRecordSharedEntryReplacedWhileWaitingIsRefused(t *testing.T) {
+	e := newEnv(t)
+	clubA, clubB, clubC := e.club(t, "Lahug Smash Club"), e.club(t, "Other Club"), e.club(t, "Third Club")
+	oldEntry, _ := e.socialEntry(t, clubB, "facebook.com/ana")
+	newEntry := uuid.New()
+	e.exec(t, `INSERT INTO shared_player_entries (id, email, social_key, rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, allocated_at, created_at, updated_at)
+	  VALUES ($1, NULL, 'facebook.com/ben', 'RTR-PH-CEB-110126-0008', $2, $3, 'PH', 'CEB', DATE '2026-11-01', 8, now(), now(), now())`, newEntry, clubC, e.location(t, "PH", "CEB"))
+	token, recA := e.recordLink(t, clubA, recordOpts{name: "Ben Cruz", phone: phoneA})
+	e.exec(t, `UPDATE club_players SET shared_entry_id = $1 WHERE id = $2`, oldEntry, recA)
+	recB, recC := uuid.New(), uuid.New()
+	e.exec(t, `INSERT INTO club_players (id, club_id, display_name, shared_entry_id, added_at, updated_at) VALUES ($1, $2, 'Ana Reyes', $3, now(), now())`, recB, clubB, oldEntry)
+	e.exec(t, `INSERT INTO club_players (id, club_id, display_name, shared_entry_id, added_at, updated_at) VALUES ($1, $2, 'Ben Cruz', $3, now(), now())`, recC, clubC, newEntry)
+	players := e.count(t, `SELECT count(*) FROM players`)
+
+	w := e.holdThen(t, `SELECT id FROM club_players WHERE id = '`+recA.String()+`' FOR UPDATE`,
+		func(tx pgx.Tx) {
+			exec(t, tx, `UPDATE club_players SET shared_entry_id = $1 WHERE id = $2`, newEntry, recA)
+		},
+		func() *httptest.ResponseRecorder { return e.post(token, claimBody(nil)) })
+	wantErr(t, w, http.StatusForbidden, "forbidden", fields1("link", msgExpired))
+	if len(w.Result().Cookies()) != 0 {
+		t.Error("no cookies")
+	}
+	if got := e.count(t, `SELECT count(*) FROM players`); got != players {
+		t.Errorf("players %d, want %d", got, players)
+	}
+	if e.count(t, `SELECT count(*) FROM player_id_allocations`) != 0 || e.count(t, `SELECT count(*) FROM auth_identities`) != 0 || e.count(t, `SELECT count(*) FROM player_accounts`) != 0 {
+		t.Error("the refused claim left an allocation, identity or account behind")
+	}
+	if e.count(t, `SELECT count(*) FROM club_players WHERE id IN ($1, $2) AND player_id IS NULL`, recB, recC) != 2 {
+		t.Error("another club's record joined")
+	}
+	if e.count(t, `SELECT count(*) FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND social_key = 'facebook.com/ana'`, oldEntry) != 1 {
+		t.Error("the old entry was claimed")
+	}
+	if e.count(t, `SELECT count(*) FROM shared_player_entries WHERE id = $1 AND claimed_player_id IS NULL AND social_key = 'facebook.com/ben'`, newEntry) != 1 {
+		t.Error("the new entry was claimed")
+	}
+}

@@ -236,3 +236,25 @@ func TestDraftConflict(t *testing.T) {
 		}
 	}
 }
+
+// queueMasterName trims the club nickname with JavaScript's trim(): U+0085 is not white space there (it stays, so the
+// nickname is used as it is), while U+FEFF, U+3000 and the line separators are (a nickname of only those is the
+// player-facing name). Expected values are Node's String.prototype.trim.
+func TestQueueMasterNameTrimsLikeJavaScript(t *testing.T) {
+	p := model.Player{NameSnapshot: "Ana Reyes"}
+	for in, want := range map[string]string{
+		"\u0085Bo":                  "\u0085Bo",
+		"\u0085":                    "\u0085",
+		"\ufeffBo\u3000":            "Bo",
+		" \t\n\u00a0Bo\u2028":       "Bo",
+		"\u180eBo":                  "\u180eBo",
+		"\u3000":                    "Ana",
+		"\ufeff\u2029\u202f\u205f ": "Ana",
+		"  Bo Tan  ":                "Bo Tan",
+	} {
+		club := in
+		if got := queuegen.QueueMasterName(&club, p); got != want {
+			t.Errorf("QueueMasterName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

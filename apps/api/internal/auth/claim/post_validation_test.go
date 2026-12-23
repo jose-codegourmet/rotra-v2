@@ -108,12 +108,12 @@ func TestPostTypedPhone(t *testing.T) {
 	}
 }
 
+// The route's own email check is registerFromClaim's: an @ in the trimmed, lower-case email, before the link is read.
+// The stricter Go rule (one @ with something on both sides, no white space, at most 254 characters) is answered after
+// the link's own refusals, so an unknown link answers 403 `link` as the TypeScript did and a live link answers 422.
 func TestPostEmail(t *testing.T) {
 	e := newEnv(t)
-	for name, email := range map[string]any{
-		"missing": nil, "blank": "   ", "no at": "ana.example.com", "number": 5, "two ats": "a@b@c", "inner space": "an a@example.com",
-		"no name": "@example.com", "no domain": "ana@", "too long": strings.Repeat("a", 250) + "@b.co",
-	} {
+	for name, email := range map[string]any{"missing": nil, "blank": "   ", "no at": "ana.example.com", "number": 5} {
 		w := e.post(newToken(), claimBody(obj{"email": email}))
 		if w.Code != http.StatusUnprocessableEntity {
 			t.Errorf("%s: %d %s", name, w.Code, w.Body.String())
@@ -121,24 +121,111 @@ func TestPostEmail(t *testing.T) {
 		}
 		wantErr(t, w, http.StatusUnprocessableEntity, "invalid", fields1("email", msgEmailInvalid))
 	}
+	club := e.club(t, "Club")
+	record, _ := e.recordLink(t, club, recordOpts{phone: e.phone()})
+	player, _ := e.playerLink(t, club, playerOpts{phone: e.phone()})
+	for name, email := range map[string]any{
+		"two ats": "a@b@c", "inner space": "an a@example.com", "no name": "@example.com", "no domain": "ana@",
+		"too long": strings.Repeat("a", 250) + "@b.co", "NUL": "ana\u0000@example.com",
+	} {
+		wantErr(t, e.post(newToken(), claimBody(obj{"email": email})), http.StatusForbidden, "forbidden", fields1("link", msgExpired))
+		for kind, token := range map[string]string{"record": record, "player": player} {
+			w := e.post(token, claimBody(obj{"email": email}))
+			if w.Code != http.StatusUnprocessableEntity {
+				t.Errorf("%s, live %s link: %d %s", name, kind, w.Code, w.Body.String())
+				continue
+			}
+			wantErr(t, w, http.StatusUnprocessableEntity, "invalid", fields1("email", msgEmailInvalid))
+		}
+	}
 	// goes on to the link (unknown): trimmed, any case
 	wantErr(t, e.post(newToken(), claimBody(obj{"email": "  Ana@Example.COM "})), http.StatusForbidden, "forbidden", fields1("link", msgExpired))
 }
 
-// An empty password is the TypeScript message; the policy is Supabase's minimum of six characters and nothing else.
+// An empty password is the TypeScript message, before the link is read. The policy is Supabase's minimum of six
+// characters and nothing else (and at most 1024); it is answered after the link's own refusals, so an unknown link
+// answers 403 `link` as the TypeScript did, and a live link answers 422 `password`.
 func TestPostPassword(t *testing.T) {
 	e := newEnv(t)
 	for name, pw := range map[string]any{"missing": nil, "empty": "", "number": 123456} {
 		wantErr(t, e.post(newToken(), claimBody(obj{"password": pw})), http.StatusUnprocessableEntity, "invalid", fields1("password", msgPassEmpty))
 		_ = name
 	}
-	for _, pw := range []string{"1", "12345", "ééééé"} {
-		wantErr(t, e.post(newToken(), claimBody(obj{"password": pw})), http.StatusUnprocessableEntity, "invalid", fields1("password", msgPassShort))
+	club := e.club(t, "Club")
+	record, _ := e.recordLink(t, club, recordOpts{phone: e.phone()})
+	player, _ := e.playerLink(t, club, playerOpts{phone: e.phone()})
+	for pw, msg := range map[string]string{"1": msgPassShort, "12345": msgPassShort, "ééééé": msgPassShort, strings.Repeat("a", 1025): "Use 1024 characters or fewer."} {
+		wantErr(t, e.post(newToken(), claimBody(obj{"password": pw})), http.StatusForbidden, "forbidden", fields1("link", msgExpired))
+		for _, token := range []string{record, player} {
+			wantErr(t, e.post(token, claimBody(obj{"password": pw})), http.StatusUnprocessableEntity, "invalid", fields1("password", msg))
+		}
 	}
-	wantErr(t, e.post(newToken(), claimBody(obj{"password": strings.Repeat("a", 1025)})), http.StatusUnprocessableEntity, "invalid", fields1("password", "Use 1024 characters or fewer."))
 	// six spaces and six characters pass; so does 1024
 	for _, pw := range []string{"      ", "abcdef", strings.Repeat("a", 1024)} {
 		wantErr(t, e.post(newToken(), claimBody(obj{"password": pw})), http.StatusForbidden, "forbidden", fields1("link", msgExpired))
+	}
+}
+
+// A short password (or an email the Go rule refuses) on a link the TypeScript refused before it used the password
+// answers what the TypeScript answered: every dead link, of both kinds, with its own message. A used link is a sign-in
+// retry: the Go rules still answer first there, so a bad email or short password never reaches the sign-in limiter.
+func TestPostPolicyAfterTheLink(t *testing.T) {
+	e := newEnv(t)
+	club := e.club(t, "Club")
+	rec := func(o recordOpts) string { tok, _ := e.recordLink(t, club, o); return tok }
+	ply := func(o playerOpts) string { tok, _ := e.playerLink(t, club, o); return tok }
+	linked := e.playerOnly(t)
+	expiredRec := rec(recordOpts{phone: e.phone(), expires: time.Second})
+	expiredPly := ply(playerOpts{phone: e.phone(), expires: time.Second})
+	e.clk.Advance(time.Minute)
+	dead := []struct {
+		name   string
+		token  string
+		status int
+		code   string
+		fields map[string]string
+	}{
+		{"unknown", newToken(), 403, "forbidden", fields1("link", msgExpired)},
+		{"record revoked", rec(recordOpts{phone: e.phone(), state: "revoked"}), 403, "forbidden", fields1("link", msgExpired)},
+		{"record expired", expiredRec, 403, "forbidden", fields1("link", msgExpired)},
+		{"record removed", rec(recordOpts{phone: e.phone(), removed: true}), 403, "forbidden", fields1("link", msgExpired)},
+		{"record already registered", rec(recordOpts{phone: e.phone(), linkedTo: linked}), 403, "forbidden", fields1("link", msgRegistered)},
+		{"record consumed but not linked", rec(recordOpts{phone: e.phone(), state: "consumed"}), 403, "forbidden", fields1("link", msgExpired)},
+		{"player revoked", ply(playerOpts{phone: e.phone(), state: "revoked"}), 403, "forbidden", fields1("link", msgExpired)},
+		{"player expired", expiredPly, 403, "forbidden", fields1("link", msgExpired)},
+		{"player already registered", ply(playerOpts{phone: e.phone(), claimed: true}), 403, "forbidden", fields1("link", msgRegistered)},
+		{"player without an RTR ID", ply(playerOpts{phone: e.phone(), noAllocation: true}), 422, "invalid", fields1("link", msgExpired)},
+	}
+	for _, tc := range dead {
+		for what, over := range map[string]obj{"short password": {"password": "12345"}, "two ats": {"email": "a@b@c"}} {
+			w := e.post(tc.token, claimBody(over))
+			if w.Code != tc.status {
+				t.Errorf("%s, %s: %d %s", tc.name, what, w.Code, w.Body.String())
+				continue
+			}
+			wantErr(t, w, tc.status, tc.code, tc.fields)
+		}
+	}
+	// a live link with a refusal of its own later on still answers the Go rule first, as before
+	noPhone := rec(recordOpts{})
+	wantErr(t, e.post(noPhone, claimBody(obj{"password": "12345"})), http.StatusUnprocessableEntity, "invalid", fields1("password", msgPassShort))
+	wantErr(t, e.post(noPhone, claimBody(nil)), http.StatusUnprocessableEntity, "invalid", fields1("phone", msgNeedsPhone))
+	// a used link: the Go rules first, and nothing counted against the sign-in limiter
+	for kind, token := range map[string]string{"record": rec(recordOpts{phone: e.phone()}), "player": ply(playerOpts{phone: e.phone()})} {
+		email := kind + "-used@example.com"
+		e.mustClaim(t, token, claimBody(obj{"email": email}))
+		signIns := e.count(t, `SELECT coalesce(sum(attempts), 0) FROM auth_rate_limits WHERE action <> 'claim'`)
+		wantErr(t, e.post(token, claimBody(obj{"email": email, "password": "12345"})), http.StatusUnprocessableEntity, "invalid", fields1("password", msgPassShort))
+		wantErr(t, e.post(token, claimBody(obj{"email": "a@b@c"})), http.StatusUnprocessableEntity, "invalid", fields1("email", msgEmailInvalid))
+		if n := e.count(t, `SELECT coalesce(sum(attempts), 0) FROM auth_rate_limits WHERE action <> 'claim'`); n != signIns {
+			t.Errorf("%s: the Go rules reached the sign-in limiter: %d -> %d", kind, signIns, n)
+		}
+		if w := e.post(token, claimBody(obj{"email": email})); w.Code != http.StatusOK {
+			t.Errorf("%s: the retry with the right password: %d %s", kind, w.Code, w.Body.String())
+		}
+	}
+	if n := e.count(t, `SELECT count(*) FROM auth_identities WHERE login_key IN ('ana@example.com', 'a@b@c')`); n != 0 {
+		t.Fatalf("a refused claim created an identity")
 	}
 }
 

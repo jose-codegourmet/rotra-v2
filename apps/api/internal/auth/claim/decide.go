@@ -44,6 +44,9 @@ func decidePlayer(ctx context.Context, q *sqlcgen.Queries, l *playerLink, s subm
 	consumed := l.State == sqlcgen.PlayerClaimLinkStateConsumed
 	if consumed || l.ProfileState == sqlcgen.PlayerProfileStateClaimed {
 		if consumed {
+			if s.policy != nil { // a used link is a sign-in retry; the Go email and password rules still come first
+				return decision{problem: s.policy}, nil
+			}
 			return decision{retry: uuidOf(l.PlayerID)}, nil
 		}
 		return decision{problem: refuse(httpapi.ErrForbidden, "link", msgRegistered)}, nil
@@ -53,6 +56,9 @@ func decidePlayer(ctx context.Context, q *sqlcgen.Queries, l *playerLink, s subm
 	}
 	if !l.RtrID.Valid {
 		return decision{problem: refuse(httpapi.ErrInvalid, "link", msgExpired)}, nil
+	}
+	if s.policy != nil { // the link is live: the Go email and password rules, before any other check
+		return decision{problem: s.policy}, nil
 	}
 	// A profile with no phone on file takes the player's own number; one on file never changes.
 	phone := orEmpty(l.ContactPhone)
@@ -96,12 +102,18 @@ func decideRecord(ctx context.Context, q *sqlcgen.Queries, l *recordLink, s subm
 	if l.PlayerID.Valid {
 		// Registered meanwhile: through this link (a retry) or by registering with the same phone.
 		if l.State == sqlcgen.PlayerClaimLinkStateConsumed {
+			if s.policy != nil { // a used link is a sign-in retry; the Go email and password rules still come first
+				return decision{problem: s.policy}, nil
+			}
 			return decision{retry: uuidOf(l.PlayerID)}, nil
 		}
 		return decision{problem: refuse(httpapi.ErrForbidden, "link", msgRegistered)}, nil
 	}
 	if l.State != sqlcgen.PlayerClaimLinkStateActive || !l.ExpiresAt.Time.After(now) {
 		return decision{problem: refuse(httpapi.ErrForbidden, "link", msgExpired)}, nil
+	}
+	if s.policy != nil { // the link is live: the Go email and password rules, before any other check
+		return decision{problem: s.policy}, nil
 	}
 	// The club's phone on file wins; a record without one takes the player's own number.
 	phone := orEmpty(l.InputPhone)

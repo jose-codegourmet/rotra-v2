@@ -23,9 +23,10 @@ import (
 // submit is POST /api/claim/{token}: finish registering. In order:
 //
 //  1. count the attempt against the client IP (R4: 30 per hour), 429 over it;
-//  2. the body must be a JSON object; the typed phone, the email and the password are checked (the route and
-//     registerFromClaim, with the new password policy);
-//  3. the link is read and its branch checked, with the TypeScript's answers; a used link is the retry path;
+//  2. the body must be a JSON object; the typed phone, the email and the password are checked as the route and
+//     registerFromClaim checked them (an @ in the email, a password that is not empty);
+//  3. the link is read and its branch checked, with the TypeScript's answers: an unknown or dead link is refused first,
+//     then the stricter Go email rule and password policy apply; a used link is the retry path;
 //  4. the profile details are validated (before any write; the TypeScript saved them after the claim);
 //  5. the password is hashed, then one transaction claims the link and creates the account;
 //  6. the player is signed in: a session and its cookies, like POST /api/auth/sign-in.

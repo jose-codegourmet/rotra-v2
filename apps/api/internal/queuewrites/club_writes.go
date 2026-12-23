@@ -55,6 +55,9 @@ func (s *server) registerClubWrites(rt *signedin.Router) {
 	rt.Handle("POST /api/club/players/{clubPlayerId}/move", club, s.club(s.moveSavedPlayer))
 	rt.Handle("POST /api/club/players/{clubPlayerId}/club-nickname", club, s.club(s.setClubNickname))
 	rt.Handle("POST /api/club/players/{clubPlayerId}/registration-link", club, s.club(s.issueClaimLink))
+	rt.Handle("PATCH /api/club/players/{clubPlayerId}/picture", club, s.club(s.setClubPlayerPicture))
+	rt.Handle("DELETE /api/club/players/{clubPlayerId}/picture", club, s.club(s.removeClubPlayerPicture))
+	rt.Handle("POST /api/club/players/{clubPlayerId}/picture", club, s.club(s.restoreClubPlayerPicture))
 }
 
 // entitled is requireClubEntitlement before a transaction.

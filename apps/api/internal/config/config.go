@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -62,6 +63,8 @@ type Config struct {
 	// Google is the Google OAuth client the Go API signs players in with (D-2026-11-16-01, track go-sign-in-catch-up). The zero value
 	// means unset: Continue with Google answers "unavailable" and nothing else changes.
 	Google Google
+	// Pictures is the bucket uploaded pictures are kept in. The zero value means unset: the API starts with no picture store.
+	Pictures Pictures
 }
 
 // Stream is the starting values of B-43, tuned after the first weeks: open streams per client IP, open streams in total, and
@@ -89,6 +92,29 @@ type Google struct {
 
 // Set reports whether Google sign-in is configured.
 func (g Google) Set() bool { return g.ClientID != "" }
+
+// Pictures is the S3-compatible bucket of the uploaded pictures and the address its files are public at. All but the region are set
+// or none is.
+type Pictures struct {
+	// Endpoint is ROTRA_PICTURES_S3_ENDPOINT: the origin of the service's S3 API, with its scheme.
+	Endpoint string
+	// Bucket is ROTRA_PICTURES_S3_BUCKET.
+	Bucket string
+	// AccessKeyID is ROTRA_PICTURES_S3_ACCESS_KEY_ID.
+	AccessKeyID string
+	// SecretAccessKey is ROTRA_PICTURES_S3_SECRET_ACCESS_KEY. Never log it: the config is never printed whole.
+	SecretAccessKey string
+	// Region is ROTRA_PICTURES_S3_REGION. Optional: when empty the service is asked for the bucket's region.
+	Region string
+	// PublicBase is ROTRA_PICTURES_PUBLIC_BASE: the address the bucket's files are served under, with or without a trailing slash.
+	PublicBase string
+	// Problem is why the picture store was left off when the variables were set only in part or one is malformed. As with Google the
+	// API still starts and main logs it. It never holds a value of the variables.
+	Problem string
+}
+
+// Set reports whether the picture store is configured.
+func (p Pictures) Set() bool { return p.Endpoint != "" }
 
 // Housekeeping is the B-34 cleanup loop: how often it runs, rows per delete statement, and how many
 // days each growing table keeps its rows.
@@ -253,6 +279,24 @@ func Load(lookup func(string) (string, bool)) (Config, error) {
 	}
 	cfg.Google = google
 
+	pictures := Pictures{
+		Endpoint: get("ROTRA_PICTURES_S3_ENDPOINT"), Bucket: get("ROTRA_PICTURES_S3_BUCKET"), AccessKeyID: get("ROTRA_PICTURES_S3_ACCESS_KEY_ID"),
+		SecretAccessKey: get("ROTRA_PICTURES_S3_SECRET_ACCESS_KEY"), Region: get("ROTRA_PICTURES_S3_REGION"), PublicBase: get("ROTRA_PICTURES_PUBLIC_BASE"),
+	}
+	if pictures != (Pictures{}) {
+		switch {
+		case pictures.Endpoint == "" || pictures.Bucket == "" || pictures.AccessKeyID == "" || pictures.SecretAccessKey == "" || pictures.PublicBase == "":
+			pictures = Pictures{Problem: "ROTRA_PICTURES_S3_ENDPOINT, ROTRA_PICTURES_S3_BUCKET, ROTRA_PICTURES_S3_ACCESS_KEY_ID, ROTRA_PICTURES_S3_SECRET_ACCESS_KEY and ROTRA_PICTURES_PUBLIC_BASE must all be set, or none"}
+		case !validOrigin(pictures.Endpoint):
+			pictures = Pictures{Problem: "ROTRA_PICTURES_S3_ENDPOINT must be an exact origin with http or https (no path or trailing slash)"}
+		case !bucketName.MatchString(pictures.Bucket):
+			pictures = Pictures{Problem: "ROTRA_PICTURES_S3_BUCKET must be a bucket name: 3 to 63 lowercase letters, digits, dots and hyphens"}
+		case !validPublicBase(pictures.PublicBase):
+			pictures = Pictures{Problem: "ROTRA_PICTURES_PUBLIC_BASE must be an http or https address with no query, fragment or user"}
+		}
+	}
+	cfg.Pictures = pictures
+
 	tuning, err := loadAuthTuning(get)
 	if err != nil {
 		return Config{}, err
@@ -296,4 +340,13 @@ func validOrigin(o string) bool {
 		return false
 	}
 	return u.Path == "" && u.RawQuery == "" && u.Fragment == "" && u.User == nil && !strings.HasSuffix(o, "/")
+}
+
+var bucketName = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
+
+// validPublicBase accepts http(s)://host[:port][/path]. The scheme is in lower case, because a stored address is a photo only then.
+func validPublicBase(base string) bool {
+	u, err := url.Parse(base)
+	return err == nil && (strings.HasPrefix(base, "http://") || strings.HasPrefix(base, "https://")) && u.Host != "" && u.User == nil &&
+		!strings.ContainsAny(base, "?#*")
 }

@@ -5,3 +5,9 @@ func SetAfterStage(f func()) func() {
 	afterStage = f
 	return func() { afterStage = nil }
 }
+
+// EncodeURIComponent is the encoder of the session page's path.
+var EncodeURIComponent = encodeURIComponent
+
+// SearchParams is the reader of the GET's query.
+var SearchParams = searchParams

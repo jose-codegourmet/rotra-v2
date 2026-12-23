@@ -314,15 +314,6 @@ func TestOnlyThePlayerAppAnswers(t *testing.T) {
 	}
 }
 
-// Only POST is served here: the page's read (GET /api/register/{clubId}) stays in the Next.js app.
-func TestOnlyPostIsServed(t *testing.T) {
-	e := newEnv(t)
-	w := e.Do(writetest.Request{Method: "GET", Path: "/api/register/" + birdie + "?k=BIRDIE2026", App: "player"})
-	if w.Code == 200 {
-		t.Fatalf("GET answered %d", w.Code)
-	}
-}
-
 // finishRegistration: linking the clubs' records and joining the club happen after the account is made and never fail the
 // answer; a failure is logged and the player can tap Join from the same link.
 func TestAFailedLinkOrJoinStepDoesNotFailTheRegistration(t *testing.T) {

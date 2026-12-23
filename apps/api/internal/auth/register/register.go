@@ -1,6 +1,8 @@
 // Package register is the Player app's guest registration (go-writes-admin-player slice 6b): POST /api/register/{clubId}, where a
-// visitor registers a ROTRA Player account through a club's invite link (?k=) or a session link (?session=). It ports
-// apps/player/src/app/api/register/[clubId]/route.ts and registerGuest in packages/db/src/player/guest-registration.ts.
+// visitor registers a ROTRA Player account through a club's invite link (?k=) or a session link (?session=), and
+// GET /api/register/{clubId}, the registration page's context for that link (the club's name and the session's title, slug and
+// page). It ports apps/player/src/app/api/register/[clubId]/route.ts and guestRegistrationClub and registerGuest in
+// packages/db/src/player/guest-registration.ts.
 //
 // The TypeScript registration is a staged claim: registerGuest stages an unclaimed player, its private contact, its RTR ID and a
 // claim link (keyed on the digest of "registration:<attempt>", so a retry finds it), then registerFromClaim creates the login at
@@ -9,9 +11,10 @@
 // then signs the player in like POST /api/claim/{token}. After that the player's clubs' records join the account and the player
 // joins the club, as separate, best-effort steps that never fail the answer (a failure is only logged).
 //
-// The route answers only the Player app (X-Rotra-App: player, set by its proxy.ts); another app or none is the catalog's 404. It
-// is not in the proxy guard's open list, so it answers 404 without the proxy secret. It counts against the claim's per-address
-// limit (R4: 30 per hour), which the TypeScript route has no limit for. Errors use the Route Handler envelope.
+// The routes answer only the Player app (X-Rotra-App: player, set by its proxy.ts); another app or none is the catalog's 404.
+// They are not in the proxy guard's open list, so they answer 404 without the proxy secret. The POST counts against the claim's
+// per-address limit (R4: 30 per hour), which the TypeScript route has no limit for; the GET only reads and, like the
+// TypeScript, has no limit. Errors use the Route Handler envelope.
 package register
 
 import (
@@ -77,6 +80,7 @@ func Register(d Deps) (func(*http.ServeMux), error) {
 		h.log = slog.New(slog.DiscardHandler)
 	}
 	return func(mux *http.ServeMux) {
+		mux.Handle("GET /api/register/{clubId}", http.HandlerFunc(h.get))
 		mux.Handle("POST /api/register/{clubId}", http.HandlerFunc(h.post))
 		// The Admin link (D-2026-11-20-01): no club and no session; the player picks a city for the RTR ID.
 		mux.Handle("POST /api/register", http.HandlerFunc(h.postAdmin))

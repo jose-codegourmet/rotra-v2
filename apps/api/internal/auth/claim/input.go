@@ -50,6 +50,11 @@ type submission struct {
 	// phone is the typed phone as E.164, "" when none was typed.
 	phone string
 	input profile.Input
+	// policy is the Go-only refusal of the email and the password (validEmail, then the password policy), nil when they
+	// pass. The TypeScript only looked for an @ and a non-empty password before it read the link, so this is answered
+	// after the link's own refusals (an unknown or dead link answers as it did in the TypeScript) and before the rest.
+	// Only the claim route sets it; a registration or a claim with Google never does.
+	policy *problem
 	// onRefusal, when set, sees every refusal before it is answered; true means it answered. Only the guest registration
 	// sets it (a taken email is its "account-match").
 	onRefusal func(w http.ResponseWriter, p *problem) bool
@@ -102,7 +107,8 @@ func intOrNull(v any) *float64 {
 }
 
 // parse applies the claim route's own checks, in its order: the typed phone, then the email, then the password
-// (registerFromClaim). The profile details come later, after the link has been read.
+// (registerFromClaim: an email with an @ and a password that is not empty). The stricter Go rules of the email and the
+// password are kept in policy and answered once the link has been read (decide); the profile details come after that.
 func parse(body map[string]any) (submission, *problem) {
 	var s submission
 	if typed := fields.JSTrim(str(body["phone"])); typed != "" {
@@ -113,15 +119,17 @@ func parse(body map[string]any) (submission, *problem) {
 		s.phone = phone
 	}
 	s.email = strings.ToLower(fields.JSTrim(str(body["email"])))
-	if !validEmail(s.email) {
+	if !strings.Contains(s.email, "@") {
 		return s, refuse(httpapi.ErrInvalid, "email", msgEmailInvalid)
 	}
 	s.password = str(body["password"])
 	if s.password == "" {
 		return s, refuse(httpapi.ErrInvalid, "password", msgPassEmpty)
 	}
-	if err := password.Validate(s.password); err != nil {
-		return s, refuse(httpapi.ErrInvalid, "password", password.Message(err))
+	if !validEmail(s.email) {
+		s.policy = refuse(httpapi.ErrInvalid, "email", msgEmailInvalid)
+	} else if err := password.Validate(s.password); err != nil {
+		s.policy = refuse(httpapi.ErrInvalid, "password", password.Message(err))
 	}
 	s.input = detailsOf(body)
 	return s, nil

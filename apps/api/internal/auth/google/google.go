@@ -3,11 +3,11 @@ package google
 import (
 	"context"
 	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"log/slog"
 	"net/http"
 	"net/netip"
-	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -185,20 +185,112 @@ func truncate(s string, n int) string {
 }
 
 // safeReturnPath is the rule of the TypeScript's `safeReturnPath`: only same-app absolute paths; never an external redirect,
-// and never back into the API.
+// and never back into the API. The TypeScript resolved the path with `new URL(returnTo, 'https://rotra.local')` and
+// answered its pathname and search (never the hash), so this follows the WHATWG URL parser for that one case
+// (whatwgPath) rather than net/url, which keeps dot segments such as `/me/../api/x`. The length is counted in UTF-16
+// code units, as JavaScript's length is.
+//
+// Stricter than the TypeScript on purpose (owner's decision, December 23, 2026): the path part (everything before the
+// first "?" or "#") must be plain text, so one with a "%" falls back, and so does a value with a tab, line feed or
+// carriage return anywhere (the parser drops those) or a backslash. No spelling of `/api/` can then hide behind an
+// escape (`/%61pi/x`, `/api%2Fx`, `/api%09/x`, `/%61pi/x%3f/..%2f..%2fme`); the paths the apps send are all plain.
 func safeReturnPath(returnTo string) string {
 	const fallback = "/login"
-	if returnTo == "" || len(returnTo) > 2000 || !strings.HasPrefix(returnTo, "/") || strings.HasPrefix(returnTo, "//") || strings.Contains(returnTo, `\`) {
+	if utf16Len(returnTo) > 2000 || !strings.HasPrefix(returnTo, "/") || strings.HasPrefix(returnTo, "//") || strings.Contains(returnTo, `\`) {
 		return fallback
 	}
-	u, err := url.Parse("https://rotra.local" + returnTo)
-	if err != nil || u.Host != "rotra.local" || strings.HasPrefix(u.Path, "/api/") {
+	pathPart := returnTo
+	if end := strings.IndexAny(pathPart, "?#"); end >= 0 {
+		pathPart = pathPart[:end]
+	}
+	if strings.Contains(pathPart, "%") || strings.ContainsAny(returnTo, "\t\n\r") {
 		return fallback
 	}
-	if u.RawQuery != "" {
-		return u.EscapedPath() + "?" + u.RawQuery
+	path, query := whatwgPath(returnTo)
+	// Letter case and repeated leading slashes are ignored too (`/API/x`, `/.//api/x` resolved to `//api/x`), as before.
+	if strings.HasPrefix(strings.ToLower(strings.TrimLeft(path, "/")), "api/") {
+		return fallback
 	}
-	return u.EscapedPath()
+	if query != "" {
+		return path + "?" + query
+	}
+	return path
+}
+
+// utf16Len is a string's JavaScript length.
+func utf16Len(s string) int {
+	n := 0
+	for _, r := range s {
+		if r > 0xffff {
+			n += 2
+		} else {
+			n++
+		}
+	}
+	return n
+}
+
+// whatwgPath parses s, which starts with one "/" (not two) and has no backslash, tab, line feed or carriage return, as
+// the WHATWG URL parser parses it against the base https://rotra.local, and answers the URL's pathname and its query
+// without the "?". The parser drops trailing C0 controls and spaces first.
+func whatwgPath(s string) (path, query string) {
+	s = strings.TrimRightFunc(s, func(r rune) bool { return r <= ' ' })
+	rest, _, _ := strings.Cut(s[1:], "#") // the hash is never part of the answer
+	rest, query, _ = strings.Cut(rest, "?")
+	segments := []string{}
+	parts := strings.Split(rest, "/")
+	for i, seg := range parts {
+		last := i == len(parts)-1
+		switch {
+		case doubleDot(seg):
+			if len(segments) > 0 {
+				segments = segments[:len(segments)-1]
+			}
+			if last {
+				segments = append(segments, "")
+			}
+		case singleDot(seg):
+			if last {
+				segments = append(segments, "")
+			}
+		default:
+			segments = append(segments, percentEncode(seg, pathEncoded))
+		}
+	}
+	return "/" + strings.Join(segments, "/"), percentEncode(query, queryEncoded)
+}
+
+func singleDot(seg string) bool { return seg == "." || strings.EqualFold(seg, "%2e") }
+
+func doubleDot(seg string) bool {
+	switch strings.ToLower(seg) {
+	case "..", ".%2e", "%2e.", "%2e%2e":
+		return true
+	}
+	return false
+}
+
+// The WHATWG percent-encode sets of a path and of a special URL's query, for the ASCII range (every non-ASCII
+// character is encoded in both). Taken from Node's URL, byte by byte.
+func pathEncoded(b byte) bool {
+	return b < 0x20 || b >= 0x7f || strings.IndexByte(" \"#<>?^`{}", b) >= 0
+}
+
+func queryEncoded(b byte) bool { return b < 0x20 || b >= 0x7f || strings.IndexByte(" \"#'<>", b) >= 0 }
+
+// percentEncode encodes s as UTF-8, each byte in the set as %XX (upper case); invalid UTF-8 is U+FFFD first, as a
+// JavaScript string with a lone surrogate becomes in the parser.
+func percentEncode(s string, encoded func(byte) bool) string {
+	s = strings.ToValidUTF8(s, "\uFFFD")
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; encoded(c) {
+			b.WriteString("%" + strings.ToUpper(hex.EncodeToString([]byte{c})))
+		} else {
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
 }
 
 // currentPlayer is the signed-in player of the request, with the Go pass check: the player's id, or false for a visitor.

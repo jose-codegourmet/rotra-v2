@@ -15,6 +15,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/player/fields"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/match"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/model"
 )
@@ -313,10 +314,11 @@ func PlayerFacingName(p model.Player) string {
 	return p.NameSnapshot
 }
 
-// QueueMasterName is queueMasterName: the club's nickname for the player, else the name players see.
+// QueueMasterName is queueMasterName: the club's nickname for the player, else the name players see. The nickname is
+// trimmed as JavaScript's trim() does (it keeps U+0085 and drops U+FEFF, unlike strings.TrimSpace).
 func QueueMasterName(clubNickname *string, p model.Player) string {
 	if clubNickname != nil {
-		if trimmed := strings.TrimSpace(*clubNickname); trimmed != "" {
+		if trimmed := fields.JSTrim(*clubNickname); trimmed != "" {
 			return trimmed
 		}
 	}

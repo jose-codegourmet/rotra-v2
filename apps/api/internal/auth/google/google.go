@@ -348,7 +348,15 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, httpapi.ErrUnavailable, nil)
 		return
 	}
-	h.jar(w, r).put(FlowCookie, "flow", flow{Intent: intent, Key: key, ReturnTo: safeReturnPath(body.Text("returnTo")), State: state, Verifier: verifier, Nonce: nonce})
+	j := h.jar(w, r)
+	// A new trip drops the account an earlier one held, as startGoogleFlow's dropPendingGoogle does in
+	// packages/db/src/auth/google-oauth.ts: only once the trip can start, and only if the browser sent one (present, not checked).
+	if c, err := r.Cookie(HeldCookie); err == nil && c.Value != "" {
+		j.clear(HeldCookie)
+	}
+	// And the earlier trip's result and its marker, always, as its clearGoogleResult does right after.
+	j.clear(ResultCookie, ReturnCookie)
+	j.put(FlowCookie, "flow", flow{Intent: intent, Key: key, ReturnTo: safeReturnPath(body.Text("returnTo")), State: state, Verifier: verifier, Nonce: nonce})
 	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"url": h.client.AuthURL(h.base+callbackPath, state, challenge, nonce)}, httpapi.Private)
 }
 

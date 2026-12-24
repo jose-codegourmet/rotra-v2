@@ -63,9 +63,9 @@ WHERE cp.club_id = @club_id AND cp.removed_at IS NULL AND cp.id = ANY(@ids::uuid
 ORDER BY cp.id;
 
 -- name: LockSessionsOfClubPlayer :many
--- The first statement of a Same person move (of the moved record) and of Delete saved player: the prepared and active sessions where the
+-- The first statement of a Same person move (of the moved record), of Delete saved player and of Rename: the prepared and active sessions where the
 -- record has a roster row (released ones too), a waitlist spot, a current host row or a pending join request, locked in id order until the
--- transaction ends. Both take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
+-- transaction ends. All take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
 -- the FOR UPDATE every session command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while
 -- this waits for it is left out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
 SELECT s.id FROM queue_sessions s
@@ -78,6 +78,25 @@ WHERE s.club_id = @club_id AND s.state IN ('prepared', 'active')
                  AND r.status = 'pending'))
 ORDER BY s.id
 FOR NO KEY UPDATE OF s;
+
+-- name: LockSavedPlayer :exec
+-- The lock of one saved player among Rename, Delete saved player and the Same person move (of the moved record and of the one it moves
+-- into), held until the transaction ends. It is what makes two of them on a record in no common session wait for each other. An advisory
+-- lock and not the club_players row: other commands take that row before or after the email's lock and the claim links, each in its own
+-- order, while only these three take this one, always right after their sessions and before anything else, so it adds no lock cycle. The
+-- TypeScript takes no such lock.
+SELECT pg_advisory_xact_lock(hashtextextended('club-player:' || @club_player_id::text, 0));
+
+-- name: ListLiveEntriesOfClubPlayer :many
+-- Rename: the saved player's live roster entries (not released, not a no show) in prepared and active sessions.
+SELECT sp.id, sp.session_id
+FROM session_players sp JOIN queue_sessions s ON s.id = sp.session_id
+WHERE sp.club_id = @club_id AND sp.club_player_id = @club_player_id AND sp.released_at IS NULL AND sp.no_show_at IS NULL
+  AND s.state IN ('prepared', 'active')
+ORDER BY sp.id;
+
+-- name: RenameSessionPlayer :exec
+UPDATE session_players SET name_snapshot = @name, revision = revision + 1, updated_at = @now WHERE id = @id;
 
 -- name: ListMovableEntries :many
 -- Every roster row of the saved player in a prepared or running session, released ones too.
@@ -130,7 +149,7 @@ UPDATE club_player_claim_links SET state = 'revoked', revoked_at = @now, revisio
 WHERE club_id = @club_id AND club_player_id = @club_player_id AND state = 'active';
 
 -- name: HideMovedClubPlayer :execrows
--- No row: a delete of the record, which the move did not wait for at a session, committed first.
+-- No row: something other than a delete or a move (they wait at LockSavedPlayer) removed the record since the move read it.
 UPDATE club_players SET removed_at = @now, linked_to_club_player_id = @target, revision = revision + 1, updated_at = @now
 WHERE club_id = @club_id AND id = @id AND removed_at IS NULL;
 
@@ -142,7 +161,7 @@ WHERE sp.club_id = @club_id AND sp.club_player_id = @club_player_id AND sp.relea
 ORDER BY sp.id;
 
 -- name: SoftDeleteSavedPlayer :execrows
--- No row: a move or another delete of the record, which this one did not wait for at a session, committed first.
+-- No row: the Player's own Leave club, which takes no lock before the row, committed first (a move or another delete waits at LockSavedPlayer).
 UPDATE club_players SET removed_at = @now, revision = revision + 1, updated_at = @now WHERE club_id = @club_id AND id = @id AND removed_at IS NULL;
 
 -- name: GetSharedEntryState :one

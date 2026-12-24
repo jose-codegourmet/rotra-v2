@@ -19,6 +19,7 @@ import (
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/publicreads"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/profilecharacter"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
@@ -26,27 +27,34 @@ import (
 
 // Saved players › Edit details › Profile picture (packages/db/src/queue/club-player-picture.ts, D-2026-11-09-12): the club sets the
 // picture of its own guest or unclaimed player. A registered player owns theirs. The saved player keeps the current and the previous
-// photo (D-2026-11-09-10); a photo that falls out of both is deleted from the store. Upload photo is not served yet (503).
+// photo (D-2026-11-09-10); a photo that falls out of both is deleted from the store. The Queue app's Route Handler crops, turns and
+// shrinks an uploaded photo; what arrives here is the finished file, which is checked, stored and saved, never decoded.
 
 const (
 	pictureUnreadable = "That image could not be read."
+	pictureTooLarge   = "The finished picture exceeds 2 MiB. Choose a smaller photo or shorter animation."
 	pictureReload     = "Reload and try again."
 
 	// maxPictureRequest is MAX_REQUEST_BYTES: a photo of 4 MiB and the form around it.
 	maxPictureRequest = 4<<20 + 16<<10
-	// maxPictureField is how much of a field is kept. The longest value that means anything is a character's id, 36 characters.
+	// maxPhoto is MAX_STORED_BYTES and maxPhotoSide the width and height the Route Handler shrinks a photo to.
+	maxPhoto     = 2 << 20
+	maxPhotoSide = 512
+	// maxPictureField is how much of a text field is kept. The longest value that means anything is a character's id, 36 characters.
 	maxPictureField = 64
 	// maxPicturePair is the same for a name=value pair of a URL-encoded form, where one character may take three.
 	maxPicturePair = 512
 	// maxPartHeaders is how much may be read before a part's content starts, so that a body of headers alone is not held in memory.
 	maxPartHeaders = 64 << 10
 
-	// pictureCleanupTimeout bounds the deletes after a saved change: the answer waits for them.
+	// picturePutTimeout bounds the upload, under the 10 seconds that the apps wait for an answer.
+	picturePutTimeout = 8 * time.Second
+	// pictureCleanupTimeout bounds the deletes after a change: the answer waits for them.
 	pictureCleanupTimeout = 5 * time.Second
 )
 
-// setClubPlayerPicture is PATCH: Choose a character (kind=character, id). The form is read before anything about the club or the
-// saved player is checked, as the Route Handler does. Upload photo (kind=photo) answers 503 once its form is read.
+// setClubPlayerPicture is PATCH: Upload photo (kind=photo, photo) or Choose a character (kind=character, id). The form is read before
+// anything about the club or the saved player is checked, as the Route Handler does.
 func (s *server) setClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	form, err := readPictureForm(r)
 	if err != nil {
@@ -54,7 +62,7 @@ func (s *server) setClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes
 	}
 	switch {
 	case form.kind.is("photo"):
-		return writes.Result{}, writes.Fail(httpapi.ErrUnavailable, nil)
+		return s.setClubPlayerPhoto(r, club, form.photo)
 	case !form.kind.is("character") || !form.id.text:
 		return writes.Result{}, unreadablePicture()
 	}
@@ -67,6 +75,51 @@ func (s *server) setClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes
 	}
 	next := picturePair{current: pgtype.Text{String: "character:" + form.id.value, Valid: true}, previous: previousAfter(row)}
 	return s.savePicture(r.Context(), club, row, next, "Picture updated")
+}
+
+// setClubPlayerPhoto is Upload photo: the file is stored under a new key, then the saved player gets its address. The type comes from the
+// bytes alone; what the client calls the file is never used.
+func (s *server) setClubPlayerPhoto(r *http.Request, club pgtype.UUID, photo photoField) (writes.Result, error) {
+	if !photo.file {
+		return writes.Result{}, unreadablePicture()
+	}
+	if len(photo.data) > maxPhoto {
+		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"picture": pictureTooLarge})
+	}
+	format, err := pictures.Inspect(photo.data)
+	if err != nil || format.Width > maxPhotoSide || format.Height > maxPhotoSide {
+		return writes.Result{}, unreadablePicture()
+	}
+	row, err := s.loadPictureRow(r, club)
+	if err != nil {
+		return writes.Result{}, err
+	}
+	if s.pictures == nil {
+		return writes.Result{}, writes.Fail(httpapi.ErrUnavailable, nil)
+	}
+	ctx := r.Context()
+	key := "clubs/" + club.String() + "/" + row.ID.String() + "/" + randomID().String() + "." + format.Extension
+	if err := s.putPhoto(ctx, key, format.ContentType, photo.data); err != nil {
+		s.log.LogAttrs(ctx, slog.LevelWarn, "storing a picture failed",
+			slog.String("request_id", httpapi.RequestIDFrom(ctx)), slog.String("error", err.Error()))
+		return writes.Result{}, writes.Fail(httpapi.ErrUnavailable, nil)
+	}
+	address := s.pictures.Address(key)
+	next := picturePair{current: pgtype.Text{String: address, Valid: true}, previous: previousAfter(row)}
+	out, err := s.savePicture(ctx, club, row, next, "Picture updated")
+	if err != nil {
+		// Nothing points at the new file, unless the commit went through and only its answer was lost: then the file is in use and stays.
+		s.cleanUpPhotos(ctx, []string{address})
+		return writes.Result{}, err
+	}
+	return out, nil
+}
+
+// putPhoto stores a file. A client that left does not stop it: an upload cut half way may or may not have left a file.
+func (s *server) putPhoto(ctx context.Context, key, contentType string, data []byte) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), picturePutTimeout)
+	defer cancel()
+	return s.pictures.Put(ctx, key, contentType, data)
 }
 
 // removeClubPlayerPicture is DELETE: Remove, back to initials. A removed photo is kept as the previous one.
@@ -196,17 +249,22 @@ func (s *server) savePicture(ctx context.Context, club pgtype.UUID, row sqlcgen.
 			dropped = append(dropped, ref.String)
 		}
 	}
-	if err := s.deleteUnusedPhotos(ctx, dropped); err != nil {
+	s.cleanUpPhotos(ctx, dropped)
+	return writes.Result{Body: out}, nil
+}
+
+// cleanUpPhotos is deleteUnusedPhotos whose failure is logged: it never changes the answer.
+func (s *server) cleanUpPhotos(ctx context.Context, addresses []string) {
+	if err := s.deleteUnusedPhotos(ctx, addresses); err != nil {
 		s.log.LogAttrs(ctx, slog.LevelWarn, "deleting unused pictures failed",
 			slog.String("request_id", httpapi.RequestIDFrom(ctx)), slog.String("error", err.Error()))
 	}
-	return writes.Result{Body: out}, nil
 }
 
 // deleteUnusedPhotos is removePhotos: it deletes the club-set photos among addresses that no record has any more. A photo another
 // record still uses is kept: a club that saved an unclaimed player from another club starts with that club's picture
 // (D-2026-11-23-01), and registering copies it to the player. Only files under clubs/ in this store are the club's to delete. The
-// change is committed by now, so a client that left does not stop it, and a failure leaves a file nobody uses.
+// change is committed or has failed by now, so a client that left does not stop it, and a failure leaves a file nobody uses.
 func (s *server) deleteUnusedPhotos(ctx context.Context, addresses []string) error {
 	if s.pictures == nil || len(addresses) == 0 {
 		return nil
@@ -243,9 +301,18 @@ type pictureField struct {
 
 func (f pictureField) is(value string) bool { return f.text && f.value == value }
 
-type pictureForm struct{ kind, id pictureField }
+// photoField is form.get('photo'): the first field of the name, which may be a text field.
+type photoField struct {
+	seen, file bool
+	data       []byte // the first maxPhoto+1 bytes, so a photo that is too large shows
+}
 
-// field is the field of a name while it has not been seen, nil for a later one and for a name that is not used.
+type pictureForm struct {
+	kind, id pictureField
+	photo    photoField
+}
+
+// field is the text field of a name while it has not been seen, nil for a later one and for a name that is not used.
 func (f *pictureForm) field(name string) *pictureField {
 	switch {
 	case name == "kind" && !f.kind.seen:
@@ -257,7 +324,8 @@ func (f *pictureForm) field(name string) *pictureField {
 }
 
 // readPictureForm is readForm and request.formData(): the fields of a multipart or URL-encoded body. It reads the body as a stream and
-// to its end, so a body that is too large or malformed is refused whatever its first fields say; the photo's bytes are not kept.
+// to its end, so a body that is too large or malformed is refused whatever its first fields say. A photo that
+// is too large to store is not refused here: only kind=photo judges it.
 func readPictureForm(r *http.Request) (pictureForm, error) {
 	if r.ContentLength > maxPictureRequest {
 		return pictureForm{}, errors.New("the declared length is over the limit")
@@ -310,13 +378,19 @@ func readMultipartFields(body io.Reader, boundary string) (pictureForm, error) {
 		if disposition != "form-data" || !named {
 			return form, errors.New("a part has no field name")
 		}
+		_, file := params["filename"] // an empty file name makes it a file too
 		if f := form.field(name); f != nil {
 			value, err := io.ReadAll(io.LimitReader(part, maxPictureField+1))
 			if err != nil {
 				return form, err
 			}
-			_, file := params["filename"] // an empty file name makes it a file too
 			*f = pictureField{seen: true, text: !file, value: string(value)}
+		} else if name == "photo" && !form.photo.seen {
+			data, err := io.ReadAll(io.LimitReader(part, maxPhoto+1))
+			if err != nil {
+				return form, err
+			}
+			form.photo = photoField{seen: true, file: file, data: data}
 		}
 		if _, err := io.Copy(io.Discard, part); err != nil {
 			return form, err
@@ -339,6 +413,7 @@ func (b *budgetReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// readURLEncodedFields has no photo to read: a file only comes in a multipart form.
 func readURLEncodedFields(body io.Reader) (pictureForm, error) {
 	var form pictureForm
 	in := bufio.NewReader(body)

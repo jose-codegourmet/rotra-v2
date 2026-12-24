@@ -19,8 +19,8 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 )
 
-// image refuses a second put on a key (If-None-Match: *) and checks the credentials; TestStoreOnARealBucket holds it to both.
-const image = "chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e"
+// serverImage refuses a second put on a key (If-None-Match: *) and checks the credentials; TestStoreOnARealBucket holds it to both.
+const serverImage = "chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e"
 
 // The credentials exist only inside the container.
 const (
@@ -57,10 +57,10 @@ func Start(t testing.TB) *Bucket {
 	// Registered first, so a run that fails half way leaves nothing behind either.
 	t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", name).Run() })
 	// The Hashicorp raft elects the lone master at once; the default one takes over 20 seconds.
-	out, err := exec.Command("docker", "run", "-d", "--rm", "--name", name, "-e", "S3_IDENTITY="+identity, "-p", "127.0.0.1::8333", "--entrypoint", "sh", image,
+	out, err := exec.Command("docker", "run", "-d", "--rm", "--name", name, "-e", "S3_IDENTITY="+identity, "-p", "127.0.0.1::8333", "--entrypoint", "sh", serverImage,
 		"-c", `printf %s "$S3_IDENTITY" >/tmp/s3.json && exec weed server -dir=/tmp -ip=127.0.0.1 -ip.bind=0.0.0.0 -master.raftHashicorp -s3 -s3.config=/tmp/s3.json`).CombinedOutput()
 	if err != nil {
-		t.Skipf("SKIP: no picture bucket for tests: docker run %s: %s", image, strings.TrimSpace(string(out)))
+		t.Skipf("SKIP: no picture bucket for tests: docker run %s: %s", serverImage, strings.TrimSpace(string(out)))
 	}
 	port, err := exec.Command("docker", "port", name, "8333/tcp").Output()
 	if err != nil || len(strings.Fields(string(port))) == 0 {
@@ -137,4 +137,17 @@ func (b *Bucket) Get(t testing.TB, key string) (got Object, ok bool) {
 		t.Fatal(err)
 	}
 	return Object{Data: string(data), ContentType: info.ContentType, CacheControl: info.Metadata.Get("Cache-Control")}, true
+}
+
+// Keys lists the keys of every file in the bucket, past the store.
+func (b *Bucket) Keys(t testing.TB) []string {
+	t.Helper()
+	keys := []string{}
+	for obj := range b.client.ListObjects(context.Background(), b.Settings.Bucket, minio.ListObjectsOptions{Recursive: true}) {
+		if obj.Err != nil {
+			t.Fatalf("listing the bucket: %v", obj.Err)
+		}
+		keys = append(keys, obj.Key)
+	}
+	return keys
 }

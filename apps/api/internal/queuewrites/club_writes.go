@@ -31,9 +31,6 @@ import (
 // (apps/queue/src/app/api/{club,venues}/**, packages/db/src/admin/{club-invite,clubs}.ts, queue/{club-players,club-player-move,
 // club-player-delete}.ts and player/claim.ts). Each checks the club's entitlement before its transaction, as the TypeScript does.
 
-// errLogoPending is the club logo write (updateClubLogo): an upload to storage, which is out of this track's scope.
-var errLogoPending = errors.New("queuewrites: saving the club logo is not ported (uploads are out of scope)")
-
 // errNotAUUID is an id the TypeScript hands to Postgres as a uuid and Postgres refuses (22P02): it names nothing, so the
 // answer is 404, not 500 (isMalformedId, packages/db/src/service/handler.ts; main #1108). A value that is no text or
 // number, or no enum, stays a 500 (errTypeError).
@@ -237,14 +234,15 @@ func optionalText(b writes.Body, key string) (value pgtype.Text, set bool, err e
 
 // updateClubSettings is PATCH club without a logo: the Facebook post fields (template, description, court rules), the Players can
 // check themselves in switch and the session defaults (players per court, entrance fee), at the club's displayed revision.
-// `template: null` restores the default template. The logo write uploads a picture, which is out of this track's scope.
+// `template: null` restores the default template. A body with a logoUrl is saveClubLogo's, which ignores the other fields.
 func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.Result, error) {
+	began := time.Now() // before the body is read: a logo that arrives slowly has less time left
 	body, err := writes.ReadBody(r)
 	if err != nil {
 		return writes.Result{}, err
 	}
 	if body.Has("logoUrl") {
-		return writes.Result{}, errLogoPending
+		return s.saveClubLogo(r, club, body, began)
 	}
 	expected, ok := body["expectedRevision"].(string)
 	if !ok {

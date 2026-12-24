@@ -65,6 +65,9 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-24-04](../decisions/2026-12-24.md#d-2026-12-24-04) — **approved 2026-12-24**: Go API: Delete saved player locks its sessions first; a move leaves join requests of ended sessions alone.
 - [D-2026-12-24-05](../decisions/2026-12-24.md#d-2026-12-24-05) — **approved 2026-12-24**: Admin and Player uploads: the picture travels in the same request; no separate upload route.
 - [D-2026-12-24-06](../decisions/2026-12-24.md#d-2026-12-24-06) — **approved 2026-12-24**: Go API: Rename, Delete saved player and the Same person move of one record run one after the other.
+- [D-2026-12-24-07](../decisions/2026-12-24.md#d-2026-12-24-07) — **approved 2026-12-24**: Go API: Edit details and adds from the saved list wait for other commands on the same saved player.
+- [D-2026-12-24-08](../decisions/2026-12-24.md#d-2026-12-24-08) — **approved 2026-12-24**: Club logo upload in Go: the picture travels in the same request; old logos are kept.
+- [D-2026-12-24-09](../decisions/2026-12-24.md#d-2026-12-24-09) — **approved 2026-12-24**: Go tests fail, and do not skip, when their database or picture store cannot start.
 
 ## Blocking open decisions
 

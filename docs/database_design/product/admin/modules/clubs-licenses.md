@@ -79,6 +79,8 @@ Provision a Supabase Storage bucket named `club-logos` with public reads, `image
 club authorization; do not grant browser insert/update/delete policies. Paths are generated on the
 server as `<club UUID>/<random UUID>.png`. No application schema migration is required.
 
+**Go API (`go-stack`, [D-2026-12-24-08](../../../../mvp/decisions/2026-12-24.md#d-2026-12-24-08)):** the same write and the same image rules, stored in the Go picture store at `logos/<club UUID>/<random UUID>.png`. Like the TypeScript it keeps every old logo; the keep-two rule below is in neither stack yet (BL-77).
+
 **Superseded in part by [D-2026-11-09-10](../../../../mvp/decisions/2026-11-09.md#d-2026-11-09-10):** only the current and the previous logo are kept, not every logo. A small migration adds `clubs.logo_previous_ref` next to `logo_ref`. After saving a new logo the server deletes every other file in the club's folder. **Use previous logo** swaps the two references; **Remove** moves the current reference to `logo_previous_ref`. A result snapshot whose logo file is gone shows the club's current logo, or its initials.
 
 ### Club invite code ([D-2026-11-09-08](../../../../mvp/decisions/2026-11-09.md#d-2026-11-09-08))

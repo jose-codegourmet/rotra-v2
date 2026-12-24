@@ -18,7 +18,7 @@ Plan A (Cloudflare R2) was chosen on 2026-12-24 ([D-2026-12-24-02](../../../docs
 - [x] **2.2** Club player picture routes (BL-48): Use previous picture, Remove, Choose a character; keep current + previous; cleanup of a dropped photo
 - [x] **2.3** Club player photo upload: the image work stays in the Queue app, Go checks and stores the finished picture ([D-2026-12-24-03](../../../docs/mvp/decisions/2026-12-24.md#d-2026-12-24-03)). Checked on a local store only
 - [x] **2.4** Admin and Player uploads (BL-11), with the picture in the same request ([D-2026-12-24-05](../../../docs/mvp/decisions/2026-12-24.md#d-2026-12-24-05), which replaces the upload-route design). Checked on a local store only
-- [ ] **2.5** Club logo upload (`errLogoPending` in `queuewrites/club_writes.go`)
+- [x] **2.5** Club logo upload: `PATCH /api/club` with `logoUrl` in Go (`queuewrites/club_logo.go`), the picture in the same request, old logos kept ([D-2026-12-24-08](../../../docs/mvp/decisions/2026-12-24.md#d-2026-12-24-08)). Checked on a local store only. Keep-two for logos is BL-77
 
 ## Phase 3: Copy (R3)
 

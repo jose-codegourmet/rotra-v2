@@ -229,8 +229,10 @@ func TestClubPictureRefusals(t *testing.T) {
 		picRefusal{"the form comes before the player", smash, "PATCH", unknown, picField("kind", "video") + "--x--\r\n", 422, picUnreadable},
 		picRefusal{"the form comes before the license", lapsed, "PATCH", picLarry, picField("kind", "video") + "--x--\r\n", 422, picUnreadable},
 		picRefusal{"no body", smash, "PATCH", gail, "", 422, picUnreadable},
-		picRefusal{"photo", smash, "PATCH", gail, photo, 503, picOff},
-		picRefusal{"photo, before the player is looked up", smash, "PATCH", unknown, photo, 503, picOff},
+		picRefusal{"no body, before the license", lapsed, "PATCH", picLarry, "", 422, picUnreadable},
+		picRefusal{"no body, before the player is looked up", smash, "PATCH", unknown, "", 422, picUnreadable},
+		picRefusal{"a photo that is no picture", smash, "PATCH", gail, photo, 422, picUnreadable},
+		picRefusal{"a photo that is no picture, before the player is looked up", smash, "PATCH", unknown, photo, 422, picUnreadable},
 	)
 	for _, id := range []string{gus, gail, picLarry, picRex, picAnn, linked} {
 		picSet(t, e, id, "character:b", "")
@@ -315,7 +317,7 @@ func TestClubPictureForm(t *testing.T) {
 		{"URL-encoded, the first counts when it is wrong", encoded, "kind&kind=character&id=a", 422},
 		{"URL-encoded with no id", encoded, "kind=character", 422},
 		{"URL-encoded with semicolons", encoded, "kind=character;id=a", 422},
-		{"URL-encoded photo has no file", encoded, "kind=photo", 503},
+		{"URL-encoded photo has no file", encoded, "kind=photo", 422},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			picSet(t, e, gus, "", "")
@@ -327,8 +329,6 @@ func TestClubPictureForm(t *testing.T) {
 			case 200:
 				wantRow = picRow{"character:a", "NULL", 8, true}
 				picExpect(t, w, 200, `{"clubPlayerId":"`+gus+`","message":"Picture updated · Gus Guest","picture":{"kind":"character","reference":"character:a","characterId":"a","previousSrc":null}}`)
-			case 503:
-				picExpect(t, w, 503, picOff)
 			default:
 				picExpect(t, w, 422, picUnreadable)
 			}
@@ -545,12 +545,12 @@ func TestClubPictureFiles(t *testing.T) {
 			has(t, players, true)
 		}
 	})
-	t.Run("a photo upload changes nothing", func(t *testing.T) {
+	t.Run("a refused photo upload changes nothing", func(t *testing.T) {
 		current, previous := key(), key()
 		a, p := b.Put(t, current), b.Put(t, previous)
 		picSet(t, e, gus, a, p)
 		photo := picField("kind", "photo") + picPart(`Content-Disposition: form-data; name="photo"; filename="p.png"`, "\x89PNG") + "--x--\r\n"
-		picExpect(t, e.Do(picRequest(e, t, smash, "PATCH", gus, photo)), 503, picOff)
+		picExpect(t, e.Do(picRequest(e, t, smash, "PATCH", gus, photo)), 422, picUnreadable)
 		if got, want := picRowOf(t, e, gus), (picRow{a, p, 7, false}); got != want {
 			t.Errorf("row %+v, want %+v", got, want)
 		}

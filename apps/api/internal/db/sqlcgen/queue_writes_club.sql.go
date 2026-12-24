@@ -22,22 +22,6 @@ func (q *Queries) CountLiveRecordsOfEntry(ctx context.Context, entryID pgtype.UU
 	return column_1, err
 }
 
-const deleteWaitlistOfClubPlayer = `-- name: DeleteWaitlistOfClubPlayer :exec
-DELETE FROM session_waitlist
-WHERE session_waitlist.club_id = $1 AND session_waitlist.club_player_id = $2
-  AND session_id IN (SELECT id FROM queue_sessions WHERE state IN ('prepared', 'active'))
-`
-
-type DeleteWaitlistOfClubPlayerParams struct {
-	ClubID       pgtype.UUID
-	ClubPlayerID pgtype.UUID
-}
-
-func (q *Queries) DeleteWaitlistOfClubPlayer(ctx context.Context, arg DeleteWaitlistOfClubPlayerParams) error {
-	_, err := q.db.Exec(ctx, deleteWaitlistOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
-	return err
-}
-
 const findSavedPlayerByPhone = `-- name: FindSavedPlayerByPhone :one
 SELECT cp.display_name FROM club_players cp
 WHERE cp.club_id = $1 AND cp.removed_at IS NULL
@@ -176,9 +160,9 @@ func (q *Queries) HasSessionEntry(ctx context.Context, arg HasSessionEntryParams
 	return exists, err
 }
 
-const hideMovedClubPlayer = `-- name: HideMovedClubPlayer :exec
+const hideMovedClubPlayer = `-- name: HideMovedClubPlayer :execrows
 UPDATE club_players SET removed_at = $1, linked_to_club_player_id = $2, revision = revision + 1, updated_at = $1
-WHERE club_id = $3 AND id = $4
+WHERE club_id = $3 AND id = $4 AND removed_at IS NULL
 `
 
 type HideMovedClubPlayerParams struct {
@@ -188,14 +172,18 @@ type HideMovedClubPlayerParams struct {
 	ID     pgtype.UUID
 }
 
-func (q *Queries) HideMovedClubPlayer(ctx context.Context, arg HideMovedClubPlayerParams) error {
-	_, err := q.db.Exec(ctx, hideMovedClubPlayer,
+// No row: a delete of the record, which the move did not wait for at a session, committed first.
+func (q *Queries) HideMovedClubPlayer(ctx context.Context, arg HideMovedClubPlayerParams) (int64, error) {
+	result, err := q.db.Exec(ctx, hideMovedClubPlayer,
 		arg.Now,
 		arg.Target,
 		arg.ClubID,
 		arg.ID,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const insertClubPlayerClaimLink = `-- name: InsertClubPlayerClaimLink :exec
@@ -349,6 +337,83 @@ func (q *Queries) ListMovableEntries(ctx context.Context, arg ListMovableEntries
 	return items, nil
 }
 
+const listPendingJoinRequestsOfClubPlayer = `-- name: ListPendingJoinRequestsOfClubPlayer :many
+SELECT r.id, r.session_id
+FROM session_join_requests r JOIN queue_sessions s ON s.id = r.session_id
+WHERE r.club_id = $1 AND r.club_player_id = $2 AND r.status = 'pending' AND s.state IN ('prepared', 'active')
+ORDER BY r.id
+`
+
+type ListPendingJoinRequestsOfClubPlayerParams struct {
+	ClubID       pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+type ListPendingJoinRequestsOfClubPlayerRow struct {
+	ID        pgtype.UUID
+	SessionID pgtype.UUID
+}
+
+// The moved record's pending join requests in prepared and active sessions. A done, invalid or cancelled session keeps its requests as they
+// are, unlike in the TypeScript, which moves them all.
+func (q *Queries) ListPendingJoinRequestsOfClubPlayer(ctx context.Context, arg ListPendingJoinRequestsOfClubPlayerParams) ([]ListPendingJoinRequestsOfClubPlayerRow, error) {
+	rows, err := q.db.Query(ctx, listPendingJoinRequestsOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPendingJoinRequestsOfClubPlayerRow
+	for rows.Next() {
+		var i ListPendingJoinRequestsOfClubPlayerRow
+		if err := rows.Scan(&i.ID, &i.SessionID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPreparedEntriesOfClubPlayer = `-- name: ListPreparedEntriesOfClubPlayer :many
+SELECT sp.id, sp.session_id
+FROM session_players sp JOIN queue_sessions s ON s.id = sp.session_id
+WHERE sp.club_id = $1 AND sp.club_player_id = $2 AND sp.released_at IS NULL AND sp.no_show_at IS NULL AND s.state = 'prepared'
+ORDER BY sp.id
+`
+
+type ListPreparedEntriesOfClubPlayerParams struct {
+	ClubID       pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+type ListPreparedEntriesOfClubPlayerRow struct {
+	ID        pgtype.UUID
+	SessionID pgtype.UUID
+}
+
+// deleteClubPlayer: the saved player's live slots in prepared sessions, which the delete releases.
+func (q *Queries) ListPreparedEntriesOfClubPlayer(ctx context.Context, arg ListPreparedEntriesOfClubPlayerParams) ([]ListPreparedEntriesOfClubPlayerRow, error) {
+	rows, err := q.db.Query(ctx, listPreparedEntriesOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPreparedEntriesOfClubPlayerRow
+	for rows.Next() {
+		var i ListPreparedEntriesOfClubPlayerRow
+		if err := rows.Scan(&i.ID, &i.SessionID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSavedPlayersForMove = `-- name: ListSavedPlayersForMove :many
 SELECT cp.id, cp.player_id, cp.shared_entry_id, cp.display_name, p.full_name AS player_full_name
 FROM club_players cp LEFT JOIN players p ON p.id = cp.player_id
@@ -412,8 +477,8 @@ type ListWaitlistOfClubPlayerRow struct {
 	SessionID pgtype.UUID
 }
 
-// The moved record's waitlist spots in prepared and active sessions. A done, invalid or cancelled session keeps its spots as they are, unlike
-// in the TypeScript, which lists them all.
+// The waitlist spots of a moved or deleted record in prepared and active sessions. A done, invalid or cancelled session keeps its spots as
+// they are, unlike in the TypeScript, whose move lists them all.
 func (q *Queries) ListWaitlistOfClubPlayer(ctx context.Context, arg ListWaitlistOfClubPlayerParams) ([]ListWaitlistOfClubPlayerRow, error) {
 	rows, err := q.db.Query(ctx, listWaitlistOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
 	if err != nil {
@@ -451,28 +516,31 @@ func (q *Queries) LockClub(ctx context.Context, id pgtype.UUID) (LockClubRow, er
 	return i, err
 }
 
-const lockSessionsOfMovedPlayer = `-- name: LockSessionsOfMovedPlayer :many
+const lockSessionsOfClubPlayer = `-- name: LockSessionsOfClubPlayer :many
 SELECT s.id FROM queue_sessions s
 WHERE s.club_id = $1 AND s.state IN ('prepared', 'active')
   AND (EXISTS (SELECT 1 FROM session_players sp WHERE sp.club_id = s.club_id AND sp.session_id = s.id AND sp.club_player_id = $2)
     OR EXISTS (SELECT 1 FROM session_waitlist w WHERE w.club_id = s.club_id AND w.session_id = s.id AND w.club_player_id = $2)
     OR EXISTS (SELECT 1 FROM session_hosts h WHERE h.club_id = s.club_id AND h.session_id = s.id AND h.club_player_id = $2
-                 AND h.removed_at IS NULL AND h.frozen_at IS NULL))
+                 AND h.removed_at IS NULL AND h.frozen_at IS NULL)
+    OR EXISTS (SELECT 1 FROM session_join_requests r WHERE r.club_id = s.club_id AND r.session_id = s.id AND r.club_player_id = $2
+                 AND r.status = 'pending'))
 ORDER BY s.id
 FOR NO KEY UPDATE OF s
 `
 
-type LockSessionsOfMovedPlayerParams struct {
+type LockSessionsOfClubPlayerParams struct {
 	ClubID       pgtype.UUID
 	ClubPlayerID pgtype.UUID
 }
 
-// The Same person move's first statement: the prepared and active sessions where the moved record has a roster row (released ones too), a
-// waitlist spot or a current host row, locked in id order until the move ends. NO KEY UPDATE conflicts with the FOR UPDATE every session
-// command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while this waits for it is left
-// out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
-func (q *Queries) LockSessionsOfMovedPlayer(ctx context.Context, arg LockSessionsOfMovedPlayerParams) ([]pgtype.UUID, error) {
-	rows, err := q.db.Query(ctx, lockSessionsOfMovedPlayer, arg.ClubID, arg.ClubPlayerID)
+// The first statement of a Same person move (of the moved record) and of Delete saved player: the prepared and active sessions where the
+// record has a roster row (released ones too), a waitlist spot, a current host row or a pending join request, locked in id order until the
+// transaction ends. Both take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
+// the FOR UPDATE every session command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while
+// this waits for it is left out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
+func (q *Queries) LockSessionsOfClubPlayer(ctx context.Context, arg LockSessionsOfClubPlayerParams) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, lockSessionsOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
 	if err != nil {
 		return nil, err
 	}
@@ -491,25 +559,19 @@ func (q *Queries) LockSessionsOfMovedPlayer(ctx context.Context, arg LockSession
 	return items, nil
 }
 
-const movePendingJoinRequests = `-- name: MovePendingJoinRequests :exec
-UPDATE session_join_requests SET club_player_id = $1, revision = revision + 1, updated_at = $2
-WHERE club_id = $3 AND club_player_id = $4 AND status = 'pending'
+const movePendingJoinRequestTo = `-- name: MovePendingJoinRequestTo :exec
+UPDATE session_join_requests SET club_player_id = $1, revision = revision + 1, updated_at = $2 WHERE id = $3 AND status = 'pending'
 `
 
-type MovePendingJoinRequestsParams struct {
+type MovePendingJoinRequestToParams struct {
 	Target pgtype.UUID
 	Now    pgtype.Timestamptz
-	ClubID pgtype.UUID
-	Moved  pgtype.UUID
+	ID     pgtype.UUID
 }
 
-func (q *Queries) MovePendingJoinRequests(ctx context.Context, arg MovePendingJoinRequestsParams) error {
-	_, err := q.db.Exec(ctx, movePendingJoinRequests,
-		arg.Target,
-		arg.Now,
-		arg.ClubID,
-		arg.Moved,
-	)
+// A request its Player cancelled meanwhile stays as it is: that needs no session lock.
+func (q *Queries) MovePendingJoinRequestTo(ctx context.Context, arg MovePendingJoinRequestToParams) error {
+	_, err := q.db.Exec(ctx, movePendingJoinRequestTo, arg.Target, arg.Now, arg.ID)
 	return err
 }
 
@@ -574,24 +636,6 @@ func (q *Queries) RegenerateClubInviteCode(ctx context.Context, arg RegenerateCl
 		return 0, err
 	}
 	return result.RowsAffected(), nil
-}
-
-const releasePreparedEntriesOfClubPlayer = `-- name: ReleasePreparedEntriesOfClubPlayer :exec
-UPDATE session_players SET released_at = $1, release_reason = 'removed', revision = revision + 1, updated_at = $1
-WHERE session_players.club_id = $2 AND session_players.club_player_id = $3 AND released_at IS NULL AND no_show_at IS NULL
-  AND session_id IN (SELECT id FROM queue_sessions WHERE state = 'prepared')
-`
-
-type ReleasePreparedEntriesOfClubPlayerParams struct {
-	Now          pgtype.Timestamptz
-	ClubID       pgtype.UUID
-	ClubPlayerID pgtype.UUID
-}
-
-// deleteClubPlayer: the saved player's live slots in prepared sessions are released (reason removed).
-func (q *Queries) ReleasePreparedEntriesOfClubPlayer(ctx context.Context, arg ReleasePreparedEntriesOfClubPlayerParams) error {
-	_, err := q.db.Exec(ctx, releasePreparedEntriesOfClubPlayer, arg.Now, arg.ClubID, arg.ClubPlayerID)
-	return err
 }
 
 const retireSharedEntry = `-- name: RetireSharedEntry :exec
@@ -661,8 +705,8 @@ func (q *Queries) SetClubPlayerNickname(ctx context.Context, arg SetClubPlayerNi
 	return err
 }
 
-const softDeleteSavedPlayer = `-- name: SoftDeleteSavedPlayer :exec
-UPDATE club_players SET removed_at = $1, revision = revision + 1, updated_at = $1 WHERE club_id = $2 AND id = $3
+const softDeleteSavedPlayer = `-- name: SoftDeleteSavedPlayer :execrows
+UPDATE club_players SET removed_at = $1, revision = revision + 1, updated_at = $1 WHERE club_id = $2 AND id = $3 AND removed_at IS NULL
 `
 
 type SoftDeleteSavedPlayerParams struct {
@@ -671,9 +715,13 @@ type SoftDeleteSavedPlayerParams struct {
 	ID     pgtype.UUID
 }
 
-func (q *Queries) SoftDeleteSavedPlayer(ctx context.Context, arg SoftDeleteSavedPlayerParams) error {
-	_, err := q.db.Exec(ctx, softDeleteSavedPlayer, arg.Now, arg.ClubID, arg.ID)
-	return err
+// No row: a move or another delete of the record, which this one did not wait for at a session, committed first.
+func (q *Queries) SoftDeleteSavedPlayer(ctx context.Context, arg SoftDeleteSavedPlayerParams) (int64, error) {
+	result, err := q.db.Exec(ctx, softDeleteSavedPlayer, arg.Now, arg.ClubID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateClubSettings = `-- name: UpdateClubSettings :one

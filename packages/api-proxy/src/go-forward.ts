@@ -31,6 +31,23 @@ function movedAreas(): string[] {
 
 const segmentsOf = (path: string) => path.replace(/\/+$/, '').split('/')
 
+/**
+ * The path as Go's router reads it: each segment percent-decoded once, so `%70icture` is `picture`. An
+ * escaped slash stays escaped (it splits no segment), and so does a segment that does not decode.
+ */
+function decodeSegments(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment).replaceAll('/', '%2F')
+      } catch {
+        return segment
+      }
+    })
+    .join('/')
+}
+
 /** An exact entry (`=/a/*\/b`): same number of segments; each equal, or `*` for one non-empty segment. */
 function matchesExact(pattern: string, path: string): boolean {
   const want = segmentsOf(pattern)
@@ -71,10 +88,21 @@ const CLIENT_SUPPLIED = [
   APP_HEADER.toLowerCase(),
 ]
 
+// The photo and the character form of a saved player's picture look alike until the body is read, so
+// every PATCH goes to the Route Handler: it finishes a photo (Go has no image library) and passes
+// anything else on to Go as it came.
+const CLUB_PICTURE_PATH = '/api/club/players/*/picture'
+
+function isLeftToRouteHandler(method: string, path: string, app: GoApp): boolean {
+  return (
+    app === 'club' && method === 'PATCH' && matchesExact(CLUB_PICTURE_PATH, decodeSegments(path))
+  )
+}
+
 type ForwardableRequest = {
   method: string
   headers: Headers
-  body: ReadableStream<Uint8Array> | null
+  body: ReadableStream<Uint8Array> | Uint8Array | ArrayBuffer | null
   nextUrl: { pathname: string; search: string }
 }
 
@@ -92,16 +120,27 @@ function unreachable() {
 
 /**
  * Returns the Go API's response for a moved `/api/*` path, a 503 JSON error on timeout or network
- * failure, or `null` when the request is not forwarded (call this first in `proxy.ts`). `app` is the
- * calling app; any client-sent `X-Rotra-App` is dropped and this value is set instead.
+ * failure, or `null` when the request is not forwarded (call this first in `proxy.ts`).
  */
 export async function forwardToGo(
   request: ForwardableRequest,
   app: GoApp,
 ): Promise<Response | null> {
+  const { pathname } = request.nextUrl
+  if (!goApiEnabled() || !pathname.startsWith('/api/') || !isMovedPath(pathname)) return null
+  if (isLeftToRouteHandler(request.method, pathname, app)) return null
+  return sendToGo(request, app)
+}
+
+/**
+ * Sends a request to the Go API and returns its response, or a 503 JSON error on timeout or network
+ * failure. It checks no path: `forwardToGo` does, and so must a Route Handler that calls this itself.
+ * `app` is the calling app; any client-sent `X-Rotra-App` is dropped and this value is set instead.
+ */
+export async function sendToGo(request: ForwardableRequest, app: GoApp): Promise<Response> {
   const base = process.env.ROTRA_GO_API_URL?.trim()
+  if (!base) return unreachable()
   const { pathname, search } = request.nextUrl
-  if (!base || !pathname.startsWith('/api/') || !isMovedPath(pathname)) return null
 
   // Vercel sets these from the connection and overwrites any client-sent value.
   const clientIp =

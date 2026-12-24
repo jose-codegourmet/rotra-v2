@@ -18,11 +18,14 @@ const IMAGE_TYPES = new Set([
   'image/heic',
   'image/heif',
 ])
-const invalid = (message = 'That image could not be read.') =>
+
+type FinishedPhoto = Extract<AvatarChoice, { kind: 'photo' }>
+
+export const invalid = (message = 'That image could not be read.') =>
   new ServiceError('invalid', { picture: message })
 
 /** Bound the body while streaming, including requests that omit Content-Length. */
-async function readForm(request: Request): Promise<FormData> {
+export async function readBody(request: Request): Promise<Uint8Array<ArrayBuffer>> {
   const declared = request.headers.get('content-length')
   if (declared && (!/^\d+$/.test(declared) || Number(declared) > MAX_REQUEST_BYTES)) throw invalid()
   if (!request.body) throw invalid()
@@ -43,11 +46,18 @@ async function readForm(request: Request): Promise<FormData> {
   } finally {
     reader.releaseLock()
   }
-  const bytes = Buffer.concat(chunks)
+  return new Uint8Array(Buffer.concat(chunks))
+}
+
+/** The form in the body of `request`, which `readBody` has read. */
+export async function parseForm(
+  request: Request,
+  body: Uint8Array<ArrayBuffer>,
+): Promise<FormData> {
   const formRequest = new Request(request.url, {
     method: 'POST',
     headers: { 'content-type': request.headers.get('content-type') ?? '' },
-    body: new Uint8Array(bytes).buffer,
+    body: body.buffer,
   })
   return formRequest.formData().catch(() => {
     throw invalid()
@@ -55,10 +65,7 @@ async function readForm(request: Request): Promise<FormData> {
 }
 
 /** Preserve GIF/WebP frame timing; rotate each coalesced frame to avoid multi-page rotation limits. */
-async function normalizePhoto(
-  file: File,
-  crop: PictureCrop,
-): Promise<Extract<AvatarChoice, { kind: 'photo' }>> {
+async function normalizePhoto(file: File, crop: PictureCrop): Promise<FinishedPhoto> {
   if (!file.size || file.size > MAX_INPUT_BYTES) throw invalid('Choose a photo smaller than 4 MiB.')
   try {
     const sharp = getSharp(null, false)
@@ -202,6 +209,13 @@ function readCrop(value: FormDataEntryValue | null): PictureCrop {
   }
 }
 
+/** Upload photo: the form's `photo`, cropped by its `crop` and finished. */
+export async function readPhoto(form: FormData): Promise<FinishedPhoto> {
+  const photo = form.get('photo')
+  if (!(photo instanceof File)) throw invalid()
+  return normalizePhoto(photo, readCrop(form.get('crop')))
+}
+
 /**
  * Edit details › Profile picture (D-2026-11-09-12): `kind` is `photo` (with `photo` and an
  * optional `crop`) or `character` (with `id`). The photo is normalized exactly as a player's own
@@ -209,17 +223,13 @@ function readCrop(value: FormDataEntryValue | null): PictureCrop {
  * because a Next.js app can't import another app and `@rotra/db` has no Next.js dependency).
  */
 export async function readClubPictureRequest(request: Request): Promise<ClubPictureChoice> {
-  const form = await readForm(request)
+  const form = await parseForm(request, await readBody(request))
   const kind = form.get('kind')
   if (kind === 'character') {
     const id = form.get('id')
     if (typeof id !== 'string') throw invalid()
     return { kind, id }
   }
-  if (kind === 'photo') {
-    const photo = form.get('photo')
-    if (!(photo instanceof File)) throw invalid()
-    return normalizePhoto(photo, readCrop(form.get('crop')))
-  }
+  if (kind === 'photo') return readPhoto(form)
   throw invalid()
 }

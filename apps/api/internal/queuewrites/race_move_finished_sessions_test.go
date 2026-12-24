@@ -276,7 +276,7 @@ func TestMoveLocksTheSessionBeforeTheEmail(t *testing.T) {
 }
 
 // A row of Kai that appears in another open session after the move locked its sessions: the move runs again, holds that session too and moves
-// the row. That it holds the session shows in Cancel session, which waits for the move while the test holds the new row.
+// the row. That it holds the session shows in Cancel session, which waits for the move at the session's lock while the test holds the new row.
 func TestMoveRunsAgainForASessionItDidNotLock(t *testing.T) {
 	const row = "a7000000-0000-4000-8000-0000000000e1"
 	for _, c := range []struct {
@@ -292,6 +292,9 @@ func TestMoveRunsAgainForASessionItDidNotLock(t *testing.T) {
 		{"host row", "session_hosts", func(t *testing.T, e *writetest.Env) {
 			insertHosts(t, e, hostRow{id: row, session: moveNoonSess, player: moveKai, name: "Kai Guest", assigned: *at("2026-11-18T10:00:00Z")})
 		}},
+		{"join request", "session_join_requests", func(t *testing.T, e *writetest.Env) {
+			insertAsk(t, e, row, moveNoonSess, moveKai, "Kai Guest")
+		}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			e := moveEnv(t)
@@ -305,7 +308,7 @@ func TestMoveRunsAgainForASessionItDidNotLock(t *testing.T) {
 			letGo(t, e, email)
 			movePid := waitBlocked(t, e, "the move", moved, heldPid)
 			cancelled := send(e, cancel)
-			waitBlocked(t, e, "Cancel session", cancelled, movePid)
+			waitsForSession(t, e, "Cancel session", waitBlocked(t, e, "Cancel session", cancelled, movePid))
 			letGo(t, e, held)
 			mustAnswer200(t, "move", answerOf(t, "the move", moved))
 			mustAnswer200(t, "Cancel session", answerOf(t, "Cancel session", cancelled))

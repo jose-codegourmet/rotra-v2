@@ -479,60 +479,99 @@ func (s *server) setClubNickname(r *http.Request, club pgtype.UUID) (writes.Resu
 // deleteSavedPlayer is deleteClubPlayer (owner decision, 2026-11-08): a soft delete. The club stops seeing the player; finished
 // sessions, results and the ROTRA profile keep them. Prepared sessions release their slot and every waitlist spot goes. In the
 // running session they are marked not present (a match on court or playing blocks the delete).
+//
+// Its writes are the TypeScript's, its locks are not (BL-72): like the Same person move it locks the record's open sessions before
+// anything else and runs again when it finds a row in one it did not lock (withSessionLocks), so it never meets a move of the record, or a
+// command of those sessions, half way.
 func (s *server) deleteSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	if err := s.entitled(r.Context(), club); err != nil {
 		return writes.Result{}, err
 	}
 	id, ok := writes.ParseUUID(r.PathValue("clubPlayerId"))
-	out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
+	out, err := s.withSessionLocks(r.Context(), club, func(t *txn) (any, error) {
 		if !ok {
 			return nil, writes.Fail(httpapi.ErrNotFound, nil) // the TypeScript crashes on a malformed id: a 500
 		}
-		row, err := t.q.GetQueueSavedClubPlayer(t.ctx, sqlcgen.GetQueueSavedClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
-		if errors.Is(err, pgx.ErrNoRows) || (err == nil && row.RemovedAt.Valid) {
-			return nil, writes.Fail(httpapi.ErrNotFound, nil)
-		}
-		if err != nil {
-			return nil, err
-		}
-		entry, err := t.q.GetQueueLiveActiveEntry(t.ctx, sqlcgen.GetQueueLiveActiveEntryParams{ClubID: t.club, ClubPlayerID: id})
-		if err == nil {
-			busy, err := t.q.CountQueueEntryMatches(t.ctx, sqlcgen.CountQueueEntryMatchesParams{States: []string{"on_court", "active"}, SessionPlayerID: entry.ID})
-			if err != nil {
-				return nil, err
-			}
-			if busy > 0 {
-				return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"player": row.DisplayName + " is on court. Finish or substitute that match first."})
-			}
-			if err := t.q.SetSessionPlayerPresence(t.ctx, sqlcgen.SetSessionPlayerPresenceParams{Present: false, Now: t.stamp(), ID: entry.ID}); err != nil {
-				return nil, err
-			}
-			if _, err := t.q.CloseStaleQueueMatchRequests(t.ctx, sqlcgen.CloseStaleQueueMatchRequestsParams{Now: t.stamp(), SessionID: entry.SessionID}); err != nil {
-				return nil, err
-			}
-		} else if !errors.Is(err, pgx.ErrNoRows) {
-			return nil, err
-		}
-		if err := t.q.ReleasePreparedEntriesOfClubPlayer(t.ctx, sqlcgen.ReleasePreparedEntriesOfClubPlayerParams{Now: t.stamp(), ClubID: t.club, ClubPlayerID: id}); err != nil {
-			return nil, err
-		}
-		if err := t.q.DeleteWaitlistOfClubPlayer(t.ctx, sqlcgen.DeleteWaitlistOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id}); err != nil {
-			return nil, err
-		}
-		if err := t.q.SoftDeleteSavedPlayer(t.ctx, sqlcgen.SoftDeleteSavedPlayerParams{Now: t.stamp(), ClubID: t.club, ID: id}); err != nil {
-			return nil, err
-		}
-		saved, err := t.q.GetClubPlayerByID(t.ctx, id)
-		if err != nil {
-			return nil, err
-		}
-		// D-2026-11-16-04: deleting the last record of an unclaimed person (a mistyped email) retires the shared entry.
-		if err := t.retireEntryIfOrphan(saved.SharedEntryID); err != nil {
-			return nil, err
-		}
-		return map[string]any{"clubPlayerId": id.String(), "name": row.DisplayName}, nil
+		return t.deleteSaved(id)
 	})
 	return writes.Result{Body: out}, err
+}
+
+// deleteSaved is one run of the delete. Every read comes after the session locks, so it sees what the one it waited for left.
+func (t *txn) deleteSaved(id pgtype.UUID) (any, error) {
+	locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
+	if err != nil {
+		return nil, err
+	}
+	row, err := t.q.GetQueueSavedClubPlayer(t.ctx, sqlcgen.GetQueueSavedClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && row.RemovedAt.Valid) {
+		return nil, writes.Fail(httpapi.ErrNotFound, nil)
+	}
+	if err != nil {
+		return nil, err
+	}
+	entry, err := t.q.GetQueueLiveActiveEntry(t.ctx, sqlcgen.GetQueueLiveActiveEntryParams{ClubID: t.club, ClubPlayerID: id})
+	if err == nil {
+		if err := requireLockedSession(locked, entry.SessionID); err != nil {
+			return nil, err
+		}
+		busy, err := t.q.CountQueueEntryMatches(t.ctx, sqlcgen.CountQueueEntryMatchesParams{States: []string{"on_court", "active"}, SessionPlayerID: entry.ID})
+		if err != nil {
+			return nil, err
+		}
+		if busy > 0 {
+			return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"player": row.DisplayName + " is on court. Finish or substitute that match first."})
+		}
+		if err := t.q.SetSessionPlayerPresence(t.ctx, sqlcgen.SetSessionPlayerPresenceParams{Present: false, Now: t.stamp(), ID: entry.ID}); err != nil {
+			return nil, err
+		}
+		if _, err := t.q.CloseStaleQueueMatchRequests(t.ctx, sqlcgen.CloseStaleQueueMatchRequestsParams{Now: t.stamp(), SessionID: entry.SessionID}); err != nil {
+			return nil, err
+		}
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	slots, err := t.q.ListPreparedEntriesOfClubPlayer(t.ctx, sqlcgen.ListPreparedEntriesOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
+	if err != nil {
+		return nil, err
+	}
+	now := t.stamp() // one time for every slot
+	for _, slot := range slots {
+		if err := requireLockedSession(locked, slot.SessionID); err != nil {
+			return nil, err
+		}
+		if err := t.q.ReleaseSessionPlayer(t.ctx, sqlcgen.ReleaseSessionPlayerParams{Now: now, ID: slot.ID}); err != nil {
+			return nil, err
+		}
+	}
+	spots, err := t.q.ListWaitlistOfClubPlayer(t.ctx, sqlcgen.ListWaitlistOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
+	if err != nil {
+		return nil, err
+	}
+	for _, spot := range spots {
+		if err := requireLockedSession(locked, spot.SessionID); err != nil {
+			return nil, err
+		}
+		if err := t.q.DeleteSessionWaitlistEntry(t.ctx, spot.ID); err != nil {
+			return nil, err
+		}
+	}
+	removed, err := t.q.SoftDeleteSavedPlayer(t.ctx, sqlcgen.SoftDeleteSavedPlayerParams{Now: t.stamp(), ClubID: t.club, ID: id})
+	if err != nil {
+		return nil, err
+	}
+	if removed == 0 {
+		return nil, writes.Fail(httpapi.ErrNotFound, nil)
+	}
+	saved, err := t.q.GetClubPlayerByID(t.ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	// D-2026-11-16-04: deleting the last record of an unclaimed person (a mistyped email) retires the shared entry.
+	if err := t.retireEntryIfOrphan(saved.SharedEntryID); err != nil {
+		return nil, err
+	}
+	return map[string]any{"clubPlayerId": id.String(), "name": row.DisplayName}, nil
 }
 
 // retireEntryIfOrphan is retireEntryIfOrphan: when no saved record of an unclaimed person's open entry is left, the entry is
@@ -566,19 +605,16 @@ const (
 )
 
 // moveSavedPlayer is moveSavedPlayer, the Same person step (D-2026-11-16-04): the email typed in Edit details for a guest already
-// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". The roster rows, waitlist spots
-// and current host rows (#1008) of prepared and active sessions move to the other record, and so do pending join requests, whatever
-// became of their session; where both have a roster row in one open session the move is refused. Sessions that are done, invalid or
-// cancelled (their waitlist spots and frozen host rows included), assessments and facts stay on the moved record, which is hidden and
-// points to the other.
+// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". The roster rows, waitlist spots,
+// current host rows (#1008) and pending join requests of prepared and active sessions move to the other record; where both have a
+// roster row in one open session the move is refused. Sessions that are done, invalid or cancelled (their waitlist spots, pending join
+// requests and frozen host rows included), assessments and facts stay on the moved record, which is hidden and points to the other.
 //
-// Two deliberate differences from the TypeScript (owner's decision, 2026-12-24), which also moves or deletes the waitlist spots of
-// ended sessions and locks no session: those spots stay as they are, and the move locks every session whose roster, waitlist or host
-// rows it changes before anything else (LockSessionsOfMovedPlayer), so a session ends wholly before the move, and keeps the moved
-// record, or wholly after it.
-//
-// A row that appears in another open session after that lock sends the move round again (sessionLockNeeded), so its first statement
-// finds that session too: locked late, it would break the lock order. Nothing of a rolled-back run is kept.
+// Two deliberate differences from the TypeScript (owner's decision, 2026-12-24), which also moves the waitlist spots (or deletes them)
+// and the pending join requests of ended sessions and locks no session: those stay as they are, and the move locks every session whose
+// roster, waitlist, host or request rows it changes before anything else (LockSessionsOfClubPlayer), so a session ends wholly before
+// the move, and keeps the moved record, or wholly after it. A row that appears in another open session after that lock sends the move
+// round again (withSessionLocks).
 func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -593,30 +629,38 @@ func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Resu
 	}
 	movedID, movedOK := writes.ParseUUID(r.PathValue("clubPlayerId"))
 	targetID, targetOK := writes.ParseUUID(body.Text("intoClubPlayerId"))
+	out, err := s.withSessionLocks(r.Context(), club, func(t *txn) (any, error) {
+		if !movedOK || !targetOK {
+			return nil, errNotAUUID // Prisma refuses an id that is no uuid
+		}
+		return t.moveSaved(movedID, targetID, email)
+	})
+	return writes.Result{Body: out}, err
+}
+
+// withSessionLocks is inClub for a move or a delete, whose first statement locks the open sessions of its record. A row that appears in
+// another open session after that lock sends it round again (sessionLockNeeded), so its first statement finds that session too: locked
+// late, it would break the lock order. Nothing of a rolled-back run is kept.
+func (s *server) withSessionLocks(ctx context.Context, club pgtype.UUID, change func(t *txn) (any, error)) (any, error) {
 	for round := 1; ; round++ {
-		out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
-			if !movedOK || !targetOK {
-				return nil, errNotAUUID // Prisma refuses an id that is no uuid
-			}
-			return t.moveSaved(movedID, targetID, email)
-		})
+		out, err := s.inClub(ctx, club, change)
 		var need *sessionLockNeeded
 		if round < maxPlayerLockRounds && errors.As(err, &need) {
 			continue
 		}
-		return writes.Result{Body: out}, err
+		return out, err
 	}
 }
 
-// sessionLockNeeded is the internal refusal of a move that found a row of the moved record in an open session it did not lock. moveSavedPlayer
-// runs the move again; the last run's refusal is a server error.
+// sessionLockNeeded is the internal refusal of a move or a delete that found a row of its record in an open session it did not lock.
+// withSessionLocks runs it again; the last run's refusal is a server error.
 type sessionLockNeeded struct{ session pgtype.UUID }
 
 func (e *sessionLockNeeded) Error() string {
-	return "queuewrites: the session " + e.session.String() + " was not locked before the Same person move"
+	return "queuewrites: the session " + e.session.String() + " was not locked before a saved player's move or delete"
 }
 
-// requireLockedSession is the guard of the move's lists: a row changes only in a session this transaction locked first.
+// requireLockedSession is the guard of the move's and the delete's lists: a row changes only in a session this transaction locked first.
 func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
 	if slices.Contains(locked, session) {
 		return nil
@@ -628,7 +672,7 @@ func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
 // (resolveEmail, which a New player add takes under its session's lock), then the rows. The lists run after the locks, so they see a
 // session that ended first as ended.
 func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error) {
-	locked, err := t.q.LockSessionsOfMovedPlayer(t.ctx, sqlcgen.LockSessionsOfMovedPlayerParams{ClubID: t.club, ClubPlayerID: movedID})
+	locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: movedID})
 	if err != nil {
 		return nil, err
 	}
@@ -735,14 +779,27 @@ func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error
 			return nil, err
 		}
 	}
-	if err := t.q.MovePendingJoinRequests(t.ctx, sqlcgen.MovePendingJoinRequestsParams{Target: target.ID, Now: now, ClubID: t.club, Moved: moved.ID}); err != nil {
+	requests, err := t.q.ListPendingJoinRequestsOfClubPlayer(t.ctx, sqlcgen.ListPendingJoinRequestsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: moved.ID})
+	if err != nil {
 		return nil, err
+	}
+	for _, request := range requests {
+		if err := requireLockedSession(locked, request.SessionID); err != nil {
+			return nil, err
+		}
+		if err := t.q.MovePendingJoinRequestTo(t.ctx, sqlcgen.MovePendingJoinRequestToParams{Target: target.ID, Now: now, ID: request.ID}); err != nil {
+			return nil, err
+		}
 	}
 	if err := t.q.RevokeClubPlayerClaimLinks(t.ctx, sqlcgen.RevokeClubPlayerClaimLinksParams{Now: now, ClubID: t.club, ClubPlayerID: moved.ID}); err != nil {
 		return nil, err
 	}
-	if err := t.q.HideMovedClubPlayer(t.ctx, sqlcgen.HideMovedClubPlayerParams{Now: now, Target: target.ID, ClubID: t.club, ID: moved.ID}); err != nil {
+	hidden, err := t.q.HideMovedClubPlayer(t.ctx, sqlcgen.HideMovedClubPlayerParams{Now: now, Target: target.ID, ClubID: t.club, ID: moved.ID})
+	if err != nil {
 		return nil, err
+	}
+	if hidden == 0 {
+		return nil, writes.Fail(httpapi.ErrNotFound, map[string]string{"player": moveNotAvailable})
 	}
 	return map[string]any{"clubPlayerId": target.ID.String(), "movedClubPlayerId": moved.ID.String(), "name": name}, nil
 }

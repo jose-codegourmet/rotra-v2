@@ -62,17 +62,20 @@ FROM club_players cp LEFT JOIN players p ON p.id = cp.player_id
 WHERE cp.club_id = @club_id AND cp.removed_at IS NULL AND cp.id = ANY(@ids::uuid[])
 ORDER BY cp.id;
 
--- name: LockSessionsOfMovedPlayer :many
--- The Same person move's first statement: the prepared and active sessions where the moved record has a roster row (released ones too), a
--- waitlist spot or a current host row, locked in id order until the move ends. NO KEY UPDATE conflicts with the FOR UPDATE every session
--- command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while this waits for it is left
--- out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
+-- name: LockSessionsOfClubPlayer :many
+-- The first statement of a Same person move (of the moved record) and of Delete saved player: the prepared and active sessions where the
+-- record has a roster row (released ones too), a waitlist spot, a current host row or a pending join request, locked in id order until the
+-- transaction ends. Both take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
+-- the FOR UPDATE every session command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while
+-- this waits for it is left out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
 SELECT s.id FROM queue_sessions s
 WHERE s.club_id = @club_id AND s.state IN ('prepared', 'active')
   AND (EXISTS (SELECT 1 FROM session_players sp WHERE sp.club_id = s.club_id AND sp.session_id = s.id AND sp.club_player_id = @club_player_id)
     OR EXISTS (SELECT 1 FROM session_waitlist w WHERE w.club_id = s.club_id AND w.session_id = s.id AND w.club_player_id = @club_player_id)
     OR EXISTS (SELECT 1 FROM session_hosts h WHERE h.club_id = s.club_id AND h.session_id = s.id AND h.club_player_id = @club_player_id
-                 AND h.removed_at IS NULL AND h.frozen_at IS NULL))
+                 AND h.removed_at IS NULL AND h.frozen_at IS NULL)
+    OR EXISTS (SELECT 1 FROM session_join_requests r WHERE r.club_id = s.club_id AND r.session_id = s.id AND r.club_player_id = @club_player_id
+                 AND r.status = 'pending'))
 ORDER BY s.id
 FOR NO KEY UPDATE OF s;
 
@@ -95,8 +98,8 @@ SET club_player_id = @target, name_snapshot = CASE WHEN released_at IS NULL THEN
 WHERE id = @id;
 
 -- name: ListWaitlistOfClubPlayer :many
--- The moved record's waitlist spots in prepared and active sessions. A done, invalid or cancelled session keeps its spots as they are, unlike
--- in the TypeScript, which lists them all.
+-- The waitlist spots of a moved or deleted record in prepared and active sessions. A done, invalid or cancelled session keeps its spots as
+-- they are, unlike in the TypeScript, whose move lists them all.
 SELECT w.id, w.session_id
 FROM session_waitlist w JOIN queue_sessions s ON s.id = w.session_id
 WHERE w.club_id = @club_id AND w.club_player_id = @club_player_id AND s.state IN ('prepared', 'active')
@@ -110,31 +113,37 @@ SELECT EXISTS (SELECT 1 FROM session_waitlist w WHERE w.session_id = @session_id
 -- name: MoveWaitlistEntryTo :exec
 UPDATE session_waitlist SET club_player_id = @target, updated_at = @now WHERE id = @id;
 
--- name: MovePendingJoinRequests :exec
-UPDATE session_join_requests SET club_player_id = @target, revision = revision + 1, updated_at = @now
-WHERE club_id = @club_id AND club_player_id = @moved AND status = 'pending';
+-- name: ListPendingJoinRequestsOfClubPlayer :many
+-- The moved record's pending join requests in prepared and active sessions. A done, invalid or cancelled session keeps its requests as they
+-- are, unlike in the TypeScript, which moves them all.
+SELECT r.id, r.session_id
+FROM session_join_requests r JOIN queue_sessions s ON s.id = r.session_id
+WHERE r.club_id = @club_id AND r.club_player_id = @club_player_id AND r.status = 'pending' AND s.state IN ('prepared', 'active')
+ORDER BY r.id;
+
+-- name: MovePendingJoinRequestTo :exec
+-- A request its Player cancelled meanwhile stays as it is: that needs no session lock.
+UPDATE session_join_requests SET club_player_id = @target, revision = revision + 1, updated_at = @now WHERE id = @id AND status = 'pending';
 
 -- name: RevokeClubPlayerClaimLinks :exec
 UPDATE club_player_claim_links SET state = 'revoked', revoked_at = @now, revision = revision + 1, updated_at = @now
 WHERE club_id = @club_id AND club_player_id = @club_player_id AND state = 'active';
 
--- name: HideMovedClubPlayer :exec
+-- name: HideMovedClubPlayer :execrows
+-- No row: a delete of the record, which the move did not wait for at a session, committed first.
 UPDATE club_players SET removed_at = @now, linked_to_club_player_id = @target, revision = revision + 1, updated_at = @now
-WHERE club_id = @club_id AND id = @id;
+WHERE club_id = @club_id AND id = @id AND removed_at IS NULL;
 
--- name: ReleasePreparedEntriesOfClubPlayer :exec
--- deleteClubPlayer: the saved player's live slots in prepared sessions are released (reason removed).
-UPDATE session_players SET released_at = @now, release_reason = 'removed', revision = revision + 1, updated_at = @now
-WHERE session_players.club_id = @club_id AND session_players.club_player_id = @club_player_id AND released_at IS NULL AND no_show_at IS NULL
-  AND session_id IN (SELECT id FROM queue_sessions WHERE state = 'prepared');
+-- name: ListPreparedEntriesOfClubPlayer :many
+-- deleteClubPlayer: the saved player's live slots in prepared sessions, which the delete releases.
+SELECT sp.id, sp.session_id
+FROM session_players sp JOIN queue_sessions s ON s.id = sp.session_id
+WHERE sp.club_id = @club_id AND sp.club_player_id = @club_player_id AND sp.released_at IS NULL AND sp.no_show_at IS NULL AND s.state = 'prepared'
+ORDER BY sp.id;
 
--- name: DeleteWaitlistOfClubPlayer :exec
-DELETE FROM session_waitlist
-WHERE session_waitlist.club_id = @club_id AND session_waitlist.club_player_id = @club_player_id
-  AND session_id IN (SELECT id FROM queue_sessions WHERE state IN ('prepared', 'active'));
-
--- name: SoftDeleteSavedPlayer :exec
-UPDATE club_players SET removed_at = @now, revision = revision + 1, updated_at = @now WHERE club_id = @club_id AND id = @id;
+-- name: SoftDeleteSavedPlayer :execrows
+-- No row: a move or another delete of the record, which this one did not wait for at a session, committed first.
+UPDATE club_players SET removed_at = @now, revision = revision + 1, updated_at = @now WHERE club_id = @club_id AND id = @id AND removed_at IS NULL;
 
 -- name: GetSharedEntryState :one
 SELECT claimed_player_id, retired_at FROM shared_player_entries WHERE id = @id;

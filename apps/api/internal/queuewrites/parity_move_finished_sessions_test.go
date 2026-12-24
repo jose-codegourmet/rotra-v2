@@ -10,9 +10,9 @@ import (
 )
 
 // A Same person move never changes a Queue Session that is done (completed), invalid or cancelled (BL-70, BL-71; owner's decision, 2026-12-24).
-// The waitlist spots are a deliberate difference from the TypeScript (club-player-move.ts), which re-points or deletes them in ended sessions
-// too. A pending join request still moves, whatever became of its session. The sessions that end while the move runs are in
-// race_move_finished_sessions_test.go.
+// The waitlist spots and the pending join requests are a deliberate difference from the TypeScript (club-player-move.ts), which re-points or
+// deletes them in ended sessions too. The sessions that end while the move runs are in race_move_finished_sessions_test.go and, for the join
+// requests, race_move_join_requests_test.go.
 
 const (
 	moveKai       = "c6000000-0000-4000-8000-000000000011" // a guest on the live session's waitlist in the seed, with a pending request there
@@ -188,9 +188,13 @@ func TestMoveLeavesWaitlistSpotsOfEndedSessions(t *testing.T) {
 						t.Errorf("the kept record's spot belongs to %q, want Una", got)
 					}
 				}
-				// Kai's pending join request of the live session moves whatever became of the session (invalid in one case, open in the others).
-				if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2`, moveKaiAsk, unaSaved); n != 1 {
-					t.Errorf("the pending join request was not re-pointed to Una")
+				// Kai's pending join request is of the live session: it stays on him where that is the one that ended, and moves where it is still open.
+				asker := unaSaved
+				if s.session == liveSession {
+					asker = moveKai
+				}
+				if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2`, moveKaiAsk, asker); n != 1 {
+					t.Errorf("the pending join request: %s, want it on %s", rowOf(t, e, "session_join_requests", moveKaiAsk), asker)
 				}
 			})
 		}
@@ -228,6 +232,59 @@ func TestMoveTakesWaitlistSpotsOfOpenSessions(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A pending join request of a session that ended before the move stays on the moved record, the same row. Session done and Mark session invalid
+// leave a request pending. Cancel session closes it, so the cancelled session gets one after it ended.
+func TestMoveLeavesJoinRequestsOfEndedSessions(t *testing.T) {
+	const ask = "a3400000-0000-4000-8000-0000000000d1"
+	for _, s := range []struct {
+		state, session, ask string
+		end                 string // the command that ends the session, and its body
+		body                string
+	}{
+		{state: "completed", session: moveDoneSess, ask: ask},
+		{state: "invalid", session: liveSession, ask: moveKaiAsk, end: "invalid", body: `{"reason":"Power cut"}`},
+		{state: "cancelled", session: session1, ask: ask, end: "cancel", body: `{"reason":null}`},
+	} {
+		t.Run(s.state, func(t *testing.T) {
+			e := moveEnv(t)
+			if s.end != "" {
+				mustAnswer200(t, "ending the session", e.Do(clubRequest(e, t, "POST", "/api/sessions/"+s.session+"/"+s.end, s.body)))
+			}
+			wantSessionState(t, e, s.session, s.state)
+			if s.ask == ask {
+				insertAsk(t, e, ask, s.session, moveKai, "Kai Guest")
+			}
+			if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2`, s.ask, moveKai); n != 1 {
+				t.Fatalf("before the move: %s, want it pending on Kai", rowOf(t, e, "session_join_requests", s.ask))
+			}
+			row := rowOf(t, e, "session_join_requests", s.ask)
+			mustAnswer200(t, "move", e.Do(moveRequest(e, t, moveKai)))
+			if got := rowOf(t, e, "session_join_requests", s.ask); got != row {
+				t.Errorf("Kai's request changed:\n%s\nwas\n%s", got, row)
+			}
+		})
+	}
+}
+
+// The pending requests of open sessions still move, in a prepared and an active session. One that was decided stays.
+func TestMoveTakesJoinRequestsOfOpenSessions(t *testing.T) {
+	const prepared, declined = "a3400000-0000-4000-8000-0000000000d1", "a3400000-0000-4000-8000-0000000000d2"
+	e := moveEnv(t)
+	insertAsk(t, e, prepared, session1, moveKai, "Kai Guest")
+	insertAsk(t, e, declined, session2, moveKai, "Kai Guest")
+	e.Exec(t, `UPDATE session_join_requests SET status = 'declined', decided_at = requested_at WHERE id = $1`, declined)
+	row := rowOf(t, e, "session_join_requests", declined)
+	mustAnswer200(t, "move", e.Do(moveRequest(e, t, moveKai)))
+	for _, id := range []string{prepared, moveKaiAsk} {
+		if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2 AND revision = 2 AND updated_at = $3`, id, unaSaved, clock); n != 1 {
+			t.Errorf("request of an open session: %s, want it on Una at revision 2", rowOf(t, e, "session_join_requests", id))
+		}
+	}
+	if got := rowOf(t, e, "session_join_requests", declined); got != row {
+		t.Errorf("the declined request changed:\n%s\nwas\n%s", got, row)
 	}
 }
 

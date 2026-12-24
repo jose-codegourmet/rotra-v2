@@ -139,6 +139,8 @@ func (s *server) rosterBatch(r *http.Request, club pgtype.UUID) (writes.Result, 
 // it does, with one revision bump and one minimum recomputation. Each operation runs the same rules as its single-op service and
 // is repeat-safe on its operation id, so a retried batch repeats nothing (it still bumps the revision once more). The reply
 // carries every operation's outcome and the roster as saved now.
+//
+// The records of all its adds from the saved list are locked before the first operation (lockSavedAdds), which the TypeScript does not do.
 func (s *server) applyRosterBatch(r *http.Request, club pgtype.UUID, sessionID string, operations []rosterOperation) (any, error) {
 	if len(operations) == 0 || len(operations) > maxRosterBatchOperations {
 		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"operations": "Send between 1 and 100 roster changes."})
@@ -151,6 +153,13 @@ func (s *server) applyRosterBatch(r *http.Request, club pgtype.UUID, sessionID s
 		return nil, writes.Fail(httpapi.ErrInvalid, map[string]string{"operations": "Every change needs its own operation id."})
 	}
 	return s.rosterCommandAfter(r.Context(), club, sessionID, batchLocks(club, operations), func(t *txn) (any, error) {
+		saved := make([]*savedPlayerAdd, 0, len(operations))
+		for _, op := range operations {
+			saved = append(saved, op.saved)
+		}
+		if err := t.lockSavedAdds(saved...); err != nil {
+			return nil, err
+		}
 		results := make([]map[string]any, 0, len(operations))
 		for _, op := range operations {
 			item, err := t.runRosterOperation(op)

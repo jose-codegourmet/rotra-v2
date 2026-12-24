@@ -559,11 +559,11 @@ const lockSavedPlayer = `-- name: LockSavedPlayer :exec
 SELECT pg_advisory_xact_lock(hashtextextended('club-player:' || $1::text, 0))
 `
 
-// The lock of one saved player among Rename, Delete saved player and the Same person move (of the moved record and of the one it moves
-// into), held until the transaction ends. It is what makes two of them on a record in no common session wait for each other. An advisory
-// lock and not the club_players row: other commands take that row before or after the email's lock and the claim links, each in its own
-// order, while only these three take this one, always right after their sessions and before anything else, so it adds no lock cycle. The
-// TypeScript takes no such lock.
+// The lock of one saved player among Rename, Delete saved player, the Same person move (of the moved record and of the one it moves into), Edit
+// details and an add from the saved list (single or batch), held until the transaction ends. It is what makes two of them on a record in no
+// common session wait for each other. An advisory lock and not the club_players row: other commands take that row before or after the email's
+// lock and the claim links, each in its own order, while only these take this one, always right after their sessions (Edit details locks none),
+// several in id order, and before any email's or link's lock and any write, so it adds no lock cycle. The TypeScript takes no such lock.
 func (q *Queries) LockSavedPlayer(ctx context.Context, clubPlayerID string) error {
 	_, err := q.db.Exec(ctx, lockSavedPlayer, clubPlayerID)
 	return err

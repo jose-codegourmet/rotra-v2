@@ -39,14 +39,17 @@ func unaBeside(t *testing.T, e *writetest.Env) {
 	insertAsk(t, e, unaAsk, moveNoonSess, unaSaved, "Una Alonzo")
 }
 
-// placeRows is every row of the club's saved players, places, hosts, requests and shared entries, by table and id, and the number of events.
+// placeRows is every row of the club's saved players, sessions, places, assessments, hosts, requests and shared entries, by table and id, and the
+// number of events.
 func placeRows(t *testing.T, e *writetest.Env) map[string]string {
 	t.Helper()
 	parts := []string{`SELECT 'live_update_events', 'count', count(*)::text FROM live_update_events`,
 		`SELECT 'shared_player_entries', id::text, to_jsonb(r)::text FROM shared_player_entries r`}
-	for _, table := range []string{"club_players", "session_players", "session_waitlist", "session_hosts", "session_join_requests", "session_match_requests"} {
+	for _, table := range []string{"club_players", "session_players", "session_waitlist", "club_assessments", "session_hosts", "session_join_requests", "session_match_requests"} {
 		parts = append(parts, `SELECT '`+table+`', id::text, to_jsonb(r)::text FROM `+table+` r WHERE club_id = '`+smashClub+`'`)
 	}
+	// A session's latest_event_id only numbers the events in the order they came.
+	parts = append(parts, `SELECT 'queue_sessions', id::text, (to_jsonb(r) - 'latest_event_id')::text FROM queue_sessions r WHERE club_id = '`+smashClub+`'`)
 	rows, err := e.Pool.Query(e.Ctx, strings.Join(parts, " UNION ALL "))
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +84,35 @@ func answerText(w *httptest.ResponseRecorder) string {
 	return fmt.Sprintf("%d %s", w.Code, raw)
 }
 
+// endingOf is how two commands ended, as it stands now. The two ids the API draws at random, of an assessment and of a new shared entry, are replaced
+// everywhere by what they are the id of (the operation, the RTR ID), so that two runs compare and a reference to another row still shows.
+func endingOf(t *testing.T, e *writetest.Env, a, b *httptest.ResponseRecorder) ending {
+	t.Helper()
+	rows, err := e.Pool.Query(e.Ctx, `SELECT id::text, 'assessment-of-' || source_operation_id FROM club_assessments
+UNION ALL SELECT id::text, 'entry-of-' || rtr_id FROM shared_player_entries`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var names []string
+	for rows.Next() {
+		var id, name string
+		if err := rows.Scan(&id, &name); err != nil {
+			t.Fatal(err)
+		}
+		names = append(names, id, name)
+	}
+	if rows.Err() != nil {
+		t.Fatal(rows.Err())
+	}
+	named := strings.NewReplacer(names...)
+	out := ending{named.Replace(answerText(a)), named.Replace(answerText(b)), map[string]string{}}
+	for key, row := range placeRows(t, e) {
+		out.rows[named.Replace(key)] = named.Replace(row)
+	}
+	return out
+}
+
 func (o ending) answers() string { return o.first + " | " + o.second }
 
 // differences lists the rows that differ, a few of them.
@@ -111,6 +143,13 @@ type recordPair struct {
 	deleted string
 	// gateA and gateB hold a command after it took its locks: a locking statement on the row with the id.
 	gateA, gateB [2]string
+	// sameEnd is a pair whose two orders end the same, in answers and rows: its race shows only that both go through whole, with no deadlock. The
+	// first of the two may be refused.
+	sameEnd bool
+	// rounds is how many rounds its race runs; 0 is deleteMoveRounds.
+	rounds int
+	// broken says what is wrong with the rows after answers a and b, whatever the two orders say; "" is nothing.
+	broken func(t *testing.T, e *writetest.Env, a, b *httptest.ResponseRecorder) string
 }
 
 const (
@@ -181,20 +220,27 @@ func (p recordPair) inTurn(t *testing.T, e *writetest.Env, seed string) (aFirst,
 	p.reset(t, e, seed)
 	a := e.Do(p.a(e, t))
 	b := e.Do(p.b(e, t))
-	aFirst = ending{answerText(a), answerText(b), placeRows(t, e)}
+	aFirst = endingOf(t, e, a, b)
 	p.reset(t, e, seed)
 	b = e.Do(p.b(e, t))
 	a = e.Do(p.a(e, t))
-	bFirst = ending{answerText(a), answerText(b), placeRows(t, e)}
+	bFirst = endingOf(t, e, a, b)
+	same := aFirst.answers() == bFirst.answers() && maps.Equal(aFirst.rows, bFirst.rows)
+	if p.sameEnd {
+		if !same {
+			t.Fatalf("the two orders end differently: %s, and %s%s", aFirst.answers(), bFirst.answers(), bFirst.differences(aFirst))
+		}
+		return aFirst, bFirst
+	}
 	for _, got := range []string{aFirst.first, bFirst.second} {
-		if !strings.HasPrefix(got, "200 ") {
+		if !strings.HasPrefix(got, "200 ") && !strings.HasPrefix(got, "201 ") {
 			t.Fatalf("the first of the two answered %s with nothing beside it", got)
 		}
 	}
 	if !strings.HasPrefix(aFirst.second, p.bSecond) || !strings.HasPrefix(bFirst.first, p.aSecond) {
 		t.Fatalf("the second of the two answered %s | %s, want %s | %s", bFirst.first, aFirst.second, p.aSecond, p.bSecond)
 	}
-	if aFirst.answers() == bFirst.answers() && maps.Equal(aFirst.rows, bFirst.rows) {
+	if same {
 		t.Fatal("the two orders end the same: the race shows nothing")
 	}
 	return aFirst, bFirst
@@ -207,11 +253,17 @@ func wantNothingLeftOn(t *testing.T, e *writetest.Env, player string) {
 	if n := count(t, e, `SELECT count(*)::int FROM club_players WHERE id = $1 AND removed_at IS NOT NULL`, player); n != 1 {
 		t.Error("the deleted record is not removed")
 	}
-	if n := count(t, e, `SELECT (SELECT count(*) FROM session_players p JOIN queue_sessions s ON s.id = p.session_id WHERE p.club_player_id = $1 AND p.released_at IS NULL
- AND (s.state = 'prepared' OR (s.state = 'active' AND p.present)))::int
- + (SELECT count(*) FROM session_waitlist w JOIN queue_sessions s ON s.id = w.session_id WHERE w.club_player_id = $1 AND s.state IN ('prepared', 'active'))::int`, player); n != 0 {
+	if n := leftOn(t, e, player); n != 0 {
 		t.Errorf("%d live prepared slots, waitlist spots and present roster rows left on the deleted record, want none", n)
 	}
+}
+
+// leftOn is how many places in open sessions a record holds: live prepared slots, waitlist spots and the present roster row of the live session.
+func leftOn(t *testing.T, e *writetest.Env, player string) int {
+	t.Helper()
+	return count(t, e, `SELECT (SELECT count(*) FROM session_players p JOIN queue_sessions s ON s.id = p.session_id WHERE p.club_player_id = $1 AND p.released_at IS NULL
+ AND (s.state = 'prepared' OR (s.state = 'active' AND p.present)))::int
+ + (SELECT count(*) FROM session_waitlist w JOIN queue_sessions s ON s.id = w.session_id WHERE w.club_player_id = $1 AND s.state IN ('prepared', 'active'))::int`, player)
 }
 
 // Both together, for many rounds, with nothing held.
@@ -219,45 +271,63 @@ func TestRaceTwoCommandsOnOneRecord(t *testing.T) {
 	seed := writetest.ReadSeed(t, "testdata", "queue.seed.sql")
 	for _, p := range recordPairs() {
 		t.Run(p.name, func(t *testing.T) {
-			e := moveEnv(t)
-			aFirst, bFirst := p.inTurn(t, e, seed)
-			t.Logf("%s first: %s\n%s first: %s", p.aName, aFirst.answers(), p.bName, bFirst.answers())
-			before := deadlocksOf(t, e)
-			first, crashes, wrong := map[string]int{}, 0, 0
-			for i := range deleteMoveRounds {
-				p.reset(t, e, seed)
-				a, b := headStart(t, e, i, p.a(e, t), p.b(e, t))
-				got := ending{answerText(a), answerText(b), placeRows(t, e)}
-				switch {
-				case a.Code >= http.StatusInternalServerError || b.Code >= http.StatusInternalServerError:
-					crashes++
-				case got.answers() == aFirst.answers() && maps.Equal(got.rows, aFirst.rows):
-					first[p.aName]++
-				case got.answers() == bFirst.answers() && maps.Equal(got.rows, bFirst.rows):
-					first[p.bName]++
-				default:
-					if wrong++; wrong == 1 {
-						want := aFirst
-						if got.answers() == bFirst.answers() {
-							want = bFirst
-						}
-						t.Errorf("round %d ended as neither order does: %s%s", i, got.answers(), got.differences(want))
-					}
-				}
-				if p.deleted != "" && b.Code == http.StatusOK && wrong == 0 {
-					wantNothingLeftOn(t, e, p.deleted)
-				}
-			}
-			t.Logf("who went first: %v; server errors: %d; ended as neither order: %d", first, crashes, wrong)
-			if crashes != 0 || wrong != 0 {
-				t.Errorf("%d server errors and %d wrong endings in %d rounds, want none", crashes, wrong, deleteMoveRounds)
-			}
-			wantNoDeadlockSince(t, e, before)
+			p.race(t, seed, headStart)
 		})
 	}
 }
 
-// waitsForRecord checks that the transaction of pid waits at one of the first two locks of a rename, a delete or a move: its sessions or its record.
+// race is the rounds of one pair; start sends the two of a round and answers what they got.
+func (p recordPair) race(t *testing.T, seed string, start func(t *testing.T, e *writetest.Env, round int, a, b writetest.Request) (*httptest.ResponseRecorder, *httptest.ResponseRecorder)) {
+	t.Helper()
+	e := moveEnv(t)
+	aFirst, bFirst := p.inTurn(t, e, seed)
+	t.Logf("%s first: %s\n%s first: %s", p.aName, aFirst.answers(), p.bName, bFirst.answers())
+	before := deadlocksOf(t, e)
+	first, crashes, wrong, broken := map[string]int{}, 0, 0, 0
+	rounds := p.rounds
+	if rounds == 0 {
+		rounds = deleteMoveRounds
+	}
+	for i := range rounds {
+		p.reset(t, e, seed)
+		a, b := start(t, e, i, p.a(e, t), p.b(e, t))
+		got := endingOf(t, e, a, b)
+		switch {
+		case a.Code >= http.StatusInternalServerError || b.Code >= http.StatusInternalServerError:
+			crashes++
+		case got.answers() == aFirst.answers() && maps.Equal(got.rows, aFirst.rows):
+			first[p.aName]++
+		case got.answers() == bFirst.answers() && maps.Equal(got.rows, bFirst.rows):
+			first[p.bName]++
+		default:
+			if wrong++; wrong == 1 {
+				want := aFirst
+				if got.answers() == bFirst.answers() {
+					want = bFirst
+				}
+				t.Errorf("round %d ended as neither order does: %s%s", i, got.answers(), got.differences(want))
+			}
+		}
+		if p.deleted != "" && b.Code == http.StatusOK && wrong == 0 {
+			wantNothingLeftOn(t, e, p.deleted)
+		}
+		if p.broken != nil {
+			if what := p.broken(t, e, a, b); what != "" {
+				if broken++; broken == 1 {
+					t.Errorf("round %d: %s", i, what)
+				}
+			}
+		}
+	}
+	t.Logf("who went first: %v; server errors: %d; ended as neither order: %d; broken by itself: %d", first, crashes, wrong, broken)
+	if crashes != 0 || wrong != 0 {
+		t.Errorf("%d server errors and %d wrong endings in %d rounds, want none", crashes, wrong, rounds)
+	}
+	wantNoDeadlockSince(t, e, before)
+}
+
+// waitsForRecord checks that the transaction of pid waits at one of the first two locks of a rename, a delete or a move, its sessions or its record, or
+// at the record's lock of an edit or an add from the saved list.
 func waitsForRecord(t *testing.T, e *writetest.Env, what string, pid int) {
 	t.Helper()
 	var query string
@@ -274,14 +344,21 @@ func waitsForRecord(t *testing.T, e *writetest.Env, what string, pid int) {
 func TestEachOrderOfTwoCommandsOnOneRecord(t *testing.T) {
 	seed := writetest.ReadSeed(t, "testdata", "queue.seed.sql")
 	for _, p := range recordPairs() {
+		p.eachOrder(t, seed)
+	}
+}
+
+func (p recordPair) eachOrder(t *testing.T, seed string) {
+	t.Helper()
+	t.Run(p.name, func(t *testing.T) {
+		e := moveEnv(t)
+		afterA, afterB := p.inTurn(t, e, seed)
 		for _, bFirst := range []bool{false, true} {
 			firstName, secondName, gate := p.aName, p.bName, p.gateA
 			if bFirst {
 				firstName, secondName, gate = p.bName, p.aName, p.gateB
 			}
-			t.Run(p.name+", "+secondName+" waits for "+firstName, func(t *testing.T) {
-				e := moveEnv(t)
-				afterA, afterB := p.inTurn(t, e, seed)
+			t.Run(secondName+" waits for "+firstName, func(t *testing.T) {
 				want, first, second := afterA, p.a, p.b
 				if bFirst {
 					want, first, second = afterB, p.b, p.a
@@ -299,7 +376,7 @@ func TestEachOrderOfTwoCommandsOnOneRecord(t *testing.T) {
 				if bFirst {
 					a, b = b, a
 				}
-				got := ending{answerText(a), answerText(b), placeRows(t, e)}
+				got := endingOf(t, e, a, b)
 				if got.answers() != want.answers() {
 					t.Errorf("answers %s, want %s", got.answers(), want.answers())
 				}
@@ -309,10 +386,15 @@ func TestEachOrderOfTwoCommandsOnOneRecord(t *testing.T) {
 				if p.deleted != "" && b.Code == http.StatusOK {
 					wantNothingLeftOn(t, e, p.deleted)
 				}
+				if p.broken != nil {
+					if what := p.broken(t, e, a, b); what != "" {
+						t.Error(what)
+					}
+				}
 				wantNoDeadlockSince(t, e, before)
 			})
 		}
-	}
+	})
 }
 
 // Two moves the opposite way, of Lee into Una and of Una into Lee, take the locks of the two records in one order. The test holds Lee's: the first has

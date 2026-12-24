@@ -3,25 +3,31 @@ package queuewrites_test
 import (
 	"encoding/json"
 	"net/http/httptest"
-	"strings"
+	"slices"
 	"testing"
-	"time"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writetest"
 )
 
-// Evidence for BL-70 and BL-71: what a Same person move does TODAY to Queue Sessions that are done, invalid or cancelled. These tests pin the
-// present behaviour, right or wrong; the rule is the owner's to decide, and they change with it.
+// A Same person move never changes a Queue Session that is done (completed), invalid or cancelled (BL-70, BL-71; owner's decision, 2026-12-24).
+// The waitlist spots are a deliberate difference from the TypeScript (club-player-move.ts), which re-points or deletes them in ended sessions
+// too. A pending join request still moves, whatever became of its session. The sessions that end while the move runs are in
+// race_move_finished_sessions_test.go.
 
 const (
 	moveKai       = "c6000000-0000-4000-8000-000000000011" // a guest on the live session's waitlist in the seed, with a pending request there
 	moveKaiSpot   = "a3300000-0000-4000-8000-000000000002"
 	moveKaiAsk    = "a3400000-0000-4000-8000-000000000008"
 	moveDoneSess  = "a3000000-0000-4000-8000-000000000004" // Last Week, completed
+	moveNoonSess  = "a3000000-0000-4000-8000-000000000006" // Noon Break, prepared, with nobody on its roster
+	moveHalPrep   = "a7000000-0000-4000-8000-000000000001" // Hal's roster row in the prepared session1
 	moveHalLive   = "a7000000-0000-4000-8000-000000000004" // Hal's roster row in the live session
 	moveHalDone   = "a7000000-0000-4000-8000-000000000007" // Hal's roster row in Last Week
 	moveSpotMoved = "a3300000-0000-4000-8000-0000000000d1"
 	moveSpotKept  = "a3300000-0000-4000-8000-0000000000d2"
+	moveSpotGus   = "a3300000-0000-4000-8000-0000000000d3"
+	moveSpotGail  = "a3300000-0000-4000-8000-0000000000d4"
+	moveSlotKept  = "a7000000-0000-4000-8000-0000000000d1"
 )
 
 func moveEnv(t *testing.T) *writetest.Env {
@@ -44,11 +50,26 @@ func mustAnswer200(t *testing.T, what string, w *httptest.ResponseRecorder) {
 	}
 }
 
-func moveInsertSpot(t *testing.T, e *writetest.Env, id, session, player string) {
+func moveInsertSpot(t *testing.T, e *writetest.Env, id, session, player, added string) {
 	t.Helper()
-	added := *at("2026-11-12T10:00:00Z")
 	e.Exec(t, `INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, created_at, updated_at)
-VALUES ($1, $2, $3, $4, 3, $5, $5, $5)`, id, smashClub, session, player, added)
+VALUES ($1, $2, $3, $4, 3, $5, $5, $5)`, id, smashClub, session, player, *at(added))
+}
+
+func moveInsertSlot(t *testing.T, e *writetest.Env, id, session, player, name string) {
+	t.Helper()
+	e.Exec(t, `INSERT INTO session_players (id, club_id, session_id, club_player_id, name_snapshot, present, present_changed_at, skill_level_id, confirmed_at, joined_at, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, false, $6, 3, $6, $6, $6, $6)`, id, smashClub, session, player, name, *at("2026-11-12T10:00:00Z"))
+}
+
+// spotRow is a whole waitlist row as text.
+func spotRow(t *testing.T, e *writetest.Env, id string) string {
+	t.Helper()
+	var row string
+	if err := e.Pool.QueryRow(e.Ctx, `SELECT to_jsonb(w)::text FROM session_waitlist w WHERE id = $1`, id).Scan(&row); err != nil {
+		t.Fatalf("read spot %s: %v", id, err)
+	}
+	return row
 }
 
 // spotOwner is the saved player a waitlist spot belongs to, or "" when the row is gone.
@@ -80,95 +101,138 @@ func wantSessionState(t *testing.T, e *writetest.Env, session, want string) {
 	}
 }
 
-// BL-70, re-pointed: the spot of a completed session changes owner, and the finished session's operator roster read and public page both show it.
-func TestTodayMoveRepointsWaitlistSpotOfCompletedSession(t *testing.T) {
-	e := moveEnv(t)
-	moveInsertSpot(t, e, moveSpotMoved, moveDoneSess, gus)
-	wantSessionState(t, e, moveDoneSess, "completed")
-	mustAnswer200(t, "move", e.Do(moveRequest(e, t, gus)))
-	wantSessionState(t, e, moveDoneSess, "completed")
-	if got := spotOwner(t, e, moveSpotMoved); got != unaSaved {
-		t.Errorf("spot of the completed session belongs to %q, want Una", got)
-	}
-
-	w := e.Do(clubRequest(e, t, "GET", "/api/sessions/"+moveDoneSess+"/roster", ""))
+// moveShownWaitlists is the waitlist of a session as the operator's roster read (in order, by saved player) and the public page (as sent) show it.
+func moveShownWaitlists(t *testing.T, e *writetest.Env, session, slug string) (players []string, page string) {
+	t.Helper()
+	w := e.Do(clubRequest(e, t, "GET", "/api/sessions/"+session+"/roster", ""))
 	mustAnswer200(t, "GET roster", w)
 	var roster struct {
 		Waitlist []struct {
-			ID           string `json:"id"`
 			ClubPlayerID string `json:"clubPlayerId"`
 		} `json:"waitlist"`
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), &roster); err != nil {
 		t.Fatal(err)
 	}
-	if len(roster.Waitlist) != 1 || roster.Waitlist[0].ID != moveSpotMoved || roster.Waitlist[0].ClubPlayerID != unaSaved {
-		t.Errorf("roster read of the completed session: waitlist %+v, want the one spot on Una", roster.Waitlist)
+	for _, spot := range roster.Waitlist {
+		players = append(players, spot.ClubPlayerID)
 	}
-
-	w = e.Do(writetest.Request{Method: "GET", Path: "/api/public-sessions/last-week"})
+	w = e.Do(writetest.Request{Method: "GET", Path: "/api/public-sessions/" + slug})
 	mustAnswer200(t, "GET public page", w)
-	var page struct {
-		Status   string `json:"status"`
-		Waitlist []struct {
-			Name string `json:"name"`
-		} `json:"waitlist"`
+	var public struct {
+		Waitlist json.RawMessage `json:"waitlist"`
 	}
-	if err := json.Unmarshal(w.Body.Bytes(), &page); err != nil {
+	if err := json.Unmarshal(w.Body.Bytes(), &public); err != nil {
 		t.Fatal(err)
 	}
-	if page.Status != "completed" || len(page.Waitlist) != 1 || !strings.HasPrefix(page.Waitlist[0].Name, "U") {
-		t.Errorf("public page of the completed session: %+v, want one waitlisted person, Una (masked)", page)
+	return players, string(public.Waitlist)
+}
+
+// BL-70: a waitlist spot of a session that ended before the move stays on the moved record, the same row in the same position, whether the kept
+// record has a spot there, a live roster slot there, or neither. The roster read and the public page show the waitlist they showed before.
+func TestMoveLeavesWaitlistSpotsOfEndedSessions(t *testing.T) {
+	e := moveEnv(t)
+	seed := writetest.ReadSeed(t, "testdata", "queue.seed.sql")
+	for _, s := range []struct {
+		state, session, slug string
+		spot                 string // Kai's spot there: the seed's, or one the test inserts
+		end                  func() writetest.Request
+	}{
+		{state: "completed", session: moveDoneSess, slug: "last-week", spot: moveSpotMoved},
+		{state: "invalid", session: liveSession, slug: "live-now", spot: moveKaiSpot, end: func() writetest.Request {
+			return clubRequest(e, t, "POST", "/api/sessions/"+liveSession+"/invalid", `{"reason":"Power cut"}`)
+		}},
+		{state: "cancelled", session: session1, slug: "prep-open", spot: moveSpotMoved, end: func() writetest.Request {
+			return clubRequest(e, t, "POST", "/api/sessions/"+session1+"/cancel", `{"reason":null}`)
+		}},
+	} {
+		for _, kept := range []string{"neither", "spot", "slot"} {
+			t.Run(s.state+"/kept record has "+kept, func(t *testing.T) {
+				e.Reseed(t, seed, nil)
+				if s.spot == moveSpotMoved {
+					moveInsertSpot(t, e, moveSpotMoved, s.session, moveKai, "2026-11-19T00:00:00Z")
+				}
+				// Somebody before Kai and somebody after, so that a changed position shows.
+				moveInsertSpot(t, e, moveSpotGus, s.session, gus, "2026-11-12T10:00:00Z")
+				moveInsertSpot(t, e, moveSpotGail, s.session, gail, "2026-11-19T02:00:00Z")
+				switch kept {
+				case "spot":
+					moveInsertSpot(t, e, moveSpotKept, s.session, unaSaved, "2026-11-19T01:00:00Z")
+				case "slot":
+					moveInsertSlot(t, e, moveSlotKept, s.session, unaSaved, "Una Alonzo")
+				}
+				if s.end != nil {
+					mustAnswer200(t, "ending the session", e.Do(s.end()))
+				}
+				wantSessionState(t, e, s.session, s.state)
+				row := spotRow(t, e, s.spot)
+				players, page := moveShownWaitlists(t, e, s.session, s.slug)
+				if !slices.Contains(players, moveKai) {
+					t.Fatalf("roster read before the move: waitlist %v, want Kai in it", players)
+				}
+
+				mustAnswer200(t, "move", e.Do(moveRequest(e, t, moveKai)))
+				wantSessionState(t, e, s.session, s.state)
+				if got := spotRow(t, e, s.spot); got != row {
+					t.Errorf("Kai's spot changed:\n%s\nwas\n%s", got, row)
+				}
+				gotPlayers, gotPage := moveShownWaitlists(t, e, s.session, s.slug)
+				if !slices.Equal(gotPlayers, players) {
+					t.Errorf("roster read: waitlist %v, want it as before the move, %v", gotPlayers, players)
+				}
+				if gotPage != page {
+					t.Errorf("public page: waitlist %s, want it as before the move, %s", gotPage, page)
+				}
+				if kept == "spot" {
+					if got := spotOwner(t, e, moveSpotKept); got != unaSaved {
+						t.Errorf("the kept record's spot belongs to %q, want Una", got)
+					}
+				}
+				// Kai's pending join request of the live session moves whatever became of the session (invalid in one case, open in the others).
+				if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2`, moveKaiAsk, unaSaved); n != 1 {
+					t.Errorf("the pending join request was not re-pointed to Una")
+				}
+			})
+		}
 	}
 }
 
-// BL-70, deleted: where the kept record already has a spot in the completed session, the moved record's spot is deleted.
-func TestTodayMoveDeletesWaitlistSpotOfCompletedSession(t *testing.T) {
+// The spots of open sessions still move: in a prepared and an active session Kai's spot goes to Una with its place in the list, and is deleted
+// where she has a spot or a live roster slot already.
+func TestMoveTakesWaitlistSpotsOfOpenSessions(t *testing.T) {
 	e := moveEnv(t)
-	moveInsertSpot(t, e, moveSpotMoved, moveDoneSess, gus)
-	moveInsertSpot(t, e, moveSpotKept, moveDoneSess, unaSaved)
-	mustAnswer200(t, "move", e.Do(moveRequest(e, t, gus)))
-	wantSessionState(t, e, moveDoneSess, "completed")
-	if got := spotOwner(t, e, moveSpotMoved); got != "" {
-		t.Errorf("moved record's spot still there, on %q; want it deleted", got)
-	}
-	if got := spotOwner(t, e, moveSpotKept); got != unaSaved {
-		t.Errorf("kept record's spot belongs to %q, want Una", got)
-	}
-}
-
-// BL-70 on an invalid session, all through the API on seeded rows: Mark session invalid leaves the waitlist (and a pending join request that is
-// still open) in place, and a later move re-points both.
-func TestTodayMoveRepointsWaitlistSpotAndPendingRequestOfInvalidSession(t *testing.T) {
-	e := moveEnv(t)
-	mustAnswer200(t, "Mark session invalid", e.Do(clubRequest(e, t, "POST", "/api/sessions/"+liveSession+"/invalid", `{"reason":"Power cut"}`)))
-	wantSessionState(t, e, liveSession, "invalid")
-	if got := spotOwner(t, e, moveKaiSpot); got != moveKai {
-		t.Fatalf("after Mark session invalid the spot belongs to %q, want Kai still", got)
-	}
-	mustAnswer200(t, "move", e.Do(moveRequest(e, t, moveKai)))
-	if got := spotOwner(t, e, moveKaiSpot); got != unaSaved {
-		t.Errorf("spot of the invalid session belongs to %q, want Una", got)
-	}
-	if n := count(t, e, `SELECT count(*)::int FROM session_join_requests WHERE id = $1 AND status = 'pending' AND club_player_id = $2`, moveKaiAsk, unaSaved); n != 1 {
-		t.Errorf("pending join request of the invalid session was not re-pointed to Una")
-	}
-}
-
-// A cancelled session is not finished, but its record is read-only too: its spots are re-pointed the same way.
-func TestTodayMoveRepointsWaitlistSpotOfCancelledSession(t *testing.T) {
-	e := moveEnv(t)
-	moveInsertSpot(t, e, moveSpotMoved, session1, gus)
-	mustAnswer200(t, "Cancel session", e.Do(clubRequest(e, t, "POST", "/api/sessions/"+session1+"/cancel", `{"reason":null}`)))
-	wantSessionState(t, e, session1, "cancelled")
-	mustAnswer200(t, "move", e.Do(moveRequest(e, t, gus)))
-	if got := spotOwner(t, e, moveSpotMoved); got != unaSaved {
-		t.Errorf("spot of the cancelled session belongs to %q, want Una", got)
+	seed := writetest.ReadSeed(t, "testdata", "queue.seed.sql")
+	spots := map[string]string{session1: moveSpotMoved, liveSession: moveKaiSpot}
+	for _, kept := range []string{"neither", "spot", "slot"} {
+		t.Run("kept record has "+kept, func(t *testing.T) {
+			e.Reseed(t, seed, nil)
+			moveInsertSpot(t, e, moveSpotMoved, session1, moveKai, "2026-11-19T00:00:00Z")
+			want := unaSaved
+			switch kept {
+			case "spot":
+				moveInsertSpot(t, e, moveSpotKept, session1, unaSaved, "2026-11-19T01:00:00Z")
+				moveInsertSpot(t, e, moveSpotGus, liveSession, unaSaved, "2026-11-19T01:00:00Z")
+				want = ""
+			case "slot":
+				moveInsertSlot(t, e, moveSlotKept, session1, unaSaved, "Una Alonzo")
+				moveInsertSlot(t, e, "a7000000-0000-4000-8000-0000000000d2", liveSession, unaSaved, "Una Alonzo")
+				want = ""
+			}
+			mustAnswer200(t, "move", e.Do(moveRequest(e, t, moveKai)))
+			for session, spot := range spots {
+				if got := spotOwner(t, e, spot); got != want {
+					t.Errorf("Kai's spot in session %s belongs to %q, want %q", session, got, want)
+				}
+				if want != "" && count(t, e, `SELECT count(*)::int FROM session_waitlist WHERE id = $1 AND added_at = '2026-11-19T00:00:00Z'`, spot) != 1 {
+					t.Errorf("the spot in session %s lost its place in the list", session)
+				}
+			}
+		})
 	}
 }
 
 // Control for BL-71: roster rows of sessions that finished BEFORE the move stay on the moved record, with their name, in done and invalid sessions.
-func TestTodayMoveLeavesRosterRowsOfSessionsFinishedBeforeIt(t *testing.T) {
+func TestMoveLeavesRosterRowsOfSessionsFinishedBeforeIt(t *testing.T) {
 	e := moveEnv(t)
 	mustAnswer200(t, "Mark session invalid", e.Do(clubRequest(e, t, "POST", "/api/sessions/"+liveSession+"/invalid", `{"reason":"Power cut"}`)))
 	mustAnswer200(t, "move", e.Do(moveRequest(e, t, halSaved)))
@@ -178,92 +242,7 @@ func TestTodayMoveLeavesRosterRowsOfSessionsFinishedBeforeIt(t *testing.T) {
 		}
 	}
 	// The move did run: Hal's row of a prepared session is Una's now.
-	if player, name := rosterOwner(t, e, "a7000000-0000-4000-8000-000000000001"); player != unaSaved || name != "Una Alonzo" {
+	if player, name := rosterOwner(t, e, moveHalPrep); player != unaSaved || name != "Una Alonzo" {
 		t.Errorf("roster row of the prepared session: on %s as %q, want it on Una", player, name)
-	}
-}
-
-// moveWhileSessionEnds runs a move of Hal and, between its read of the roster rows and its update of the live session's row, ends that session
-// through the API. The test holds a lock on that one roster row, as any other write on it would, so the move waits there; end must answer 200
-// meanwhile. The row is locked FOR NO KEY UPDATE, which lets the end insert rows that reference it. It answers the move's reply.
-func moveWhileSessionEnds(t *testing.T, e *writetest.Env, endedState string, end writetest.Request) *httptest.ResponseRecorder {
-	t.Helper()
-	tx, err := e.Pool.Begin(e.Ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = tx.Rollback(e.Ctx) }()
-	var pid int
-	if err := tx.QueryRow(e.Ctx, `SELECT pg_backend_pid() FROM session_players WHERE id = $1 FOR NO KEY UPDATE`, moveHalLive).Scan(&pid); err != nil {
-		t.Fatal(err)
-	}
-	move := moveRequest(e, t, halSaved)
-	moved := make(chan *httptest.ResponseRecorder, 1)
-	go func() { moved <- e.Do(move) }()
-	waitFor(t, e, func() bool {
-		return count(t, e, `SELECT count(*)::int FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))`, pid) > 0
-	})
-
-	ended := make(chan *httptest.ResponseRecorder, 1)
-	go func() { ended <- e.Do(end) }()
-	select {
-	case w := <-ended:
-		mustAnswer200(t, "ending the session", w)
-	case <-time.After(10 * time.Second):
-		t.Fatal("ending the session never answered while the move waited")
-	}
-	wantSessionState(t, e, liveSession, endedState)
-	if player, _ := rosterOwner(t, e, moveHalLive); player != halSaved {
-		t.Fatalf("roster row is on %s when the session ended, want Hal still", player)
-	}
-	select {
-	case w := <-moved:
-		t.Fatalf("the move answered before the session ended: %d %s", w.Code, w.Body)
-	default:
-	}
-
-	if err := tx.Commit(e.Ctx); err != nil {
-		t.Fatal(err)
-	}
-	select {
-	case w := <-moved:
-		return w
-	case <-time.After(10 * time.Second):
-		t.Fatal("the move never answered")
-		return nil
-	}
-}
-
-// BL-71 with Mark session invalid: the session is invalid by the time the move updates its roster row, and the row is re-pointed with a 200.
-func TestTodayMoveRepointsRosterRowOfSessionMarkedInvalidDuringIt(t *testing.T) {
-	e := moveEnv(t)
-	w := moveWhileSessionEnds(t, e, "invalid", clubRequest(e, t, "POST", "/api/sessions/"+liveSession+"/invalid", `{"reason":"Power cut"}`))
-	mustAnswer200(t, "move", w)
-	wantSessionState(t, e, liveSession, "invalid")
-	if player, name := rosterOwner(t, e, moveHalLive); player != unaSaved || name != "Una Alonzo" {
-		t.Errorf("roster row of the session that ended: on %s as %q, want Una", player, name)
-	}
-	if player, _ := rosterOwner(t, e, moveHalDone); player != halSaved {
-		t.Errorf("roster row of the session done last week moved to %s", player)
-	}
-}
-
-// BL-71 with Session done, on a night with games: the roster row goes to the kept record while the match facts and the session summary written
-// for that same row stay on the moved one.
-func TestTodayMoveRepointsRosterRowOfSessionDoneDuringIt(t *testing.T) {
-	e := finalizeEnv(t, "played")
-	w := moveWhileSessionEnds(t, e, "completed", finalizeRequest(e, t, finalizeCmd1))
-	mustAnswer200(t, "move", w)
-	wantSessionState(t, e, liveSession, "completed")
-	if player, name := rosterOwner(t, e, moveHalLive); player != unaSaved || name != "Una Alonzo" {
-		t.Errorf("roster row of the session that ended: on %s as %q, want Una", player, name)
-	}
-	for _, table := range []string{"player_match_facts", "club_session_player_summaries"} {
-		on := func(player string) int {
-			return count(t, e, `SELECT count(*)::int FROM `+table+` WHERE session_player_id = $1 AND club_player_id = $2`, moveHalLive, player)
-		}
-		if hal, una := on(halSaved), on(unaSaved); hal == 0 || una != 0 {
-			t.Errorf("%s of that roster row: %d on Hal and %d on Una, want all on Hal", table, hal, una)
-		}
 	}
 }

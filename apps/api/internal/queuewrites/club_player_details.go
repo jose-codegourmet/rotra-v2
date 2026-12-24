@@ -127,7 +127,13 @@ func (in detailsInput) experience() (*int64, error) {
 }
 
 // updateDetails is the transaction of updateClubPlayerDetails.
+//
+// Its writes are the TypeScript's, its first lock is not (BL-75): the record's own lock (lockSavedPlayers), before it reads. It writes the record and
+// then takes the email's lock, as a claim does, and the Same person move takes the two the other way round; so the two run one after the other.
 func (t *txn) updateDetails(id pgtype.UUID, in detailsInput, experience *int64) (any, error) {
+	if err := t.lockSavedPlayers(id); err != nil {
+		return nil, err
+	}
 	row, err := t.q.GetQueueClubPlayerEditable(t.ctx, sqlcgen.GetQueueClubPlayerEditableParams{ClubID: t.club, ClubPlayerID: id})
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && row.RemovedAt.Valid) {
 		return nil, writes.Fail(httpapi.ErrNotFound, nil)

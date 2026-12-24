@@ -1,5 +1,5 @@
 // Package picturestest gives tests a real S3-compatible bucket: a throwaway SeaweedFS container on a random localhost port. It is
-// started by the test that needs it and removed when that test ends. Without docker the test is skipped with the reason, never failed.
+// started by the test that needs it and removed with its volume when that test ends. Without docker the test fails with the reason.
 package picturestest
 
 import (
@@ -46,21 +46,21 @@ type Object struct {
 func Start(t testing.TB) *Bucket {
 	t.Helper()
 	if _, err := exec.LookPath("docker"); err != nil {
-		t.Skip("SKIP: no picture bucket for tests: docker not found")
+		t.Fatal("no picture bucket for tests: docker not found")
 	}
 	if out, err := exec.Command("docker", "info", "--format", "{{.ServerVersion}}").CombinedOutput(); err != nil {
-		t.Skipf("SKIP: no picture bucket for tests: docker daemon unavailable: %s", strings.TrimSpace(string(out)))
+		t.Fatalf("no picture bucket for tests: docker daemon unavailable: %s", strings.TrimSpace(string(out)))
 	}
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
 	name := "rotra-api-pictures-test-" + hex.EncodeToString(b)
-	// Registered first, so a run that fails half way leaves nothing behind either.
-	t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", name).Run() })
+	// Registered first, so a run that fails half way leaves nothing behind either. -v: the image declares a volume for its data, which would stay behind.
+	t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", "-v", name).Run() })
 	// The Hashicorp raft elects the lone master at once; the default one takes over 20 seconds.
 	out, err := exec.Command("docker", "run", "-d", "--rm", "--name", name, "-e", "S3_IDENTITY="+identity, "-p", "127.0.0.1::8333", "--entrypoint", "sh", serverImage,
 		"-c", `printf %s "$S3_IDENTITY" >/tmp/s3.json && exec weed server -dir=/tmp -ip=127.0.0.1 -ip.bind=0.0.0.0 -master.raftHashicorp -s3 -s3.config=/tmp/s3.json`).CombinedOutput()
 	if err != nil {
-		t.Skipf("SKIP: no picture bucket for tests: docker run %s: %s", serverImage, strings.TrimSpace(string(out)))
+		t.Fatalf("no picture bucket for tests: docker run %s: %s", serverImage, strings.TrimSpace(string(out)))
 	}
 	port, err := exec.Command("docker", "port", name, "8333/tcp").Output()
 	if err != nil || len(strings.Fields(string(port))) == 0 {

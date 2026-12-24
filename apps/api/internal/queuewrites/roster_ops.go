@@ -47,7 +47,8 @@ type newPlaced struct {
 	EmailWords *string `json:"emailWords"`
 }
 
-// addToRoster is POST roster: Q-ROSTER Add player. `source` picks the tab: saved, directory, or a new player (the default).
+// addToRoster is POST roster: Q-ROSTER Add player. `source` picks the tab: saved, directory, or a new player (the default). An add from the saved
+// list first takes the record's own lock (lockSavedAdds), which the TypeScript does not.
 func (s *server) addToRoster(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -58,6 +59,9 @@ func (s *server) addToRoster(r *http.Request, club pgtype.UUID) (writes.Result, 
 		return writes.Result{}, err
 	}
 	out, err := s.rosterCommandAfter(r.Context(), club, r.PathValue("sessionId"), addLocks(club, src), func(t *txn) (any, error) {
+		if err := t.lockSavedAdds(src.saved); err != nil {
+			return nil, err
+		}
 		switch {
 		case src.saved != nil:
 			return t.addSavedPlayerIn(*src.saved)

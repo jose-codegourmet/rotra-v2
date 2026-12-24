@@ -136,7 +136,7 @@ jobs:
         if: steps.present.outputs.yes == 'true'
         run: |
           status=0
-          go test $(go list ./... | grep -v '/internal/liveupdates$') -race -cover || status=1
+          go test $(go list ./... | grep -v '/internal/liveupdates$') -race -cover -timeout 30m || status=1
           DATABASE_URL_TEST='postgres://postgres:test@localhost:5433/postgres?sslmode=disable' go test ./internal/liveupdates -race -cover || status=1
           exit $status
       - name: Build

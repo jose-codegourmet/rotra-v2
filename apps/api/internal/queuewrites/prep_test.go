@@ -68,19 +68,9 @@ func TestRaceVenueWrites(t *testing.T) {
 	}
 }
 
-// A club logo is an upload (out of this track's scope): the write stops with a 500 instead of skipping that part. The cost estimate of a
-// Save is ported (money.golden.json).
-func TestUnportedPartsStop(t *testing.T) {
+// A court that is not open yet cannot reach the placement: the court command refuses first.
+func TestOpenEarlyRefusesPreparedSession(t *testing.T) {
 	e := raceEnv(t)
-	cases := map[string]writetest.Request{
-		"club logo": jsonRequest(e, t, "PATCH", "/api/club", map[string]any{"expectedRevision": "1", "logoUrl": nil}),
-	}
-	for name, req := range cases {
-		if got := e.Do(req).Code; got != 500 {
-			t.Errorf("%s answered %d, want 500", name, got)
-		}
-	}
-	// A court that is not open yet cannot reach the placement: the court command refuses first.
 	if got := e.Do(jsonRequest(e, t, "POST", fmt.Sprintf("/api/sessions/%s/courts/open-early", session1), map[string]any{})).Code; got != 422 {
 		t.Errorf("a prepared session answered %d, want 422", got)
 	}

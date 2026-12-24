@@ -31,9 +31,6 @@ import (
 // (apps/queue/src/app/api/{club,venues}/**, packages/db/src/admin/{club-invite,clubs}.ts, queue/{club-players,club-player-move,
 // club-player-delete}.ts and player/claim.ts). Each checks the club's entitlement before its transaction, as the TypeScript does.
 
-// errLogoPending is the club logo write (updateClubLogo): an upload to storage, which is out of this track's scope.
-var errLogoPending = errors.New("queuewrites: saving the club logo is not ported (uploads are out of scope)")
-
 // errNotAUUID is an id the TypeScript hands to Postgres as a uuid and Postgres refuses (22P02): it names nothing, so the
 // answer is 404, not 500 (isMalformedId, packages/db/src/service/handler.ts; main #1108). A value that is no text or
 // number, or no enum, stays a 500 (errTypeError).
@@ -237,14 +234,15 @@ func optionalText(b writes.Body, key string) (value pgtype.Text, set bool, err e
 
 // updateClubSettings is PATCH club without a logo: the Facebook post fields (template, description, court rules), the Players can
 // check themselves in switch and the session defaults (players per court, entrance fee), at the club's displayed revision.
-// `template: null` restores the default template. The logo write uploads a picture, which is out of this track's scope.
+// `template: null` restores the default template. A body with a logoUrl is saveClubLogo's, which ignores the other fields.
 func (s *server) updateClubSettings(r *http.Request, club pgtype.UUID) (writes.Result, error) {
+	began := time.Now() // before the body is read: a logo that arrives slowly has less time left
 	body, err := writes.ReadBody(r)
 	if err != nil {
 		return writes.Result{}, err
 	}
 	if body.Has("logoUrl") {
-		return writes.Result{}, errLogoPending
+		return s.saveClubLogo(r, club, body, began)
 	}
 	expected, ok := body["expectedRevision"].(string)
 	if !ok {
@@ -484,7 +482,7 @@ func (s *server) setClubNickname(r *http.Request, club pgtype.UUID) (writes.Resu
 // Its writes are the TypeScript's, its locks are not (BL-72): like the Same person move it locks the record's open sessions before
 // anything else and runs again when it finds a row in one it did not lock (withSessionLocks), so it never meets a move of the record, or a
 // command of those sessions, half way. The record's own lock (lockSavedPlayers) does the same for a move into the record, whose sessions are
-// others, and for a rename.
+// others, for a rename and for an add of the record to another session.
 func (s *server) deleteSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	if err := s.entitled(r.Context(), club); err != nil {
 		return writes.Result{}, err
@@ -676,7 +674,10 @@ func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
 }
 
 // lockSavedPlayers takes the locks of these saved players (LockSavedPlayer), in id order: right after the session locks, before any read. Two of
-// a rename, a delete and a move that share a record but no session wait for each other here.
+// a rename, a delete, a move, an edit of the details and an add from the saved list that share a record but no session wait for each other here.
+//
+// A command takes all it needs in one call. One that waits here holds only join locks, session rows, the hold locks taken right after the session
+// row and the locks of lower saved players: never an email's or a link's lock or a changed row, which the one it waits for may need.
 func (t *txn) lockSavedPlayers(ids ...pgtype.UUID) error {
 	slices.SortFunc(ids, func(a, b pgtype.UUID) int { return bytes.Compare(a.Bytes[:], b.Bytes[:]) })
 	for _, id := range slices.Compact(ids) {
@@ -687,9 +688,28 @@ func (t *txn) lockSavedPlayers(ids ...pgtype.UUID) error {
 	return nil
 }
 
+// lockSavedAdds is lockSavedPlayers for the records of these adds from the saved list (nil is another kind of add), before any of them runs. A
+// batch cannot lock one record per operation: two batches could name two records in opposite order, and an earlier new player has the email's
+// lock by then, which a move and an edit take after the record's. An id that is no uuid is left out: the add itself answers it.
+//
+// So a delete, a move or a rename of the record runs wholly before the add or wholly after it. One that waited for the add finds the new place in a
+// session it did not lock and runs again (withSessionLocks).
+func (t *txn) lockSavedAdds(adds ...*savedPlayerAdd) error {
+	var ids []pgtype.UUID
+	for _, add := range adds {
+		if add == nil {
+			continue
+		}
+		if id, ok := writes.ParseUUID(add.clubPlayerID); ok {
+			ids = append(ids, id)
+		}
+	}
+	return t.lockSavedPlayers(ids...)
+}
+
 // moveSaved is one run of the move. Its lock order is the session commands': the session rows (in id order), then the two records' own locks
-// (which no session command takes), then the email's lock (resolveEmail, which a New player add takes under its session's lock), then the
-// rows. The lists run after the locks, so they see a session that ended first as ended.
+// (which an add from the saved list takes there too), then the email's lock (resolveEmail, which a New player add takes under its session's
+// lock), then the rows. The lists run after the locks, so they see a session that ended first as ended.
 func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error) {
 	locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: movedID})
 	if err != nil {

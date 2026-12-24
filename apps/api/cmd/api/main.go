@@ -177,7 +177,7 @@ func run() error {
 			return err
 		}
 		// The Player app's own writes: the profile, the privacy switches, notifications, clubs and the contact-change request.
-		playerWrites, err := playerwrites.Routes(playerwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, Now: now})
+		playerWrites, err := playerwrites.Routes(playerwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, Pictures: pictures.Open(cfg.Pictures, log), Now: now})
 		if err != nil {
 			return err
 		}

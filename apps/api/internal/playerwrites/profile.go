@@ -34,7 +34,7 @@ import (
 // revision read after the commit.
 
 func (s *server) registerProfile(rt *signedin.Router) {
-	rt.Handle("PATCH /api/me/profile", store.AudiencePlayer, s.player(s.patchProfile))
+	rt.Handle("PATCH /api/me/profile", store.AudiencePlayer, timed(s.player(s.patchProfile)))
 	rt.Handle("POST /api/me/profile-banner", store.AudiencePlayer, s.player(s.setBanner))
 	rt.Handle("POST /api/me/stats-visibility", store.AudiencePlayer, s.player(s.setStatsVisibility))
 	rt.Handle("POST /api/me/gender", store.AudiencePlayer, s.player(s.setGender))
@@ -75,10 +75,10 @@ func whole(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) && v == 
 // (a stale revision is still a conflict). The order is the TypeScript's: the JSON body, the name, the experience, then in one
 // transaction the player's lock, the revision, the writes and the card.
 //
-// A multipart body is the picture upload (updatePlayerAvatar), which belongs to the pictures track: Go answers 503 for it.
+// A multipart body is the picture save (setPicture).
 func (s *server) patchProfile(r *http.Request, p session.Principal) (writes.Result, error) {
 	if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
-		return writes.Result{}, writes.Fail(httpapi.ErrUnavailable, nil)
+		return s.setPicture(r, p)
 	}
 	body, err := writes.ReadBody(r)
 	if err != nil {

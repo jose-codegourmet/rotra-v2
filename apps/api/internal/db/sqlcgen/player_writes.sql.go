@@ -167,6 +167,18 @@ func (q *Queries) GetPlayerPrivacy(ctx context.Context, id pgtype.UUID) (GetPlay
 	return i, err
 }
 
+const getPlayerRevision = `-- name: GetPlayerRevision :one
+SELECT revision FROM players WHERE id = $1
+`
+
+// updatePlayerAvatar: readMyAccount, no lock. The write below holds the player to the revision read here.
+func (q *Queries) GetPlayerRevision(ctx context.Context, id pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, getPlayerRevision, id)
+	var revision int64
+	err := row.Scan(&revision)
+	return revision, err
+}
+
 const insertSavedClubPlayer = `-- name: InsertSavedClubPlayer :exec
 INSERT INTO club_players (id, club_id, player_id, display_name, nickname, added_at, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6, $6, $6)
@@ -204,6 +216,16 @@ func (q *Queries) IsProfileBannerPickable(ctx context.Context, id string) (bool,
 	var pickable bool
 	err := row.Scan(&pickable)
 	return pickable, err
+}
+
+const lockPlayer = `-- name: LockPlayer :exec
+SELECT 1 FROM players WHERE id = $1 FOR UPDATE
+`
+
+// Waits for a running change of the player to end.
+func (q *Queries) LockPlayer(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, lockPlayer, id)
+	return err
 }
 
 const lockPlayerBanner = `-- name: LockPlayerBanner :one
@@ -392,6 +414,32 @@ type SetPlayerPhoneHiddenParams struct {
 func (q *Queries) SetPlayerPhoneHidden(ctx context.Context, arg SetPlayerPhoneHiddenParams) error {
 	_, err := q.db.Exec(ctx, setPlayerPhoneHidden, arg.Hidden, arg.Now, arg.ID)
 	return err
+}
+
+const setPlayerPicture = `-- name: SetPlayerPicture :execrows
+UPDATE players SET avatar_ref = $1, revision = revision + 1, updated_at = $2
+WHERE id = $3 AND revision = $4
+`
+
+type SetPlayerPictureParams struct {
+	AvatarRef pgtype.Text
+	Now       pgtype.Timestamptz
+	ID        pgtype.UUID
+	Revision  int64
+}
+
+// updateMany of updatePlayerAvatar: no row means the player changed since it was read. avatar_previous_ref is the Admin app's and stays.
+func (q *Queries) SetPlayerPicture(ctx context.Context, arg SetPlayerPictureParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setPlayerPicture,
+		arg.AvatarRef,
+		arg.Now,
+		arg.ID,
+		arg.Revision,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const setPlayerProfileVisibility = `-- name: SetPlayerProfileVisibility :exec

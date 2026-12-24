@@ -104,3 +104,16 @@ SELECT revision, personal_details FROM players WHERE id = @id FOR UPDATE;
 
 -- name: SetPlayerAnswers :exec
 UPDATE players SET personal_details = @details::jsonb, details_version = 1, revision = revision + 1, updated_at = @now WHERE id = @id;
+
+-- name: GetPlayerRevision :one
+-- updatePlayerAvatar: readMyAccount, no lock. The write below holds the player to the revision read here.
+SELECT revision FROM players WHERE id = @id;
+
+-- name: SetPlayerPicture :execrows
+-- updateMany of updatePlayerAvatar: no row means the player changed since it was read. avatar_previous_ref is the Admin app's and stays.
+UPDATE players SET avatar_ref = sqlc.narg('avatar_ref'), revision = revision + 1, updated_at = @now
+WHERE id = @id AND revision = @revision;
+
+-- name: LockPlayer :exec
+-- Waits for a running change of the player to end.
+SELECT 1 FROM players WHERE id = @id FOR UPDATE;

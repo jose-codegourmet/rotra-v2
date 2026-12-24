@@ -74,31 +74,6 @@ func statuses(ws []*httptest.ResponseRecorder) (ok, conflict int) {
 	return ok, conflict
 }
 
-// The picture upload of PATCH /api/me/profile (a multipart body) belongs to the pictures track: Go answers 503 and writes
-// nothing, and a JSON body on the same route still saves.
-func TestMultipartProfileIsNotServed(t *testing.T) {
-	e := fresh(t)
-	before := scalar(t, e, `SELECT full_name || revision::text FROM players WHERE id = $1`, aliceID)
-	// Do labels a body as JSON, so the multipart request is built by hand.
-	hr := httptest.NewRequest("PATCH", "/api/me/profile", strings.NewReader("--x\r\nContent-Disposition: form-data; name=\"expectedRevision\"\r\n\r\n3\r\n--x--\r\n"))
-	hr.Host = "localhost:9001"
-	hr.Header.Set("X-Rotra-Proxy-Secret", writetest.ProxySecret)
-	hr.Header.Set("X-Rotra-App", "player")
-	hr.Header.Set("Authorization", "Bearer "+e.PlayerPass(t, alice))
-	hr.Header.Set("Content-Type", "multipart/form-data; boundary=x")
-	rec := httptest.NewRecorder()
-	e.Handler.ServeHTTP(rec, hr)
-	if rec.Code != http.StatusServiceUnavailable || code(t, rec) != "unavailable" {
-		t.Errorf("multipart: %d %s", rec.Code, rec.Body)
-	}
-	if after := scalar(t, e, `SELECT full_name || revision::text FROM players WHERE id = $1`, aliceID); after != before {
-		t.Errorf("the upload wrote %q over %q", after, before)
-	}
-	if w := send(e, t, alice, "PATCH", "/api/me/profile", `{"expectedRevision":"3","fullName":"Alice Again","playingStyle":""}`); w.Code != 200 {
-		t.Errorf("json: %d %s", w.Code, w.Body)
-	}
-}
-
 // PATCH /api/me/notifications/unread-count is a 405 in Next (the static GET segment wins); here the segment is a notification ID
 // like any other and is not found (after the body and the player are checked).
 func TestUnreadCountSegmentIsANotificationID(t *testing.T) {

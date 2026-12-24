@@ -47,22 +47,30 @@ const (
 	// maxPartHeaders is how much may be read before a part's content starts, so that a body of headers alone is not held in memory.
 	maxPartHeaders = 64 << 10
 
-	// picturePutTimeout bounds the upload, under the 10 seconds that the apps wait for an answer.
-	picturePutTimeout = 8 * time.Second
-	// pictureCleanupTimeout bounds the deletes after a change: the answer waits for them.
+	// The apps give up after 10 seconds (GO_FORWARD_TIMEOUT_MS in packages/api-proxy/src/go-forward.ts) and tell the club that nothing
+	// was saved. So these three count from the start of the request, not one after the other: a photo not stored by the first is not
+	// saved, one not saved by the second is rolled back, and the answer waits for deletes until the third.
+	pictureStoreBy  = 7 * time.Second
+	pictureSaveBy   = 8 * time.Second
+	pictureAnswerBy = 9 * time.Second
+
+	// picturePutTimeout bounds an upload that the answer no longer waits for.
+	picturePutTimeout = 30 * time.Second
+	// pictureCleanupTimeout bounds the deletes after a change; they go on after the answer.
 	pictureCleanupTimeout = 5 * time.Second
 )
 
 // setClubPlayerPicture is PATCH: Upload photo (kind=photo, photo) or Choose a character (kind=character, id). The form is read before
 // anything about the club or the saved player is checked, as the Route Handler does.
 func (s *server) setClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes.Result, error) {
+	began := time.Now()
 	form, err := readPictureForm(r)
 	if err != nil {
 		return writes.Result{}, unreadablePicture()
 	}
 	switch {
 	case form.kind.is("photo"):
-		return s.setClubPlayerPhoto(r, club, form.photo)
+		return s.setClubPlayerPhoto(r, club, form.photo, began)
 	case !form.kind.is("character") || !form.id.text:
 		return writes.Result{}, unreadablePicture()
 	}
@@ -74,12 +82,12 @@ func (s *server) setClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes
 		return writes.Result{}, err
 	}
 	next := picturePair{current: pgtype.Text{String: "character:" + form.id.value, Valid: true}, previous: previousAfter(row)}
-	return s.savePicture(r.Context(), club, row, next, "Picture updated")
+	return s.savePicture(r.Context(), club, row, next, "Picture updated", pictureTimes{answerBy: began.Add(pictureAnswerBy)})
 }
 
 // setClubPlayerPhoto is Upload photo: the file is stored under a new key, then the saved player gets its address. The type comes from the
 // bytes alone; what the client calls the file is never used.
-func (s *server) setClubPlayerPhoto(r *http.Request, club pgtype.UUID, photo photoField) (writes.Result, error) {
+func (s *server) setClubPlayerPhoto(r *http.Request, club pgtype.UUID, photo photoField, began time.Time) (writes.Result, error) {
 	if !photo.file {
 		return writes.Result{}, unreadablePicture()
 	}
@@ -99,40 +107,63 @@ func (s *server) setClubPlayerPhoto(r *http.Request, club pgtype.UUID, photo pho
 	}
 	ctx := r.Context()
 	key := "clubs/" + club.String() + "/" + row.ID.String() + "/" + randomID().String() + "." + format.Extension
-	if err := s.putPhoto(ctx, key, format.ContentType, photo.data); err != nil {
+	times := pictureTimes{saveBy: began.Add(pictureSaveBy), answerBy: began.Add(pictureAnswerBy)}
+	if err := s.putPhoto(ctx, key, format.ContentType, photo.data, began.Add(pictureStoreBy), times.answerBy); err != nil {
 		s.log.LogAttrs(ctx, slog.LevelWarn, "storing a picture failed",
 			slog.String("request_id", httpapi.RequestIDFrom(ctx)), slog.String("error", err.Error()))
 		return writes.Result{}, writes.Fail(httpapi.ErrUnavailable, nil)
 	}
 	address := s.pictures.Address(key)
 	next := picturePair{current: pgtype.Text{String: address, Valid: true}, previous: previousAfter(row)}
-	out, err := s.savePicture(ctx, club, row, next, "Picture updated")
+	out, err := s.savePicture(ctx, club, row, next, "Picture updated", times)
 	if err != nil {
 		// Nothing points at the new file, unless the commit went through and only its answer was lost: then the file is in use and stays.
-		s.cleanUpPhotos(ctx, []string{address})
+		s.cleanUpPhotosBy(ctx, times.answerBy, address)
 		return writes.Result{}, err
 	}
 	return out, nil
 }
 
-// putPhoto stores a file. A client that left does not stop it: an upload cut half way may or may not have left a file.
-func (s *server) putPhoto(ctx context.Context, key, contentType string, data []byte) error {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), picturePutTimeout)
-	defer cancel()
-	return s.pictures.Put(ctx, key, contentType, data)
+// putPhoto stores a file and waits for that until storeBy. A failed upload may still have left the file (the store kept it and its answer
+// was lost), so the file is deleted. An upload that takes longer is not cut off, because the file could then land after its delete: it
+// goes on, and the file is deleted once it ends. A client that left changes nothing.
+func (s *server) putPhoto(ctx context.Context, key, contentType string, data []byte, storeBy, answerBy time.Time) error {
+	ctx = context.WithoutCancel(ctx)
+	stored := make(chan error, 1)
+	go func() {
+		ctx, cancel := context.WithTimeout(ctx, picturePutTimeout)
+		defer cancel()
+		stored <- s.pictures.Put(ctx, key, contentType, data)
+	}()
+	select {
+	case err := <-stored:
+		if err != nil && !errors.Is(err, pictures.ErrExists) { // a file that was there before is not this upload's
+			s.cleanUpPhotosBy(ctx, answerBy, s.pictures.Address(key))
+		}
+		return err
+	case <-time.After(time.Until(storeBy)):
+		go func() {
+			if err := <-stored; !errors.Is(err, pictures.ErrExists) {
+				s.cleanUpPhotos(ctx, s.pictures.Address(key))
+			}
+		}()
+		return errors.New("the picture store takes too long")
+	}
 }
 
 // removeClubPlayerPicture is DELETE: Remove, back to initials. A removed photo is kept as the previous one.
 func (s *server) removeClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes.Result, error) {
+	began := time.Now()
 	row, err := s.loadPictureRow(r, club)
 	if err != nil {
 		return writes.Result{}, err
 	}
-	return s.savePicture(r.Context(), club, row, picturePair{previous: previousAfter(row)}, "Using initials")
+	return s.savePicture(r.Context(), club, row, picturePair{previous: previousAfter(row)}, "Using initials", pictureTimes{answerBy: began.Add(pictureAnswerBy)})
 }
 
 // restoreClubPlayerPicture is POST: Use previous picture, which swaps the current and the previous photo.
 func (s *server) restoreClubPlayerPicture(r *http.Request, club pgtype.UUID) (writes.Result, error) {
+	began := time.Now()
 	row, err := s.loadPictureRow(r, club)
 	if err != nil {
 		return writes.Result{}, err
@@ -144,7 +175,7 @@ func (s *server) restoreClubPlayerPicture(r *http.Request, club pgtype.UUID) (wr
 	if isPhoto(row.AvatarRef) {
 		next.previous = row.AvatarRef
 	}
-	return s.savePicture(r.Context(), club, row, next, "Previous picture restored")
+	return s.savePicture(r.Context(), club, row, next, "Previous picture restored", pictureTimes{answerBy: began.Add(pictureAnswerBy)})
 }
 
 // loadPictureRow is loadRow: the entitlement, then the club's saved player, which must be current and not registered.
@@ -226,8 +257,14 @@ func previousAfter(row sqlcgen.GetClubPlayerPictureRow) pgtype.Text {
 	return row.AvatarPreviousRef
 }
 
+// pictureTimes are the instants a change keeps to.
+type pictureTimes struct {
+	saveBy   time.Time // later than this the change is rolled back; zero is no limit
+	answerBy time.Time // later than this the answer does not wait for deletes
+}
+
 // savePicture is save: it writes the new pair at the loaded revision, then deletes the photos that dropped out.
-func (s *server) savePicture(ctx context.Context, club pgtype.UUID, row sqlcgen.GetClubPlayerPictureRow, next picturePair, message string) (writes.Result, error) {
+func (s *server) savePicture(ctx context.Context, club pgtype.UUID, row sqlcgen.GetClubPlayerPictureRow, next picturePair, message string, times pictureTimes) (writes.Result, error) {
 	out, err := s.inClub(ctx, club, func(t *txn) (any, error) {
 		n, err := t.q.SetClubPlayerPicture(t.ctx, sqlcgen.SetClubPlayerPictureParams{
 			AvatarRef: next.current, AvatarPreviousRef: next.previous, Now: t.stamp(), ClubID: t.club, ID: row.ID, Revision: row.Revision,
@@ -237,6 +274,10 @@ func (s *server) savePicture(ctx context.Context, club pgtype.UUID, row sqlcgen.
 		}
 		if n == 0 {
 			return nil, writes.Fail(httpapi.ErrConflict, map[string]string{"picture": pictureReload})
+		}
+		// The UPDATE may have waited for another change of the row. By now the club was told that nothing was saved.
+		if !times.saveBy.IsZero() && time.Now().After(times.saveBy) {
+			return nil, writes.Fail(httpapi.ErrUnavailable, nil)
 		}
 		return pictureAnswer{ClubPlayerID: row.ID.String(), Message: message + " · " + row.DisplayName, Picture: pictureStateOf(next)}, nil
 	})
@@ -249,12 +290,25 @@ func (s *server) savePicture(ctx context.Context, club pgtype.UUID, row sqlcgen.
 			dropped = append(dropped, ref.String)
 		}
 	}
-	s.cleanUpPhotos(ctx, dropped)
+	s.cleanUpPhotosBy(ctx, times.answerBy, dropped...)
 	return writes.Result{Body: out}, nil
 }
 
+// cleanUpPhotosBy is cleanUpPhotos that is waited for until answerBy at most, and goes on after that.
+func (s *server) cleanUpPhotosBy(ctx context.Context, answerBy time.Time, addresses ...string) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		s.cleanUpPhotos(ctx, addresses...)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Until(answerBy)):
+	}
+}
+
 // cleanUpPhotos is deleteUnusedPhotos whose failure is logged: it never changes the answer.
-func (s *server) cleanUpPhotos(ctx context.Context, addresses []string) {
+func (s *server) cleanUpPhotos(ctx context.Context, addresses ...string) {
 	if err := s.deleteUnusedPhotos(ctx, addresses); err != nil {
 		s.log.LogAttrs(ctx, slog.LevelWarn, "deleting unused pictures failed",
 			slog.String("request_id", httpapi.RequestIDFrom(ctx)), slog.String("error", err.Error()))

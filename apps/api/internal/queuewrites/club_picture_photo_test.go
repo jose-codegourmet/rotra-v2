@@ -9,7 +9,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/config"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
@@ -190,6 +192,7 @@ func TestClubPicturePhotoRefusals(t *testing.T) {
 		refused("over 2 MiB and no picture", picUploadForm(make([]byte, picMaxPhoto+1)), picTooLarge),
 		refused("513 wide", picUploadForm(picturestest.Photo(t, "png", 513, 1).Data), picUnreadable),
 		refused("513 tall", picUploadForm(picturestest.Photo(t, "jpg", 1, 513).Data), picUnreadable),
+		refused("a WebP frame larger than its canvas", picUploadForm([]byte("RIFF\x28\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x08\x00\x00VP8 \x0a\x00\x00\x00\x00\x00\x00\x9d\x01\x2a\x01\x02\x01\x02")), picUnreadable),
 		refused("HTML called a PNG", kind+picFile("p.png", "image/png", []byte("<!doctype html><script>1</script>"))+end, picUnreadable),
 		refused("SVG", kind+picFile("p.svg", "image/svg+xml", []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>`))+end, picUnreadable),
 		refused("HEIC", kind+picFile("p.heic", "image/heic", []byte("\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic"))+end, picUnreadable),
@@ -278,4 +281,147 @@ func TestClubPicturePhotoLeftBehind(t *testing.T) {
 	if got := log.String(); strings.Count(got, "deleting unused pictures failed") != 1 || !strings.Contains(got, fmt.Sprintf("clubs/%s/%s/", smashClub, gus)) {
 		t.Errorf("logged %q", got)
 	}
+}
+
+// picSlowStore keeps files in memory. How long a request takes, and whether an upload that was kept is answered with an error, goes by the
+// saved player in its key.
+type picSlowStore struct {
+	put, remove map[string]time.Duration
+	failed      map[string]bool
+
+	mu      sync.Mutex
+	files   map[string]bool
+	deleted map[string]int
+}
+
+func (s *picSlowStore) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	player := strings.Split(r.URL.Path, "/")[4] // /bucket/clubs/<club>/<player>/<file>
+	_, _ = io.Copy(io.Discard, r.Body)
+	if r.Method == http.MethodDelete {
+		time.Sleep(s.remove[player])
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		delete(s.files, r.URL.Path)
+		s.deleted[player]++
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	time.Sleep(s.put[player]) // the file lands at the end, also when nobody waits any more
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.files[r.URL.Path] = true
+	if s.failed[player] {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("ETag", `"x"`)
+}
+
+// of counts the files kept for a player and the deletes they had.
+func (s *picSlowStore) of(player string) (files, deleted int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for path := range s.files {
+		if strings.Contains(path, "/"+player+"/") {
+			files++
+		}
+	}
+	return files, s.deleted[player]
+}
+
+// The apps stop waiting after 10 seconds and say that nothing was saved, so by then Go has answered, or it saves nothing. A file that no
+// record got is deleted, whatever the store said about it. The cases wait at the same time, each on its own saved player.
+func TestClubPicturePhotoSlowStore(t *testing.T) {
+	const (
+		appWait = 10 * time.Second // GO_FORWARD_TIMEOUT_MS
+		hal     = "c6000000-0000-4000-8000-000000000007"
+		ivy     = "c6000000-0000-4000-8000-000000000008"
+	)
+	slow := &picSlowStore{
+		put:    map[string]time.Duration{gus: 6 * time.Second, gail: 8 * time.Second},
+		remove: map[string]time.Duration{gus: 4 * time.Second},
+		failed: map[string]bool{hal: true},
+		files:  map[string]bool{}, deleted: map[string]int{},
+	}
+	service := httptest.NewServer(slow)
+	defer service.Close()
+	p := config.Pictures{Endpoint: service.URL, Region: "test-region-1", Bucket: "test-pictures", AccessKeyID: "testkeyid", SecretAccessKey: "topsecretvalue", PublicBase: "https://pictures.test"}
+	store, err := pictures.New(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := picEnv(t, store, io.Discard)
+	photo := picUploadForm(picturestest.Photo(t, "png", 9, 9).Data)
+	mine := store.Address("clubs/" + smashClub + "/" + gus + "/old.webp")
+	for _, id := range []string{gus, gail, hal, ivy} {
+		picSet(t, e, id, picPhotoA, picPhotoB)
+	}
+	picSet(t, e, gus, picPhotoA, mine)
+
+	// Another change holds Ivy's row for longer than an upload may take.
+	tx, err := e.Pool.Begin(e.Ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(e.Ctx) }()
+	if _, err := tx.Exec(e.Ctx, `SELECT 1 FROM club_players WHERE id = $1 FOR UPDATE`, ivy); err != nil {
+		t.Fatal(err)
+	}
+
+	type answer struct {
+		w    *httptest.ResponseRecorder
+		took time.Duration
+	}
+	began := time.Now()
+	answers := map[string]chan answer{}
+	for _, id := range []string{gus, gail, hal, ivy} {
+		request, done := picRequest(e, t, smash, "PATCH", id, photo), make(chan answer, 1)
+		answers[id] = done
+		go func() { w := e.Do(request); done <- answer{w, time.Since(began)} }()
+	}
+	gone := func(player string, deletes int) {
+		t.Helper()
+		waitFor(t, e, func() bool { files, deleted := slow.of(player); return files == 0 && deleted == deletes })
+	}
+	unsaved := func(player string) {
+		t.Helper()
+		if got, want := picRowOf(t, e, player), (picRow{picPhotoA, picPhotoB, 7, false}); got != want {
+			t.Errorf("%s: row %+v, want %+v", player, got, want)
+		}
+	}
+
+	// The store keeps the file and answers an error.
+	a := <-answers[hal]
+	picExpect(t, a.w, 503, picOff)
+	unsaved(hal)
+	gone(hal, 1)
+
+	// The upload takes too long; the file lands after the answer.
+	a = <-answers[gail]
+	picExpect(t, a.w, 503, picOff)
+	if a.took >= appWait {
+		t.Errorf("a slow upload was answered after %s", a.took)
+	}
+	time.Sleep(time.Until(began.Add(8500 * time.Millisecond)))
+	unsaved(gail)
+
+	// The row is free again only after the limit: the change is undone.
+	if err := tx.Commit(e.Ctx); err != nil {
+		t.Fatal(err)
+	}
+	a = <-answers[ivy]
+	picExpect(t, a.w, 503, picOff)
+	unsaved(ivy)
+	gone(ivy, 1)
+
+	// A slow upload and a slow delete: saved and answered in time, and the delete is still finished.
+	a = <-answers[gus]
+	if a.w.Code != 200 || a.took >= appWait {
+		t.Errorf("answered %d after %s, want 200 within %s", a.w.Code, a.took, appWait)
+	}
+	if got := picRowOf(t, e, gus); got.revision != 8 || got.previous != picPhotoA {
+		t.Errorf("row %+v", got)
+	}
+	waitFor(t, e, func() bool { _, deleted := slow.of(gus); return deleted == 1 })
+	gone(gail, 1)
 }

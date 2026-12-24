@@ -31,6 +31,23 @@ function movedAreas(): string[] {
 
 const segmentsOf = (path: string) => path.replace(/\/+$/, '').split('/')
 
+/**
+ * The path as Go's router reads it: each segment percent-decoded once, so `%70icture` is `picture`. An
+ * escaped slash stays escaped (it splits no segment), and so does a segment that does not decode.
+ */
+function decodeSegments(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment).replaceAll('/', '%2F')
+      } catch {
+        return segment
+      }
+    })
+    .join('/')
+}
+
 /** An exact entry (`=/a/*\/b`): same number of segments; each equal, or `*` for one non-empty segment. */
 function matchesExact(pattern: string, path: string): boolean {
   const want = segmentsOf(pattern)
@@ -77,7 +94,9 @@ const CLIENT_SUPPLIED = [
 const CLUB_PICTURE_PATH = '/api/club/players/*/picture'
 
 function isLeftToRouteHandler(method: string, path: string, app: GoApp): boolean {
-  return app === 'club' && method === 'PATCH' && matchesExact(CLUB_PICTURE_PATH, path)
+  return (
+    app === 'club' && method === 'PATCH' && matchesExact(CLUB_PICTURE_PATH, decodeSegments(path))
+  )
 }
 
 type ForwardableRequest = {

@@ -91,6 +91,41 @@ test('a PATCH of a club player picture is left to the Route Handler', async () =
   }
 })
 
+test('no percent-encoded spelling of that PATCH reaches Go', async () => {
+  for (const path of [
+    '/api/club/players/x/%70icture',
+    '/api/club/players/x/%70%69%63%74%75%72%65',
+    '/api/club/%70layers/x/picture',
+    '/api/cl%75b/players/x/pictur%65',
+    '/api/club/players/%78/picture',
+    // An id that holds an escaped slash or does not decode is still one segment.
+    '/api/club/players/a%2Fb/picture',
+    '/api/club/players/%ff/%70icture',
+    '/api/club/players/%/picture',
+  ]) {
+    const sent = stubGo('/api')
+    assert.equal(await forwardToGo(requestOf('PATCH', path), 'club'), null, path)
+    assert.equal(sent.length, 0, path)
+  }
+})
+
+test('an encoded path that is not the picture still goes to Go, as it was sent', async () => {
+  for (const [method, path] of [
+    ['DELETE', '/api/club/players/x/%70icture'],
+    ['PATCH', '/api/club/players%2Fx/picture'],
+    ['PATCH', '/api/club/players/x%2Fpicture'],
+    // Decoded once, as Go does: this names %70icture.
+    ['PATCH', '/api/club/players/x/%2570icture'],
+  ] as const) {
+    const sent = stubGo('/api')
+    await forwardToGo(requestOf(method, path), 'club')
+    assert.deepEqual(
+      sent.map(({ url }) => url),
+      [`https://go.test${path}?a=1`],
+    )
+  }
+})
+
 test('everything next to that PATCH still goes to Go', async () => {
   const cases: [method: string, path: string, app: GoApp][] = [
     ['DELETE', PICTURE, 'club'],

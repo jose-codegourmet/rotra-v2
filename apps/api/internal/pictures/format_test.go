@@ -48,6 +48,42 @@ func webp(name string, body ...byte) []byte {
 	return append(out, body...)
 }
 
+// webpChunk is one chunk, padded to an even length.
+func webpChunk(name string, body ...byte) []byte {
+	out := append(binary.LittleEndian.AppendUint32([]byte(name), uint32(len(body))), body...)
+	return append(out, make([]byte, len(body)&1)...)
+}
+
+// extended is a WebP with this canvas and these chunks.
+func extended(width, height int, chunks ...[]byte) []byte {
+	canvas := append(append([]byte{2, 0, 0, 0}, three(width-1)...), three(height-1)...)
+	out := append([]byte("RIFF\x00\x00\x00\x00WEBP"), webpChunk("VP8X", canvas...)...)
+	for _, c := range chunks {
+		out = append(out, c...)
+	}
+	binary.LittleEndian.PutUint32(out[4:], uint32(len(out)-8))
+	return out
+}
+
+func three(n int) []byte { return []byte{byte(n), byte(n >> 8), byte(n >> 16)} }
+
+func lossy(width, height int) []byte {
+	return webpChunk("VP8 ", 0, 0, 0, 0x9d, 1, 0x2a, byte(width), byte(width>>8), byte(height), byte(height>>8))
+}
+
+func lossless(width, height int) []byte {
+	return webpChunk("VP8L", append([]byte{0x2f}, binary.LittleEndian.AppendUint32(nil, uint32(width-1|(height-1)<<14))...)...)
+}
+
+// moving is a frame of an animation at twice x, y.
+func moving(x, y, width, height int, chunks ...[]byte) []byte {
+	var body []byte
+	for _, n := range []int{x, y, width - 1, height - 1, 100} {
+		body = append(body, three(n)...)
+	}
+	return webpChunk("ANMF", append(append(body, 0), bytes.Join(chunks, nil)...)...)
+}
+
 // gifFile is a GIF with a screen of 4 by 3 and no color table, then these blocks.
 func gifFile(blocks string) []byte { return []byte("GIF89a\x04\x00\x03\x00\x00\x00\x00" + blocks) }
 
@@ -65,8 +101,10 @@ func TestInspectSizes(t *testing.T) {
 		{"VP8 scale bits are no size", webp("VP8 ", 0, 0, 0, 0x9d, 1, 0x2a, 0x2c, 0x41, 0x90, 0x81), 300, 400},
 		{"VP8 largest", webp("VP8 ", 0, 0, 0, 0x9d, 1, 0x2a, 0xff, 0xff, 0xff, 0xff), 16383, 16383},
 		{"VP8L largest", webp("VP8L", 0x2f, 0xff, 0xff, 0xff, 0x1f), 16384, 16384},
-		{"VP8X largest", webp("VP8X", 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff), 1 << 24, 1 << 24},
-		{"VP8X each byte", webp("VP8X", 0, 0, 0, 0, 1, 2, 3, 4, 5, 6), 0x030201 + 1, 0x060504 + 1},
+		{"VP8X largest", extended(1<<24, 1<<24, lossy(1, 1)), 1 << 24, 1 << 24},
+		{"VP8X each byte", extended(0x030202, 0x060505, lossy(1, 1)), 0x030202, 0x060505},
+		{"VP8X with frames up to the edge", extended(9, 9, webpChunk("ICCP", 1), moving(0, 0, 9, 9, webpChunk("ALPH", 1), lossy(9, 9)), moving(4, 4, 1, 1, lossless(1, 1)), webpChunk("EXIF", 1)), 9, 9},
+		{"VP8X with a lossless still", extended(9, 9, lossless(9, 9)), 9, 9},
 		{"GIF frames up to the edge", gifFile("\x21\xfe\x01x\x00" + gifFrame(0, 0, 4, 3) + gifFrame(3, 2, 1, 1) + ";"), 4, 3},
 		{"what follows the GIF trailer is ignored", gifFile(gifFrame(0, 0, 1, 1) + ";" + gifFrame(0, 0, 9, 9)), 4, 3},
 	} {
@@ -113,6 +151,19 @@ func TestInspectRefuses(t *testing.T) {
 		"VP8L of another version":     webp("VP8L", 0x2f, 0, 0, 0, 0x20),
 		"VP8L cut in its header":      webp("VP8L", 0x2f, 0, 0, 0),
 		"VP8X cut in its header":      webp("VP8X", 0, 0, 0, 0, 1, 0, 0, 1, 0),
+		"VP8X with no frame":          extended(9, 9),
+		"VP8X still too wide":         extended(9, 9, lossy(513, 9)),
+		"VP8X still too tall":         extended(9, 9, lossy(9, 513)),
+		"VP8X lossless too wide":      extended(9, 9, webpChunk("ALPH", 1), lossless(10, 9)),
+		"VP8X second still too wide":  extended(9, 9, lossy(9, 9), lossy(10, 9)),
+		"VP8X frame too wide":         extended(9, 9, moving(0, 0, 512, 9, lossy(512, 9))),
+		"VP8X frame too tall":         extended(9, 9, moving(0, 0, 9, 512, lossy(9, 512))),
+		"VP8X frame off right":        extended(9, 9, moving(0, 0, 9, 9, lossy(9, 9)), moving(1, 0, 8, 9, lossy(8, 9))),
+		"VP8X frame off below":        extended(9, 9, moving(0, 1, 9, 8, lossy(9, 8))),
+		"VP8X frame says it is small": extended(9, 9, moving(0, 0, 9, 9, lossy(512, 512))),
+		"VP8X frame with no picture":  extended(9, 9, moving(0, 0, 9, 9)),
+		"VP8X frame cut short":        extended(9, 9, webpChunk("ANMF", make([]byte, 15)...)),
+		"VP8X chunk longer than it":   extended(9, 9, lossy(9, 9), []byte("EXIF\xff\xff\xff\xff")),
 		"WebP that starts elsewhere":  webp("ALPH", make([]byte, 20)...),
 		"WebP longer than the file":   patched(vp8, 4, 0xff, 0xff, 0xff, 0xff),
 		"WebP chunk longer than it":   patched(vp8, 16, 0xff, 0xff, 0xff, 0xff),

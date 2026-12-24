@@ -111,8 +111,7 @@ func gifColorTable(flags byte) int {
 	return 3 << (flags&7 + 1)
 }
 
-// webpSize is the size in the first chunk of a WebP: a lossy frame, a lossless one, or the canvas of an extended file. Browsers refuse an
-// extended file whose frames do not fit its canvas.
+// webpSize is the size of a WebP: of its one lossy or lossless frame, or the canvas of an extended file, whose frames must all fit in it.
 func webpSize(data []byte) (width, height int, err error) {
 	const head = 20 // RIFF, its length, WEBP, the chunk's name and its length
 	if len(data) < head {
@@ -122,8 +121,66 @@ func webpSize(data []byte) (width, height int, err error) {
 	if riff+8 > uint64(len(data)) || head+chunk > riff+8 {
 		return 0, 0, errTruncated
 	}
-	body := data[head : head+chunk]
-	switch name := string(data[12:16]); {
+	name, body := string(data[12:16]), data[head:head+chunk]
+	if name != "VP8X" {
+		return webpFrameSize(name, body)
+	}
+	if len(body) < 10 {
+		return 0, 0, errTruncated
+	}
+	// Three bytes each, less one, after the flags.
+	width, height = uint24(body[4:])+1, uint24(body[7:])+1
+	return width, height, checkWebPFrames(data[12:riff+8], width, height)
+}
+
+// checkWebPFrames walks the chunks of an extended WebP, or of one frame of an animation, and refuses a frame that reaches out of its canvas:
+// the canvas size alone could lie. There must be a frame.
+func checkWebPFrames(chunks []byte, width, height int) error {
+	frames := 0
+	for len(chunks) > 0 {
+		if len(chunks) < 8 {
+			return errTruncated
+		}
+		name, length := string(chunks[:4]), uint64(binary.LittleEndian.Uint32(chunks[4:]))
+		if length > uint64(len(chunks)-8) {
+			return errTruncated
+		}
+		body := chunks[8 : 8+length]
+		switch name {
+		case "VP8 ", "VP8L":
+			w, h, err := webpFrameSize(name, body)
+			if err != nil {
+				return err
+			}
+			if w > width || h > height {
+				return errors.New("pictures: a WebP frame does not fit its canvas")
+			}
+			frames++
+		case "ANMF": // the place in units of two and the size less one, three bytes each, the duration and flags, then the frame's own chunks
+			if len(body) < 16 {
+				return errTruncated
+			}
+			x, y, w, h := 2*uint24(body), 2*uint24(body[3:]), uint24(body[6:])+1, uint24(body[9:])+1
+			if x+w > width || y+h > height {
+				return errors.New("pictures: a WebP frame does not fit its canvas")
+			}
+			if err := checkWebPFrames(body[16:], w, h); err != nil {
+				return err
+			}
+			frames++
+		}
+		// A chunk of an odd length is padded; the last one's padding may be missing.
+		chunks = chunks[min(8+length+length&1, uint64(len(chunks))):]
+	}
+	if frames == 0 {
+		return errors.New("pictures: the WebP has no frame")
+	}
+	return nil
+}
+
+// webpFrameSize is the size in the header of a lossy or a lossless frame.
+func webpFrameSize(name string, body []byte) (width, height int, err error) {
+	switch {
 	case name == "VP8 " && len(body) >= 10:
 		if body[0]&1 != 0 || body[3] != 0x9d || body[4] != 0x01 || body[5] != 0x2a {
 			return 0, 0, errors.New("pictures: the WebP does not start with a key frame")
@@ -136,9 +193,6 @@ func webpSize(data []byte) (width, height int, err error) {
 			return 0, 0, errors.New("pictures: the lossless WebP has a wrong signature")
 		}
 		return int(bits&0x3fff) + 1, int(bits>>14&0x3fff) + 1, nil
-	case name == "VP8X" && len(body) >= 10:
-		// Three bytes each, less one, after the flags.
-		return uint24(body[4:]) + 1, uint24(body[7:]) + 1, nil
 	}
 	return 0, 0, errors.New("pictures: unknown WebP chunk")
 }

@@ -62,6 +62,40 @@ func (q *Queries) GetDefaultProfileBanner(ctx context.Context) (ProfileBanner, e
 	return i, err
 }
 
+const getLastProfileBanner = `-- name: GetLastProfileBanner :one
+SELECT COALESCE(max(uploaded_at), 'epoch')::timestamptz AS uploaded_at, COALESCE(max(number), 0)::int AS number FROM profile_banners
+`
+
+type GetLastProfileBannerRow struct {
+	UploadedAt pgtype.Timestamptz
+	Number     int32
+}
+
+// The latest upload time and the highest number of the whole library, deleted rows included; the epoch and 0 for an empty one.
+func (q *Queries) GetLastProfileBanner(ctx context.Context) (GetLastProfileBannerRow, error) {
+	row := q.db.QueryRow(ctx, getLastProfileBanner)
+	var i GetLastProfileBannerRow
+	err := row.Scan(&i.UploadedAt, &i.Number)
+	return i, err
+}
+
+const getLastProfileCharacter = `-- name: GetLastProfileCharacter :one
+SELECT COALESCE(max(uploaded_at), 'epoch')::timestamptz AS uploaded_at, COALESCE(max(number), 0)::int AS number FROM profile_characters
+`
+
+type GetLastProfileCharacterRow struct {
+	UploadedAt pgtype.Timestamptz
+	Number     int32
+}
+
+// The latest upload time and the highest number of the whole library, deleted rows included; the epoch and 0 for an empty one.
+func (q *Queries) GetLastProfileCharacter(ctx context.Context) (GetLastProfileCharacterRow, error) {
+	row := q.db.QueryRow(ctx, getLastProfileCharacter)
+	var i GetLastProfileCharacterRow
+	err := row.Scan(&i.UploadedAt, &i.Number)
+	return i, err
+}
+
 const getProfileBanner = `-- name: GetProfileBanner :one
 SELECT id, image, shown, uploaded_at, number, deleted_at, is_default FROM profile_banners WHERE id = $1
 `
@@ -88,6 +122,69 @@ SELECT id, image, shown, uploaded_at, number, deleted_at FROM profile_characters
 
 func (q *Queries) GetProfileCharacter(ctx context.Context, id string) (ProfileCharacter, error) {
 	row := q.db.QueryRow(ctx, getProfileCharacter, id)
+	var i ProfileCharacter
+	err := row.Scan(
+		&i.ID,
+		&i.Image,
+		&i.Shown,
+		&i.UploadedAt,
+		&i.Number,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const insertProfileBanner = `-- name: InsertProfileBanner :one
+INSERT INTO profile_banners (id, image, shown, uploaded_at, number) VALUES ($1, $2, true, $3, $4)
+RETURNING id, image, shown, uploaded_at, number, deleted_at, is_default
+`
+
+type InsertProfileBannerParams struct {
+	ID         string
+	Image      string
+	UploadedAt pgtype.Timestamptz
+	Number     int32
+}
+
+func (q *Queries) InsertProfileBanner(ctx context.Context, arg InsertProfileBannerParams) (ProfileBanner, error) {
+	row := q.db.QueryRow(ctx, insertProfileBanner,
+		arg.ID,
+		arg.Image,
+		arg.UploadedAt,
+		arg.Number,
+	)
+	var i ProfileBanner
+	err := row.Scan(
+		&i.ID,
+		&i.Image,
+		&i.Shown,
+		&i.UploadedAt,
+		&i.Number,
+		&i.DeletedAt,
+		&i.IsDefault,
+	)
+	return i, err
+}
+
+const insertProfileCharacter = `-- name: InsertProfileCharacter :one
+INSERT INTO profile_characters (id, image, shown, uploaded_at, number) VALUES ($1, $2, true, $3, $4)
+RETURNING id, image, shown, uploaded_at, number, deleted_at
+`
+
+type InsertProfileCharacterParams struct {
+	ID         string
+	Image      string
+	UploadedAt pgtype.Timestamptz
+	Number     int32
+}
+
+func (q *Queries) InsertProfileCharacter(ctx context.Context, arg InsertProfileCharacterParams) (ProfileCharacter, error) {
+	row := q.db.QueryRow(ctx, insertProfileCharacter,
+		arg.ID,
+		arg.Image,
+		arg.UploadedAt,
+		arg.Number,
+	)
 	var i ProfileCharacter
 	err := row.Scan(
 		&i.ID,

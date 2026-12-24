@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -84,7 +85,8 @@ func invalid(fieldName, message string) error {
 // email; the password. A body whose `values` is not an object crashes the Route Handler for a registered player
 // (`values` absent or null); here that is `invalid` with no fields.
 func (s *server) editPlayer(r *http.Request, p session.Principal) (writes.Result, error) {
-	body, err := writes.ReadBody(r)
+	began := time.Now()
+	body, err := readUploadBody(r, maxEditBody)
 	if err != nil {
 		return writes.Result{}, err
 	}
@@ -138,9 +140,15 @@ func (s *server) editPlayer(r *http.Request, p session.Principal) (writes.Result
 			return writes.Result{}, writes.Fail(httpapi.ErrConflict, map[string]string{"registrationDate": adminplayer.MsgRtrIDTaken})
 		}
 	}
-	core, err := s.saveCore(ctx, p, id, typed, revision, form, operationID)
+	core, err := s.saveCore(ctx, p, id, typed, revision, form, operationID, began)
 	if err != nil {
 		return writes.Result{}, err
+	}
+	// The profile is saved: the delete of its superseded photo runs beside the steps below, and the answer waits for it a little.
+	defer func() { waitUntil(began.Add(uploadAnswerBy), core.cleaned) }()
+	if core.uploaded {
+		// An upload may use most of the app's wait. The profile is saved now, so the steps below finish even when the app has given up.
+		ctx = context.WithoutCancel(ctx)
 	}
 	saved := append([]string{}, core.coreChanged...)
 	warnings := []string{}

@@ -415,7 +415,7 @@ func TestAddPlayerNamesThePhoneFirstAndTheOldestRecord(t *testing.T) {
 }
 
 // The photo checks run before the store is reached: an unreadable photo is `invalid`, a readable one is `unavailable`
-// here because Go has no storage client (the pictures track), and neither writes anything.
+// here because this environment has no picture store, and neither writes anything. With a store: uploads_test.go.
 func TestAPhotoUploadIsCheckedAndNotStored(t *testing.T) {
 	e, _ := playersEnv(t)
 	for _, c := range []struct {

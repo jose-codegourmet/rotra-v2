@@ -36,6 +36,14 @@ UPDATE profile_banners SET is_default = false WHERE is_default;
 UPDATE profile_banners SET is_default = true WHERE id = $1
 RETURNING id, image, shown, uploaded_at, number, deleted_at, is_default;
 
+-- name: GetLastProfileBanner :one
+-- The latest upload time and the highest number of the whole library, deleted rows included; the epoch and 0 for an empty one.
+SELECT COALESCE(max(uploaded_at), 'epoch')::timestamptz AS uploaded_at, COALESCE(max(number), 0)::int AS number FROM profile_banners;
+
+-- name: InsertProfileBanner :one
+INSERT INTO profile_banners (id, image, shown, uploaded_at, number) VALUES ($1, $2, true, $3, $4)
+RETURNING id, image, shown, uploaded_at, number, deleted_at, is_default;
+
 -- ---- profile characters ----
 
 -- name: LockProfileCharacters :exec
@@ -53,4 +61,12 @@ RETURNING id, image, shown, uploaded_at, number, deleted_at;
 
 -- name: SetProfileCharacterDeletedAt :one
 UPDATE profile_characters SET deleted_at = $2 WHERE id = $1
+RETURNING id, image, shown, uploaded_at, number, deleted_at;
+
+-- name: GetLastProfileCharacter :one
+-- The latest upload time and the highest number of the whole library, deleted rows included; the epoch and 0 for an empty one.
+SELECT COALESCE(max(uploaded_at), 'epoch')::timestamptz AS uploaded_at, COALESCE(max(number), 0)::int AS number FROM profile_characters;
+
+-- name: InsertProfileCharacter :one
+INSERT INTO profile_characters (id, image, shown, uploaded_at, number) VALUES ($1, $2, true, $3, $4)
 RETURNING id, image, shown, uploaded_at, number, deleted_at;

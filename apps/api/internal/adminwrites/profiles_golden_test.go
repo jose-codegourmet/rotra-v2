@@ -11,7 +11,7 @@ import (
 // apps/api/testdata/tools/capture-writes-profiles.test.mjs, which runs apps/admin/src/app/api/profile-banners/** and
 // profile-characters/** and the real @rotra/db services (Prisma) on a throwaway Postgres seeded with
 // testdata/profiles.seed.sql, at the fixed instant of profiles.cases.json. The two upload routes are not covered
-// (the pictures track owns them).
+// (see uploads_test.go).
 //
 // Every case starts from that seed again. Each pins the answers (status, headers, body), the profile_banners and
 // profile_characters rows (shown, deleted_at, is_default), the admin_audit_events (R1: the same audit events as

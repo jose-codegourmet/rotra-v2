@@ -21,6 +21,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/password"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/session"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -36,6 +37,9 @@ type Deps struct {
 	Logger *slog.Logger
 	// PasswordResets reviews the password-reset requests (the recovery service). Nil leaves that route out.
 	PasswordResets PasswordResetReviewer
+	// Pictures is the store of the uploaded pictures. Nil is no store: an upload is `unavailable`, and a picture that is no longer used is
+	// left where it is.
+	Pictures *pictures.Store
 	// Now is the clock the rows are stamped with (Prisma stamps created, updated and occurred times with the
 	// application clock). Nil is time.Now.
 	Now func() time.Time
@@ -49,6 +53,8 @@ type server struct {
 	hasher *password.Hasher
 	log    *slog.Logger
 	now    func() time.Time
+	// pictures is Deps.Pictures; it may be nil.
+	pictures *pictures.Store
 }
 
 // Routes returns what registers the Admin writes on the shared signedin router (signedin.Deps.Routes).
@@ -56,7 +62,7 @@ func Routes(d Deps) (func(*signedin.Router), error) {
 	if d.Pool == nil || d.Auth == nil || d.Hasher == nil {
 		return nil, errors.New("adminwrites: routes need a pool, an authenticator and a password hasher")
 	}
-	s := &server{pool: d.Pool, st: store.New(d.Pool), auth: d.Auth, hasher: d.Hasher, log: d.Logger, now: d.Now, resets: d.PasswordResets}
+	s := &server{pool: d.Pool, st: store.New(d.Pool), auth: d.Auth, hasher: d.Hasher, log: d.Logger, now: d.Now, resets: d.PasswordResets, pictures: d.Pictures}
 	if s.log == nil {
 		s.log = slog.New(slog.DiscardHandler)
 	}

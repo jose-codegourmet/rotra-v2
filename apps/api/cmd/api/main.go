@@ -34,6 +34,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/housekeeping"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/liveupdates"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/playerwrites"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/publicreads"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/queuewrites"
@@ -186,7 +187,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		queueWrites, err := queuewrites.Routes(queuewrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, QueueOrigins: cfg.QueueOrigins, PlayerOrigins: cfg.PlayerOrigins, VisitorReceiptSecret: cfg.VisitorReceiptSecret, PlayerSignOut: playerSignOut, Now: now})
+		queueWrites, err := queuewrites.Routes(queuewrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, QueueOrigins: cfg.QueueOrigins, PlayerOrigins: cfg.PlayerOrigins, VisitorReceiptSecret: cfg.VisitorReceiptSecret, PlayerSignOut: playerSignOut, Pictures: pictures.Open(cfg.Pictures, log), Now: now})
 		if err != nil {
 			return err
 		}

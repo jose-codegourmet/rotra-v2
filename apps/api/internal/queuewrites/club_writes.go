@@ -9,6 +9,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -54,6 +55,9 @@ func (s *server) registerClubWrites(rt *signedin.Router) {
 	rt.Handle("POST /api/club/players/{clubPlayerId}/move", club, s.club(s.moveSavedPlayer))
 	rt.Handle("POST /api/club/players/{clubPlayerId}/club-nickname", club, s.club(s.setClubNickname))
 	rt.Handle("POST /api/club/players/{clubPlayerId}/registration-link", club, s.club(s.issueClaimLink))
+	rt.Handle("PATCH /api/club/players/{clubPlayerId}/picture", club, s.club(s.setClubPlayerPicture))
+	rt.Handle("DELETE /api/club/players/{clubPlayerId}/picture", club, s.club(s.removeClubPlayerPicture))
+	rt.Handle("POST /api/club/players/{clubPlayerId}/picture", club, s.club(s.restoreClubPlayerPicture))
 }
 
 // entitled is requireClubEntitlement before a transaction.
@@ -562,10 +566,19 @@ const (
 )
 
 // moveSavedPlayer is moveSavedPlayer, the Same person step (D-2026-11-16-04): the email typed in Edit details for a guest already
-// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". Live slots, current host rows
-// of prepared and active sessions (#1008), waitlist spots and pending join requests move to the other record; where both hold a live
-// slot in one session the move is refused. Finished sessions (their frozen host rows included), assessments and facts stay on the
-// moved record, which is hidden and points to the other.
+// belongs to another saved player of this club, and the Queue Master confirmed "Same person as NAME?". The roster rows, waitlist spots
+// and current host rows (#1008) of prepared and active sessions move to the other record, and so do pending join requests, whatever
+// became of their session; where both have a roster row in one open session the move is refused. Sessions that are done, invalid or
+// cancelled (their waitlist spots and frozen host rows included), assessments and facts stay on the moved record, which is hidden and
+// points to the other.
+//
+// Two deliberate differences from the TypeScript (owner's decision, 2026-12-24), which also moves or deletes the waitlist spots of
+// ended sessions and locks no session: those spots stay as they are, and the move locks every session whose roster, waitlist or host
+// rows it changes before anything else (LockSessionsOfMovedPlayer), so a session ends wholly before the move, and keeps the moved
+// record, or wholly after it.
+//
+// A row that appears in another open session after that lock sends the move round again (sessionLockNeeded), so its first statement
+// finds that session too: locked late, it would break the lock order. Nothing of a rolled-back run is kept.
 func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -580,16 +593,45 @@ func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Resu
 	}
 	movedID, movedOK := writes.ParseUUID(r.PathValue("clubPlayerId"))
 	targetID, targetOK := writes.ParseUUID(body.Text("intoClubPlayerId"))
-	out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
-		if !movedOK || !targetOK {
-			return nil, errNotAUUID // Prisma refuses an id that is no uuid
+	for round := 1; ; round++ {
+		out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
+			if !movedOK || !targetOK {
+				return nil, errNotAUUID // Prisma refuses an id that is no uuid
+			}
+			return t.moveSaved(movedID, targetID, email)
+		})
+		var need *sessionLockNeeded
+		if round < maxPlayerLockRounds && errors.As(err, &need) {
+			continue
 		}
-		return t.moveSaved(movedID, targetID, email)
-	})
-	return writes.Result{Body: out}, err
+		return writes.Result{Body: out}, err
+	}
 }
 
+// sessionLockNeeded is the internal refusal of a move that found a row of the moved record in an open session it did not lock. moveSavedPlayer
+// runs the move again; the last run's refusal is a server error.
+type sessionLockNeeded struct{ session pgtype.UUID }
+
+func (e *sessionLockNeeded) Error() string {
+	return "queuewrites: the session " + e.session.String() + " was not locked before the Same person move"
+}
+
+// requireLockedSession is the guard of the move's lists: a row changes only in a session this transaction locked first.
+func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
+	if slices.Contains(locked, session) {
+		return nil
+	}
+	return &sessionLockNeeded{session: session}
+}
+
+// moveSaved is one run of the move. Its lock order is the session commands': the session rows (in id order), then the email's lock
+// (resolveEmail, which a New player add takes under its session's lock), then the rows. The lists run after the locks, so they see a
+// session that ended first as ended.
 func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error) {
+	locked, err := t.q.LockSessionsOfMovedPlayer(t.ctx, sqlcgen.LockSessionsOfMovedPlayerParams{ClubID: t.club, ClubPlayerID: movedID})
+	if err != nil {
+		return nil, err
+	}
 	now := t.stamp()
 	rows, err := t.q.ListSavedPlayersForMove(t.ctx, sqlcgen.ListSavedPlayersForMoveParams{ClubID: t.club, Ids: []pgtype.UUID{movedID, targetID}})
 	if err != nil {
@@ -632,6 +674,9 @@ func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error
 		return nil, err
 	}
 	for _, slot := range live {
+		if err := requireLockedSession(locked, slot.SessionID); err != nil {
+			return nil, err
+		}
 		// One row per player per session (unique): a session both played in can't take this slot.
 		kept, err := t.q.HasSessionEntry(t.ctx, sqlcgen.HasSessionEntryParams{ClubID: t.club, ClubPlayerID: target.ID, SessionID: slot.SessionID})
 		if err != nil {
@@ -644,12 +689,15 @@ func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error
 			return nil, err
 		}
 	}
-	// One place per session: the other player's slot or spot wins over this record's spot.
+	// One place per open session: the other player's slot or spot wins over this record's spot.
 	spots, err := t.q.ListWaitlistOfClubPlayer(t.ctx, sqlcgen.ListWaitlistOfClubPlayerParams{ClubID: t.club, ClubPlayerID: moved.ID})
 	if err != nil {
 		return nil, err
 	}
 	for _, spot := range spots {
+		if err := requireLockedSession(locked, spot.SessionID); err != nil {
+			return nil, err
+		}
 		taken, err := t.q.IsWaitingOrLive(t.ctx, sqlcgen.IsWaitingOrLiveParams{SessionID: spot.SessionID, ClubPlayerID: target.ID})
 		if err != nil {
 			return nil, err
@@ -671,6 +719,9 @@ func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error
 		return nil, err
 	}
 	for _, host := range hostRows {
+		if err := requireLockedSession(locked, host.SessionID); err != nil {
+			return nil, err
+		}
 		hosting, err := t.q.IsCurrentSessionHost(t.ctx, sqlcgen.IsCurrentSessionHostParams{SessionID: host.SessionID, ClubPlayerID: target.ID})
 		if err != nil {
 			return nil, err

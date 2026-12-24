@@ -359,3 +359,82 @@ func TestLoadGoogleSignInHalfSetLeavesItOffWithoutStoppingTheAPI(t *testing.T) {
 		})
 	}
 }
+
+func picturesEnv(change map[string]string) map[string]string {
+	env := map[string]string{
+		"DATABASE_URL":                        "postgres://x",
+		"ROTRA_PICTURES_S3_ENDPOINT":          "https://s3.store.test",
+		"ROTRA_PICTURES_S3_BUCKET":            "test-pictures",
+		"ROTRA_PICTURES_S3_ACCESS_KEY_ID":     "accesskeyvalue",
+		"ROTRA_PICTURES_S3_SECRET_ACCESS_KEY": " topsecretvalue ",
+		"ROTRA_PICTURES_PUBLIC_BASE":          "https://pictures.test/files/",
+	}
+	for k, v := range change {
+		env[k] = v
+	}
+	return env
+}
+
+func TestLoadPicturesUnsetByDefault(t *testing.T) {
+	cfg, err := Load(lookup(map[string]string{"DATABASE_URL": "postgres://x", "ROTRA_PICTURES_S3_BUCKET": "  "}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Pictures != (Pictures{}) || cfg.Pictures.Set() {
+		t.Fatalf("the picture store must be unset by default, got %+v", cfg.Pictures)
+	}
+}
+
+func TestLoadPictures(t *testing.T) {
+	want := Pictures{
+		Endpoint: "https://s3.store.test", Bucket: "test-pictures", AccessKeyID: "accesskeyvalue", SecretAccessKey: "topsecretvalue",
+		PublicBase: "https://pictures.test/files/",
+	}
+	cfg, err := Load(lookup(picturesEnv(nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Pictures != want || !cfg.Pictures.Set() {
+		t.Fatalf("got %+v, want %+v", cfg.Pictures, want)
+	}
+	want.Region = "test-region-1"
+	if cfg, err = Load(lookup(picturesEnv(map[string]string{"ROTRA_PICTURES_S3_REGION": "test-region-1"}))); err != nil || cfg.Pictures != want {
+		t.Fatalf("with a region: %+v %v, want %+v", cfg.Pictures, err, want)
+	}
+}
+
+func TestLoadPicturesPartlySetOrInvalidLeavesTheStoreOffWithoutStoppingTheAPI(t *testing.T) {
+	const partial = "must all be set, or none"
+	for name, c := range map[string]struct {
+		env  map[string]string
+		want string
+	}{
+		"no endpoint":             {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_ENDPOINT": ""}), partial},
+		"no bucket":               {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_BUCKET": ""}), partial},
+		"no access key":           {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_ACCESS_KEY_ID": ""}), partial},
+		"no secret":               {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_SECRET_ACCESS_KEY": ""}), partial},
+		"no public base":          {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": ""}), partial},
+		"region only":             {map[string]string{"DATABASE_URL": "postgres://x", "ROTRA_PICTURES_S3_REGION": "r"}, partial},
+		"endpoint with no scheme": {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_ENDPOINT": "s3.store.test"}), "ROTRA_PICTURES_S3_ENDPOINT must"},
+		"endpoint with a path":    {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_ENDPOINT": "https://s3.store.test/v1"}), "ROTRA_PICTURES_S3_ENDPOINT must"},
+		"bucket with a slash":     {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_BUCKET": "a/bucket"}), "ROTRA_PICTURES_S3_BUCKET must"},
+		"base with no scheme":     {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
+		"base in upper case":      {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "HTTPS://pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
+		"base with a query":       {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "https://pictures.test/?a=b"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
+		"base with a user":        {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "https://a:b@pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			cfg, err := Load(lookup(c.env))
+			if err != nil {
+				t.Fatalf("a bad picture setting must not stop the API: %v", err)
+			}
+			problem := cfg.Pictures.Problem
+			if cfg.Pictures != (Pictures{Problem: problem}) || !strings.Contains(problem, c.want) {
+				t.Fatalf("got %+v, want only a reason with %q", cfg.Pictures, c.want)
+			}
+			if strings.Contains(problem, "topsecretvalue") || strings.Contains(problem, "accesskeyvalue") {
+				t.Fatalf("the reason leaks a credential: %v", problem)
+			}
+		})
+	}
+}

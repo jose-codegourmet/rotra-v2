@@ -1,23 +1,32 @@
-# Plan: Pictures on Railway Buckets
+# Plan: Pictures on Cloudflare R2 (Railway Buckets as the fallback)
 
 **Track ID:** pictures-buckets_20261113 · **Spec:** [spec.md](./spec.md)
 
 Ticket: #880 (one issue for the whole track, under epic #869).
 
-## Phase 1: Bucket
+Plan A (Cloudflare R2) was chosen on 2026-12-24 ([D-2026-12-24-02](../../../docs/mvp/decisions/2026-12-24.md#d-2026-12-24-02)). The Go code is built and checked on a local store first; the hosted bucket and the copy wait for staging verification.
 
-- [ ] **1.1** Add bucket to `.railway/railway.ts` (stop and ask: region is permanent)
+## Phase 1: Store (R0)
 
-## Phase 2: Uploads
+- [x] **1.1** Pick the store: plan A, R2 (owner, 2026-12-24)
+- [ ] **1.2** Owner: move `rotra.club` nameservers to Cloudflare (Vercel records DNS only), make the R2 bucket and its keys; confirm the subdomain (`img.rotra.club`) and the region (Asia-Pacific). Stop and ask: the region is permanent
+- [ ] **1.3** Set the `ROTRA_PICTURES_*` values in Railway; a test picture loads from the subdomain with CORS for the apps' origins
 
-- [ ] **2.1** Upload + keep-two + cleanup (tests)
-- [ ] **2.2** Presigned read URLs
+## Phase 2: Uploads (R1)
 
-## Phase 3: Copy
+- [x] **2.1** Picture store package in Go (`apps/api/internal/pictures`): put without overwrite, delete, public address; off when its settings are unset
+- [x] **2.2** Club player picture routes (BL-48): Use previous picture, Remove, Choose a character; keep current + previous; cleanup of a dropped photo
+- [ ] **2.3** Photo upload in Go (decode, crop, 512 px resize, re-encode). Blocked: owner to decide on image processing libraries; `kind=photo` answers 503 until then
+- [ ] **2.4** Admin and Player uploads (BL-11): one upload route that returns a picture reference; the edit routes take the reference in plain JSON
 
-- [ ] **3.1** Copy files from Supabase Storage; verify references
+## Phase 3: Copy (R3)
+
+- [ ] **3.1** Copy files from Supabase Storage; rewrite stored addresses; verify references (owner sign-off)
 
 ## Deviations log
 
 | Date | Task | Deviation | Reason | Resolution |
 |---|---|---|---|---|
+| 2026-12-24 | 2.1 | Presigned read URLs (the old task 2.2) are dropped | Plan A serves public addresses; presigned URLs belong to plan B only | Back in the plan only if plan B is taken |
+| 2026-12-24 | 2.2 | Go deletes a dropped photo only when it is in the new store; files at old Supabase addresses are left | Those files are not in the new store | Handled by the copy (3.1) |
+| 2026-12-24 | 2.2 | A cleanup failure after the row is saved answers 200 and is logged; the TypeScript answers 503 or 500 | The row is already saved | Recorded in D-2026-12-24-02 |

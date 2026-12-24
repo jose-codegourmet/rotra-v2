@@ -396,7 +396,10 @@ func (q *Queries) ListSavedPlayersForMove(ctx context.Context, arg ListSavedPlay
 }
 
 const listWaitlistOfClubPlayer = `-- name: ListWaitlistOfClubPlayer :many
-SELECT id, session_id FROM session_waitlist WHERE club_id = $1 AND club_player_id = $2 ORDER BY id
+SELECT w.id, w.session_id
+FROM session_waitlist w JOIN queue_sessions s ON s.id = w.session_id
+WHERE w.club_id = $1 AND w.club_player_id = $2 AND s.state IN ('prepared', 'active')
+ORDER BY w.id
 `
 
 type ListWaitlistOfClubPlayerParams struct {
@@ -409,6 +412,8 @@ type ListWaitlistOfClubPlayerRow struct {
 	SessionID pgtype.UUID
 }
 
+// The moved record's waitlist spots in prepared and active sessions. A done, invalid or cancelled session keeps its spots as they are, unlike
+// in the TypeScript, which lists them all.
 func (q *Queries) ListWaitlistOfClubPlayer(ctx context.Context, arg ListWaitlistOfClubPlayerParams) ([]ListWaitlistOfClubPlayerRow, error) {
 	rows, err := q.db.Query(ctx, listWaitlistOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
 	if err != nil {
@@ -444,6 +449,46 @@ func (q *Queries) LockClub(ctx context.Context, id pgtype.UUID) (LockClubRow, er
 	var i LockClubRow
 	err := row.Scan(&i.ID, &i.Revision)
 	return i, err
+}
+
+const lockSessionsOfMovedPlayer = `-- name: LockSessionsOfMovedPlayer :many
+SELECT s.id FROM queue_sessions s
+WHERE s.club_id = $1 AND s.state IN ('prepared', 'active')
+  AND (EXISTS (SELECT 1 FROM session_players sp WHERE sp.club_id = s.club_id AND sp.session_id = s.id AND sp.club_player_id = $2)
+    OR EXISTS (SELECT 1 FROM session_waitlist w WHERE w.club_id = s.club_id AND w.session_id = s.id AND w.club_player_id = $2)
+    OR EXISTS (SELECT 1 FROM session_hosts h WHERE h.club_id = s.club_id AND h.session_id = s.id AND h.club_player_id = $2
+                 AND h.removed_at IS NULL AND h.frozen_at IS NULL))
+ORDER BY s.id
+FOR NO KEY UPDATE OF s
+`
+
+type LockSessionsOfMovedPlayerParams struct {
+	ClubID       pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+// The Same person move's first statement: the prepared and active sessions where the moved record has a roster row (released ones too), a
+// waitlist spot or a current host row, locked in id order until the move ends. NO KEY UPDATE conflicts with the FOR UPDATE every session
+// command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while this waits for it is left
+// out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
+func (q *Queries) LockSessionsOfMovedPlayer(ctx context.Context, arg LockSessionsOfMovedPlayerParams) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, lockSessionsOfMovedPlayer, arg.ClubID, arg.ClubPlayerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pgtype.UUID
+	for rows.Next() {
+		var id pgtype.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const movePendingJoinRequests = `-- name: MovePendingJoinRequests :exec

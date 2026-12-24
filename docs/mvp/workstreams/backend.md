@@ -59,6 +59,8 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-23-07](../decisions/2026-12-23.md#d-2026-12-23-07) — **approved 2026-12-23**: Go API: only a plain-text path is accepted as a Google sign-in return path.
 - [D-2026-12-23-08](../decisions/2026-12-23.md#d-2026-12-23-08) — **approved 2026-12-23**: Go API: the registration link read sits behind the public-read limiter.
 - [D-2026-12-23-09](../decisions/2026-12-23.md#d-2026-12-23-09) — **approved 2026-12-23**: Go API: a registration session value with a null character answers 404.
+- [D-2026-12-24-01](../decisions/2026-12-24.md#d-2026-12-24-01) — **approved 2026-12-24**: Go API: a Same person move leaves ended Queue Sessions alone.
+- [D-2026-12-24-02](../decisions/2026-12-24.md#d-2026-12-24-02) — **approved 2026-12-24**: Go API: the picture store, its S3 client library and plan A (Cloudflare R2).
 
 ## Blocking open decisions
 

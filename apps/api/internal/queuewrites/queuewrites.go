@@ -42,6 +42,7 @@ import (
 
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/session"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/auth/store"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -66,6 +67,8 @@ type Deps struct {
 	// PlayerSignOut is the Player app's sign-out (signin.SignOut with the player app): the sign-out route of a public Queue Session
 	// runs it after its origin and content type checks. Nil leaves that route (and its preflight) unregistered.
 	PlayerSignOut http.Handler
+	// Pictures is the store of the uploaded pictures. Nil is no store: a picture that is no longer used is then left where it is.
+	Pictures *pictures.Store
 }
 
 type server struct {
@@ -80,6 +83,8 @@ type server struct {
 	visitorSecret string
 	// playerSignOut is Deps.PlayerSignOut.
 	playerSignOut http.Handler
+	// pictures is Deps.Pictures; it may be nil.
+	pictures *pictures.Store
 }
 
 // Routes returns what registers the Queue writes on the shared signedin router (signedin.Deps.Routes).
@@ -87,7 +92,7 @@ func Routes(d Deps) (func(*signedin.Router), error) {
 	if d.Pool == nil || d.Auth == nil {
 		return nil, errors.New("queuewrites: routes need a pool and an authenticator")
 	}
-	s := &server{pool: d.Pool, auth: d.Auth, log: d.Logger, now: d.Now, queueOrigins: d.QueueOrigins, playerOrigins: d.PlayerOrigins, visitorSecret: d.VisitorReceiptSecret, playerSignOut: d.PlayerSignOut}
+	s := &server{pool: d.Pool, auth: d.Auth, log: d.Logger, now: d.Now, queueOrigins: d.QueueOrigins, playerOrigins: d.PlayerOrigins, visitorSecret: d.VisitorReceiptSecret, playerSignOut: d.PlayerSignOut, pictures: d.Pictures}
 	if s.log == nil {
 		s.log = slog.New(slog.DiscardHandler)
 	}

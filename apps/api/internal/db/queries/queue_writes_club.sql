@@ -62,6 +62,20 @@ FROM club_players cp LEFT JOIN players p ON p.id = cp.player_id
 WHERE cp.club_id = @club_id AND cp.removed_at IS NULL AND cp.id = ANY(@ids::uuid[])
 ORDER BY cp.id;
 
+-- name: LockSessionsOfMovedPlayer :many
+-- The Same person move's first statement: the prepared and active sessions where the moved record has a roster row (released ones too), a
+-- waitlist spot or a current host row, locked in id order until the move ends. NO KEY UPDATE conflicts with the FOR UPDATE every session
+-- command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while this waits for it is left
+-- out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
+SELECT s.id FROM queue_sessions s
+WHERE s.club_id = @club_id AND s.state IN ('prepared', 'active')
+  AND (EXISTS (SELECT 1 FROM session_players sp WHERE sp.club_id = s.club_id AND sp.session_id = s.id AND sp.club_player_id = @club_player_id)
+    OR EXISTS (SELECT 1 FROM session_waitlist w WHERE w.club_id = s.club_id AND w.session_id = s.id AND w.club_player_id = @club_player_id)
+    OR EXISTS (SELECT 1 FROM session_hosts h WHERE h.club_id = s.club_id AND h.session_id = s.id AND h.club_player_id = @club_player_id
+                 AND h.removed_at IS NULL AND h.frozen_at IS NULL))
+ORDER BY s.id
+FOR NO KEY UPDATE OF s;
+
 -- name: ListMovableEntries :many
 -- Every roster row of the saved player in a prepared or running session, released ones too.
 SELECT sp.id, sp.session_id, sp.released_at
@@ -81,7 +95,12 @@ SET club_player_id = @target, name_snapshot = CASE WHEN released_at IS NULL THEN
 WHERE id = @id;
 
 -- name: ListWaitlistOfClubPlayer :many
-SELECT id, session_id FROM session_waitlist WHERE club_id = @club_id AND club_player_id = @club_player_id ORDER BY id;
+-- The moved record's waitlist spots in prepared and active sessions. A done, invalid or cancelled session keeps its spots as they are, unlike
+-- in the TypeScript, which lists them all.
+SELECT w.id, w.session_id
+FROM session_waitlist w JOIN queue_sessions s ON s.id = w.session_id
+WHERE w.club_id = @club_id AND w.club_player_id = @club_player_id AND s.state IN ('prepared', 'active')
+ORDER BY w.id;
 
 -- name: IsWaitingOrLive :one
 -- The person already holds a place in the session: a waitlist spot or a live roster slot.

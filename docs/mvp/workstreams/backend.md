@@ -63,6 +63,8 @@ real-mode switch; scheduled jobs; decision gates #243–#248 under [F07 #241](ht
 - [D-2026-12-24-02](../decisions/2026-12-24.md#d-2026-12-24-02) — **approved 2026-12-24**: Go API: the picture store, its S3 client library and plan A (Cloudflare R2).
 - [D-2026-12-24-03](../decisions/2026-12-24.md#d-2026-12-24-03) — **approved 2026-12-24**: Photo upload: the image work stays in Next.js; Go checks and stores the finished picture.
 - [D-2026-12-24-04](../decisions/2026-12-24.md#d-2026-12-24-04) — **approved 2026-12-24**: Go API: Delete saved player locks its sessions first; a move leaves join requests of ended sessions alone.
+- [D-2026-12-24-05](../decisions/2026-12-24.md#d-2026-12-24-05) — **approved 2026-12-24**: Admin and Player uploads: the picture travels in the same request; no separate upload route.
+- [D-2026-12-24-06](../decisions/2026-12-24.md#d-2026-12-24-06) — **approved 2026-12-24**: Go API: Rename, Delete saved player and the Same person move of one record run one after the other.
 
 ## Blocking open decisions
 

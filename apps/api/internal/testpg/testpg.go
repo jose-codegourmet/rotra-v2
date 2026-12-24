@@ -1,7 +1,7 @@
 // Package testpg gives tests a real Postgres. It uses DATABASE_URL_TEST when set (CI service container);
 // otherwise Main starts a throwaway container with `docker run` on a random localhost port and removes it
-// afterwards. When neither is possible, Main prints why and exits 0 so the package's tests are skipped,
-// never failed. Each test gets its own empty database from NewDatabase.
+// and its volume afterwards. When neither is possible, Main prints why and still runs the package's tests: those
+// that ask for a database fail with that reason, the others run as usual. Each test gets its own empty database from NewDatabase.
 package testpg
 
 import (
@@ -29,6 +29,9 @@ const image = "postgres:16-alpine"
 
 var adminURL string
 
+// startErr is why Main has no database; nil when it has one or never ran.
+var startErr error
+
 // Main is the body of TestMain: `func TestMain(m *testing.M) { testpg.Main(m) }`.
 func Main(m *testing.M) {
 	os.Exit(run(m))
@@ -41,8 +44,9 @@ func run(m *testing.M) int {
 	}
 	u, stop, err := startContainer()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "SKIP: no Postgres for tests (set DATABASE_URL_TEST or install docker):", err)
-		return 0
+		startErr = fmt.Errorf("no Postgres for tests (set DATABASE_URL_TEST or start docker): %w", err)
+		fmt.Fprintln(os.Stderr, startErr)
+		return m.Run()
 	}
 	defer stop()
 	adminURL = u
@@ -62,12 +66,14 @@ func startContainer() (string, func(), error) {
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
 	name := "rotra-api-test-" + hex.EncodeToString(b)
+	// -v: the image declares a volume for its data, which would stay behind.
+	stop := func() { _ = exec.Command("docker", "rm", "-f", "-v", name).Run() }
 	out, err := exec.Command("docker", "run", "-d", "--rm", "--name", name,
 		"-e", "POSTGRES_PASSWORD=test", "-p", "127.0.0.1::5432", image).CombinedOutput()
 	if err != nil {
+		stop() // a failed run can leave the created container
 		return "", nil, fmt.Errorf("docker run %s: %s", image, strings.TrimSpace(string(out)))
 	}
-	stop := func() { _ = exec.Command("docker", "rm", "-f", name).Run() }
 	portOut, err := exec.Command("docker", "port", name, "5432/tcp").Output()
 	if err != nil {
 		stop()
@@ -104,8 +110,11 @@ func startContainer() (string, func(), error) {
 // NewDatabase creates an empty database and returns its URL; it is dropped when the test ends.
 func NewDatabase(t testing.TB) string {
 	t.Helper()
+	if startErr != nil {
+		t.Fatal(startErr)
+	}
 	if adminURL == "" {
-		t.Skip("no Postgres available")
+		t.Fatal("no Postgres for tests: testpg.Main never ran; the package needs func TestMain(m *testing.M) { testpg.Main(m) }")
 	}
 	ctx := context.Background()
 	b := make([]byte, 6)

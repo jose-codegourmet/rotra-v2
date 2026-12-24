@@ -52,6 +52,6 @@ func TestApplyMigrations(t *testing.T) {
 
 func TestAvailable(t *testing.T) {
 	if !testpg.Available() {
-		t.Fatal("Main skips the package when no database; reaching a test means one exists")
+		t.Fatal("Main found no database; the reason is printed above the tests")
 	}
 }

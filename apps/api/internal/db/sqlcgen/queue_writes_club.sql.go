@@ -172,7 +172,7 @@ type HideMovedClubPlayerParams struct {
 	ID     pgtype.UUID
 }
 
-// No row: a delete of the record, which the move did not wait for at a session, committed first.
+// No row: something other than a delete or a move (they wait at LockSavedPlayer) removed the record since the move read it.
 func (q *Queries) HideMovedClubPlayer(ctx context.Context, arg HideMovedClubPlayerParams) (int64, error) {
 	result, err := q.db.Exec(ctx, hideMovedClubPlayer,
 		arg.Now,
@@ -296,6 +296,45 @@ func (q *Queries) IsWaitingOrLive(ctx context.Context, arg IsWaitingOrLiveParams
 	var column_1 pgtype.Bool
 	err := row.Scan(&column_1)
 	return column_1, err
+}
+
+const listLiveEntriesOfClubPlayer = `-- name: ListLiveEntriesOfClubPlayer :many
+SELECT sp.id, sp.session_id
+FROM session_players sp JOIN queue_sessions s ON s.id = sp.session_id
+WHERE sp.club_id = $1 AND sp.club_player_id = $2 AND sp.released_at IS NULL AND sp.no_show_at IS NULL
+  AND s.state IN ('prepared', 'active')
+ORDER BY sp.id
+`
+
+type ListLiveEntriesOfClubPlayerParams struct {
+	ClubID       pgtype.UUID
+	ClubPlayerID pgtype.UUID
+}
+
+type ListLiveEntriesOfClubPlayerRow struct {
+	ID        pgtype.UUID
+	SessionID pgtype.UUID
+}
+
+// Rename: the saved player's live roster entries (not released, not a no show) in prepared and active sessions.
+func (q *Queries) ListLiveEntriesOfClubPlayer(ctx context.Context, arg ListLiveEntriesOfClubPlayerParams) ([]ListLiveEntriesOfClubPlayerRow, error) {
+	rows, err := q.db.Query(ctx, listLiveEntriesOfClubPlayer, arg.ClubID, arg.ClubPlayerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListLiveEntriesOfClubPlayerRow
+	for rows.Next() {
+		var i ListLiveEntriesOfClubPlayerRow
+		if err := rows.Scan(&i.ID, &i.SessionID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listMovableEntries = `-- name: ListMovableEntries :many
@@ -516,6 +555,20 @@ func (q *Queries) LockClub(ctx context.Context, id pgtype.UUID) (LockClubRow, er
 	return i, err
 }
 
+const lockSavedPlayer = `-- name: LockSavedPlayer :exec
+SELECT pg_advisory_xact_lock(hashtextextended('club-player:' || $1::text, 0))
+`
+
+// The lock of one saved player among Rename, Delete saved player and the Same person move (of the moved record and of the one it moves
+// into), held until the transaction ends. It is what makes two of them on a record in no common session wait for each other. An advisory
+// lock and not the club_players row: other commands take that row before or after the email's lock and the claim links, each in its own
+// order, while only these three take this one, always right after their sessions and before anything else, so it adds no lock cycle. The
+// TypeScript takes no such lock.
+func (q *Queries) LockSavedPlayer(ctx context.Context, clubPlayerID string) error {
+	_, err := q.db.Exec(ctx, lockSavedPlayer, clubPlayerID)
+	return err
+}
+
 const lockSessionsOfClubPlayer = `-- name: LockSessionsOfClubPlayer :many
 SELECT s.id FROM queue_sessions s
 WHERE s.club_id = $1 AND s.state IN ('prepared', 'active')
@@ -534,9 +587,9 @@ type LockSessionsOfClubPlayerParams struct {
 	ClubPlayerID pgtype.UUID
 }
 
-// The first statement of a Same person move (of the moved record) and of Delete saved player: the prepared and active sessions where the
+// The first statement of a Same person move (of the moved record), of Delete saved player and of Rename: the prepared and active sessions where the
 // record has a roster row (released ones too), a waitlist spot, a current host row or a pending join request, locked in id order until the
-// transaction ends. Both take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
+// transaction ends. All take the same sessions, so of two on one record the second waits here for the first. NO KEY UPDATE conflicts with
 // the FOR UPDATE every session command takes, and not with the KEY SHARE of an insert that references the session. A session that ends while
 // this waits for it is left out: Postgres checks the state again on the updated row. The TypeScript takes no such lock.
 func (q *Queries) LockSessionsOfClubPlayer(ctx context.Context, arg LockSessionsOfClubPlayerParams) ([]pgtype.UUID, error) {
@@ -638,6 +691,21 @@ func (q *Queries) RegenerateClubInviteCode(ctx context.Context, arg RegenerateCl
 	return result.RowsAffected(), nil
 }
 
+const renameSessionPlayer = `-- name: RenameSessionPlayer :exec
+UPDATE session_players SET name_snapshot = $1, revision = revision + 1, updated_at = $2 WHERE id = $3
+`
+
+type RenameSessionPlayerParams struct {
+	Name string
+	Now  pgtype.Timestamptz
+	ID   pgtype.UUID
+}
+
+func (q *Queries) RenameSessionPlayer(ctx context.Context, arg RenameSessionPlayerParams) error {
+	_, err := q.db.Exec(ctx, renameSessionPlayer, arg.Name, arg.Now, arg.ID)
+	return err
+}
+
 const retireSharedEntry = `-- name: RetireSharedEntry :exec
 UPDATE shared_player_entries SET retired_at = $1, email = NULL, social_key = NULL, revision = revision + 1, updated_at = $1 WHERE id = $2
 `
@@ -715,7 +783,7 @@ type SoftDeleteSavedPlayerParams struct {
 	ID     pgtype.UUID
 }
 
-// No row: a move or another delete of the record, which this one did not wait for at a session, committed first.
+// No row: the Player's own Leave club, which takes no lock before the row, committed first (a move or another delete waits at LockSavedPlayer).
 func (q *Queries) SoftDeleteSavedPlayer(ctx context.Context, arg SoftDeleteSavedPlayerParams) (int64, error) {
 	result, err := q.db.Exec(ctx, softDeleteSavedPlayer, arg.Now, arg.ClubID, arg.ID)
 	if err != nil {

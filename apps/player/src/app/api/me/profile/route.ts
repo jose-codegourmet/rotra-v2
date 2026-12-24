@@ -1,3 +1,4 @@
+import { goApiEnabled, isMovedPath } from '@rotra/api-proxy/go-forward'
 import { updatePlayerAvatar } from '@rotra/db/player/avatar'
 import { readMyAccount, readMyProfile, updateMyProfile } from '@rotra/db/player/profile'
 import { handleAccountRequest } from '@rotra/db/service/handler'
@@ -5,6 +6,7 @@ import { intOrNull, readJsonBody, text } from '@rotra/db/service/request'
 import { routeCookieAdapter } from '@rotra/db/service/route-cookies'
 import { cookies } from 'next/headers'
 import { readAvatarRequest } from './avatar-request'
+import { sendProfileToGo } from './go-profile'
 
 const SOCIAL = ['facebook', 'instagram', 'youtube', 'linkedin'] as const
 
@@ -18,8 +20,12 @@ export async function GET() {
 /**
  * P-EDIT-PROFILE save under the loaded revision. Contacts are never accepted here. P-EDIT-PROFILE
  * does not edit the picture, so the saved one is kept (a stale revision is still a conflict).
+ *
+ * With the Go API in front, `proxy.ts` leaves this one method to the handler, which finishes a photo and
+ * lets Go do the rest. The path is written out: `request.url` could hold another spelling of it.
  */
 export async function PATCH(request: Request) {
+  if (goApiEnabled() && isMovedPath('/api/me/profile')) return sendProfileToGo(request)
   return handleAccountRequest('player', routeCookieAdapter(await cookies()), async (player) => {
     if (request.headers.get('content-type')?.startsWith('multipart/form-data')) {
       const { choice, expectedRevision } = await readAvatarRequest(request)

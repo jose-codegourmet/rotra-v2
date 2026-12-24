@@ -23,6 +23,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/clubjoin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
 	httpapi "github.com/jose-codegourmet/rotra-v2/apps/api/internal/http"
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/pictures"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/signedin"
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/writes"
 )
@@ -34,16 +35,19 @@ type Deps struct {
 	Auth *session.Authenticator
 	// Logger may be nil: then nothing is logged.
 	Logger *slog.Logger
+	// Pictures stores uploaded photos. Nil is no store: a photo is answered 503.
+	Pictures *pictures.Store
 	// Now is the clock the rows are stamped with (Prisma stamps updated times with the application clock) and the
 	// notification window and the Google deadline are read against. Nil is time.Now.
 	Now func() time.Time
 }
 
 type server struct {
-	pool *pgxpool.Pool
-	auth *session.Authenticator
-	log  *slog.Logger
-	now  func() time.Time
+	pool     *pgxpool.Pool
+	auth     *session.Authenticator
+	log      *slog.Logger
+	pictures *pictures.Store
+	now      func() time.Time
 }
 
 // Routes returns what registers the Player writes on the shared signedin router (signedin.Deps.Routes).
@@ -51,7 +55,7 @@ func Routes(d Deps) (func(*signedin.Router), error) {
 	if d.Pool == nil || d.Auth == nil {
 		return nil, errors.New("playerwrites: routes need a pool and an authenticator")
 	}
-	s := &server{pool: d.Pool, auth: d.Auth, log: d.Logger, now: d.Now}
+	s := &server{pool: d.Pool, auth: d.Auth, log: d.Logger, pictures: d.Pictures, now: d.Now}
 	if s.log == nil {
 		s.log = slog.New(slog.DiscardHandler)
 	}

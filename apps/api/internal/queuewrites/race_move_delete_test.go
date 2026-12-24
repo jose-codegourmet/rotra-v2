@@ -13,8 +13,8 @@ import (
 // Delete saved player racing a Same person move and the commands of the sessions the record is in (BL-72). Both take the sessions of the
 // record first, the same ones in the same order, so one of the two waits for the other to finish and then finds the record removed. Without
 // that, the delete changed the live roster row first and the prepared ones after it, the move went by row id, and Postgres ended one of
-// them as a deadlock (a 500). A record in no open session has no session to wait at: there the last write, the one that hides the record,
-// finds that the other already did.
+// them as a deadlock (a 500). A record in no open session has no session to wait at: there they wait at the record's own lock (LockSavedPlayer),
+// and the second finds the record removed.
 
 const (
 	deleteMoveRounds = 100
@@ -282,8 +282,8 @@ func TestRaceMoveAndDeleteOfOneRecord(t *testing.T) {
 	wantNoDeadlockSince(t, e, before)
 }
 
-// Lee is in no open session, so no session row makes the two wait. The test holds Lee's record, the last thing each of them writes, until both have
-// read it as current and wait for it. The first in the queue goes through and the other changes nothing.
+// Lee is in no open session, so no session row makes the two wait. The test holds Lee's record, the last thing the first of them writes; the second
+// waits for the first at the record's own lock. The first goes through and the other changes nothing.
 func TestMoveAndDeleteOfARecordInNoSession(t *testing.T) {
 	for _, first := range []string{"move", "delete"} {
 		t.Run(first+" first", func(t *testing.T) {

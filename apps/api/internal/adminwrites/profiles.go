@@ -20,14 +20,15 @@ import (
 
 // Profile library writes: show and hide, delete, restore and (banners only) make default. Ports of
 // apps/admin/src/app/api/profile-banners/** and profile-characters/** and of packages/db/src/admin/
-// profile-banners.ts and profile-characters.ts. The two upload routes (POST /api/profile-banners and
-// POST /api/profile-characters) are not here: they send a picture to Storage and belong to the pictures track.
+// profile-banners.ts and profile-characters.ts. The two uploads are in profiles_upload.go.
 // The list reads and the picker reads are signedin's.
 //
 // Each write takes the library's advisory lock first (the TypeScript's key), so the minimum-shown rule and the
 // default never race. None has a revision: the answer is the row as it is after the write.
 
 func (s *server) registerProfiles(rt *signedin.Router) {
+	rt.Handle("POST /api/profile-banners", store.AudienceAdmin, s.admin(s.addBanner))
+	rt.Handle("POST /api/profile-characters", store.AudienceAdmin, s.admin(s.addCharacter))
 	rt.Handle("PATCH /api/profile-banners/{id}", store.AudienceAdmin, s.admin(s.setBannerShown))
 	rt.Handle("DELETE /api/profile-banners/{id}", store.AudienceAdmin, s.admin(s.deleteBanner))
 	rt.Handle("POST /api/profile-banners/{id}/restore", store.AudienceAdmin, s.admin(s.restoreBanner))

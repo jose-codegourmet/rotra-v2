@@ -146,6 +146,72 @@ test('everything next to that PATCH still goes to Go', async () => {
   }
 })
 
+const PROFILE = '/api/me/profile'
+
+test("a PATCH of the player's profile is left to the Route Handler, whatever it says it holds", async () => {
+  for (const moved of ['/api', '/api/me', '=/api/me/profile']) {
+    for (const type of [
+      'multipart/form-data; boundary=x',
+      'Multipart/Form-Data',
+      'application/json',
+    ]) {
+      const sent = stubGo(moved)
+      const request = requestOf('PATCH', PROFILE, { 'content-type': type })
+      assert.equal(await forwardToGo(request, 'player'), null, `${moved} ${type}`)
+      assert.equal(sent.length, 0, `${moved} ${type}`)
+    }
+    assert.equal(isMovedPath(PROFILE), true, moved)
+  }
+})
+
+test('no other spelling of that PATCH that Go would serve reaches Go', async () => {
+  for (const path of [
+    '/api/me/%70rofile',
+    '/api/me/%70%72%6F%66%69%6c%65',
+    '/api/%6De/profile',
+    '/api/%6d%65/profil%65',
+    '/%61pi/me/profile',
+    '/api/me/profile/',
+  ]) {
+    // Under /api/me an encoded `me` has not moved; under /api it has.
+    for (const moved of ['/api', '/api/me']) {
+      const sent = stubGo(moved)
+      assert.equal(await forwardToGo(requestOf('PATCH', path), 'player'), null, path)
+      assert.equal(sent.length, 0, path)
+    }
+  }
+})
+
+test('everything next to that PATCH still goes to Go, as it was sent', async () => {
+  const cases: [method: string, path: string, app: GoApp][] = [
+    ['GET', PROFILE, 'player'],
+    ['POST', PROFILE, 'player'],
+    ['DELETE', '/api/me/%70rofile', 'player'],
+    ['PATCH', PROFILE, 'club'],
+    ['PATCH', PROFILE, 'admin'],
+    ['PATCH', '/api/me', 'player'],
+    ['PATCH', '/api/me/profile/x', 'player'],
+    ['PATCH', '/api/me/notifications', 'player'],
+    ['POST', '/api/me/profile-banner', 'player'],
+    ['PATCH', '/api/club/players/x/picture', 'player'],
+    // Go has no route of these names (TestPictureUnderAnotherSpelling): 404.
+    ['PATCH', '/api/me/%2570rofile', 'player'],
+    ['PATCH', '/api/%256De/profile', 'player'],
+    ['PATCH', '/api/me/Profile', 'player'],
+    ['PATCH', '/api/ME/profile', 'player'],
+    ['PATCH', '/api/me%2Fprofile', 'player'],
+  ]
+  for (const [method, path, app] of cases) {
+    const sent = stubGo('/api')
+    const response = await forwardToGo(requestOf(method, path), app)
+    assert.equal(response?.headers.get('x-from'), 'go', `${method} ${path} ${app}`)
+    assert.deepEqual(
+      sent.map(({ url, init }) => [url, init.method]),
+      [[`https://go.test${path}?a=1`, method]],
+    )
+  }
+})
+
 test('a path that has not moved, or no Go API, is not forwarded', async () => {
   const sent = stubGo('/api/auth')
   assert.equal(await forwardToGo(requestOf('DELETE', PICTURE), 'club'), null)

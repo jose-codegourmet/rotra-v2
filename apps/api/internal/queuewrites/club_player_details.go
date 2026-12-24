@@ -352,6 +352,10 @@ func collapseSpaces(value string) string {
 // renameClubPlayer is PATCH /api/club/players/{id}/name, Edit player Save changes (D-2026-11-26-07): the club renames a guest or
 // unclaimed player it made and sets its one nickname (empty removes it). A registered player's name is their own. The saved player and
 // the name on their live roster entries change together.
+//
+// Its writes are the TypeScript's, its locks are not (BL-75): like Delete saved player and the Same person move it locks the record's open
+// sessions and then the record's own lock before it reads, and runs again when it finds a roster entry in a session it did not lock
+// (withSessionLocks). So it never meets one of them half way, and a session that is ending keeps the names it ends with.
 func (s *server) renameClubPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -374,7 +378,14 @@ func (s *server) renameClubPlayer(r *http.Request, club pgtype.UUID) (writes.Res
 	if utf16Len(nickname) > nicknameMax {
 		return writes.Result{}, writes.Fail(httpapi.ErrInvalid, map[string]string{"nickname": "Use 24 characters or fewer."})
 	}
-	out, err := s.inClub(r.Context(), club, func(t *txn) (any, error) {
+	out, err := s.withSessionLocks(r.Context(), club, func(t *txn) (any, error) {
+		locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
+		if err != nil {
+			return nil, err
+		}
+		if err := t.lockSavedPlayers(id); err != nil {
+			return nil, err
+		}
 		row, err := t.q.GetQueueClubPlayerEditable(t.ctx, sqlcgen.GetQueueClubPlayerEditableParams{ClubID: t.club, ClubPlayerID: id})
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && row.RemovedAt.Valid) {
 			return nil, writes.Fail(httpapi.ErrNotFound, nil)
@@ -390,8 +401,17 @@ func (s *server) renameClubPlayer(r *http.Request, club pgtype.UUID) (writes.Res
 		if err := t.q.UpdateClubPlayerDetails(t.ctx, sqlcgen.UpdateClubPlayerDetailsParams{DisplayName: fullName, Nickname: nick, Now: now, ClubID: t.club, ID: row.ID}); err != nil {
 			return nil, err
 		}
-		if err := t.q.RenameLiveEntries(t.ctx, sqlcgen.RenameLiveEntriesParams{Name: fullName, Now: now, ClubID: t.club, ClubPlayerID: row.ID}); err != nil {
+		entries, err := t.q.ListLiveEntriesOfClubPlayer(t.ctx, sqlcgen.ListLiveEntriesOfClubPlayerParams{ClubID: t.club, ClubPlayerID: row.ID})
+		if err != nil {
 			return nil, err
+		}
+		for _, entry := range entries {
+			if err := requireLockedSession(locked, entry.SessionID); err != nil {
+				return nil, err
+			}
+			if err := t.q.RenameSessionPlayer(t.ctx, sqlcgen.RenameSessionPlayerParams{Name: fullName, Now: now, ID: entry.ID}); err != nil {
+				return nil, err
+			}
 		}
 		var nickOut *string
 		if nickname != "" {

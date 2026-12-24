@@ -1,6 +1,7 @@
 package queuewrites
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -482,7 +483,8 @@ func (s *server) setClubNickname(r *http.Request, club pgtype.UUID) (writes.Resu
 //
 // Its writes are the TypeScript's, its locks are not (BL-72): like the Same person move it locks the record's open sessions before
 // anything else and runs again when it finds a row in one it did not lock (withSessionLocks), so it never meets a move of the record, or a
-// command of those sessions, half way.
+// command of those sessions, half way. The record's own lock (lockSavedPlayers) does the same for a move into the record, whose sessions are
+// others, and for a rename.
 func (s *server) deleteSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	if err := s.entitled(r.Context(), club); err != nil {
 		return writes.Result{}, err
@@ -497,10 +499,14 @@ func (s *server) deleteSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Re
 	return writes.Result{Body: out}, err
 }
 
-// deleteSaved is one run of the delete. Every read comes after the session locks, so it sees what the one it waited for left.
+// deleteSaved is one run of the delete. Every read comes after its locks, so it sees what the one it waited for left: the rows a move into this
+// record brought are in sessions it did not lock yet, and send it round again.
 func (t *txn) deleteSaved(id pgtype.UUID) (any, error) {
 	locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
 	if err != nil {
+		return nil, err
+	}
+	if err := t.lockSavedPlayers(id); err != nil {
 		return nil, err
 	}
 	row, err := t.q.GetQueueSavedClubPlayer(t.ctx, sqlcgen.GetQueueSavedClubPlayerParams{ClubID: t.club, ClubPlayerID: id})
@@ -614,7 +620,8 @@ const (
 // and the pending join requests of ended sessions and locks no session: those stay as they are, and the move locks every session whose
 // roster, waitlist, host or request rows it changes before anything else (LockSessionsOfClubPlayer), so a session ends wholly before
 // the move, and keeps the moved record, or wholly after it. A row that appears in another open session after that lock sends the move
-// round again (withSessionLocks).
+// round again (withSessionLocks). Then it takes the lock of both records (lockSavedPlayers), so the other one is not deleted or renamed
+// between the move's reads and its end.
 func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Result, error) {
 	body, err := writes.ReadBody(r)
 	if err != nil {
@@ -638,7 +645,7 @@ func (s *server) moveSavedPlayer(r *http.Request, club pgtype.UUID) (writes.Resu
 	return writes.Result{Body: out}, err
 }
 
-// withSessionLocks is inClub for a move or a delete, whose first statement locks the open sessions of its record. A row that appears in
+// withSessionLocks is inClub for a move, a delete or a rename, whose first statement locks the open sessions of its record. A row that appears in
 // another open session after that lock sends it round again (sessionLockNeeded), so its first statement finds that session too: locked
 // late, it would break the lock order. Nothing of a rolled-back run is kept.
 func (s *server) withSessionLocks(ctx context.Context, club pgtype.UUID, change func(t *txn) (any, error)) (any, error) {
@@ -652,15 +659,15 @@ func (s *server) withSessionLocks(ctx context.Context, club pgtype.UUID, change 
 	}
 }
 
-// sessionLockNeeded is the internal refusal of a move or a delete that found a row of its record in an open session it did not lock.
+// sessionLockNeeded is the internal refusal of a move, a delete or a rename that found a row of its record in an open session it did not lock.
 // withSessionLocks runs it again; the last run's refusal is a server error.
 type sessionLockNeeded struct{ session pgtype.UUID }
 
 func (e *sessionLockNeeded) Error() string {
-	return "queuewrites: the session " + e.session.String() + " was not locked before a saved player's move or delete"
+	return "queuewrites: the session " + e.session.String() + " was not locked before a saved player's move, delete or rename"
 }
 
-// requireLockedSession is the guard of the move's and the delete's lists: a row changes only in a session this transaction locked first.
+// requireLockedSession is the guard of the move's, the delete's and the rename's lists: a row changes only in a session this transaction locked first.
 func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
 	if slices.Contains(locked, session) {
 		return nil
@@ -668,12 +675,27 @@ func requireLockedSession(locked []pgtype.UUID, session pgtype.UUID) error {
 	return &sessionLockNeeded{session: session}
 }
 
-// moveSaved is one run of the move. Its lock order is the session commands': the session rows (in id order), then the email's lock
-// (resolveEmail, which a New player add takes under its session's lock), then the rows. The lists run after the locks, so they see a
-// session that ended first as ended.
+// lockSavedPlayers takes the locks of these saved players (LockSavedPlayer), in id order: right after the session locks, before any read. Two of
+// a rename, a delete and a move that share a record but no session wait for each other here.
+func (t *txn) lockSavedPlayers(ids ...pgtype.UUID) error {
+	slices.SortFunc(ids, func(a, b pgtype.UUID) int { return bytes.Compare(a.Bytes[:], b.Bytes[:]) })
+	for _, id := range slices.Compact(ids) {
+		if err := t.q.LockSavedPlayer(t.ctx, id.String()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// moveSaved is one run of the move. Its lock order is the session commands': the session rows (in id order), then the two records' own locks
+// (which no session command takes), then the email's lock (resolveEmail, which a New player add takes under its session's lock), then the
+// rows. The lists run after the locks, so they see a session that ended first as ended.
 func (t *txn) moveSaved(movedID, targetID pgtype.UUID, email string) (any, error) {
 	locked, err := t.q.LockSessionsOfClubPlayer(t.ctx, sqlcgen.LockSessionsOfClubPlayerParams{ClubID: t.club, ClubPlayerID: movedID})
 	if err != nil {
+		return nil, err
+	}
+	if err := t.lockSavedPlayers(movedID, targetID); err != nil {
 		return nil, err
 	}
 	now := t.stamp()

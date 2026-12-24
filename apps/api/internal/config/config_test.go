@@ -419,6 +419,7 @@ func TestLoadPicturesPartlySetOrInvalidLeavesTheStoreOffWithoutStoppingTheAPI(t 
 		"endpoint with a path":    {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_ENDPOINT": "https://s3.store.test/v1"}), "ROTRA_PICTURES_S3_ENDPOINT must"},
 		"bucket with a slash":     {picturesEnv(map[string]string{"ROTRA_PICTURES_S3_BUCKET": "a/bucket"}), "ROTRA_PICTURES_S3_BUCKET must"},
 		"base with no scheme":     {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
+		"base over http":          {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "http://pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must be an https:// address"},
 		"base in upper case":      {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "HTTPS://pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
 		"base with a query":       {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "https://pictures.test/?a=b"}), "ROTRA_PICTURES_PUBLIC_BASE must"},
 		"base with a user":        {picturesEnv(map[string]string{"ROTRA_PICTURES_PUBLIC_BASE": "https://a:b@pictures.test"}), "ROTRA_PICTURES_PUBLIC_BASE must"},

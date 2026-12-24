@@ -172,12 +172,12 @@ func run() error {
 		routes = append(routes, recoveryService.Routes())
 		// The Admin app's writes (go-writes-admin-player). They go on the signed-in router: the apps share paths, and
 		// net/http registers a pattern once, so every write package adds its routes there.
-		adminWrites, err := adminwrites.Routes(adminwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Hasher: hasher, Logger: log, PasswordResets: recoveryService, Now: now})
+		adminWrites, err := adminwrites.Routes(adminwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Hasher: hasher, Logger: log, PasswordResets: recoveryService, Pictures: pictures.Open(cfg.Pictures, log), Now: now})
 		if err != nil {
 			return err
 		}
 		// The Player app's own writes: the profile, the privacy switches, notifications, clubs and the contact-change request.
-		playerWrites, err := playerwrites.Routes(playerwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, Now: now})
+		playerWrites, err := playerwrites.Routes(playerwrites.Deps{Pool: pool.Raw(), Auth: svc.Authenticator(), Logger: log, Pictures: pictures.Open(cfg.Pictures, log), Now: now})
 		if err != nil {
 			return err
 		}

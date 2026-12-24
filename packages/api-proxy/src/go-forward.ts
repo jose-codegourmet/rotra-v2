@@ -92,10 +92,16 @@ const CLIENT_SUPPLIED = [
 // every PATCH goes to the Route Handler: it finishes a photo (Go has no image library) and passes
 // anything else on to Go as it came.
 const CLUB_PICTURE_PATH = '/api/club/players/*/picture'
+// The same for a player's own picture, which shares its path and method with the JSON profile save. The headers do not decide:
+// the handler passes JSON on to Go as it came.
+const PLAYER_PROFILE_PATH = '/api/me/profile'
 
 function isLeftToRouteHandler(method: string, path: string, app: GoApp): boolean {
+  if (method !== 'PATCH') return false
+  const decoded = decodeSegments(path)
   return (
-    app === 'club' && method === 'PATCH' && matchesExact(CLUB_PICTURE_PATH, decodeSegments(path))
+    (app === 'club' && matchesExact(CLUB_PICTURE_PATH, decoded)) ||
+    (app === 'player' && matchesExact(PLAYER_PROFILE_PATH, decoded))
   )
 }
 

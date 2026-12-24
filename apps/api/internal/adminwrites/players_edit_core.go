@@ -26,7 +26,6 @@ import (
 const (
 	msgCharacter     = "Choose a character."
 	msgPictureChoose = "Choose a profile picture."
-	msgImage         = "That image could not be read."
 	msgPhoneActive   = "Resolve the active phone change first."
 	msgPhoneEnter    = "Enter a phone number."
 	msgPlaceChoose   = "Choose a place."
@@ -46,14 +45,18 @@ var coreFields = map[string]bool{
 type coreResult struct {
 	changed, coreChanged []string
 	revision             string
+	// uploaded says that a new photo was stored.
+	uploaded bool
+	// cleaned is closed once the photo that this save superseded is dealt with; nil when there is none.
+	cleaned <-chan struct{}
 }
 
 // saveCore is saveAdminPlayerCore. The order is the TypeScript's: the loaded player must be registered (`invalid` on
 // `player`); the revision (`conflict`, or `invalid` on `revision` for text that is no whole number); the form without its
 // picture; what changed, from the form as sent; the form again with the picture if it changed; the reason when anything
-// changed; and, when something the core saves changed, one transaction. A photo to upload is checked here, and the upload
-// itself is not Go's (the pictures track): a readable photo is `unavailable`.
-func (s *server) saveCore(ctx context.Context, p session.Principal, id pgtype.UUID, typed, revision string, form map[string]any, operationID string) (coreResult, error) {
+// changed; and, when something the core saves changed, the upload of a new photo and one transaction. After the save the photo
+// that dropped out of the current and the previous picture is deleted.
+func (s *server) saveCore(ctx context.Context, p session.Principal, id pgtype.UUID, typed, revision string, form map[string]any, operationID string, began time.Time) (coreResult, error) {
 	q := sqlcgen.New(s.pool)
 	loaded, found, err := signedin.ReadAdminPlayerEdit(ctx, q, id, typed, s.now)
 	if err != nil {
@@ -98,39 +101,53 @@ func (s *server) saveCore(ctx context.Context, p session.Principal, id pgtype.UU
 	if contains(changed, adminplayer.FieldPicture) {
 		picture = values.Picture
 	}
+	var uploaded string // the key of the new photo
+	var saveBy time.Time
 	if contains(coreChanged, adminplayer.FieldPicture) && picture != nil && strings.HasPrefix(*picture, "data:image/") {
-		if !adminplayer.ImageReadable(*picture) {
-			return coreResult{}, invalid("picture", msgImage)
+		var address string
+		if uploaded, address, err = s.storePlayerPhoto(ctx, began, id, *picture); err != nil {
+			return coreResult{}, err
 		}
-		// The photo is a good one, and storing it is the pictures track's: Go has no storage client.
-		return coreResult{}, writes.Fail(httpapi.ErrUnavailable, nil)
+		picture, saveBy = &address, began.Add(uploadSaveBy)
 	}
 	var newRevision int64
-	err = writes.InTx(ctx, s.pool, func(ctx context.Context, q *sqlcgen.Queries) error {
+	var superseded string
+	err = s.inTxBy(ctx, saveBy, func(ctx context.Context, q *sqlcgen.Queries) error {
 		var err error
-		newRevision, err = s.coreTx(ctx, q, p, id, revision, edit, values, coreChanged, picture, operationID)
+		newRevision, superseded, err = s.coreTx(ctx, q, p, id, revision, edit, values, coreChanged, picture, uploaded != "", operationID)
 		return err
 	})
 	if err != nil {
+		// After a refusal nothing points at the new file. Any other failure may have come after the commit, so the file stays.
+		var refused *writes.Error
+		if uploaded != "" && errors.As(err, &refused) {
+			waitUntil(began.Add(uploadAnswerBy), inBackground(func() { s.deleteImage(ctx, uploaded) }))
+		}
 		return coreResult{}, err
 	}
-	return coreResult{changed: changed, coreChanged: coreChanged, revision: httpapi.ToDecimalString(newRevision)}, nil
+	out := coreResult{changed: changed, coreChanged: coreChanged, uploaded: uploaded != "", revision: httpapi.ToDecimalString(newRevision)}
+	if superseded != "" {
+		out.cleaned = inBackground(func() { s.deleteSupersededPhoto(ctx, id, superseded) })
+	}
+	return out, nil
 }
 
 // coreTx is the transaction of the core. It locks the player, re-checks the revision under the lock, checks the picture
-// and the phone against the database, and writes the profile, the phone, the links and the audit event.
-func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Principal, id pgtype.UUID, revision string, edit adminplayer.Edit, values adminplayer.Values, coreChanged []string, picture *string, operationID string) (int64, error) {
+// and the phone against the database, and writes the profile, the phone, the links and the audit event. uploaded says that the
+// picture is the address of a photo this save has just stored. It returns the new revision and the picture that dropped out of
+// the player's current and previous ones ("" for none).
+func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Principal, id pgtype.UUID, revision string, edit adminplayer.Edit, values adminplayer.Values, coreChanged []string, picture *string, uploaded bool, operationID string) (revisionNow int64, superseded string, err error) {
 	if _, err := q.LockPlayerRevision(ctx, id); errors.Is(err, pgx.ErrNoRows) {
-		return 0, writes.Fail(httpapi.ErrNotFound, nil)
+		return 0, "", writes.Fail(httpapi.ErrNotFound, nil)
 	} else if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	player, err := q.GetPlayerForEdit(ctx, id)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	if err := writes.RequireRevision(player.Revision, revision); err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	now := s.stamp()
 	update := sqlcgen.UpdatePlayerFromEditParams{FullName: values.Name, Nickname: optionalText(values.Nickname), Visibility: sqlcgen.ProfileVisibilityPublic, PersonalDetails: []byte(`{}`), Now: now, ID: id}
@@ -138,29 +155,32 @@ func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Princ
 		previous := player.AvatarPreviousRef
 		if picture != nil && strings.HasPrefix(*picture, "character:") && !sameText(previous, *picture) {
 			if _, err := q.GetShownCharacter(ctx, strings.TrimPrefix(*picture, "character:")); errors.Is(err, pgx.ErrNoRows) {
-				return 0, invalid("picture", msgCharacter)
+				return 0, "", invalid("picture", msgCharacter)
 			} else if err != nil {
-				return 0, err
+				return 0, "", err
 			}
 		}
-		if picture != nil && strings.HasPrefix(*picture, "https://") && !sameText(previous, *picture) && !sameText(player.AvatarRef, *picture) {
-			return 0, invalid("picture", msgPictureChoose)
+		if picture != nil && !uploaded && strings.HasPrefix(*picture, "https://") && !sameText(previous, *picture) && !sameText(player.AvatarRef, *picture) {
+			return 0, "", invalid("picture", msgPictureChoose)
 		}
 		update.SetAvatar = true
 		if picture != nil {
 			update.AvatarRef = pgtype.Text{String: *picture, Valid: true}
 		}
 		update.AvatarPreviousRef = player.AvatarRef
+		if previous.Valid && previous != update.AvatarPreviousRef && previous != update.AvatarRef {
+			superseded = previous.String
+		}
 	}
 	if contains(coreChanged, adminplayer.FieldPhone) {
 		if err := s.savePhone(ctx, q, p, id, player, values, now); err != nil {
-			return 0, err
+			return 0, "", err
 		}
 	}
 	if contains(coreChanged, "playing style") {
 		details, err := json.Marshal(map[string]string{"playingStyle": values.PlayingStyle})
 		if err != nil {
-			return 0, err
+			return 0, "", err
 		}
 		update.SetStyle, update.PersonalDetails = true, details
 	}
@@ -201,9 +221,9 @@ func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Princ
 	if contains(coreChanged, "phone privacy") {
 		update.SetPhonePrivacy, update.HidePhone = true, values.PhoneHidden
 	}
-	revisionNow, err := q.UpdatePlayerFromEdit(ctx, update)
+	revisionNow, err = q.UpdatePlayerFromEdit(ctx, update)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	for _, prov := range adminplayer.Providers {
 		if !contains(coreChanged, prov.FieldLabel) {
@@ -213,21 +233,21 @@ func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Princ
 		provider := sqlcgen.SocialProvider(prov.Key)
 		if link == "" {
 			if err := q.DeletePlayerSocialLink(ctx, sqlcgen.DeletePlayerSocialLinkParams{PlayerID: id, Provider: provider}); err != nil {
-				return 0, err
+				return 0, "", err
 			}
 			continue
 		}
 		// The table accepts only a link that starts with https:// (a CHECK); the form accepts http and other spellings of
 		// the scheme, and the Route Handler then crashes on the check.
 		if !strings.HasPrefix(link, "https://") {
-			return 0, invalid(prov.Key, prov.LinkMessage())
+			return 0, "", invalid(prov.Key, prov.LinkMessage())
 		}
 		linkID, err := newUUID()
 		if err != nil {
-			return 0, err
+			return 0, "", err
 		}
 		if err := q.UpsertPlayerSocialLink(ctx, sqlcgen.UpsertPlayerSocialLinkParams{ID: linkID, PlayerID: id, Provider: provider, Url: link, Now: now}); err != nil {
-			return 0, err
+			return 0, "", err
 		}
 	}
 	nickname := any(nil)
@@ -246,7 +266,7 @@ func (s *server) coreTx(ctx context.Context, q *sqlcgen.Queries, p session.Princ
 			"changed": coreChanged, "reason": values.Reason, "operationId": operationID,
 		},
 	})
-	return revisionNow, err
+	return revisionNow, superseded, err
 }
 
 // savePhone is the phone part of the core: a change in flight stops it, the number must be the contact's to change and

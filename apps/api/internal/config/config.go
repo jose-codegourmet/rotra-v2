@@ -292,7 +292,7 @@ func Load(lookup func(string) (string, bool)) (Config, error) {
 		case !bucketName.MatchString(pictures.Bucket):
 			pictures = Pictures{Problem: "ROTRA_PICTURES_S3_BUCKET must be a bucket name: 3 to 63 lowercase letters, digits, dots and hyphens"}
 		case !validPublicBase(pictures.PublicBase):
-			pictures = Pictures{Problem: "ROTRA_PICTURES_PUBLIC_BASE must be an http or https address with no query, fragment or user"}
+			pictures = Pictures{Problem: "ROTRA_PICTURES_PUBLIC_BASE must be an https:// address with no query, fragment or user"}
 		}
 	}
 	cfg.Pictures = pictures
@@ -344,9 +344,10 @@ func validOrigin(o string) bool {
 
 var bucketName = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
 
-// validPublicBase accepts http(s)://host[:port][/path]. The scheme is in lower case, because a stored address is a photo only then.
+// validPublicBase accepts https://host[:port][/path], in lower case: the library tables take only an uploaded picture's address that starts
+// with https://, and so does choosing a player's previous picture.
 func validPublicBase(base string) bool {
 	u, err := url.Parse(base)
-	return err == nil && (strings.HasPrefix(base, "http://") || strings.HasPrefix(base, "https://")) && u.Host != "" && u.User == nil &&
+	return err == nil && strings.HasPrefix(base, "https://") && u.Host != "" && u.User == nil &&
 		!strings.ContainsAny(base, "?#*")
 }

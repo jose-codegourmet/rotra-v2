@@ -4,7 +4,8 @@ A Playwright suite that runs whole club nights through the three apps in **real 
 `/api` call forwarded to the **Go API**, on a throwaway **local Postgres**. It checks that every player
 gets their fair share of games when real-life disruptions happen. It also checks, over HTTP,
 registration and sign-in, Admin-reviewed account requests, session standings and leaderboards, adding a
-club and managing its identity in Admin, and club licenses, from payment to expiry and renewal.
+club and managing its identity in Admin, club licenses, from payment to expiry and renewal, and a club's
+saved players: adding them, finding them with Player lookup, editing, inviting, moving and deleting them.
 Decisions:
 [D-2026-11-12-05](mvp/decisions/2026-11-12.md#d-2026-11-12-05) (the suite),
 [D-2026-11-25-06](mvp/decisions/2026-11-25.md#d-2026-11-25-06) (Go and plain Postgres instead of Supabase).
@@ -21,7 +22,7 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
-- Clubs added by tests: REG-56 to REG-66 add their own clubs through Admin, with a new name and username
+- Clubs added by tests: REG-56 to REG-78 add their own clubs through Admin, with a new name and username
   each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
   has no club delete, so these clubs, their license terms and their sessions stay in the database until
   the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
@@ -29,12 +30,17 @@ Decisions:
   The license terms that REG-61b, REG-64, REG-65 and REG-66 record on a moved clock start ahead of real
   time, and REG-66's sessions are planned ahead of it. Payments recorded then have the moved clock's day
   as date paid, except REG-61b's yearly one: the 15th of the month before.
+- Saved players in the database: every club that REG-67 to REG-78 add gets a license. Their saved players
+  and the Player accounts they register stay too (REG-74b, REG-77 and REG-78 move or delete some of their
+  saved players). Player lookup reads every club and answers at most 20 people, so in REG-67 to REG-72 every
+  name, nickname and email carries a new token on each run, and what a lookup types carries one too, or part
+  of it, unless it is an RTR ID: earlier runs' players do not get in the way.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
-  address. So in REG-39 to REG-49, which make their own accounts, each Player visitor sends its own
-  `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes), so in REG-56 to
-  REG-60 each Queue sign-in of an added club sends its own address too. REG-61 to REG-66 sign in from the
-  suite's own address.
+  address. So in REG-39 to REG-49 and REG-67 to REG-78, which make the accounts they need, each Player
+  visitor sends its own `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes),
+  so in REG-56 to REG-60 and REG-67 to REG-78 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
+  the suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
   `go build -tags e2e` (done by `prepare`), only with `ROTRA_E2E_CLOCK=1`, only when `DATABASE_URL` is the
@@ -47,8 +53,11 @@ Decisions:
   days for a club, 12 hours for Admin), so the tests sign in again after it. The licenses spec resets the
   clock in `afterEach`, which also runs after a timeout, and again in `afterAll`: left a month ahead, the clock
   would make every seeded license read as expired.
+- Short jump: REG-77b moves the shared clock to its session's planned start, 10 to 11 minutes ahead. No
+  other test in REG-67 to REG-78 moves it. The saved-player edits spec (REG-73 to REG-78) also resets the
+  clock in `afterEach` and again in `afterAll`.
 - Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
-  REG-66 set 5 minutes each; REG-56 to REG-60 keep the 2 minutes.
+  REG-66 and REG-73 to REG-78 set 5 minutes each; REG-56 to REG-60 and REG-67 to REG-72 keep the 2 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
 - The browser journeys renew each page's access pass right after every clock jump (`jumpTo` in
@@ -61,17 +70,19 @@ Decisions:
   `apps/e2e/.e2e/go-api.log`. REG-50 to REG-55 play their session in `beforeAll`, before that slice
   starts: look for those calls (setup, matches, Session done) in the whole log. When one of them fails,
   the test it fails has no `go-api-log` attached. When a refusal check in REG-61 to REG-66
-  fails, its message may have no request id: look for the call's path in the slice.
+  fails, its message may have no request id: look for the call's path in the slice. In REG-67 to REG-78 a
+  refusal with the wrong status names its request id, except in REG-72 and in REG-77's check that a
+  registered player's details are refused; a wrong error code alone does not name it.
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
   browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
-  (marked now, 17 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
-  REG-62c, REG-62d, REG-63b, REG-63c and REG-65b to REG-65g).
+  (marked now, 21 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
+  REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b and REG-73b).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  the seeded clubs (REG-56 to REG-66 add their own), and the smoke test (last in `sim`) leaves its session
+  the seeded clubs (REG-56 to REG-78 add their own), and the smoke test (last in `sim`) leaves its session
   live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
@@ -82,7 +93,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-66 are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-78 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -129,7 +140,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-66 have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-78 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -177,6 +188,10 @@ not matter.
 REG-65 and REG-66 make small sessions in their own clubs: 4 guests, 1 court, doubles, 1 h (90 minutes
 for the REG-66 session that is live when the license ends). Each plays one match, except REG-66's second
 session, which starts after the renewal and gets Session done with no match.
+
+REG-77b plays one session of that kind in its own club: 4 guests, 1 court, doubles, 1 h, one match, then
+Session done. REG-74b, REG-75, REG-76 and REG-77 only prepare a session (1 court, doubles, 1 h, planned
+about an hour ahead) with 1 to 3 saved players on the roster; it never starts.
 
 ## Several clubs at once
 
@@ -326,6 +341,28 @@ Simulation (`tests/sim`):
 - **REG-65f** the same for its club invite link (known bug).
 - **REG-65g** the same for its trusted hosts (known bug).
 - **REG-66** a session live when the license ends still takes Match done and Session done, and its match counts for all four players; meanwhile Add venue, reading the club's other session and starting it are refused, and that session starts after a renewal.
+- **REG-67** a new player with a name only is saved as a guest, with no RTR ID, email or phone; one with an email as unclaimed, with that email and an RTR ID, which the add's answer names too.
+- **REG-67b** a new player with a phone but no email or link is refused (422) and nobody is saved; the same phone with an email is saved, as unclaimed.
+- **REG-68** a new player whose email one of the club's saved players has is refused (409), under another name or the same one; the club's saved players and their details read as before.
+- **REG-68b** two guests with the same name stay two saved players.
+- **REG-69** a new player typed with a registered player's email, and a registered player picked from Player lookup, are each saved as one registered saved player, linked to that player and with their RTR ID.
+- **REG-69b** a registered or an unclaimed player the club already saved is refused (409), picked again or typed as a new player with their email; the list does not change, and Player lookup by that email answers the name they are saved under instead of a person.
+- **REG-69c** the Saved players list shows a registered player's own name and nickname, not the ones the club typed; for an unclaimed player it shows the club's.
+- **REG-69d** the list must show the level the club gave an unclaimed player when adding them (known bug).
+- **REG-70** Player lookup finds another club's unclaimed player, and a registered one, by the start or middle of a first name or nickname, by first and last name in either order or a name with the nickname, and in upper or lower case; a word that matches nothing finds nobody, alone or next to one that matches; the full RTR ID or email answers that one player only.
+- **REG-70b** Player lookup must find an accented name typed without the accent, registered or unclaimed (known bug).
+- **REG-71** another club cannot find a guest with Player lookup, nor open a guest's or an unclaimed player's details by id (403 or 404). It finds the unclaimed player with the RTR ID and the first club's name, without level, email or phone; once it saves them, its list and details show its own name and not the first club's name, nickname, level or phone. A third club still sees the first club's name, and the first club's own records do not change.
+- **REG-71b** a club that saved another club's unclaimed player by RTR ID must not be shown the email the first club typed (known bug).
+- **REG-72** another club's Queue Master gets only their own club's list and cannot open this club's saved players' details (403 or 404); a Player's session, by cookies or access pass, can read neither (401 or 403). No answer has the saved players' names, ids or RTR ID.
+- **REG-73** the club edits the name, nickname and level of its guest and its unclaimed player in Edit details, and the name and nickname through the name route, which keeps the level; the same edits of a registered player are refused (403) and change neither the saved player nor their profile.
+- **REG-73b** the list must show the level set in Edit details, for a guest and an unclaimed player (known bug).
+- **REG-74** adding an email in Edit details makes a guest unclaimed, with an RTR ID; sending another email afterwards changes nothing.
+- **REG-74b** giving a guest the email of another saved player answers with that player (Same person) and leaves the guest a guest; Move then gives that player the guest's roster slot in a prepared session, and the guest is gone from Saved players.
+- **REG-75** a club nickname is refused for a guest and an unclaimed player (403). A registered player's shows in Saved players and on the Queue Master's roster, next to their own nickname, and not on their profile, the session page reads or another club's Saved players; saving it empty removes it.
+- **REG-76** a new registration link cancels the earlier one, for a guest and an unclaimed player: the earlier one no longer opens (404) or registers anyone (403). Registering through the guest's link makes that same saved player registered, with their roster slot and no second record; a registered player gets no link (409).
+- **REG-77** deleting a guest and a registered player takes them off this club's Saved players and releases their slots in a prepared session; another club's saved record of the registered player and their ROTRA profile are unchanged, and adding the registered player again brings back the same saved player.
+- **REG-77b** a player in a match cannot be deleted (409), On court or Playing, and nothing changes; the match then gets its result and the session Session done.
+- **REG-78** a trusted host who is deleted, or moved into another saved player, is no longer on the trusted-host list; another host stays on it.
 
 **Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
 `GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads
@@ -333,7 +370,16 @@ both: whether the license has ended, and which session may still be finished. It
 decision, so no test checks for a refusal. REG-61 does read `GET /api/license` before the
 club's first license, and needs an answer.
 
-**No scenario yet:** license refunds, the payment history CSV, and public pages after expiry. Club
+**Not written down, either answer passes (REG-74):** whether Go refuses an edit that sends another email for a
+player who already has one, or accepts it and leaves the email out. The test cites the rule that a club
+cannot change a saved email, and checks only that the call does not answer 500 or above and that nothing
+changed.
+
+**No scenario yet:** license refunds, the payment history CSV, and public pages after expiry. For saved
+players: the `delete-impact` read, a registration link used a second time after it registered someone and
+its 7-day lifetime, waitlist spots, games and payments on Move, waitlist spots on Delete, deleting a player
+who is in the Active Session but not in an On court or Playing match, pictures, saved-player statistics,
+Hide me from Player Information, and social links. Club
 names that differ only in case or spaces are not tested either: whether they are duplicates is not decided
 ([#245](https://github.com/jose-codegourmet/rotra-v2/issues/245)).
 
@@ -412,6 +458,29 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
     **REG-65g** trusted hosts (`GET /api/club/trusted-hosts`):
     [Club entitlement](screens/product/state-matrix.md#club-entitlement) and
     [Q-ACCESS](screens/product/modules/queue/access-home.md), no club settings with an expired license.
+- **REG-69d, REG-73b (open, marked):** the Saved players list (`GET /api/club/players`) shows no level for a
+  player the club gave one, when adding them (69d, an unclaimed player) or in Edit details (73b, a guest and an
+  unclaimed player). The level must show on their card
+  ([D-2026-11-23-04](mvp/decisions/2026-11-23.md#d-2026-11-23-04) and
+  [Identity states](business_logic/product/queue/modules/players/README.md#identity-states) for 69d;
+  [Level outside a session](screens/product/modules/queue/players-roster.md) for 73b).
+  Go saves the level, and Edit details reads it back, but the list
+  takes its level only from the latest session assessment (`ListQueueClubPlayers` in
+  `apps/api/internal/db/queries/signedin_queue_club.sql`). REG-73b passes only while both players are listed
+  with no level.
+- **REG-70b (open, marked):** Player lookup does not find a registered "José" typed as "jose", nor an
+  unclaimed "Niña" typed as "nina". Accents are ignored ([D-2026-12-09-01](mvp/decisions/2026-12-09.md#d-2026-12-09-01),
+  [Entry and identity](business_logic/product/queue/modules/players/README.md#entry-and-identity)).
+  Go takes the accents off the typed words, but its SQL
+  search compares them with the saved names as they are, accents included (`SearchRegisteredPlayersByName`
+  and `SearchUnclaimedRecordsByName` in the same file). The test passes only while both players are missed.
+- **REG-71b (open, marked):** a club that saved another club's unclaimed player by RTR ID is shown the email
+  the first club typed, in the detail read (`GET /api/club/players/{id}`, `profile.email`). An unclaimed
+  player's email stays private ([D-2026-11-16-04](mvp/decisions/2026-11-16.md#d-2026-11-16-04),
+  [identity module, Accepted risk](business_logic/product/player-information/modules/identity/README.md#identity-states)).
+  The owner confirmed on December 25, 2026 that this email must be hidden from a club that did not type it;
+  the decision register has no entry for that yet. Go answers the email of the unclaimed player's shared
+  entry, whichever club typed it (`queueClubPlayerDetails` in `apps/api/internal/signedin/queue_players.go`).
 - **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
   started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
   `match_court_usage_release_check`. The release now names the Session done command (Go and

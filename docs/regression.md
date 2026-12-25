@@ -2,7 +2,9 @@
 
 A Playwright suite that runs whole club nights through the three apps in **real mode**, with every
 `/api` call forwarded to the **Go API**, on a throwaway **local Postgres**. It checks that every player
-gets their fair share of games when real-life disruptions happen. Decisions:
+gets their fair share of games when real-life disruptions happen. It also checks, over HTTP,
+registration and sign-in, Admin-reviewed account requests, and session standings and leaderboards.
+Decisions:
 [D-2026-11-12-05](mvp/decisions/2026-11-12.md#d-2026-11-12-05) (the suite),
 [D-2026-11-25-06](mvp/decisions/2026-11-25.md#d-2026-11-25-06) (Go and plain Postgres instead of Supabase).
 
@@ -18,6 +20,10 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
+- Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
+  the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
+  address. So in REG-39 to REG-49, which make their own accounts, each Player visitor sends its own
+  `X-Forwarded-For` address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
   `go build -tags e2e` (done by `prepare`), only with `ROTRA_E2E_CLOCK=1`, only when `DATABASE_URL` is the
@@ -33,13 +39,15 @@ gets their fair share of games when real-life disruptions happen. Decisions:
   [B-64](backend/open-decisions.md#open)). This keeps the suite steady; it does not fix B-64.
 - When a test fails, the Go API's log since the test started is attached as `go-api-log`, and a failed
   call's error carries `[request <id>]`, the Go `request_id` to look for in that slice. The whole log is
-  `apps/e2e/.e2e/go-api.log`.
+  `apps/e2e/.e2e/go-api.log`. REG-50 to REG-55 play their session in `beforeAll`, before that slice
+  starts: look for those calls (setup, matches, Session done) in the whole log. When one of them fails,
+  the test it fails has no `go-api-log` attached.
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
   browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
-  (none is marked now).
+  (marked now: REG-42 and REG-47b, both in `sim`).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
   one test club, and the smoke test (last in `sim`) leaves its session live. So before Start session each
@@ -51,6 +59,8 @@ gets their fair share of games when real-life disruptions happen. Decisions:
 - Not part of `make check`. Run it on demand. Offline mode is not covered.
 
 ## Pass rules
+
+REG-39 to REG-55 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -79,7 +89,7 @@ E2E_DEV=1 make e2e E2E_ARGS="-g REG-01"      # next dev instead of the built app
 
 ## Watch a scenario
 
-The `sim` scenarios drive the Queue app through its Route Handlers and never open a page. With
+The `sim` scenarios call the apps' `/api` routes and never open a page. For a simulated session, with
 `E2E_WATCH=1` (`src/sim/watch.ts`) a Queue Master browser follows along: it signs in on the Queue
 sign-in screen, opens the live session console (`/sessions/{id}`) and, after every virtual minute
 in which something happened, reloads it inside a step named after the events, for example
@@ -96,6 +106,8 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 ```
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
+
+REG-39 to REG-55 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -132,6 +144,13 @@ long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
 | Small | 12 | 2 | 2 h | doubles |
 | Big | 40 | 6 | 4 h | doubles + singles |
 | Not full | 18 | 4 | 3 h | doubles |
+
+REG-50 to REG-55 share one session of their own shape in the first club: 16 players (12 registered, 4
+guests), 2 courts, 1 h, doubles, with seven fixed matches. A smaller one, such as Small, finishes not
+ranked ([D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) and would not move the
+leaderboards. The leaderboards are read after Start session and again after Session done, before the
+results are published. The leaderboard checks compare the two reads, so earlier scenarios' games do
+not matter.
 
 ## Several clubs at once
 
@@ -233,6 +252,24 @@ Simulation (`tests/sim`):
 - **REG-36** three clubs live at once (Standard, Small, Not full), no disruptions.
 - **REG-37** three clubs live at once with disruptions: late, injured, subbed, eating and one invalid match in each session (Small: in minutes 20–90).
 - **REG-38** one player in two clubs' live sessions: Add player warns and Add anyway adds; the second club's match is refused at the match step until the first is done.
+- **REG-39** registration through the Admin link: signed in at once, signs in again on another device; the account and profile reads show the details and Private, and the player is in no club.
+- **REG-40** a club invite link with a wrong or missing code is refused and makes no account; the right code names the club and registers the player into it.
+- **REG-41** registering with an email that already has an account answers only `account-match` and signs nobody in; the first account still signs in, its phone unchanged.
+- **REG-42** a password of 5 characters is refused and makes no account, one of exactly 8 lower-case letters is accepted; one of 7 must be refused too (known bug).
+- **REG-43** a wrong password, an unknown email and a phone number all get the same sign-in answer; after sign-out the account read and a refresh with the old cookies are refused.
+- **REG-44** a signed-in Player joins a second club by its invite code (the code of the club they registered through is refused) and is in both clubs; Leave club removes them from the Saved players.
+- **REG-45** password reset: known and unknown emails get the same answer, a repeat reuses the request, no link until Admin verifies ownership; after the link is used only the new password signs in.
+- **REG-46** a password reset link works once: a replaced link and a second use are refused and change nothing.
+- **REG-47** contact change (email) approved: nothing changes while it waits; then the new email signs in to the same account with the same RTR ID and the old one does not.
+- **REG-47b** contact change before the email is confirmed must be refused with "Confirm your email first." (known bug).
+- **REG-48** contact change (email) declined: the account reads as before, and the new email does not sign in.
+- **REG-49** a Player's session cannot use the Admin review routes for password reset and contact-change requests, through the Player app (404) or the Admin app (401 or 403); both requests stay as they were.
+- **REG-50** session standings: only players with a counted game, credited substitutes and guests included; most wins, then fewest losses, with shared positions and no gaps.
+- **REG-51** an invalid match, and either side of a mid-game substitution (credited or not), add nothing to the ROTRA leaderboard or the Club leaderboard.
+- **REG-52** Club leaderboard on Queue and Player, all four periods: rises by exactly the session's wins and losses; most wins, then higher win rate, with shared places.
+- **REG-53** ROTRA leaderboard, all four periods: the same rise in each registered player's own standing, nobody else changes; the same order as the Club leaderboard; the name search finds a Private player (Top annual).
+- **REG-54** the other clubs' leaderboards do not change.
+- **REG-55** a player's session share: no position before the club publishes the standings, their position after; their game history gives the matching W–L, without the invalid match.
 
 Browser (`tests/ui`):
 
@@ -257,6 +294,16 @@ It passes (as an expected failure) only when that exact bug happens. Any other e
 one in the steps before the bug, is an ordinary red failure. When the bug no longer happens, the
 test runs on and shows a `defect-fixed` annotation: remove the wrapper and the title suffix then.
 
+- **REG-42 (open, marked):** registration accepts a password of 7 characters. The rule is at least 8
+  ([D-2026-11-11-08](mvp/decisions/2026-11-11.md#d-2026-11-11-08),
+  [identity module](business_logic/product/player-information/modules/identity/README.md)); Go's shared
+  password check still has the old minimum of 6 (`MinLength` in
+  `apps/api/internal/auth/password/validate.go`).
+- **REG-47b (open, marked):** Go accepts a contact change (201) from an account whose email is not
+  confirmed. It must be refused with "Confirm your email first." until then
+  ([D-2026-11-09-06](mvp/decisions/2026-11-09.md#d-2026-11-09-06),
+  [identity module](business_logic/product/player-information/modules/identity/README.md)); the Go route
+  has no such check.
 - **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
   started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
   `match_court_usage_release_check`. The release now names the Session done command (Go and

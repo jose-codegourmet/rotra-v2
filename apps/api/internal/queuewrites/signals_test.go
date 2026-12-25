@@ -91,7 +91,7 @@ func noIDsInSignals(t *testing.T, s tracetest.SpanStub) {
 			continue
 		}
 		for _, kv := range ev.Attributes {
-			if v := kv.Value.Emit(); anyUUID.MatchString(v) || strings.Contains(v, "-hold:") || strings.Contains(v, "-join:") {
+			if v := kv.Value.String(); anyUUID.MatchString(v) || strings.Contains(v, "-hold:") || strings.Contains(v, "-join:") {
 				t.Errorf("event %s attribute %s = %q names an ID or a lock key", ev.Name, kv.Key, v)
 			}
 		}
@@ -160,7 +160,7 @@ func TestQueueWriteStatementsAreSpansUnderTheRequestSpan(t *testing.T) {
 				t.Errorf("span %q records parameters: %s", s.Name, kv.Key)
 			}
 			// Every statement of the fill takes the session, club, match or player IDs as parameters: none may show.
-			if v := kv.Value.Emit(); anyUUID.MatchString(v) {
+			if v := kv.Value.String(); anyUUID.MatchString(v) {
 				t.Errorf("span %q attribute %s carries an ID: %.120s", s.Name, kv.Key, v)
 			}
 		}

@@ -66,7 +66,7 @@ func TestQueueLockMetricsCountAndMarkTheSpan(t *testing.T) {
 }
 
 func TestQueueLocksIsOneInstance(t *testing.T) {
-	if QueueLocks() == nil || QueueLocks() != QueueLocks() {
+	if first, second := QueueLocks(), QueueLocks(); first == nil || first != second {
 		t.Fatal("QueueLocks must answer the one process-wide instance")
 	}
 }

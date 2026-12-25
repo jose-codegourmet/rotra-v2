@@ -83,7 +83,7 @@ func TestAuthMetricsCountAndMarkTheSpan(t *testing.T) {
 }
 
 func TestAuthIsOneInstance(t *testing.T) {
-	if Auth() == nil || Auth() != Auth() {
+	if first, second := Auth(), Auth(); first == nil || first != second {
 		t.Fatal("Auth must answer the one process-wide instance")
 	}
 }

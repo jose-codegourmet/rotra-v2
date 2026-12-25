@@ -3,7 +3,8 @@
 A Playwright suite that runs whole club nights through the three apps in **real mode**, with every
 `/api` call forwarded to the **Go API**, on a throwaway **local Postgres**. It checks that every player
 gets their fair share of games when real-life disruptions happen. It also checks, over HTTP,
-registration and sign-in, Admin-reviewed account requests, and session standings and leaderboards.
+registration and sign-in, Admin-reviewed account requests, session standings and leaderboards, adding a
+club and managing its identity in Admin, and club licenses, from payment to expiry and renewal.
 Decisions:
 [D-2026-11-12-05](mvp/decisions/2026-11-12.md#d-2026-11-12-05) (the suite),
 [D-2026-11-25-06](mvp/decisions/2026-11-25.md#d-2026-11-25-06) (Go and plain Postgres instead of Supabase).
@@ -20,16 +21,34 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
+- Clubs added by tests: REG-56 to REG-66 add their own clubs through Admin, with a new name and username
+  each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
+  has no club delete, so these clubs, their license terms and their sessions stay in the database until
+  the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
+  expired are expired only while the clock is ahead: back at real time their one term is still running.
+  The license terms that REG-61b, REG-64, REG-65 and REG-66 record on a moved clock start ahead of real
+  time, and REG-66's sessions are planned ahead of it. Payments recorded then have the moved clock's day
+  as date paid, except REG-61b's yearly one: the 15th of the month before.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
   address. So in REG-39 to REG-49, which make their own accounts, each Player visitor sends its own
-  `X-Forwarded-For` address.
+  `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes), so in REG-56 to
+  REG-60 each Queue sign-in of an added club sends its own address too. REG-61 to REG-66 sign in from the
+  suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
   `go build -tags e2e` (done by `prepare`), only with `ROTRA_E2E_CLOCK=1`, only when `DATABASE_URL` is the
   local throwaway database, and its control endpoint is on `127.0.0.1:9193`. Every clock never runs
   earlier than real time. The Go HTTP rate limiter and snapshot cache treat a window that starts in the future as
   over, so a reset does not leave a key blocked.
+- Month-long jumps: REG-62c, REG-64, REG-65, REG-65b to REG-65g and REG-66 move the shared clock past the
+  end of a monthly license term, about a month ahead (REG-65 five days past the end). REG-61b moves it a
+  day at a time until no payment is recorded as paid that day. A month's jump outlives every sign-in (30
+  days for a club, 12 hours for Admin), so the tests sign in again after it. The licenses spec resets the
+  clock in `afterEach`, which also runs after a timeout, and again in `afterAll`: left a month ahead, the clock
+  would make every seeded license read as expired.
+- Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
+  REG-66 set 5 minutes each; REG-56 to REG-60 keep the 2 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
 - The browser journeys renew each page's access pass right after every clock jump (`jumpTo` in
@@ -41,16 +60,19 @@ Decisions:
   call's error carries `[request <id>]`, the Go `request_id` to look for in that slice. The whole log is
   `apps/e2e/.e2e/go-api.log`. REG-50 to REG-55 play their session in `beforeAll`, before that slice
   starts: look for those calls (setup, matches, Session done) in the whole log. When one of them fails,
-  the test it fails has no `go-api-log` attached.
+  the test it fails has no `go-api-log` attached. When a refusal check in REG-61 to REG-66
+  fails, its message may have no request id: look for the call's path in the slice.
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
   browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
-  (marked now: REG-42 and REG-47b, both in `sim`).
+  (marked now, 17 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
+  REG-62c, REG-62d, REG-63b, REG-63c and REG-65b to REG-65g).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  one test club, and the smoke test (last in `sim`) leaves its session live. So before Start session each
+  the seeded clubs (REG-56 to REG-66 add their own), and the smoke test (last in `sim`) leaves its session
+  live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
 - The Go API gets `ROTRA_PLAYER_ORIGINS` set to the Player app's origin: the public session page lives on
@@ -60,7 +82,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-55 are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-66 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -107,7 +129,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-55 have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-66 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -151,6 +173,10 @@ ranked ([D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) and woul
 leaderboards. The leaderboards are read after Start session and again after Session done, before the
 results are published. The leaderboard checks compare the two reads, so earlier scenarios' games do
 not matter.
+
+REG-65 and REG-66 make small sessions in their own clubs: 4 guests, 1 court, doubles, 1 h (90 minutes
+for the REG-66 session that is live when the license ends). Each plays one match, except REG-66's second
+session, which starts after the renewal and gets Session done with no match.
 
 ## Several clubs at once
 
@@ -270,6 +296,46 @@ Simulation (`tests/sim`):
 - **REG-53** ROTRA leaderboard, all four periods: the same rise in each registered player's own standing, nobody else changes; the same order as the Club leaderboard; the name search finds a Private player (Top annual).
 - **REG-54** the other clubs' leaderboards do not change.
 - **REG-55** a player's session share: no position before the club publishes the standings, their position after; their game history gives the matching W–L, without the invalid match.
+- **REG-56** a club added in Admin shows in the list and the detail with its name, username, founding address, city, price and no license term; the password is never shown again; the username and password sign in to Queue, a wrong password does not.
+- **REG-56b** no Admin or Queue edit sent with another founding address and city changes them, on Admin, Queue or the Player club page (city only); an Admin edit with only those fields is refused.
+- **REG-57** without a license a new club cannot add a venue, saved player, inventory item or Queue Session (403 `entitlement_required`) and nothing is saved; once Admin activates one, the same calls work, and so do the reads of REG-57b and the session list.
+- **REG-57b** without a license the reads of saved players, inventory, venues, club settings, club invite link and trusted hosts must be refused (known bug).
+- **REG-58** a duplicate club name and a duplicate username are each refused (409); no second club exists, the first club's sign-in is unchanged, and the refused clubs' own name and username are still free.
+- **REG-58b** usernames of 3 and 30 characters and with dots are accepted and sign in; an initial password of 7 characters is refused and makes no club, one of 8 is accepted.
+- **REG-58c** a username of 2 or 31 characters must be refused (known bug).
+- **REG-58d** a username with upper case must be refused (known bug).
+- **REG-58e** a username with a hyphen, an underscore, a space, a leading dot or a double dot must be refused (known bug).
+- **REG-59** club name change: the old name shows on every Queue, Admin and Player read checked until Admin approves it, then the new one; a second request while one is pending is refused (409).
+- **REG-59b** a cancelled club name change changes nothing and can no longer be approved (409); the club can send the next request.
+- **REG-60** a Queue Master's or Player's session, by cookies or access pass, cannot use the Admin club routes (list, taken names, detail, Add club, name approval, price, license): 401 or 403, and nothing changes; the same approval and Add club work for the platform owner.
+- **REG-61** activating a license records one payment in the club's license payment history: date paid, plan, a month's period, the amount entered, a `LIC-####` number and the note; sending it again records nothing new. A yearly renewal adds a second payment, with its own number and a year's period, and leaves the first as it was.
+- **REG-61b** recorded payments are in Admin Sales for that club, in the month each was paid and in the six-month total, and keep their amount after a price change; the one paid today is in Recent payments.
+- **REG-62** a first term starts today; a sent start date is refused and records nothing; an early renewal leaves the current term as it was, does not overlap it and starts at most a day after it ends.
+- **REG-62b** an early renewal must start the day after the current term's last day (known bug).
+- **REG-62c** a club with an early renewal must still have access (Add venue) once the first term has ended (known bug).
+- **REG-62d** a second early renewal must start after the first one ends (known bug).
+- **REG-63** a zero, negative or fraction-of-a-centavo price, or a yearly price of twelve times the monthly one or more, is refused and changes nothing; a new price is for the next payment, the recorded one keeps its amount.
+- **REG-63b** a monthly price with centavos must be refused (known bug).
+- **REG-63c** a yearly price with centavos must be refused (known bug).
+- **REG-64** a Free club's term is recorded at ₱0 with no date paid, gives access (Add venue) and expires; the last paid price stays through Free and is the price again when the club goes back to paid, and the next payment has it.
+- **REG-65** after expiry the club cannot read a saved player's details or a past session, its roster, matches and results, add a venue or create a session (403 `entitlement_required`); a renewal starts today and every read, those of REG-65b to 65g included, answers as before.
+- **REG-65b** an expired club's read of its saved players must be refused (known bug).
+- **REG-65c** the same for its inventory (known bug).
+- **REG-65d** the same for its venues (known bug).
+- **REG-65e** the same for its club settings (known bug).
+- **REG-65f** the same for its club invite link (known bug).
+- **REG-65g** the same for its trusted hosts (known bug).
+- **REG-66** a session live when the license ends still takes Match done and Session done, and its match counts for all four players; meanwhile Add venue, reading the club's other session and starting it are refused, and that session starts after a renewal.
+
+**Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
+`GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads
+both: whether the license has ended, and which session may still be finished. It is an open owner
+decision, so no test checks for a refusal. REG-61 does read `GET /api/license` before the
+club's first license, and needs an answer.
+
+**No scenario yet:** license refunds, the payment history CSV, and public pages after expiry. Club
+names that differ only in case or spaces are not tested either: whether they are duplicates is not decided
+([#245](https://github.com/jose-codegourmet/rotra-v2/issues/245)).
 
 Browser (`tests/ui`):
 
@@ -304,6 +370,48 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   ([D-2026-11-09-06](mvp/decisions/2026-11-09.md#d-2026-11-09-06),
   [identity module](business_logic/product/player-information/modules/identity/README.md)); the Go route
   has no such check.
+- **REG-57b (open, marked):** Go answers a new club's reads of its saved players, inventory, venues, club
+  settings, club invite link and trusted hosts before it has a license. A club without a license cannot
+  use the Queue app ([clubs and licenses, Adding a club](business_logic/product/admin/modules/clubs-licenses/README.md#adding-a-club);
+  the test also cites [Club entitlement](screens/product/state-matrix.md#club-entitlement) and
+  [Q-ACCESS, Q-VENUES and Q-CLUB](screens/product/modules/queue/access-home.md)). These Go reads do not
+  check the license. The test passes only while all six are answered.
+  `GET /api/license` and `GET /api/sessions` are left out: see Not decided, above.
+- **REG-58c, REG-58d, REG-58e (open, marked):** Add club takes a username of 2 or 31 characters (58c), one
+  with upper case, saved in lower case (58d), and one with a hyphen, an underscore, a space, a leading dot or
+  a double dot (58e). A username is lowercase letters and numbers, optionally separated by dots, 3–30 characters
+  ([clubs and licenses, Adding a club](business_logic/product/admin/modules/clubs-licenses/README.md#adding-a-club)).
+  Go only trims it, puts it in lower case and refuses an empty one (`NormalizeUsername` in
+  `apps/api/internal/rules/club/identity.go`, `apps/api/internal/adminwrites/clubs.go`).
+- **REG-62b (open, marked):** an early renewal starts on the current term's last day. It must start the day
+  after the current term ends ([D-2026-11-11-06](mvp/decisions/2026-11-11.md#d-2026-11-11-06),
+  [clubs and licenses, Commercial model](business_logic/product/admin/modules/clubs-licenses/README.md#commercial-model)).
+  Go starts it at the instant the current term ends (`apps/api/internal/adminwrites/licenses.go`).
+- **REG-62c (open, marked):** a club that renewed early is refused (403 `entitlement_required`) once its
+  first term ends, although the renewal covers that day. The test cites the
+  [Commercial model](business_logic/product/admin/modules/clubs-licenses/README.md#commercial-model): the renewal
+  gives access for the period it covers. Go works out when access ends only when a license is recorded, from
+  the terms that have started by then, so a renewal that starts later is left out (`refreshEntitlement` in the
+  same file).
+- **REG-62d (open, marked):** a second early renewal covers the same period as the first. Terms stack, and
+  a renewal never overlaps the current term ([D-2026-11-11-06](mvp/decisions/2026-11-11.md#d-2026-11-11-06); the test reads it as no two terms
+  overlapping). Go starts each renewal where the club's access ends, and that is still the first term's end.
+- **REG-63b, REG-63c (open, marked):** Go saves a monthly price of ₱1,500.50 (63b) and a yearly price of
+  ₱15,000.50 (63c). Prices are whole amounts in pesos
+  ([clubs and licenses, Commercial model](business_logic/product/admin/modules/clubs-licenses/README.md#commercial-model));
+  Go only checks for whole centavos (`CheckPaid` in `apps/api/internal/rules/club/price.go`).
+- **REG-65b to REG-65g (open, marked):** Go still answers an expired club's reads, one test each; none of
+  these reads checks the license. An expired club cannot use the Queue app
+  ([clubs and licenses, Expiry](business_logic/product/admin/modules/clubs-licenses/README.md#expiry)). `GET /api/license` and `GET /api/sessions` are
+  left out: see Not decided, above. The tests cite, for each:
+  - **REG-65b** saved players (`GET /api/club/players`): Expiry, which names saved players.
+  - **REG-65c** inventory (`GET /api/inventory`): [financials](business_logic/product/queue/modules/financials/README.md),
+    an expired club cannot open it.
+  - **REG-65d** venues (`GET /api/venues`): [Q-VENUES](screens/product/modules/queue/access-home.md), license-gated.
+  - **REG-65e** club settings (`GET /api/club`), **REG-65f** club invite link (`GET /api/club/invite`) and
+    **REG-65g** trusted hosts (`GET /api/club/trusted-hosts`):
+    [Club entitlement](screens/product/state-matrix.md#club-entitlement) and
+    [Q-ACCESS](screens/product/modules/queue/access-home.md), no club settings with an expired license.
 - **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
   started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
   `match_court_usage_release_check`. The release now names the Session done command (Go and

@@ -4,8 +4,10 @@ A Playwright suite that runs whole club nights through the three apps in **real 
 `/api` call forwarded to the **Go API**, on a throwaway **local Postgres**. It checks that every player
 gets their fair share of games when real-life disruptions happen. It also checks, over HTTP,
 registration and sign-in, Admin-reviewed account requests, session standings and leaderboards, adding a
-club and managing its identity in Admin, club licenses, from payment to expiry and renewal, and a club's
-saved players: adding them, finding them with Player lookup, editing, inviting, moving and deleting them.
+club and managing its identity in Admin, club licenses, from payment to expiry and renewal, a club's
+saved players: adding them, finding them with Player lookup, editing, inviting, moving and deleting them,
+and a Queue Session's money: its cost estimate, the tubes taken off stock, the Payments checklist,
+discounts and manual full refunds.
 Decisions:
 [D-2026-11-12-05](mvp/decisions/2026-11-12.md#d-2026-11-12-05) (the suite),
 [D-2026-11-25-06](mvp/decisions/2026-11-25.md#d-2026-11-25-06) (Go and plain Postgres instead of Supabase).
@@ -22,7 +24,7 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
-- Clubs added by tests: REG-56 to REG-78 add their own clubs through Admin, with a new name and username
+- Clubs added by tests: REG-56 to REG-104 add their own clubs through Admin, with a new name and username
   each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
   has no club delete, so these clubs, their license terms and their sessions stay in the database until
   the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
@@ -35,11 +37,16 @@ Decisions:
   saved players). Player lookup reads every club and answers at most 20 people, so in REG-67 to REG-72 every
   name, nickname and email carries a new token on each run, and what a lookup types carries one too, or part
   of it, unless it is an RTR ID: earlier runs' players do not get in the way.
+- Money tests (REG-79 to REG-104): three specs in `apps/e2e/tests/sim`, each with its helper file in
+  `apps/e2e/src/api`: `reg-o-costs-stock.spec.ts` with `costs-stock.ts` (REG-79 to REG-86c),
+  `reg-p-payments.spec.ts` with `payments.ts` (REG-87 to REG-95b) and `reg-q-discounts-refunds.spec.ts` with
+  `discounts-refunds.ts` (REG-96 to REG-104d). Every session is in a new club of its own with a Free license,
+  and its players are guests. The API speaks centavos and the documents pesos.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
   address. So in REG-39 to REG-49 and REG-67 to REG-78, which make the accounts they need, each Player
   visitor sends its own `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes),
-  so in REG-56 to REG-60 and REG-67 to REG-78 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
+  so in REG-56 to REG-60 and REG-67 to REG-104 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
   the suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
@@ -56,8 +63,13 @@ Decisions:
 - Short jump: REG-77b moves the shared clock to its session's planned start, 10 to 11 minutes ahead. No
   other test in REG-67 to REG-78 moves it. The saved-player edits spec (REG-73 to REG-78) also resets the
   clock in `afterEach` and again in `afterAll`.
+- Short jumps in the money tests: the Session done tests (REG-84 to REG-86b, REG-92 and REG-103b) move the
+  server clock to the session's planned start, about 5 to 10 minutes ahead, and put it back. So do the
+  tests that start a session and mark it invalid (REG-86c, REG-93b and REG-102b). The cost and the discount
+  specs reset the clock in `afterEach` and again in `afterAll`; the payments spec only in `afterAll`.
 - Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
-  REG-66 and REG-73 to REG-78 set 5 minutes each; REG-56 to REG-60 and REG-67 to REG-72 keep the 2 minutes.
+  REG-66 and REG-73 to REG-78 set 5 minutes each, and REG-79 to REG-86c 3 minutes; REG-56 to REG-60, REG-67
+  to REG-72 and REG-87 to REG-104d keep the 2 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
 - The browser journeys renew each page's access pass right after every clock jump (`jumpTo` in
@@ -73,16 +85,17 @@ Decisions:
   fails, its message may have no request id: look for the call's path in the slice. In REG-67 to REG-78 a
   refusal with the wrong status names its request id, except in REG-72 and in REG-77's check that a
   registered player's details are refused; a wrong error code alone does not name it.
+  In REG-87 to REG-104d a refusal with the wrong status names its request id too; REG-83's refused − does not.
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
   browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
-  (marked now, 21 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
-  REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b and REG-73b).
+  (marked now, 22 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
+  REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b, REG-73b and REG-82).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  the seeded clubs (REG-56 to REG-78 add their own), and the smoke test (last in `sim`) leaves its session
+  the seeded clubs (REG-56 to REG-104 add their own), and the smoke test (last in `sim`) leaves its session
   live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
@@ -93,7 +106,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-78 are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-104 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -140,7 +153,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-78 have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-104 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -192,6 +205,12 @@ session, which starts after the renewal and gets Session done with no match.
 REG-77b plays one session of that kind in its own club: 4 guests, 1 court, doubles, 1 h, one match, then
 Session done. REG-74b, REG-75, REG-76 and REG-77 only prepare a session (1 court, doubles, 1 h, planned
 about an hour ahead) with 1 to 3 saved players on the roster; it never starts.
+
+The money tests make small sessions in their own clubs. REG-84 to REG-86c play one match in a session of 4
+guests, 1 court, doubles, 1 h; then it gets Session done, or in REG-86c is marked invalid. The REG-79 to
+REG-82 sessions are only prepared (1 to 3 courts, 1 h to 2 h 30 min, no roster or 4 guests); REG-83 has no
+session. REG-87 to REG-95b have 2 courts, 2 h and 2 to 5 guests; REG-96 to REG-104d have 1 court, 2 h and 4
+guests (3 in REG-99). Of those, only REG-92, REG-93b, REG-102b and REG-103b start, and they play no match.
 
 ## Several clubs at once
 
@@ -363,6 +382,51 @@ Simulation (`tests/sim`):
 - **REG-77** deleting a guest and a registered player takes them off this club's Saved players and releases their slots in a prepared session; another club's saved record of the registered player and their ROTRA profile are unchanged, and adding the registered player again brings back the same saved player.
 - **REG-77b** a player in a match cannot be deleted (409), On court or Playing, and nothing changes; the match then gets its result and the session Session done.
 - **REG-78** a trusted host who is deleted, or moved into another saved player, is no longer on the trusted-host list; another host stays on it.
+- **REG-79** the court cost is court fee × courts × hours, to the nearest centavo: ₱350 for 2 courts and 1 h 40 min is ₱1,166.67, and with nothing else entered that is the total cost.
+- **REG-79b** a session created with no estimate has none; editing it to 3 courts, 2.5 hours and a court fee saves an estimate with the court cost for the new courts and length.
+- **REG-80** court cost, shuttle cost of two items, entrance fees for the expected players, and their total; the break-even share is the total over the expected players, rounded up to a whole peso, and is what each player pays.
+- **REG-80b** with 4 guests on the roster of a session that expects 7, the total cost (entrance fees) and the break-even share count the 4.
+- **REG-81** with a custom amount each player pays that amount, You'd collect is that amount × players, and the result is a profit at ₱500 and, after an edit, a loss at ₱300; the total cost stays.
+- **REG-82** a new cost per unit in the inventory must leave a saved estimate's shuttle cost as it was (known bug).
+- **REG-83** + and − change an item's stock by exactly one; − at zero is refused (422) and the stock stays 0; another item's stock does not change.
+- **REG-84** Session done takes the planned tubes off each item's stock, two lines of the same item both counted, and not before; the same command again and a new Session done take nothing more. An item not planned keeps its stock.
+- **REG-85** with 5 tubes planned and 2 in stock, Session done goes through and the stock is 0.
+- **REG-86** a planned item removed from the inventory does not block Session done and its stored stock stays; the other planned item's tubes come off.
+- **REG-86b** Session done on a session with no estimate leaves the stock as it was.
+- **REG-86c** a session marked invalid after a match leaves its planned item's stock as it was.
+- **REG-87** a paid tick records the amount due (the break-even share) as received, with its time; unticking leaves nothing received and does not change another player's tick.
+- **REG-88** with ₱300 due, an amount received below it reads Partial, exactly it Paid, above it Reimburse, and 0 Unpaid, with what is left or to return in the totals.
+- **REG-89** changing the price down and then up keeps every amount received and the time it was recorded; the statuses and totals follow the new amount due.
+- **REG-90** Mark all paid records the current amount due for the players with nothing recorded; earlier payments keep their amount and time, so one paid at an older, lower price stays Partial.
+- **REG-91** the totals of a roster with Paid, Partial, Reimburse and Unpaid players: paid count (Reimburse included), partial count, collected, still due (not lowered by an overpayment), to reimburse and against costs.
+- **REG-92** after Session done a paid tick and an untick are accepted and read back, and the session stays done.
+- **REG-93** on a cancelled session a tick, an untick, an amount received, Mark all paid and Plays free are each refused (422, "Payments are not available for this session."), and the whole checklist stays as it was.
+- **REG-93b** on an invalid session the same five are refused with the same words, the payments read has no checklist, and the stored amounts are as recorded, with nobody set free.
+- **REG-94** at break-even a free player owes nothing and the share is the same total cost over the paying players, rounded up; switching Plays free off brings the first share back.
+- **REG-94b** with everyone free the break-even share is worked out for 1 payer, and nothing is still due.
+- **REG-94c** on a custom amount a free player owes nothing and the amount per player stays.
+- **REG-94d** setting a player with cash recorded to free clears the amount and adds nothing to reimburse; the amount does not come back when they pay again.
+- **REG-94e** recording an amount received for a free player makes them a payer again, and the break-even share counts them.
+- **REG-94f** Mark all paid records the share for the paying players and nothing for a free player.
+- **REG-95** with no fee set there is no amount due; an amount received counts as Paid, not Partial, and as collected, with nothing to reimburse.
+- **REG-95b** a paid tick with no fee set gets no server error and records no amount: the player counts as paid only if the tick was accepted, and collected stays 0.
+- **REG-96** a fixed discount lowers that player's amount due by its pesos, to ₱0 for the whole fee; it is kept and the amount due stays ₱0 when the fee drops below it, saving it again is then refused (422), and it applies in full at a higher fee.
+- **REG-96b** a fixed discount of 0 or less, above the fee or not in whole pesos is refused (422), for a player with or without a discount, and nothing changes.
+- **REG-97** a percentage discount rounds the amount due up to a whole peso (15% off ₱333 leaves ₱284), never above the fee; an exact result gains no peso, 100% leaves ₱0 and 0% removes the discount.
+- **REG-97b** a percentage above 100, below 0 or not whole is refused (422), for a player with or without a discount, and nothing changes.
+- **REG-98** a tick and Mark all paid record the discounted amount, which counts as Paid; the whole fee received from a discounted player then counts as Reimburse, by the discount.
+- **REG-99** the club absorbs a discount: the total cost, break-even share, head count and other players' amounts stay; You'd collect, the result (a loss while there is a discount) and against costs count it.
+- **REG-100** setting, changing and removing a discount leave an amount received and its time as recorded; it counts as Partial, Paid or Reimburse against the discounted amount due.
+- **REG-101** a player with a fixed or a percentage discount who is set to Plays free owes nothing and keeps the discount, which takes nothing off You'd collect; when they pay again it applies, and a tick records the discounted amount.
+- **REG-102** on a cancelled session setting, changing and removing a discount are each refused (422, "Payments are not available for this session."), and the payments read stays as it was.
+- **REG-102b** the same refusals on an invalid session; You'd collect and the rest of the cost read stay as they were.
+- **REG-102c** with no fee set a fixed and a percentage discount are refused (422) and nobody gets one.
+- **REG-103** a refund on a prepared session is refused (409) and changes nothing; the same refund is recorded once the session is cancelled.
+- **REG-103b** a refund after Session done is refused (409) and changes nothing.
+- **REG-104** on a cancelled session a refund of a Paid, Partial or Reimburse player is recorded only for the whole cash received; any other amount tried is refused (409) and changes nothing.
+- **REG-104b** recording the same refund twice is accepted and changes nothing the second time: one refund, for that player only.
+- **REG-104c** after each refund collected and against costs count only the cash kept, the refunded amount is shown apart, and the refunded player counts as Unpaid and as still due.
+- **REG-104d** a player with no cash recorded cannot be refunded (409), for the fee or for 0, and nothing changes.
 
 **Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
 `GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads
@@ -375,11 +439,25 @@ player who already has one, or accepts it and leaves the email out. The test cit
 cannot change a saved email, and checks only that the call does not answer 500 or above and that nothing
 changed.
 
+**Not decided, either answer passes (REG-95b):** whether a paid tick with no fee set is recorded or refused.
+Go refuses it today; the rule is undecided (open ticket
+[#245](https://github.com/jose-codegourmet/rotra-v2/issues/245)).
+
+**How the money tests read a result:**
+
+- The payments read (`GET /api/sessions/{id}/payments`) has no status or amount due per player. REG-87 to
+  REG-104d check statuses through the amounts received and the totals.
+- An invalid session's payments read is empty. So REG-93b checks the stored marks in the throwaway database,
+  and REG-102b checks the cost read (`GET /api/sessions/{id}/cost`).
+
 **No scenario yet:** license refunds, the payment history CSV, and public pages after expiry. For saved
 players: the `delete-impact` read, a registration link used a second time after it registered someone and
 its 7-day lifetime, waitlist spots, games and payments on Move, waitlist spots on Delete, deleting a player
 who is in the Active Session but not in an On court or Playing match, pictures, saved-player statistics,
-Hide me from Player Information, and social links. Club
+Hide me from Player Information, and social links. For
+money: the public payment status; slot transfers, Reject and refund, waivers and Slot history; a discount kept
+when its player steps down, is a No show or is removed; another club trying the money routes; and the browser
+side of Payments. Club
 names that differ only in case or spaces are not tested either: whether they are duplicates is not decided
 ([#245](https://github.com/jose-codegourmet/rotra-v2/issues/245)).
 
@@ -481,6 +559,14 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   The owner confirmed on December 25, 2026 that this email must be hidden from a club that did not type it;
   the decision register has no entry for that yet. Go answers the email of the unclaimed player's shared
   entry, whichever club typed it (`queueClubPlayerDetails` in `apps/api/internal/signedin/queue_players.go`).
+- **REG-82 (open, marked):** a saved estimate's shuttle cost follows the item's current cost per unit: after a
+  change in the inventory, the cost read (`GET /api/sessions/{id}/cost`) prices the planned tubes again. The
+  cost per unit is fixed when the shuttle plan line is saved
+  ([D-2026-11-11-06](mvp/decisions/2026-11-11.md#d-2026-11-11-06),
+  [Session cost estimate](business_logic/product/queue/modules/financials/README.md#session-cost-estimate)).
+  Go saves only the item and the tubes on the line, and takes the price from the inventory at each read
+  (`estimateForCtx` in `apps/api/internal/signedin/queue_money.go`). The test passes only while the shuttle
+  cost is exactly the planned tubes at the new cost per unit.
 - **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
   started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
   `match_court_usage_release_check`. The release now names the Session done command (Go and

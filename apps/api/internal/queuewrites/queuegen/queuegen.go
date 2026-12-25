@@ -238,7 +238,7 @@ func GenerateMatches(session Session, roster []model.Player, matches []model.Mat
 	prepared := beforeStart(session)
 	var present []model.Player
 	for _, p := range generatorRoster(session, roster) {
-		if p.SessionID == session.ID && p.Present && !(prepared && match.QueuedCount(p.ID, games) > 0) {
+		if p.SessionID == session.ID && p.Present && (!prepared || match.QueuedCount(p.ID, games) <= 0) {
 			present = append(present, p)
 		}
 	}

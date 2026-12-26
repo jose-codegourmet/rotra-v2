@@ -447,7 +447,7 @@ test('REG-141 the game page shows a visitor the name of a Public player, and onl
   expect((await read(secondPartner.client, 'owner')).faces).toContainEqual(named(secondPartner))
 })
 
-test("REG-141b the game page's Win chance does not give an Always private player's level [known bug: it does, to everyone]", async () => {
+test("REG-141b the game page's Win chance does not give an Always private player's level", async () => {
   const { people, matchIds } = await newNight('win chance')
   const { winner: who, loser: other } = people
   const guest = await newVisitor()
@@ -489,21 +489,10 @@ test("REG-141b the game page's Win chance does not give an Always private player
   // [identity, Profile visibility] "Nobody but the player sees their name, level and games, signed in or
   // not"; "Level, games and stats stay hidden". D-2026-11-27-03 gives the dialog a level row for each
   // player; D-2026-12-26-01 takes an Always private player's rows and rating out of it for everyone else.
-  await knownDefect(
-    {
-      id: 'REG-141b',
-      bug: "the game page's Win chance has an Always private player's level, for every viewer",
-      match:
-        /^Win chance has the Always private player's level for a visitor: own rows\.0\.detail=Advanced High, own rows\.0\.value=8, own rating=8; another Player: own rows\.0\.detail=Advanced High, own rows\.0\.value=8, own rating=8$/,
-    },
-    async () => {
-      if (leaks.length > 0)
-        throw new Error(`Win chance has the Always private player's level for ${leaks.join('; ')}`)
-    },
-  )
+  expect(leaks, "Win chance has the Always private player's level").toEqual([])
 })
 
-test("REG-141c for an Always private player, the game page's Win chance keeps the overall percentage for everyone and gives only the player their rows and their team's average [known bug: everyone gets them]", async () => {
+test("REG-141c for an Always private player, the game page's Win chance keeps the overall percentage for everyone and gives only the player their rows and their team's average", async () => {
   const { people, matchIds } = await newNight('win chance average')
   const { winner: who, loser: other } = people
   const guest = await newVisitor()
@@ -565,9 +554,15 @@ test("REG-141c for an Always private player, the game page's Win chance keeps th
 
   const leaks: string[] = []
   for (const [viewer, name] of viewers) {
-    const { body, winChance, side } = await read(viewer, who.masked, name)
+    const { body, winChance, side, place } = await read(viewer, who.masked, name)
     // "The overall Win chance percentage stays for everyone."
     expect(winChance.chance, name).toEqual(open.winChance.chance)
+    // Nor does anything of the three others change.
+    const otherSide = side === 'teamA' ? 'teamB' : 'teamA'
+    expect(winChance[otherSide], `${name}: the other team`).toEqual(open.winChance[otherSide])
+    expect(winChance[side]?.players?.[1 - place], `${name}: the partner`).toEqual(
+      openTeam?.players?.[1 - open.place],
+    )
     const found = pathsOf(body, average).map(
       (path) => `${path.replace(`match.winChance.${side}.`, 'own team ')}=${average}`,
     )
@@ -582,18 +577,7 @@ test("REG-141c for an Always private player, the game page's Win chance keeps th
   }
   // D-2026-12-26-01: nobody but the player gets that player's rows, their rating or "the average of that
   // player's team". The level row and the rating: REG-141b.
-  await knownDefect(
-    {
-      id: 'REG-141c',
-      bug: "the game page's Win chance has an Always private player's rows and team average, for every viewer",
-      match:
-        /^Win chance gives away the Always private player to a visitor: own team average=6, Club win rate rows=4; another Player: own team average=6, Club win rate rows=4$/,
-    },
-    async () => {
-      if (leaks.length > 0)
-        throw new Error(`Win chance gives away the Always private player to ${leaks.join('; ')}`)
-    },
-  )
+  expect(leaks, 'Win chance gives away the Always private player').toEqual([])
 })
 
 test('REG-142 a club leaderboard shows a visitor the full name of a player at every visibility level', async () => {

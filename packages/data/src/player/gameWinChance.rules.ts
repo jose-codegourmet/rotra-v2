@@ -2,6 +2,7 @@ import type { MatchFormat } from '../match/match.types'
 import {
   type WinChance,
   type WinChanceBreakdown,
+  type WinChancePlayerBreakdown,
   type WinChanceTeamBreakdown,
   winChanceBreakdown,
 } from '../match/winChance.rules'
@@ -20,6 +21,22 @@ export type GameWinChanceFace = { level: PlayingLevel | null; form?: PlayerForm 
 
 /** What a drawn game court carries: `a` is the left side. */
 export type GameWinChance = { winChance: WinChance; upset: boolean }
+
+/**
+ * A face whose level this viewer may not have (D-2026-12-26-01): the face stays, its rows and form
+ * rating do not. The dialog reads "Hidden" in their place.
+ */
+export type HiddenWinChancePlayer = { id: string; rows: null; rating: null }
+/** A side as one viewer gets it: `average` is null when any face on it is hidden. */
+export type GameWinChanceTeam = {
+  players: (WinChancePlayerBreakdown | HiddenWinChancePlayer)[]
+  average: number | null
+}
+/** A finished game's breakdown as one viewer gets it. Every `WinChanceBreakdown` is one too. */
+export type GameWinChanceBreakdown = Omit<WinChanceBreakdown, 'teamA' | 'teamB'> & {
+  teamA: GameWinChanceTeam
+  teamB: GameWinChanceTeam
+}
 
 /**
  * The id of a face in a game's breakdown: its side as drawn (`a` left, `b` right) and its place on
@@ -63,6 +80,28 @@ export function gameWinChanceBreakdown(
   )
 }
 
+/**
+ * The breakdown without what this viewer may not have (D-2026-12-26-01): the rows and form rating of
+ * each hidden face, and the average of a team with one, since it gives the rating away. The chance,
+ * the Upset, the other faces and the other team's average do not change. `hiddenA` and `hiddenB` are
+ * in the order of the teams' faces.
+ */
+export function hideWinChanceFaces(
+  breakdown: WinChanceBreakdown,
+  hiddenA: readonly boolean[],
+  hiddenB: readonly boolean[],
+): GameWinChanceBreakdown {
+  const team = (side: WinChanceTeamBreakdown, hidden: readonly boolean[]): GameWinChanceTeam => ({
+    players: side.players.map((p, i) => (hidden[i] ? { id: p.id, rows: null, rating: null } : p)),
+    average: hidden.some(Boolean) ? null : side.average,
+  })
+  return {
+    ...breakdown,
+    teamA: team(breakdown.teamA, hiddenA),
+    teamB: team(breakdown.teamB, hiddenB),
+  }
+}
+
 /** The pill of a game court from its breakdown. */
 export const gameWinChanceOf = (breakdown: WinChanceBreakdown | null): GameWinChance | null =>
   breakdown ? { winChance: breakdown.chance, upset: breakdown.upset } : null
@@ -97,20 +136,17 @@ const flipChance = (chance: WinChance): WinChance => ({
  * the sides and the order of the faces do. Null when an id is not in the breakdown.
  */
 export function drawnWinChanceBreakdown(
-  breakdown: WinChanceBreakdown,
+  breakdown: GameWinChanceBreakdown,
   left: readonly string[],
   right: readonly string[],
-): WinChanceBreakdown | null {
+): GameWinChanceBreakdown | null {
   const first = left[0]
   if (!first) return null
   const flipped = breakdown.teamB.players.some((p) => p.id === first)
   const [mine, theirs] = flipped
     ? [breakdown.teamB, breakdown.teamA]
     : [breakdown.teamA, breakdown.teamB]
-  const ordered = (
-    team: WinChanceTeamBreakdown,
-    ids: readonly string[],
-  ): WinChanceTeamBreakdown | null => {
+  const ordered = (team: GameWinChanceTeam, ids: readonly string[]): GameWinChanceTeam | null => {
     const players = ids.flatMap((id) => team.players.find((p) => p.id === id) ?? [])
     return players.length === ids.length && players.length === team.players.length
       ? { players, average: team.average }

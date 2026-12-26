@@ -1,11 +1,11 @@
 'use client'
 
+import type { WinChancePlayerBreakdown, WinChanceRow } from '@rotra/data/match/win-chance'
 import type {
-  WinChanceBreakdown,
-  WinChancePlayerBreakdown,
-  WinChanceRow,
-  WinChanceTeamBreakdown,
-} from '@rotra/data/match/win-chance'
+  GameWinChanceBreakdown,
+  GameWinChanceTeam,
+  HiddenWinChancePlayer,
+} from '@rotra/data/player/game-win-chance'
 import { Avatar } from '@rotra/ui/avatar'
 import { Button } from '@rotra/ui/button'
 import { Chip } from '@rotra/ui/chip'
@@ -17,7 +17,8 @@ export type WinChanceDialogPlayer = { name: string; shortName: string; photoUrl?
 export type WinChanceDialogProps = {
   open: boolean
   onClose: () => void
-  breakdown: WinChanceBreakdown | null
+  /** The Queue's `WinChanceBreakdown` is one too; only the game page's can have hidden players */
+  breakdown: GameWinChanceBreakdown | null
   /** Faces by player id; a missing id reads "Player" */
   players: Record<string, WinChanceDialogPlayer>
 }
@@ -39,7 +40,7 @@ function PlayerBlock({
   player,
   face,
 }: {
-  player: WinChancePlayerBreakdown
+  player: WinChancePlayerBreakdown | HiddenWinChancePlayer
   face: WinChanceDialogPlayer
 }) {
   return (
@@ -49,21 +50,23 @@ function PlayerBlock({
         <div className="flex min-w-0 flex-col">
           <b className="truncate">{face.name}</b>
           <span className="text-[13px] text-fg2 tabular-nums">
-            Form rating {player.rating.toFixed(1)}
+            {player.rating === null ? 'Hidden' : `Form rating ${player.rating.toFixed(1)}`}
           </span>
         </div>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-1 p-0">
-        {player.rows.map((row) => (
-          <li key={row.key} className="flex items-baseline justify-between gap-3 text-[13px]">
-            <span className="min-w-0">
-              <span>{row.label}</span>
-              {row.detail ? <span className="text-fg2"> · {row.detail}</span> : null}
-            </span>
-            <span className="flex-none text-right tabular-nums">{rowValue(row)}</span>
-          </li>
-        ))}
-      </ul>
+      {player.rows ? (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          {player.rows.map((row) => (
+            <li key={row.key} className="flex items-baseline justify-between gap-3 text-[13px]">
+              <span className="min-w-0">
+                <span>{row.label}</span>
+                {row.detail ? <span className="text-fg2"> · {row.detail}</span> : null}
+              </span>
+              <span className="flex-none text-right tabular-nums">{rowValue(row)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
@@ -77,7 +80,7 @@ function TeamBlock({
   players,
 }: {
   label: string
-  team: WinChanceTeamBreakdown
+  team: GameWinChanceTeam
   percent: number
   lead: boolean
   strong: boolean
@@ -108,7 +111,9 @@ function TeamBlock({
       ))}
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2 text-[13px] font-semibold">
         <span>Team average</span>
-        <span className="tabular-nums">{team.average.toFixed(1)}</span>
+        <span className="tabular-nums">
+          {team.average === null ? 'Hidden' : team.average.toFixed(1)}
+        </span>
       </div>
     </section>
   )
@@ -117,7 +122,9 @@ function TeamBlock({
 /**
  * Win chance explained (D-2026-11-27-02): both pairs side by side (stacked on phones) with each
  * player's form rating and the rows it adds up from, the team average, and how the percent follows
- * from the gap. Opened from every win chance chip or pill. Queue Master only. Stacks over an open sheet.
+ * from the gap. Opened from every win chance chip or pill: by the Queue Master in the Queue, by anyone
+ * on the game page (D-2026-11-27-03). There, an Always private player reads "Hidden" in place of their
+ * rows and form rating, and so does their team's average (D-2026-12-26-01). Stacks over an open sheet.
  */
 export function WinChanceDialog({ open, onClose, breakdown, players }: WinChanceDialogProps) {
   const { chance } = breakdown ?? {}

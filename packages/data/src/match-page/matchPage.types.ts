@@ -1,5 +1,5 @@
 import type { MatchFormat } from '../match/match.types'
-import type { WinChanceBreakdown } from '../match/winChance.rules'
+import type { GameWinChanceBreakdown } from '../player/gameWinChance.rules'
 import type { PlayerGame, PlayerSessionRecord } from '../player/player.types'
 import type { PublicSessionParticipant } from '../public-session/publicSession.types'
 
@@ -41,9 +41,10 @@ export type MatchPage = {
    * `gameFaceKey('a' | 'b', index)` into `teamA` / `teamB`, which hold the faces (already masked
    * for this viewer). Lasting signals only. Missing when the match has no two sides. The page
    * draws it from its own left side with `drawnWinChanceBreakdown`, and not at all when the match
-   * is partial (not counted) for the player its court reads from.
+   * is partial (not counted) for the player its court reads from. For anyone but themselves, an
+   * Always private player's rows and rating, and their team's average, are null (D-2026-12-26-01).
    */
-  winChance?: WinChanceBreakdown
+  winChance?: GameWinChanceBreakdown
 }
 
 /** The session the match belongs to, as on profile games. */

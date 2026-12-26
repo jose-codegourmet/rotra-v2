@@ -35,7 +35,8 @@ export type PublishedPage = {
   status: string
   participants: { name: string; pictureUrl: string | null }[]
   results: {
-    standings: (FaceRow & SessionStanding)[]
+    /** `shareName`: what the Share leaderboard image shows instead of `name` */
+    standings: (FaceRow & SessionStanding & { shareName?: string })[]
     awards: { mvp: FaceRow | null; mostImproved: FaceRow | null }
     offDay: FaceRow[]
   }

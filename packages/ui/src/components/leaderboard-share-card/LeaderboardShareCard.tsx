@@ -14,7 +14,7 @@ import { useState } from 'react'
  */
 export type LeaderboardShareRow = {
   position: number
-  /** As the page shows names (masked for private players and guests) */
+  /** As the image shows it: already masked by the caller where it must be, also when the page itself shows the full name */
   name: string
   pictureUrl?: string | null
   wins: number

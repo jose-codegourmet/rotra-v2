@@ -98,7 +98,8 @@ function withResultPictures(
   roster: { name: string; pictureUrl: string | null; masked: boolean }[],
 ) {
   if (!results) return results
-  // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04).
+  // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). A
+  // name masked elsewhere comes with its masked form as `shareName`, for the Share leaderboard image.
   // In the awards and Off Day rows a registered player whose profile is not public stays masked, in the
   // same form as the participant list (B-56). Guests and unclaimed players show as the club shows them. A
   // name that two roster entries share is masked there when any of them is masked.
@@ -115,8 +116,8 @@ function withResultPictures(
     const match = typeof name === 'string' && !clash.has(name) ? seen.get(name) : undefined
     return {
       ...row,
-      ...(mask && typeof name === 'string' && maskedNames.has(name)
-        ? { name: maskPublicName(name) }
+      ...(typeof name === 'string' && maskedNames.has(name)
+        ? { [mask ? 'name' : 'shareName']: maskPublicName(name) }
         : {}),
       pictureUrl: match?.pictureUrl ?? null,
       ...(match ? { participant: match.participant } : {}),
@@ -142,7 +143,7 @@ function withResultPictures(
 
 /**
  * A registered player who is not public is masked in the page's awards and Off Day rows (B-56,
- * D-2026-11-09-07), never in the Standings (D-2026-11-25-04).
+ * D-2026-11-09-07) and on the Share leaderboard image, never in the Standings (D-2026-11-25-04).
  */
 function isResultMasked(
   player: { profileVisibility: string; profileState: string } | null | undefined,

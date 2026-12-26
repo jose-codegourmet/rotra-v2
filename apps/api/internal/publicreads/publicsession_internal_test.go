@@ -49,10 +49,11 @@ func TestResultsNamesAreFullInStandingsAndMaskedInAwardsAndOffDay(t *testing.T) 
 	names := []string{"Ann Lee", "Bo", "Cy Public", "Twin Name", "Pair Name"}
 	masked := []string{"A*** L***", "B***", "Cy Public", "T*** N***", "P*** N***"}
 	faces := []string{`"pictureUrl":"https://x.test/a.png","participant":0`, `"pictureUrl":null,"participant":1`, `"pictureUrl":null,"participant":2`, `"pictureUrl":null`, `"pictureUrl":null`}
+	share := []string{`"shareName":"A*** L***",`, `"shareName":"B***",`, ``, `"shareName":"T*** N***",`, `"shareName":"P*** N***",`}
 	var in, full, hid []string
 	for i, name := range names {
 		in = append(in, `{"name":"`+name+`"}`)
-		full = append(full, `{"name":"`+name+`","position":1,`+faces[i]+`}`)
+		full = append(full, `{"name":"`+name+`","position":1,`+share[i]+faces[i]+`}`)
 		hid = append(hid, `{"name":"`+masked[i]+`",`+faces[i]+`}`)
 	}
 	rows := strings.Join(in, ",")

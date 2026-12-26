@@ -490,7 +490,8 @@ func readOrdered(dec *json.Decoder) (any, error) {
 // order `participants` shows), from the live roster by name. A name two roster entries share gets neither.
 // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). In the awards and
 // Off Day rows a registered player who is not public is masked as in the participant list, and a name shared with such
-// a player is masked too (B-56). No published copy is null. Every other key passes through as stored.
+// a player is masked too (B-56); a standings row carries that masked form as shareName, for the Share leaderboard image.
+// No published copy is null. Every other key passes through as stored.
 func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow) (*orderedObject, error) {
 	if len(raw) == 0 {
 		return nil, nil
@@ -530,8 +531,12 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 			return row
 		}
 		name, isString := nameVal.(string)
-		if mask && isString && maskedNames[name] {
-			obj.set("name", maskPublicName(name))
+		if isString && maskedNames[name] {
+			key := "shareName"
+			if mask {
+				key = "name"
+			}
+			obj.set(key, maskPublicName(name))
 		}
 		var picture any
 		if f, found := seen[name]; isString && found && !clash[name] {

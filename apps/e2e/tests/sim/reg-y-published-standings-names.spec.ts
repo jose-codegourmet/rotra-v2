@@ -23,6 +23,7 @@ import { expect, test } from '../../src/fixtures.ts'
  *   docs/screens/product/modules/queue/public-session.md, "Leaderboard tab podium and names"
  * - [masked] B-56 (docs/backend/open-decisions.md), which [names] narrows to the awards and Off Day, and
  *   docs/business_logic/product/queue/modules/players/README.md, "Public participant names"
+ * - [share] docs/business_logic/product/player-information/modules/ranking/README.md, "What a player may share"
  * - [results] docs/business_logic/product/queue/modules/results/README.md
  *
  * Every registered player has a token of their own in each word of their name and nickname. The expected
@@ -142,7 +143,7 @@ test('REG-154 published Standings show every full name to a visitor and a signed
   }
 })
 
-test('REG-154b beside the published Standings, awards, Off Day and participants keep players without a Public profile masked', async () => {
+test('REG-154b beside the published Standings, the share image name, awards, Off Day and participants keep players without a Public profile masked', async () => {
   // [names] "This overrides the masking rule for leaderboards only"; "The rest of the page keeps its
   // masking rules." [masked] A Private or Always private player "stays masked in the results rows exactly
   // as in the participant list (same masked form, no full name)".
@@ -165,6 +166,18 @@ test('REG-154b beside the published Standings, awards, Off Day and participants 
     for (const member of members) {
       expect(inStandings, who).toContain(nameOf(member).toLowerCase())
       expect(inStandings, who).toContain(member.token)
+    }
+
+    // [share] "Other players' names on images are shown as a visitor would see them: Private and Always
+    // private players and guests masked, public registered players in full." The Share leaderboard image
+    // shows a row's `shareName`, and its `name` when there is none.
+    for (const member of members) {
+      const name = nameOf(member)
+      const row = standings.find((r) => r.name === name)
+      expect(row, `${who}: ${name}`).toBeDefined()
+      expect(row?.shareName, `${who}: ${member.visibility} ${name} on the share image`).toBe(
+        member.visibility === 'public' ? undefined : maskedName(name),
+      )
     }
 
     expect(others.awards.mvp?.name, `${who}: MVP`).toBe(maskedName(nameOf(mvp)))

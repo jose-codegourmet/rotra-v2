@@ -47,7 +47,8 @@ async function shareText(text: string, link: string) {
  * logs): SessionStandings from the published standings grouped into positions (players with the same
  * wins and losses share one row, 1, 1, 2), Your position › Share (the system share
  * sheet with “I finished #N of M at SESSION · CLUB (NW NL). Played on ROTRA.”, or copied), and
- * Share leaderboard (ShareDialog with LeaderboardShareCard, the viewer's row highlighted). The
+ * Share leaderboard (ShareDialog with LeaderboardShareCard, the viewer's row highlighted, a player
+ * without a Public profile masked: `shareName`). The
  * session's podium sits between the players count and the table (D-2026-11-25-04), unmasked like the
  * table: a shared place opens Podium place for anyone; a face (podium or dialog row) opens the
  * profile card for a signed-in viewer only. Share podium in its head shares any player in places 1
@@ -128,7 +129,7 @@ export function SessionLeaderboard({
       />
       <ShareDialog open={sharing} onOpenChange={setSharing} title="Share leaderboard">
         <LeaderboardShareCard
-          rows={rows}
+          rows={rows.map((row) => ({ ...row, name: row.shareName ?? row.name }))}
           sessionTitle={sessionTitle}
           dateLine={`${dateLabel} · ${club.name}`}
           club={club}

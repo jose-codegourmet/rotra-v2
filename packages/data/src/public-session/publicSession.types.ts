@@ -103,6 +103,11 @@ export type PublicStandingRow = PublicResultFace & {
   wins: number
   losses: number
   games: number
+  /**
+   * The masked name for the Share leaderboard image, on the row of a registered player who is not
+   * public (D-2026-11-25-04: share images keep the masking rule). Missing: the image shows `name`.
+   */
+  shareName?: string
   /** Signed-in version only: the viewer's own standing row (accent-subtle highlight). */
   isViewer?: boolean
 }

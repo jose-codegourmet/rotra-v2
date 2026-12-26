@@ -485,6 +485,7 @@
       "games": 6,
       "losses": 1,
       "position": 1,
+      "shareName": "A*** R***",
       "pictureUrl": "https://example.test/alice.png",
       "participant": 0
      },
@@ -494,6 +495,7 @@
       "games": 6,
       "losses": 2,
       "position": 2,
+      "shareName": "M***",
       "pictureUrl": "https://example.test/mika.png",
       "participant": 1
      },
@@ -511,6 +513,7 @@
       "games": 6,
       "losses": 4,
       "position": 4,
+      "shareName": "J*** A***",
       "pictureUrl": "https://example.test/jose.png",
       "participant": 4
      },
@@ -2587,6 +2590,7 @@
       "games": 6,
       "losses": 1,
       "position": 1,
+      "shareName": "A*** R***",
       "pictureUrl": "https://example.test/alice.png",
       "participant": 0
      },
@@ -2596,6 +2600,7 @@
       "games": 6,
       "losses": 2,
       "position": 2,
+      "shareName": "M***",
       "pictureUrl": "https://example.test/mika.png",
       "participant": 1
      },
@@ -2613,6 +2618,7 @@
       "games": 6,
       "losses": 4,
       "position": 4,
+      "shareName": "J*** A***",
       "pictureUrl": "https://example.test/jose.png",
       "participant": 4
      },
@@ -3472,6 +3478,7 @@
       "games": 6,
       "losses": 1,
       "position": 1,
+      "shareName": "A*** R***",
       "pictureUrl": "https://example.test/alice.png",
       "participant": 0
      },
@@ -3481,6 +3488,7 @@
       "games": 6,
       "losses": 2,
       "position": 2,
+      "shareName": "M***",
       "pictureUrl": "https://example.test/mika.png",
       "participant": 1
      },
@@ -3498,6 +3506,7 @@
       "games": 6,
       "losses": 4,
       "position": 4,
+      "shareName": "J*** A***",
       "pictureUrl": "https://example.test/jose.png",
       "participant": 4
      },
@@ -5071,6 +5080,7 @@
       "games": 6,
       "losses": 1,
       "position": 1,
+      "shareName": "A*** R***",
       "pictureUrl": "https://example.test/alice.png",
       "participant": 0
      },
@@ -5080,6 +5090,7 @@
       "games": 6,
       "losses": 2,
       "position": 2,
+      "shareName": "M***",
       "pictureUrl": "https://example.test/mika.png",
       "participant": 1
      },
@@ -5097,6 +5108,7 @@
       "games": 6,
       "losses": 4,
       "position": 4,
+      "shareName": "J*** A***",
       "pictureUrl": "https://example.test/jose.png",
       "participant": 4
      },

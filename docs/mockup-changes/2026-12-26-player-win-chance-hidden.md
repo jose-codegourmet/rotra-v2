@@ -10,7 +10,7 @@ Artifact: none
 Components: win-chance-dialog
 Decision: [D-2026-12-26-01](../mvp/decisions/2026-12-26.md#d-2026-12-26-01)
 Supersedes: none
-Superseded by: none
+Superseded by: 2026-12-26-player-win-chance-percentage-only.md
 
 ## What changed
 - For a player whose profile is **Always private**, anyone but the player, signed in or not: before, the dialog showed their form rating and every row, level included. Now their masked name and picture stay as they were, "Hidden" stands on the line where "Form rating 4.5" was, and there are no rows under it.

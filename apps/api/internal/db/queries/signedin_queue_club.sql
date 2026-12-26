@@ -176,13 +176,15 @@ WHERE shared_entry_id = @entry_id AND removed_at IS NULL AND linked_to_club_play
 ORDER BY added_at ASC, id ASC LIMIT 1;
 
 -- name: SearchRegisteredPlayersByName :many
--- searchPlayersByName, registered side: claimed, not archived players with an RTR ID who did not choose Hide me from Player Information, where every
--- typed word is in the account name, the nickname or the RTR ID (contains, case-insensitive, the word taken literally). At most 100.
+-- searchPlayersByName, registered side: claimed, not archived players with an RTR ID who did not choose Hide me from Player Information and are
+-- not Always private (D-2026-12-26-02: those are found only by exact RTR ID or email), where every typed word is in the account name, the nickname
+-- or the RTR ID (contains, case-insensitive, the word taken literally). At most 100.
 SELECT p.id, p.full_name, p.nickname, p.avatar_ref, p.hide_phone_from_clubs, ida.rtr_id, rc.skill_level_id
 FROM players p
 JOIN player_id_allocations ida ON ida.player_id = p.id
 LEFT JOIN player_rank_current rc ON rc.player_id = p.id
 WHERE p.profile_state = 'claimed' AND NOT p.hidden_from_directory AND p.archived_at IS NULL
+  AND p.profile_visibility <> 'always_private'
   AND NOT EXISTS (
     SELECT 1 FROM unnest(@terms::text[]) AS t(term)
     WHERE (

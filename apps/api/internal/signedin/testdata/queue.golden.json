@@ -5077,16 +5077,6 @@
           "phoneHidden": true
         },
         {
-          "id": "d4000000-0000-4000-8000-000000000003",
-          "fullName": "Carla Dizon",
-          "nickname": "CD",
-          "rtrId": "RTR-PH-CEB-102926-0003",
-          "identity": "registered",
-          "picture": "character:a",
-          "suggestion": null,
-          "phoneHidden": true
-        },
-        {
           "id": "a6000000-0000-4000-8000-000000000012",
           "fullName": "Dan Uy",
           "nickname": null,
@@ -5179,16 +5169,6 @@
           "identity": "registered",
           "picture": null,
           "suggestion": "beginner_high",
-          "phoneHidden": true
-        },
-        {
-          "id": "d4000000-0000-4000-8000-000000000003",
-          "fullName": "Carla Dizon",
-          "nickname": "CD",
-          "rtrId": "RTR-PH-CEB-102926-0003",
-          "identity": "registered",
-          "picture": "character:a",
-          "suggestion": null,
           "phoneHidden": true
         },
         {

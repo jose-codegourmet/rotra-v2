@@ -131,8 +131,9 @@ type searchCandidate struct {
 
 // searchPlayersByName is searchPlayersByName: registered and unclaimed people whose name or nickname matches any part of the query,
 // best first, leaving out anyone this club already saved. A registered player matches on their account name, nickname or RTR ID and is
-// never found when they chose Hide me from Player Information; an unclaimed person matches on any club's name or nickname for them and
-// is shown with the first club's. Guests are never found.
+// never found when they chose Hide me from Player Information or are Always private (D-2026-12-26-02: lookupPlayer finds those by exact
+// RTR ID or email only); an unclaimed person matches on any club's name or nickname for them and is shown with the first club's. Guests
+// are never found.
 func searchPlayersByName(ctx context.Context, q *sqlcgen.Queries, club pgtype.UUID, query string) ([]directoryPlayerDTO, error) {
 	out := []directoryPlayerDTO{}
 	terms := playerSearchTerms(query)

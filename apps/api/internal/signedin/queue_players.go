@@ -462,7 +462,8 @@ func unclaimedResult(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, rt
 // lookupPlayer is lookupPlayer: the one ROTRA person whose RTR ID or email is exactly the query (#1019: or, for an unclaimed person only,
 // whose normalized social link is), registered or unclaimed. No phone lookup. When this club already saved them, savedName is this club's
 // name for them instead. Players who chose Hide me from Player Information are not found. With no exact match, matches lists registered
-// and unclaimed people by any part of their name or nickname, best first (searchPlayersByName).
+// and unclaimed people by any part of their name or nickname, best first (searchPlayersByName), never an Always private player: only their
+// exact RTR ID or email finds them (D-2026-12-26-02).
 func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.UUID, query string) (lookupBody, error) {
 	ctx := r.Context()
 	typed := publicreads.JSTrim(query)

@@ -1,4 +1,5 @@
 import { type ApiReply, type AppClient, anonymous } from '../../src/api/client.ts'
+import { unique } from '../../src/api/clubs.ts'
 import {
   facesOf,
   joinableClub,
@@ -13,6 +14,7 @@ import {
   sendClubPage,
   sendGamePage,
   sendGames,
+  sendLookup,
   sendProfile,
   sendRank,
   sendRtrId,
@@ -818,6 +820,56 @@ test("REG-153b another club's Player lookup finds an Always private player by ex
       identity: 'registered',
     })
   }
+})
+
+test("REG-155 with Hide me on, another club's Player lookup answers the exact email and exact RTR ID as if they belonged to nobody", async () => {
+  const { join } = await newClub('lookup hidden')
+  const who = await join('Wenceslao', 'Pascual')
+  // A club that has not saved them: one that did gets their saved name.
+  const { queue } = await licensedClub(owner(), 'privacy finds nobody')
+  using(queue)
+  // No player can hold this RTR ID: there is no month or day 00, and numbers start at 1.
+  const nobody = { email: `e2e-nobody-${unique()}@rotra.test`, rtrId: 'RTR-PH-CEB-000000-0000' }
+  for (const rtrId of [who.rtrId, nobody.rtrId])
+    expect(rtrId).toMatch(/^RTR-[A-Z]{2}-[A-Z]{3}-\d{6}-\d{4,}$/)
+
+  const askNobody = async (when: string) => {
+    const replies = {
+      email: await sendLookup(queue, nobody.email),
+      rtrId: await sendLookup(queue, nobody.rtrId),
+    }
+    for (const [key, reply] of Object.entries(replies)) {
+      expectStatus(reply, 200, `nobody's ${key}, ${when}`)
+      expect(reply.body, `nobody's ${key}, ${when}`).toMatchObject({ savedName: null, players: [] })
+    }
+    return replies
+  }
+  for (const key of ['email', 'rtrId'] as const) {
+    const found = await sendLookup(queue, who[key])
+    expectStatus(found, 200, `${key}, before`)
+    expect(found.body.players, `${key}, before`).toHaveLength(1)
+    expect(found.body.players[0]?.id, `${key}, before`).toBe(who.playerId)
+  }
+  const before = await askNobody('before')
+
+  // [identity, Hide from Player Information] "clubs can't find the player in Queue's Add player › Player
+  // Information lookup": any difference from nobody's answer would tell the club that the account exists.
+  await save(who.client, 'hiddenFromDirectory', true)
+  const hidden = {
+    email: await sendLookup(queue, who.email),
+    rtrId: await sendLookup(queue, who.rtrId),
+  }
+  const after = await askNobody('after')
+  await test.info().attach('lookup answers', {
+    body: JSON.stringify({ hidden, before, after }, null, 2),
+    contentType: 'application/json',
+  })
+  for (const key of ['email', 'rtrId'] as const)
+    for (const [when, reply] of Object.entries({ before: before[key], after: after[key] })) {
+      const where = `${key}: hidden ${shown(hidden[key])}, nobody ${when} ${shown(reply)}`
+      expect.soft(hidden[key].status, where).toBe(reply.status)
+      expect.soft(hidden[key].body, where).toEqual(reply.body)
+    }
 })
 
 // ---------- The three together ----------

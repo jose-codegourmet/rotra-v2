@@ -349,7 +349,7 @@ const registeredResult = (p: RegisteredRow): DirectoryPlayerDto => ({
  * (`searchPlayersByName`, owner, December 9, 2026), never an Always private player: only their exact
  * RTR ID or email finds them (D-2026-12-26-02). No phone lookup. When this club already saved
  * them, `savedName` is this club's name for them instead. Players who chose Hide me from Player
- * Information (D-2026-11-12-01) are not found.
+ * Information (D-2026-11-12-01) are not found: their exact RTR ID or email answers as one nobody has.
  */
 export async function lookupPlayer(context: ClubContext, query: string): Promise<PlayerLookupDto> {
   const q = query.trim()
@@ -415,7 +415,9 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
       rankCurrent: { select: { skillLevelId: true } },
     },
   })
-  if (!p) return NO_MATCH
+  // Hidden (or archived by Admin): the very answer of a key nobody has, so the club can't tell that
+  // the account exists.
+  if (!p) return { ...NO_MATCH, matches: await searchPlayersByName(context, q) }
   return { player: registeredResult(p), savedName: null }
 }
 

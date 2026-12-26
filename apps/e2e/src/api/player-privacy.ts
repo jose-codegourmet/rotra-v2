@@ -4,6 +4,7 @@ import { QueueMasterApi } from '../sim/api.ts'
 import type { ApiReply, AppClient } from './client.ts'
 import { ownClub, unique } from './clubs.ts'
 import { clubLink } from './registration.ts'
+import type { Lookup } from './saved-players.ts'
 import { licensedClub, registerPlayer } from './saved-players.ts'
 import { ensureVenue } from './schedule.ts'
 import { ROLES, type Role, ValidityClub } from './session-validity.ts'
@@ -107,6 +108,9 @@ export const sendGames = (viewer: AppClient, playerId: string) =>
   viewer.send<{ games: Games }>('GET', `/api/players/${playerId}/games`)
 export const sendRtrId = (viewer: AppClient, rtrId: string) =>
   viewer.send<{ playerId: string }>('GET', `/api/rtr-ids/${rtrId}`)
+/** A club's Player lookup; `lookup` (saved-players.ts) gives the body only. */
+export const sendLookup = (queue: AppClient, typed: string) =>
+  queue.send<Lookup>('GET', `/api/players?q=${encodeURIComponent(typed)}`)
 
 export type ClubMember = {
   playerId: string | null

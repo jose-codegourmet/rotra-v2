@@ -45,8 +45,8 @@ func TestPlayerLookupFindsAnAlwaysPrivatePlayerOnlyByExactRtrIDOrEmail(t *testin
 	expectNobody := func(typed, when string) {
 		t.Helper()
 		body, text := lookup(typed)
-		matches, _ := body["matches"].([]any) // left out when an exact key matched a player who is hidden
-		if len(body["players"].([]any)) != 0 || len(matches) != 0 || body["player"] != nil || body["savedName"] != nil {
+		matches, listed := body["matches"].([]any) // there and empty, as for a key nobody has
+		if len(body["players"].([]any)) != 0 || !listed || len(matches) != 0 || body["player"] != nil || body["savedName"] != nil {
 			t.Errorf("%s, %q: want nobody, got %s", when, typed, text)
 			return
 		}
@@ -84,6 +84,66 @@ func TestPlayerLookupFindsAnAlwaysPrivatePlayerOnlyByExactRtrIDOrEmail(t *testin
 		set(visibility, true)
 		for _, typed := range append(append([]string{}, byName...), byKey...) {
 			expectNobody(typed, visibility+" with Hide me on")
+		}
+	}
+}
+
+// With Hide me on, an exact email or RTR ID answers what it answers when it belongs to nobody, byte for byte: any difference tells the
+// club that the account exists. A club that saved the player still gets its saved name.
+func TestPlayerLookupOfAHiddenPlayersExactKeyAnswersAsNobody(t *testing.T) {
+	var cases queueCases
+	readJSONFile(t, "queue.cases.json", &cases)
+	e := newEnv(t, cases.Now)
+	e.loadSeed(t, "queue.seed.sql")
+	e.relinkClubs(t)
+
+	const (
+		alice       = "d4000000-0000-4000-8000-000000000001"
+		aliceEmail  = "alice@example.test"
+		aliceRtrID  = "RTR-PH-CEB-102926-0001"
+		nobodyEmail = "nobody.has.this@example.test"
+		nobodyRtrID = "RTR-ZZ-ZZZ-000000-0000"
+	)
+	saver := e.clubPass(t, "c7000000-0000-4000-8000-000000000001")
+	finder := e.clubPass(t, "c7000000-0000-4000-8000-000000000003")
+	set := func(visibility string, hideMe bool) {
+		t.Helper()
+		e.exec(t, `UPDATE players SET profile_visibility = $2::text::profile_visibility, hidden_from_directory = $3 WHERE id = $1`, alice, visibility, hideMe)
+	}
+	// ask is the status and the body as sent.
+	ask := func(bearer, typed string) (int, string) {
+		t.Helper()
+		rec := e.do(req{path: "/api/players?q=" + url.QueryEscape(typed), app: "club", bearer: bearer})
+		return rec.Code, rec.Body.String()
+	}
+
+	keys := []struct{ name, hers, nobodys string }{
+		{"email", aliceEmail, nobodyEmail},
+		{"RTR ID", aliceRtrID, nobodyRtrID},
+	}
+	for _, visibility := range []string{"public", "private", "always_private"} {
+		for _, key := range keys {
+			set(visibility, false)
+			if code, body := ask(finder, key.hers); code != 200 || !strings.Contains(body, alice) {
+				t.Errorf("%s, exact %s, Hide me off: want Alice, got %d %s", visibility, key.name, code, body)
+			}
+			nobodyCode, nobodyBody := ask(finder, key.nobodys)
+			if nobodyCode != 200 {
+				t.Errorf("%s, nobody's %s: want 200, got %d %s", visibility, key.name, nobodyCode, nobodyBody)
+			}
+
+			set(visibility, true)
+			code, body := ask(finder, key.hers)
+			t.Logf("%s, exact %s\n  hidden: %d %s\n  nobody: %d %s", visibility, key.name, code, body, nobodyCode, nobodyBody)
+			if code != nobodyCode || body != nobodyBody {
+				t.Errorf("%s, exact %s: the hidden player's answer is not nobody's", visibility, key.name)
+			}
+
+			code, body = ask(saver, key.hers)
+			saved, _ := decodeJSON(t, []byte(body)).(map[string]any)
+			if code != 200 || saved["savedName"] != "Alice Reyes" || saved["player"] != nil {
+				t.Errorf("%s, exact %s, a club that saved her: want the saved name, got %d %s", visibility, key.name, code, body)
+			}
 		}
 	}
 }

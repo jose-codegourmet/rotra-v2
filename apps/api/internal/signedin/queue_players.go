@@ -425,7 +425,8 @@ func allIn(s string, min, max int, lo, hi byte) bool {
 type lookupBody struct {
 	Player    *directoryPlayerDTO `json:"player"`
 	SavedName *string             `json:"savedName"`
-	// Matches is the registered and unclaimed people the name search found, best first; absent when the query found someone or was empty, [] when none.
+	// Matches is the registered and unclaimed people the name search found, best first; [] when none, also for the exact key of a
+	// player who is hidden. Absent when the query was empty, found someone (saved ones too) or found an archived unclaimed person.
 	Matches *[]directoryPlayerDTO `json:"matches,omitempty"`
 	Players []directoryPlayerDTO  `json:"players"`
 }
@@ -461,9 +462,10 @@ func unclaimedResult(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, rt
 
 // lookupPlayer is lookupPlayer: the one ROTRA person whose RTR ID or email is exactly the query (#1019: or, for an unclaimed person only,
 // whose normalized social link is), registered or unclaimed. No phone lookup. When this club already saved them, savedName is this club's
-// name for them instead. Players who chose Hide me from Player Information are not found. With no exact match, matches lists registered
-// and unclaimed people by any part of their name or nickname, best first (searchPlayersByName), never an Always private player: only their
-// exact RTR ID or email finds them (D-2026-12-26-02).
+// name for them instead. Players who chose Hide me from Player Information are not found: their exact RTR ID or
+// email answers as one nobody has. With no exact match, matches lists registered and unclaimed people by any part of their name or
+// nickname, best first (searchPlayersByName), never an Always private player: only their exact RTR ID or email finds them
+// (D-2026-12-26-02).
 func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.UUID, query string) (lookupBody, error) {
 	ctx := r.Context()
 	typed := publicreads.JSTrim(query)
@@ -570,7 +572,7 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 	}
 	p, err := q.GetDirectoryPlayer(ctx, playerID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return lookupBody{}, nil
+		return byName() // hidden (or archived by Admin): the very answer of a key nobody has, so the club can't tell that the account exists
 	}
 	if err != nil {
 		return lookupBody{}, err

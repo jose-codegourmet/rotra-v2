@@ -488,8 +488,10 @@ func readOrdered(dec *json.Decoder) (any, error) {
 // resultsWithPictures is withResultPictures: the published copy holds names and counts only, so each standings
 // row, Off Day row and award winner gets its picture, and its `participant` (the index in the live roster, the
 // order `participants` shows), from the live roster by name. A name two roster entries share gets neither.
-// A registered player who is not public is masked in those rows as in the participant list, and a name shared with
-// such a player is masked too (B-56). No published copy is null. Every other key passes through as stored.
+// Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). In the awards and
+// Off Day rows a registered player who is not public is masked as in the participant list, and a name shared with such
+// a player is masked too (B-56); a standings row carries that masked form as shareName, for the Share leaderboard image.
+// No published copy is null. Every other key passes through as stored.
 func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow) (*orderedObject, error) {
 	if len(raw) == 0 {
 		return nil, nil
@@ -519,7 +521,7 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 			seen[entry.NameSnapshot] = face{picture: textPtr(pictureOf(entry.HasProfile, entry.ProfileAvatarRef, entry.SavedAvatarRef)), index: i}
 		}
 	}
-	addFace := func(row any) any {
+	addFace := func(row any, mask bool) any {
 		obj, ok := row.(*orderedObject)
 		if !ok {
 			return row
@@ -530,7 +532,11 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 		}
 		name, isString := nameVal.(string)
 		if isString && maskedNames[name] {
-			obj.set("name", maskPublicName(name))
+			key := "shareName"
+			if mask {
+				key = "name"
+			}
+			obj.set(key, maskPublicName(name))
 		}
 		var picture any
 		if f, found := seen[name]; isString && found && !clash[name] {
@@ -550,20 +556,21 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 		if err != nil {
 			return nil, err
 		}
+		for i := range shared {
+			shared[i] = addFace(shared[i], false)
+		}
 		out.vals["standings"] = shared
 	}
-	for _, key := range []string{"standings", "offDay"} {
-		if rows, ok := out.vals[key].([]any); ok {
-			for i := range rows {
-				rows[i] = addFace(rows[i])
-			}
+	if rows, ok := out.vals["offDay"].([]any); ok {
+		for i := range rows {
+			rows[i] = addFace(rows[i], true)
 		}
 	}
 	switch awards := out.vals["awards"].(type) {
 	case *orderedObject:
 		for _, key := range []string{"mvp", "mostImproved"} {
 			if winner, present := awards.vals[key]; present {
-				awards.vals[key] = addFace(winner)
+				awards.vals[key] = addFace(winner, true)
 			}
 		}
 	case []any:

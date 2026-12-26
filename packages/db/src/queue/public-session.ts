@@ -98,9 +98,11 @@ function withResultPictures(
   roster: { name: string; pictureUrl: string | null; masked: boolean }[],
 ) {
   if (!results) return results
-  // B-56: a registered player whose profile is not public stays masked in the results rows, in the same
-  // form as the participant list. Guests and unclaimed players show as the club shows them. A name that
-  // two roster entries share is masked when any of them is masked.
+  // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). A
+  // name masked elsewhere comes with its masked form as `shareName`, for the Share leaderboard image.
+  // In the awards and Off Day rows a registered player whose profile is not public stays masked, in the
+  // same form as the participant list (B-56). Guests and unclaimed players show as the club shows them. A
+  // name that two roster entries share is masked there when any of them is masked.
   const maskedNames = new Set(roster.filter((entry) => entry.masked).map((entry) => entry.name))
   const seen = new Map<string, { pictureUrl: string | null; participant: number }>()
   const clash = new Set<string>()
@@ -108,13 +110,15 @@ function withResultPictures(
     if (seen.has(entry.name)) clash.add(entry.name)
     else seen.set(entry.name, { pictureUrl: entry.pictureUrl, participant })
   })
-  const face = <T>(row: T): T => {
+  const face = <T>(row: T, mask: boolean): T => {
     if (!row || typeof row !== 'object' || !('name' in row)) return row
     const name = (row as { name: unknown }).name
     const match = typeof name === 'string' && !clash.has(name) ? seen.get(name) : undefined
     return {
       ...row,
-      ...(typeof name === 'string' && maskedNames.has(name) ? { name: maskPublicName(name) } : {}),
+      ...(typeof name === 'string' && maskedNames.has(name)
+        ? { [mask ? 'name' : 'shareName']: maskPublicName(name) }
+        : {}),
       pictureUrl: match?.pictureUrl ?? null,
       ...(match ? { participant: match.participant } : {}),
     }
@@ -124,16 +128,23 @@ function withResultPictures(
   if (Array.isArray(out.standings))
     out.standings = sharePositions(
       out.standings as { wins: number; losses: number; position: number }[],
-    ).map(face)
-  if (Array.isArray(out.offDay)) out.offDay = out.offDay.map(face)
+    ).map((row) => face(row, false))
+  if (Array.isArray(out.offDay)) out.offDay = out.offDay.map((row) => face(row, true))
   if (out.awards && typeof out.awards === 'object') {
     const awards = out.awards as Record<string, unknown>
-    out.awards = { ...awards, mvp: face(awards.mvp), mostImproved: face(awards.mostImproved) }
+    out.awards = {
+      ...awards,
+      mvp: face(awards.mvp, true),
+      mostImproved: face(awards.mostImproved, true),
+    }
   }
   return out
 }
 
-/** A registered player who is not public is masked on the visitor's results (B-56, D-2026-11-09-07). */
+/**
+ * A registered player who is not public is masked in the page's awards and Off Day rows (B-56,
+ * D-2026-11-09-07) and on the Share leaderboard image, never in the Standings (D-2026-11-25-04).
+ */
 function isResultMasked(
   player: { profileVisibility: string; profileState: string } | null | undefined,
 ) {
@@ -207,8 +218,8 @@ export async function readPreviewAudience(cookies: CookieAdapter, sessionId: str
  * state. No phone, presence, games, notes beyond the session notes, costs, Off Day or raw
  * sync data. The one money field is `amountDuePerPlayer` (Details › Payment, D-2026-11-25-05): the
  * amount each player pays, never the cost lines or the estimate behind it. Participant and
- * waitlist names are masked here (`maskPublicName`, #475), so a full
- * name never leaves the server. `skillMix` is aggregate counts only (#474). `results` is the stored public copy of the published slides, or null.
+ * waitlist names are masked here (`maskPublicName`, #475); a full name of theirs leaves the server
+ * only in the published results (see `withResultPictures`). `skillMix` is aggregate counts only (#474). `results` is the stored public copy of the published slides, or null.
  */
 export async function readPublicSession(slug: string) {
   const session = await prisma.queueSession.findUnique({

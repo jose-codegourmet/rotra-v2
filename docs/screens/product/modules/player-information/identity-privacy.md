@@ -40,7 +40,7 @@ Save requires server confirmation; pending/error states must not falsely claim a
 
 A change cannot erase information a human already saw or instantly revoke a disconnected cached value. The implementation should minimize cached private contacts and refresh/redact them on reconnection; avoid promising retroactive forgetting.
 
-This switch does not change the login phone or change the RTR ID. Who sees the profile is the separate [Profile visibility](#p-profile-privacy--profile-visibility-and-player-information) choice, and being found by clubs is **Hide me from Player Information**. With that switch off, **Always private** also limits it: a club's Player lookup finds the player only by their exact RTR ID or exact email, never by name, part of a name or nickname ([D-2026-12-26-02](../../../../mvp/decisions/2026-12-26.md#d-2026-12-26-02), not built yet).
+This switch does not change the login phone or change the RTR ID. Who sees the profile is the separate [Profile visibility](#p-profile-privacy--profile-visibility-and-player-information) choice, and being found by clubs is **Hide me from Player Information**. With that switch off, **Always private** also limits it: a club's Player lookup finds the player only by their exact RTR ID or exact email, never by name, part of a name or nickname ([D-2026-12-26-02](../../../../mvp/decisions/2026-12-26.md#d-2026-12-26-02), built in real mode; mock mode still finds them by name).
 
 ## P-CONTACT-REQUEST — Ask to change phone or email
 

@@ -6,9 +6,14 @@ import {
   matchFaceAccess,
   projectMatchFace,
   sideScore,
+  winChanceHidden,
 } from '@rotra/data/match-page/rules'
 import type { MatchPage, MatchPagePlayer } from '@rotra/data/match-page/types'
-import { gameWinChanceBreakdown, gameWinChanceFields } from '@rotra/data/player/game-win-chance'
+import {
+  gameWinChanceBreakdown,
+  gameWinChanceFields,
+  hideWinChanceFaces,
+} from '@rotra/data/player/game-win-chance'
 import { countYearCountedWins } from '@rotra/data/player/rules'
 import type { PlayerGame, PlayerGamePlayer } from '@rotra/data/player/types'
 import { effectiveVisibility } from '@rotra/data/player/visibility-rules'
@@ -36,7 +41,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * Win chance (D-2026-11-27-03): the match and every earlier game carry it, from each face's level
  * in this session and its club form before it, the inputs `readPlayerMatchHistory` uses, so the
  * games list and this page agree. The breakdown's rows show each face's level and club win rate as
- * the Win chance dialog draws them; names stay masked through `teamA` / `teamB`.
+ * the Win chance dialog draws them; names stay masked through `teamA` / `teamB`. For anyone but
+ * themselves, an Always private player's rows and rating, and their team's average, are null
+ * (D-2026-12-26-01, `hideWinChanceFaces`); the chance and the Upset stay.
  */
 export async function readMatchPage(matchId: string, viewerId: string | null): Promise<MatchPage> {
   if (!UUID.test(matchId)) throw new ServiceError('not_found')
@@ -216,6 +223,7 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
       side('B').map(chanceFace),
       first.winningTeam === 'A' ? 'left' : 'right',
     )
+    const chanceHidden = (entryId: string) => winChanceHidden(identity(entryId), viewerId)
     return {
       page: {
         matchId,
@@ -234,7 +242,15 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
         teamA: side('A').map(player),
         teamB: side('B').map(player),
         viewerPlayerId: viewerId,
-        ...(winChance ? { winChance } : {}),
+        ...(winChance
+          ? {
+              winChance: hideWinChanceFaces(
+                winChance,
+                side('A').map(chanceHidden),
+                side('B').map(chanceHidden),
+              ),
+            }
+          : {}),
       },
       yearPlayerIds,
     }

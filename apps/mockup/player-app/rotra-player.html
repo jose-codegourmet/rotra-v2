@@ -5037,6 +5037,8 @@ const SHEETS_WINCHANCE = (sh) => {
   const view = (pl) => { const guest = !pl.p || pl.p.guest, q = guest ? { real: false, name: pl.n } : { real: true, p: pl.p }, hid = faceMasked(q);
     return { hid, name: hid ? maskName(pl.n) : pl.n, short: hid ? maskName(pl.p ? firstName(pl.p) : pl.n.split(' ')[0]) : (pl.p && !guest ? firstName(pl.p) : pl.n.split(' ')[0]),
       pic: avatar(guest ? { id: `x-${pl.n}`, name: hid ? maskName(pl.n) : pl.n, photo: hashStr(pl.n) % 4 !== 0 } : hid ? maskedView(pl.p) : pl.p) }; };
+  // D-2026-12-26-01: nobody but the player gets an Always private player's rows, form rating or team average. Guests and Private players keep theirs.
+  const lvHidden = (pl) => !!pl.p && !pl.p.guest && !!pl.p.alwaysPrivate && pl.p.id !== S.me;
   const rows = (pl) => [
     ['Level', LEVELS[pl.level].label, String(pl.level), true],
     ['Club win rate', pl.rec ? `${Math.round(pl.winRate * 100)}%` : 'No record · counts as 50%', wcSigned(pl.wr), true],
@@ -5048,8 +5050,8 @@ const SHEETS_WINCHANCE = (sh) => {
     return `<section class="wcd-team${t.fav ? ' fav' : ''}" aria-label="${esc(vs.map((v) => v.short).join(' and '))}, ${t.pct}%">
       <div class="wcd-hd"><b>${esc(vs.map((v) => v.short).join(' & '))}</b></div>
       <div class="wcd-pct"><span class="big">${t.pct}%</span>${t.fav ? chip('Favored', 'ok') : ''}</div>
-      ${t.players.map((pl, i) => `<div class="wcd-pl"><div class="wcd-who">${vs[i].pic}<span><b>${esc(vs[i].name)}</b><span class="small muted">Form rating ${pl.rating.toFixed(1)}</span></span></div>${rows(pl)}</div>`).join('')}
-      <div class="wcd-avg"><span>Team average</span><span class="v">${t.avg.toFixed(1)}</span></div></section>`; };
+      ${t.players.map((pl, i) => `<div class="wcd-pl"><div class="wcd-who">${vs[i].pic}<span><b>${esc(vs[i].name)}</b><span class="small muted">${lvHidden(pl) ? 'Hidden' : `Form rating ${pl.rating.toFixed(1)}`}</span></span></div>${lvHidden(pl) ? '' : rows(pl)}</div>`).join('')}
+      <div class="wcd-avg"><span>Team average</span>${t.players.some(lvHidden) ? '<span>Hidden</span>' : `<span class="v">${t.avg.toFixed(1)}</span>`}</div></section>`; };
   return sheetWrap(`Win chance${wc.upset ? ` ${chip('Upset', 'warn')}` : ''}`, `<div class="wcd-teams">${team(wc.l)}${team(wc.r)}</div>
     <p class="small muted">Each pair's chance comes from the gap between the two team averages: one level apart is about 76%. Favored means 65% or more. An Upset is a match the Favored pair lost. A finished match is read from the lasting signals only: level, club win rate, best day and leaderboard.</p>`, foot, true);
 };

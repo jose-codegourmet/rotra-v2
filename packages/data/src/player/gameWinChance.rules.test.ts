@@ -4,6 +4,7 @@ import {
   gameFaceKey,
   gameWinChanceBreakdown,
   gameWinChanceFields,
+  hideWinChanceFaces,
 } from './gameWinChance.rules'
 
 const mid = { level: 'intermediate_mid' } as const
@@ -70,5 +71,30 @@ describe('drawnWinChanceBreakdown', () => {
   it('is null when the faces are not the breakdown’s', () => {
     expect(drawnWinChanceBreakdown(b, ['a0'], ['b0', 'b1'])).toBeNull()
     expect(drawnWinChanceBreakdown(b, [], ['b0', 'b1'])).toBeNull()
+  })
+})
+
+describe('hideWinChanceFaces', () => {
+  const b = gameWinChanceBreakdown('doubles', [mid, mid], [high, mid], 'left')
+  if (!b) throw new Error('no breakdown')
+  it('takes only the hidden face and its team average out', () => {
+    const shown = hideWinChanceFaces(b, [false, false], [true, false])
+    expect(shown).toEqual({
+      ...b,
+      teamB: {
+        players: [{ id: 'b0', rows: null, rating: null }, b.teamB.players[1]],
+        average: null,
+      },
+    })
+  })
+  it('changes nothing with no hidden face', () => {
+    expect(hideWinChanceFaces(b, [false, false], [false, false])).toEqual(b)
+  })
+  it('stays hidden when the sides are drawn round', () => {
+    const shown = hideWinChanceFaces(b, [false, false], [true, false])
+    const drawn = drawnWinChanceBreakdown(shown, ['b1', 'b0'], ['a0', 'a1'])
+    expect(drawn?.teamA.average).toBeNull()
+    expect(drawn?.teamA.players[1]).toEqual({ id: 'b0', rows: null, rating: null })
+    expect(drawn?.teamB.average).toBe(b.teamA.average)
   })
 })

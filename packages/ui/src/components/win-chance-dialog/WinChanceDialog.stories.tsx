@@ -91,6 +91,23 @@ export const GuestPair: Story = {
     },
   },
 }
+/**
+ * On the game page, an Always private player as anyone else sees them (D-2026-12-26-01): masked name,
+ * "Hidden" for the form rating and rows, and for the team average. The percent stays.
+ */
+export const HiddenPlayer: Story = {
+  args: {
+    breakdown: {
+      chance: { a: 39, b: 61, favored: 'B', strong: false },
+      teamA: { players: [{ id: 'h1', rows: null, rating: null }, lasting('p4', 4)], average: null },
+      teamB: { players: [lasting('p1', 5), lasting('p2', 4)], average: 4.5 },
+      lasting: true,
+      upset: false,
+    },
+    players: { ...players, h1: { name: 'C*** D***', shortName: 'C***' } },
+  },
+}
+export const HiddenPlayerLight: Story = { ...HiddenPlayer, globals: { theme: 'light' } }
 export const LongNames: Story = {
   args: {
     players: {

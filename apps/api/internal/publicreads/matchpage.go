@@ -51,17 +51,39 @@ type matchPlayerDTO struct {
 	YearWinRate       *int           `json:"yearWinRate"`
 }
 
+// chanceFaceDTO is one face of the Win chance breakdown as this viewer gets it: Rows and Rating are null when hidden (D-2026-12-26-01).
+type chanceFaceDTO struct {
+	ID     string          `json:"id"`
+	Rows   []winchance.Row `json:"rows"`
+	Rating *float64        `json:"rating"`
+}
+
+// chanceTeamDTO is a side of it: Average is null when any face on it is hidden, since it gives the rating away.
+type chanceTeamDTO struct {
+	Players []chanceFaceDTO `json:"players"`
+	Average *float64        `json:"average"`
+}
+
+// chanceBreakdownDTO is GameWinChanceBreakdown: winchance.Breakdown with the same keys in the same order, and the hidden parts null.
+type chanceBreakdownDTO struct {
+	Chance  winchance.Chance `json:"chance"`
+	TeamA   chanceTeamDTO    `json:"teamA"`
+	TeamB   chanceTeamDTO    `json:"teamB"`
+	Lasting bool             `json:"lasting"`
+	Upset   bool             `json:"upset"`
+}
+
 type matchPageDTO struct {
-	MatchID        string               `json:"matchId"`
-	Format         string               `json:"format"`
-	Counting       string               `json:"counting"`
-	Score          *string              `json:"score"`
-	Winner         string               `json:"winner"`
-	Session        matchSession         `json:"session"`
-	TeamA          []matchPlayerDTO     `json:"teamA"`
-	TeamB          []matchPlayerDTO     `json:"teamB"`
-	ViewerPlayerID *string              `json:"viewerPlayerId"`
-	WinChance      *winchance.Breakdown `json:"winChance,omitempty"`
+	MatchID        string              `json:"matchId"`
+	Format         string              `json:"format"`
+	Counting       string              `json:"counting"`
+	Score          *string             `json:"score"`
+	Winner         string              `json:"winner"`
+	Session        matchSession        `json:"session"`
+	TeamA          []matchPlayerDTO    `json:"teamA"`
+	TeamB          []matchPlayerDTO    `json:"teamB"`
+	ViewerPlayerID *string             `json:"viewerPlayerId"`
+	WinChance      *chanceBreakdownDTO `json:"winChance,omitempty"`
 }
 
 // matchFaceAccess is matchFaceAccess: what this viewer may see of one face. A guest (no ROTRA profile) is masked for visitors and has no
@@ -72,6 +94,35 @@ func matchFaceAccess(guest bool, visibility sqlcgen.ProfileVisibility, playerID 
 	}
 	nameMasked = isMasked(visibility, v, playerID)
 	return nameMasked, visibility == sqlcgen.ProfileVisibilityAlwaysPrivate && (!v.ok || v.id != playerID), nameMasked
+}
+
+// winChanceHidden is winChanceHidden: whether this viewer may not have a face's rows and form rating (D-2026-12-26-01), which is an Always
+// private player's, for everyone but themselves. Not levelHidden, which is also true for a guest, whose rows show.
+func winChanceHidden(guest bool, visibility sqlcgen.ProfileVisibility, playerID pgtype.UUID, v viewerRef) bool {
+	_, levelHidden, _ := matchFaceAccess(guest, visibility, playerID, v)
+	return !guest && levelHidden
+}
+
+// hideWinChanceFaces is hideWinChanceFaces: the breakdown without the rows and form rating of each hidden face, and without the average of
+// a team with one. The chance, the Upset, the other faces and the other team do not change. The flags are in the order of the faces.
+func hideWinChanceFaces(b *winchance.Breakdown, hiddenA, hiddenB []bool) *chanceBreakdownDTO {
+	if b == nil {
+		return nil
+	}
+	team := func(t winchance.TeamBreakdown, hidden []bool) chanceTeamDTO {
+		out := chanceTeamDTO{Players: make([]chanceFaceDTO, len(t.Players))}
+		for i, p := range t.Players {
+			out.Players[i] = chanceFaceDTO{ID: p.ID}
+			if !hidden[i] {
+				out.Players[i].Rows, out.Players[i].Rating = p.Rows, &p.Rating
+			}
+		}
+		if !slices.Contains(hidden, true) {
+			out.Average = &t.Average
+		}
+		return out
+	}
+	return &chanceBreakdownDTO{Chance: b.Chance, TeamA: team(b.TeamA, hiddenA), TeamB: team(b.TeamB, hiddenB), Lasting: b.Lasting, Upset: b.Upset}
 }
 
 // matchCounting is matchCounting: the match-level counting.
@@ -381,7 +432,16 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		return out
 	}
+	chanceHidden := func(ids []pgtype.UUID) []bool {
+		out := make([]bool, len(ids))
+		for i, id := range ids {
+			who := identityOf(id)
+			out[i] = winChanceHidden(who.guest, who.visibility, who.playerID, v)
+		}
+		return out
+	}
 	teamA, teamB := side(sqlcgen.TeamSideA), side(sqlcgen.TeamSideB)
+	winChance := winchance.GameBreakdown(faces(teamA), faces(teamB), first.WinningTeam == sqlcgen.TeamSideA)
 	page := matchPageDTO{
 		MatchID: matchText, Format: string(first.Format), Counting: matchCounting(first.StandardMatch, ranked),
 		Score: score(sqlcgen.TeamSideA, first.TeamAScore, first.TeamBScore), Winner: strings.ToLower(string(first.WinningTeam)),
@@ -389,7 +449,7 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 			ID: sess.SessionID.String(), Title: sess.Title, ClubName: sess.ClubName, FinishedAt: isoPtrOf(sess.FinalizedAt), Ranked: ranked,
 		},
 		TeamA: make([]matchPlayerDTO, 0, len(teamA)), TeamB: make([]matchPlayerDTO, 0, len(teamB)),
-		WinChance: winchance.GameBreakdown(faces(teamA), faces(teamB), first.WinningTeam == sqlcgen.TeamSideA),
+		WinChance: hideWinChanceFaces(winChance, chanceHidden(teamA), chanceHidden(teamB)),
 	}
 	if sess.PublishedAt.Valid {
 		url := "/s/" + sess.PublicSlug

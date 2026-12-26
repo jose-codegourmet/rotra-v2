@@ -3,7 +3,11 @@ import { getSession } from '../auth/fetchers'
 import { requireOnline } from '../mock/bridge'
 import { delay } from '../mock/latency'
 import { type MockState, readMockState } from '../mock/store'
-import { gameWinChanceBreakdown, gameWinChanceFields } from '../player/gameWinChance.rules'
+import {
+  gameWinChanceBreakdown,
+  gameWinChanceFields,
+  hideWinChanceFaces,
+} from '../player/gameWinChance.rules'
 import { mockGameWinChanceFaces } from '../player/mockGameWinChance'
 import type {
   PlayerGame,
@@ -25,6 +29,7 @@ import {
   matchCounting,
   matchFaceAccess,
   projectMatchFace,
+  winChanceHidden,
 } from './matchPage.rules'
 import type { MatchPage, MatchPagePlayer } from './matchPage.types'
 
@@ -212,6 +217,7 @@ function mockMatchPage(
     }
   }
   const [teamA, teamB] = sides(match)
+  const chanceHidden = (person: Person) => winChanceHidden(face(person).identity, viewerPlayerId)
   const winChance = gameWinChanceBreakdown(
     match.format,
     teamA.map(chanceFace),
@@ -236,7 +242,15 @@ function mockMatchPage(
     teamA: teamA.map(player),
     teamB: teamB.map(player),
     viewerPlayerId,
-    ...(winChance ? { winChance } : {}),
+    ...(winChance
+      ? {
+          winChance: hideWinChanceFaces(
+            winChance,
+            teamA.map(chanceHidden),
+            teamB.map(chanceHidden),
+          ),
+        }
+      : {}),
   }
 }
 

@@ -20,6 +20,7 @@ import {
   type Visibility,
   valuesIn,
   WINNER_LEVEL,
+  type WinChance,
 } from '../../src/api/player-privacy.ts'
 import { visitor } from '../../src/api/registration.ts'
 import { licensedClub, lookup, savedPlayers } from '../../src/api/saved-players.ts'
@@ -466,14 +467,23 @@ test("REG-141b the game page's Win chance does not give an Always private player
         typeof value === 'string' ? value.toLowerCase().includes(group) : value === levelValue,
       )
       .map(({ path, value }) => `${path.replace(`${team}.players.${place}.`, 'own ')}=${value}`)
-    return { face: court[team][place], court, found }
+    // The level is also in reach of a sum: the percentage gives the gap between the two averages, the
+    // other team's average turns that into this team's, and the partner's rating leaves this player's.
+    const other = winChance?.[team === 'teamA' ? 'teamB' : 'teamA']?.average ?? null
+    const partner = winChance?.[team]?.players?.[1 - place]?.rating ?? null
+    const { a = 0, b = 0 } = winChance?.chance ?? {}
+    const gap = 2 * Math.log10(team === 'teamA' ? a / b : b / a)
+    const workedBack =
+      other === null || partner === null ? null : Math.round(2 * (other + gap) - partner)
+    return { face: court[team][place], court, found, workedBack }
   }
 
-  // Public: a visitor may see the level, and the same search finds it in Win chance.
+  // Public: a visitor may see the level, and the same search and the same sum find it in Win chance.
   await setVisibility(who, 'public')
   const open = await read(guest, who.fullName, 'Public')
   expect(open.face?.skillGroup).toBe(group)
   expect(open.found).toContain('own rows.0.detail=Advanced High')
+  expect(open.workedBack).toBe(levelValue)
 
   await setVisibility(who, 'always_private')
   const leaks: string[] = []
@@ -481,25 +491,23 @@ test("REG-141b the game page's Win chance does not give an Always private player
     [guest, 'a visitor'],
     [other.client, 'another Player'],
   ] as const) {
-    const { face, court, found } = await read(viewer, who.masked, name)
+    const { face, court, found, workedBack } = await read(viewer, who.masked, name)
     expect(face, name).toMatchObject({ skillGroup: null })
     expectNone(court, [group], `the page without Win chance, ${name}`)
+    if (workedBack !== null) found.push(`worked back=${workedBack}`)
     if (found.length > 0) leaks.push(`${name}: ${found.join(', ')}`)
   }
   // [identity, Profile visibility] "Nobody but the player sees their name, level and games, signed in or
   // not"; "Level, games and stats stay hidden". D-2026-11-27-03 gives the dialog a level row for each
-  // player; D-2026-12-26-01 takes an Always private player's rows and rating out of it for everyone else.
+  // player; D-2026-12-26-01 hides an Always private player's level there. The owner then chose the
+  // percentage only for everyone else (December 26, 2026), so that it cannot be worked back either.
   expect(leaks, "Win chance has the Always private player's level").toEqual([])
 })
 
-test("REG-141c for an Always private player, the game page's Win chance keeps the overall percentage for everyone and gives only the player their rows and their team's average", async () => {
+test("REG-141c in a game with an Always private player, everyone else gets only the percentage of the game page's Win chance, and the player gets all of it", async () => {
   const { people, matchIds } = await newNight('win chance average')
   const { winner: who, loser: other } = people
   const guest = await newVisitor()
-  const viewers = [
-    [guest, 'a visitor'],
-    [other.client, 'another Player'],
-  ] as const
   const read = async (viewer: AppClient, shownName: string, where: string) => {
     const reply = await sendGamePage(viewer, matchIds[1])
     expectStatus(reply, 200, where)
@@ -512,72 +520,81 @@ test("REG-141c for an Always private player, the game page's Win chance keeps th
     if (!match.winChance) throw new Error(`${where}: no Win chance`)
     return { body: reply.body, winChance: match.winChance, side, place }
   }
+  const idsOf = ({ teamA, teamB }: WinChance) =>
+    [teamA, teamB].map((team) => team?.players?.map(({ id }) => id))
+  // All that Win chance gives besides the percentage: every value but the percentage itself, the two
+  // marks of the game (Upset, finished) and the places of the faces, whatever field it is in.
+  const besides = (winChance: WinChance) =>
+    valuesIn(winChance).filter(
+      ({ path, value }) =>
+        value !== null && !/^(chance\..+|upset|lasting|team[AB]\.players\.\d\.id)$/.test(path),
+    )
   // Where the whole answer has a number.
   const pathsOf = (answer: unknown, wanted: number) =>
     valuesIn(answer)
       .filter(({ value }) => value === wanted)
       .map(({ path }) => path)
-  // Every player has a Club win rate row, and here all four are the same ("No record"), so whose it is
-  // cannot be told by its value: the whole breakdown is searched for how many there are.
-  const winRateRows = (winChance: unknown) =>
-    valuesIn(winChance).filter(({ value }) => value === 'club_win_rate').length
 
-  // Public: the same two viewers get the four players' rows and the average. The average and the
-  // partner's rating give the player's rating, and so the level: 2 x 6 - 4 = 8.
+  // Public: the same two viewers get the four players' rows and ratings and both averages, and the same
+  // search finds each of them.
   await setVisibility(who, 'public')
   const open = await read(guest, who.fullName, 'Public')
   const openTeam = open.winChance[open.side]
   const rating = WINNER_LEVEL.value
-  const partnerRating = openTeam?.players?.[1 - open.place]?.rating
-  expect(partnerRating).toBe(4)
   const average = (rating + 4) / 2
+  const ratings = [4, 4]
+  ratings[open.place] = rating
+  const otherSide = open.side === 'teamA' ? 'teamB' : 'teamA'
+  expect(openTeam?.players?.map((p) => p.rating)).toEqual(ratings)
   expect(openTeam?.average).toBe(average)
+  expect(open.winChance[otherSide]?.players?.map((p) => p.rating)).toEqual([4, 4])
+  expect(open.winChance[otherSide]?.average).toBe(4)
+  const openPaths = besides(open.winChance).map(({ path }) => path)
+  for (const team of ['teamA', 'teamB']) {
+    expect(openPaths).toContain(`${team}.average`)
+    for (const place of [0, 1])
+      for (const field of ['rating', 'rows.0.value', 'rows.1.key'])
+        expect(openPaths).toContain(`${team}.players.${place}.${field}`)
+  }
   // Nothing else on the page is that number, so finding it anywhere below is finding the average.
   expect(pathsOf(open.body, average)).toEqual([`match.winChance.${open.side}.average`])
-  expect(winRateRows(open.winChance)).toBe(4)
   // 1 / (1 + 10^((4 - 6) / 2)) is 91% for the player's team (D-2026-11-27-02).
   const percentages = open.side === 'teamA' ? { a: 91, b: 9 } : { a: 9, b: 91 }
   expect(open.winChance.chance).toMatchObject(percentages)
+  // The Favored team won.
+  expect(open.winChance.upset).toBe(false)
   const openToOther = await read(other.client, who.fullName, 'Public, another Player')
   expect(openToOther.winChance).toEqual(open.winChance)
 
-  // D-2026-12-26-01: "The player themself still sees all of it."
+  // The owner's choice of December 26, 2026, on D-2026-12-26-01: in a game with an Always private player,
+  // everyone except that player gets the percentage only. No number may stand in for a hidden one.
+  const leaks: string[] = []
+  const expectPercentageOnly = async (viewer: AppClient, shownName: string, where: string) => {
+    const { body, winChance } = await read(viewer, shownName, where)
+    // "The overall Win chance percentage stays for everyone", and so does the Upset mark.
+    expect(winChance.chance, where).toEqual(open.winChance.chance)
+    expect(winChance.upset, where).toBe(open.winChance.upset)
+    // The four players' cards stay.
+    expect(idsOf(winChance), where).toEqual(idsOf(open.winChance))
+    const found = besides(winChance).map(({ path, value }) => `${path}=${value}`)
+    found.push(...pathsOf(body, average).map((path) => `the average at ${path}`))
+    if (found.length > 0) leaks.push(`${where}: ${found.join(', ')}`)
+  }
+
   await setVisibility(who, 'always_private')
+  await expectPercentageOnly(guest, who.masked, 'a visitor')
+  await expectPercentageOnly(other.client, who.masked, 'another Player')
+  // D-2026-12-26-01: "The player themself still sees all of it."
   const own = await read(who.client, who.fullName, 'the player')
   expect(own.winChance).toEqual(open.winChance)
-  const ownTeam = own.winChance[own.side]
-  expect(ownTeam?.average).toBe(average)
-  expect(ownTeam?.players?.[own.place]).toMatchObject({
-    rows: [{ key: 'level', value: rating }, { key: 'club_win_rate' }],
-    rating,
-  })
 
-  const leaks: string[] = []
-  for (const [viewer, name] of viewers) {
-    const { body, winChance, side, place } = await read(viewer, who.masked, name)
-    // "The overall Win chance percentage stays for everyone."
-    expect(winChance.chance, name).toEqual(open.winChance.chance)
-    // Nor does anything of the three others change.
-    const otherSide = side === 'teamA' ? 'teamB' : 'teamA'
-    expect(winChance[otherSide], `${name}: the other team`).toEqual(open.winChance[otherSide])
-    expect(winChance[side]?.players?.[1 - place], `${name}: the partner`).toEqual(
-      openTeam?.players?.[1 - open.place],
-    )
-    const found = pathsOf(body, average).map(
-      (path) => `${path.replace(`match.winChance.${side}.`, 'own team ')}=${average}`,
-    )
-    // Another number in its place (0, or the partner alone) is not the team's average either: no number
-    // may be there, only null or nothing.
-    const sent = winChance[side]?.average ?? null
-    if (sent !== null && sent !== average) found.push(`own team average=${sent}`)
-    // The three others' rows are not the player's.
-    const rows = winRateRows(winChance)
-    if (rows > 3) found.push(`Club win rate rows=${rows}`)
-    if (found.length > 0) leaks.push(`${name}: ${found.join(', ')}`)
-  }
-  // D-2026-12-26-01: nobody but the player gets that player's rows, their rating or "the average of that
-  // player's team". The level row and the rating: REG-141b.
-  expect(leaks, 'Win chance gives away the Always private player').toEqual([])
+  // With a second Always private player, neither of the two is the only one: each has the other's level
+  // to be kept from.
+  await setVisibility(other, 'always_private')
+  await expectPercentageOnly(who.client, who.fullName, 'the player, beside a second one')
+  await expectPercentageOnly(other.client, who.masked, 'the second Always private player')
+  await expectPercentageOnly(guest, who.masked, 'a visitor, two Always private players')
+  expect(leaks, 'Win chance gives more than the percentage').toEqual([])
 })
 
 test('REG-142 a club leaderboard shows a visitor the full name of a player at every visibility level', async () => {

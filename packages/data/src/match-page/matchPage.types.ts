@@ -41,8 +41,9 @@ export type MatchPage = {
    * `gameFaceKey('a' | 'b', index)` into `teamA` / `teamB`, which hold the faces (already masked
    * for this viewer). Lasting signals only. Missing when the match has no two sides. The page
    * draws it from its own left side with `drawnWinChanceBreakdown`, and not at all when the match
-   * is partial (not counted) for the player its court reads from. For anyone but themselves, an
-   * Always private player's rows and rating, and their team's average, are null (D-2026-12-26-01).
+   * is partial (not counted) for the player its court reads from. With an Always private player
+   * other than the viewer in the game, only the percentage is given: every face's rows and rating,
+   * and both averages, are null (D-2026-12-26-01).
    */
   winChance?: GameWinChanceBreakdown
 }

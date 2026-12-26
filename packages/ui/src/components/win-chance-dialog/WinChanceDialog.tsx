@@ -17,7 +17,7 @@ export type WinChanceDialogPlayer = { name: string; shortName: string; photoUrl?
 export type WinChanceDialogProps = {
   open: boolean
   onClose: () => void
-  /** The Queue's `WinChanceBreakdown` is one too; only the game page's can have hidden players */
+  /** The Queue's `WinChanceBreakdown` is one too; only the game page's can have hidden parts */
   breakdown: GameWinChanceBreakdown | null
   /** Faces by player id; a missing id reads "Player" */
   players: Record<string, WinChanceDialogPlayer>
@@ -123,8 +123,9 @@ function TeamBlock({
  * Win chance explained (D-2026-11-27-02): both pairs side by side (stacked on phones) with each
  * player's form rating and the rows it adds up from, the team average, and how the percent follows
  * from the gap. Opened from every win chance chip or pill: by the Queue Master in the Queue, by anyone
- * on the game page (D-2026-11-27-03). There, an Always private player reads "Hidden" in place of their
- * rows and form rating, and so does their team's average (D-2026-12-26-01). Stacks over an open sheet.
+ * on the game page (D-2026-11-27-03). There, a game with an Always private player other than the viewer
+ * shows the percentage only: every player's rows and form rating, and both team averages, read "Hidden"
+ * (owner, December 26, 2026). Stacks over an open sheet.
  */
 export function WinChanceDialog({ open, onClose, breakdown, players }: WinChanceDialogProps) {
   const { chance } = breakdown ?? {}

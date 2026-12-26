@@ -3,6 +3,7 @@ import type {
   WinChancePlayerBreakdown,
   WinChanceRow,
 } from '@rotra/data/match/win-chance'
+import type { HiddenWinChancePlayer } from '@rotra/data/player/game-win-chance'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { WinChanceDialog, type WinChanceDialogPlayer } from './WinChanceDialog'
@@ -44,6 +45,8 @@ const lasting = (id: string, level: number): WinChancePlayerBreakdown => {
   ]
   return { id, rows, rating: level }
 }
+
+const hidden = (id: string): HiddenWinChancePlayer => ({ id, rows: null, rating: null })
 
 const base: WinChanceBreakdown = {
   chance: { a: 39, b: 61, favored: 'B', strong: false },
@@ -92,15 +95,15 @@ export const GuestPair: Story = {
   },
 }
 /**
- * On the game page, an Always private player as anyone else sees them (D-2026-12-26-01): masked name,
- * "Hidden" for the form rating and rows, and for the team average. The percent stays.
+ * On the game page, a game with an Always private player (masked name) as anyone else sees it: the
+ * percentage only. "Hidden" for every player's form rating and rows, and for both team averages.
  */
 export const HiddenPlayer: Story = {
   args: {
     breakdown: {
       chance: { a: 39, b: 61, favored: 'B', strong: false },
-      teamA: { players: [{ id: 'h1', rows: null, rating: null }, lasting('p4', 4)], average: null },
-      teamB: { players: [lasting('p1', 5), lasting('p2', 4)], average: 4.5 },
+      teamA: { players: [hidden('h1'), hidden('p4')], average: null },
+      teamB: { players: [hidden('p1'), hidden('p2')], average: null },
       lasting: true,
       upset: false,
     },

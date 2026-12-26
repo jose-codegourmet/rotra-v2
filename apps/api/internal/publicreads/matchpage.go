@@ -51,14 +51,15 @@ type matchPlayerDTO struct {
 	YearWinRate       *int           `json:"yearWinRate"`
 }
 
-// chanceFaceDTO is one face of the Win chance breakdown as this viewer gets it: Rows and Rating are null when hidden (D-2026-12-26-01).
+// chanceFaceDTO is one face of the Win chance breakdown as this viewer gets it: Rows and Rating are null when any
+// face in the game is hidden (D-2026-12-26-01).
 type chanceFaceDTO struct {
 	ID     string          `json:"id"`
 	Rows   []winchance.Row `json:"rows"`
 	Rating *float64        `json:"rating"`
 }
 
-// chanceTeamDTO is a side of it: Average is null when any face on it is hidden, since it gives the rating away.
+// chanceTeamDTO is a side of it: Average is null when any face in the game is hidden.
 type chanceTeamDTO struct {
 	Players []chanceFaceDTO `json:"players"`
 	Average *float64        `json:"average"`
@@ -96,33 +97,35 @@ func matchFaceAccess(guest bool, visibility sqlcgen.ProfileVisibility, playerID 
 	return nameMasked, visibility == sqlcgen.ProfileVisibilityAlwaysPrivate && (!v.ok || v.id != playerID), nameMasked
 }
 
-// winChanceHidden is winChanceHidden: whether this viewer may not have a face's rows and form rating (D-2026-12-26-01), which is an Always
-// private player's, for everyone but themselves. Not levelHidden, which is also true for a guest, whose rows show.
+// winChanceHidden is winChanceHidden: whether a face leaves this viewer only the percentage of the game's Win chance (D-2026-12-26-01),
+// which is an Always private player's, for everyone but themselves. Not levelHidden, which is also true for a guest, who hides nothing here.
 func winChanceHidden(guest bool, visibility sqlcgen.ProfileVisibility, playerID pgtype.UUID, v viewerRef) bool {
 	_, levelHidden, _ := matchFaceAccess(guest, visibility, playerID, v)
 	return !guest && levelHidden
 }
 
-// hideWinChanceFaces is hideWinChanceFaces: the breakdown without the rows and form rating of each hidden face, and without the average of
-// a team with one. The chance, the Upset, the other faces and the other team do not change. The flags are in the order of the faces.
+// hideWinChanceFaces is hideWinChanceFaces: one hidden face on either side hides the rows and form rating of every face and both averages,
+// since a hidden level could be worked back from the percentage and the other ratings. The chance, the Upset and the face ids do not change.
+// The flags are in the order of the faces.
 func hideWinChanceFaces(b *winchance.Breakdown, hiddenA, hiddenB []bool) *chanceBreakdownDTO {
 	if b == nil {
 		return nil
 	}
-	team := func(t winchance.TeamBreakdown, hidden []bool) chanceTeamDTO {
+	hidden := slices.Contains(hiddenA, true) || slices.Contains(hiddenB, true)
+	team := func(t winchance.TeamBreakdown) chanceTeamDTO {
 		out := chanceTeamDTO{Players: make([]chanceFaceDTO, len(t.Players))}
 		for i, p := range t.Players {
 			out.Players[i] = chanceFaceDTO{ID: p.ID}
-			if !hidden[i] {
+			if !hidden {
 				out.Players[i].Rows, out.Players[i].Rating = p.Rows, &p.Rating
 			}
 		}
-		if !slices.Contains(hidden, true) {
+		if !hidden {
 			out.Average = &t.Average
 		}
 		return out
 	}
-	return &chanceBreakdownDTO{Chance: b.Chance, TeamA: team(b.TeamA, hiddenA), TeamB: team(b.TeamB, hiddenB), Lasting: b.Lasting, Upset: b.Upset}
+	return &chanceBreakdownDTO{Chance: b.Chance, TeamA: team(b.TeamA), TeamB: team(b.TeamB), Lasting: b.Lasting, Upset: b.Upset}
 }
 
 // matchCounting is matchCounting: the match-level counting.

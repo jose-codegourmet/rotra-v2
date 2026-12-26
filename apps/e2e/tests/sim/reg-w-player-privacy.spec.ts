@@ -777,7 +777,7 @@ test('REG-145 with Hide me on, a club that saved the player still has them, can 
 
 // ---------- Player lookup of an Always private player ----------
 
-test("REG-153 another club's Player lookup does not find an Always private player by name, part of a name or nickname [known bug: it does]", async () => {
+test("REG-153 another club's Player lookup does not find an Always private player by name, nickname or part of the RTR ID", async () => {
   const { join } = await newClub('lookup by name')
   const who = await join('Ursula', 'Natividad')
   // A club that has not saved them: one that did never gets them in the results of a name search.
@@ -792,51 +792,30 @@ test("REG-153 another club's Player lookup does not find an Always private playe
     'part of the nickname': who.nickname.slice(2),
     'part of the RTR ID': who.rtrId.slice(1),
   }
-  const search = async () => {
-    const answers: Record<string, Awaited<ReturnType<typeof lookup>>> = {}
-    for (const [by, typed] of Object.entries(searches)) answers[by] = await lookup(queue, typed)
-    return answers
-  }
   // What a result tells of them, whatever the field.
   const secrets = [who.playerId, who.rtrId, ...who.names]
 
   // [identity, Player lookup] "any part of their name or nickname" (D-2026-12-09-01, which also matches
-  // the RTR ID): D-2026-12-26-02 leaves that as it is for a Private player.
-  await setVisibility(who, 'private')
-  const before = await search()
-  for (const [by, answer] of Object.entries(before)) {
-    expect(answer.players, `${by}, Private`).toHaveLength(1)
-    expect(answer.players[0]?.id, `${by}, Private`).toBe(who.playerId)
-    expectAll(answer, secrets, `${by}, Private`)
+  // the RTR ID): D-2026-12-26-02 leaves that as it is for a Public and a Private player.
+  for (const level of ['public', 'private'] as const) {
+    await setVisibility(who, level)
+    for (const [by, typed] of Object.entries(searches)) {
+      const answer = await lookup(queue, typed)
+      expect(answer.players, `${by}, ${level}`).toHaveLength(1)
+      expect(answer.players[0]?.id, `${by}, ${level}`).toBe(who.playerId)
+      expectAll(answer, secrets, `${by}, ${level}`)
+    }
   }
 
-  await setVisibility(who, 'always_private')
-  const found: string[] = []
-  for (const [by, answer] of Object.entries(await search())) {
-    const text = JSON.stringify(answer).toLowerCase()
-    // Only they match these searches, so any result is them, even with everything masked.
-    const isFound =
-      answer.players.length > 0 ||
-      answer.savedName !== null ||
-      secrets.some((secret) => text.includes(secret.toLowerCase()))
-    if (!isFound) continue
-    const same = text === JSON.stringify(before[by]).toLowerCase()
-    found.push(same ? by : `${by} (not the answer of before: ${text})`)
-  }
   // D-2026-12-26-02: lookup finds an Always private player only by "exactly their RTR ID or exactly their
-  // email" (REG-153b), not by name, part of a name or nickname.
-  await knownDefect(
-    {
-      id: 'REG-153',
-      bug: 'Player lookup finds an Always private player by name, nickname or part of the RTR ID, as if Private',
-      match:
-        /^Player lookup finds the Always private player by full name, part of the first name, last name, nickname, part of the nickname, part of the RTR ID$/,
-    },
-    async () => {
-      if (found.length > 0)
-        throw new Error(`Player lookup finds the Always private player by ${found.join(', ')}`)
-    },
-  )
+  // email" (REG-153b). Only they match these searches, so any result would be them, even masked.
+  await setVisibility(who, 'always_private')
+  for (const [by, typed] of Object.entries(searches)) {
+    const answer = await lookup(queue, typed)
+    expect(answer.players, `${by}, always_private`).toHaveLength(0)
+    expect(answer.savedName, `${by}, always_private`).toBeNull()
+    expectNone(answer, secrets, `${by}, always_private`)
+  }
 })
 
 test("REG-153b another club's Player lookup finds an Always private player by exact RTR ID and by exact email", async () => {

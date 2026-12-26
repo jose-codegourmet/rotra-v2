@@ -215,7 +215,8 @@ const containsEveryTerm = (terms: string[], fields: (term: string) => object[]) 
  * and unclaimed people whose name or nickname matches any part of the query, best first
  * (`rankPlayerSearch`), leaving out anyone this club already saved. A registered player matches on
  * their account name, nickname or RTR ID and is never found when they chose Hide me from Player
- * Information (D-2026-11-12-01) or are archived; an unclaimed person matches on any club's name or
+ * Information (D-2026-11-12-01), are Always private (D-2026-12-26-02: `lookupPlayer` finds those by
+ * exact RTR ID or email only) or are archived; an unclaimed person matches on any club's name or
  * nickname for them and is shown with the first club's. Guests are never found.
  */
 async function searchPlayersByName(context: ClubContext, query: string) {
@@ -227,6 +228,7 @@ async function searchPlayersByName(context: ClubContext, query: string) {
       where: {
         profileState: 'claimed',
         hiddenFromDirectory: false,
+        profileVisibility: { not: 'always_private' },
         archivedAt: null,
         idAllocation: { isNot: null },
         AND: containsEveryTerm(terms, (term) => [
@@ -344,7 +346,8 @@ const registeredResult = (p: RegisteredRow): DirectoryPlayerDto => ({
  * (#1019: or, for an unclaimed person only, whose normalized social link is)
  * (RTR ID uppercased; email trimmed and lowercased), registered or unclaimed. Otherwise `matches`
  * lists registered and unclaimed people by any part of their name or nickname, best first
- * (`searchPlayersByName`, owner, December 9, 2026). No phone lookup. When this club already saved
+ * (`searchPlayersByName`, owner, December 9, 2026), never an Always private player: only their exact
+ * RTR ID or email finds them (D-2026-12-26-02). No phone lookup. When this club already saved
  * them, `savedName` is this club's name for them instead. Players who chose Hide me from Player
  * Information (D-2026-11-12-01) are not found.
  */

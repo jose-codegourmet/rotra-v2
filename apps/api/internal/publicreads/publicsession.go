@@ -490,7 +490,9 @@ func readOrdered(dec *json.Decoder) (any, error) {
 // order `participants` shows), from the live roster by name. A name two roster entries share gets neither.
 // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). In the awards and
 // Off Day rows a registered player who is not public is masked as in the participant list, and a name shared with such
-// a player is masked too (B-56); a standings row carries that masked form as shareName, for the Share leaderboard image.
+// a player is masked too (B-56); guests and unclaimed players show in full there. A standings row also carries the masked
+// form as shareName, for the Share leaderboard image, when its name belongs to a guest or to a registered player who is not
+// public (an unclaimed player is public until they register); a name no live roster entry has gets no shareName.
 // No published copy is null. Every other key passes through as stored.
 func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow) (*orderedObject, error) {
 	if len(raw) == 0 {
@@ -511,9 +513,13 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 	seen := map[string]face{}
 	clash := map[string]bool{}
 	maskedNames := map[string]bool{}
+	shareMaskedNames := map[string]bool{}
 	for i, entry := range roster {
 		if entry.ResultMasked {
 			maskedNames[entry.NameSnapshot] = true
+		}
+		if entry.ShareMasked {
+			shareMaskedNames[entry.NameSnapshot] = true
 		}
 		if _, dup := seen[entry.NameSnapshot]; dup {
 			clash[entry.NameSnapshot] = true
@@ -531,12 +537,12 @@ func resultsWithPictures(raw []byte, roster []sqlcgen.ListPublicSessionRosterRow
 			return row
 		}
 		name, isString := nameVal.(string)
-		if isString && maskedNames[name] {
-			key := "shareName"
-			if mask {
-				key = "name"
+		if isString {
+			if mask && maskedNames[name] {
+				obj.set("name", maskPublicName(name))
+			} else if !mask && shareMaskedNames[name] {
+				obj.set("shareName", maskPublicName(name))
 			}
-			obj.set(key, maskPublicName(name))
 		}
 		var picture any
 		if f, found := seen[name]; isString && found && !clash[name] {

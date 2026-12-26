@@ -30,7 +30,8 @@ import { expect, test } from '../../src/fixtures.ts'
  * names are read from the players' own profiles and the Queue Master's results, never assumed.
  *
  * Not checked: who is MVP (the formula is open; it is only checked to be one of the players without a
- * Public profile), pictures that are set (nobody here has one), and the browser.
+ * Public profile), pictures that are set (nobody here has one), and the browser (UI-18 opens the share
+ * dialog).
  */
 
 test.beforeEach(() => test.setTimeout(3 * MINUTE))
@@ -81,7 +82,7 @@ test.afterAll(async () => {
  */
 async function published() {
   if (!club || !visitor || !finished) throw new Error('[e2e] the session was not set up')
-  const { sessionId, open, risers, fallers, viewer } = finished
+  const { sessionId, open, risers, fallers, guests, viewer } = finished
   const members: Member[] = [open, ...risers, ...fallers]
   const results = await club.awards(sessionId)
   const names = new Map<string, string>()
@@ -108,7 +109,7 @@ async function published() {
     'a visitor': (await visitor.readFresh(slug)) as PublishedPage,
     'a signed-in Player': await viewer.get<PublishedPage>(`/api/public-sessions/${slug}`),
   }
-  return { members, open, risers, fallers, results, nameOf, pages: Object.entries(pages) }
+  return { members, open, risers, fallers, guests, results, nameOf, pages: Object.entries(pages) }
 }
 
 test('REG-154 published Standings show every full name to a visitor and a signed-in Player, whatever the profile visibility', async () => {
@@ -147,7 +148,7 @@ test('REG-154b beside the published Standings, the share image name, awards, Off
   // [names] "This overrides the masking rule for leaderboards only"; "The rest of the page keeps its
   // masking rules." [masked] A Private or Always private player "stays masked in the results rows exactly
   // as in the participant list (same masked form, no full name)".
-  const { members, risers, fallers, results, nameOf, pages } = await published()
+  const { members, risers, fallers, guests, results, nameOf, pages } = await published()
 
   // Everyone the awards and Off Day name has no Public profile, so each of those rows has a name to hide.
   const ids = (people: { clubPlayerId: string }[]) => people.map((p) => p.clubPlayerId).sort()
@@ -177,6 +178,15 @@ test('REG-154b beside the published Standings, the share image name, awards, Off
       expect(row, `${who}: ${name}`).toBeDefined()
       expect(row?.shareName, `${who}: ${member.visibility} ${name} on the share image`).toBe(
         member.visibility === 'public' ? undefined : maskedName(name),
+      )
+    }
+    // The guests too, whose row still has the full name.
+    expect(guests).toHaveLength(3)
+    for (const guest of guests) {
+      const rows = standings.filter((r) => r.name === guest.name)
+      expect(rows, `${who}: guest ${guest.name}`).toHaveLength(1)
+      expect(rows[0]?.shareName, `${who}: guest ${guest.name} on the share image`).toBe(
+        maskedName(guest.name),
       )
     }
 

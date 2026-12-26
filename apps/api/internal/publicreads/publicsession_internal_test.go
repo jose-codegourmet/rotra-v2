@@ -35,21 +35,33 @@ func TestResultsWithPicturesPutsFacesOnNamedRowsOnly(t *testing.T) {
 	}
 }
 
-// Standings rows show every stored name (D-2026-11-25-04); the same people stay masked in the awards and Off Day (B-56),
-// with a name that a masked and an unmasked roster entry share, in either order.
+// Standings rows show every stored name (D-2026-11-25-04), with the masked shareName for guests and registered players who
+// are not public; an unclaimed player is public. In the awards and Off Day only registered players who are not public are
+// masked (B-56): guests and unclaimed players show in full. A name two roster entries share is masked when either is, in
+// either order.
 func TestResultsNamesAreFullInStandingsAndMaskedInAwardsAndOffDay(t *testing.T) {
-	hidden := func(r sqlcgen.ListPublicSessionRosterRow) sqlcgen.ListPublicSessionRosterRow {
-		r.ResultMasked = true
+	// the flag pairs the query can return
+	person := func(name, avatar string, hasProfile, resultMasked, shareMasked bool) sqlcgen.ListPublicSessionRosterRow {
+		r := rosterRow(name, avatar)
+		r.HasProfile, r.ResultMasked, r.ShareMasked = hasProfile, resultMasked, shareMasked
 		return r
 	}
-	roster := []sqlcgen.ListPublicSessionRosterRow{
-		hidden(rosterRow("Ann Lee", "https://x.test/a.png")), hidden(rosterRow("Bo", "")), rosterRow("Cy Public", ""),
-		hidden(rosterRow("Twin Name", "")), rosterRow("Twin Name", ""), rosterRow("Pair Name", ""), hidden(rosterRow("Pair Name", "")),
+	private := func(name, avatar string) sqlcgen.ListPublicSessionRosterRow {
+		return person(name, avatar, true, true, true)
 	}
-	names := []string{"Ann Lee", "Bo", "Cy Public", "Twin Name", "Pair Name"}
-	masked := []string{"A*** L***", "B***", "Cy Public", "T*** N***", "P*** N***"}
-	faces := []string{`"pictureUrl":"https://x.test/a.png","participant":0`, `"pictureUrl":null,"participant":1`, `"pictureUrl":null,"participant":2`, `"pictureUrl":null`, `"pictureUrl":null`}
-	share := []string{`"shareName":"A*** L***",`, `"shareName":"B***",`, ``, `"shareName":"T*** N***",`, `"shareName":"P*** N***",`}
+	public := func(name string) sqlcgen.ListPublicSessionRosterRow { return person(name, "", true, false, false) }
+	unclaimed := func(name string) sqlcgen.ListPublicSessionRosterRow { return person(name, "", true, false, false) }
+	guest := func(name string) sqlcgen.ListPublicSessionRosterRow { return person(name, "", false, false, true) }
+	roster := []sqlcgen.ListPublicSessionRosterRow{
+		private("Ann Lee", "https://x.test/a.png"), private("Bo", ""), public("Cy Public"), guest("Gus Guest"), unclaimed("Una Claimed"),
+		private("Twin Name", ""), public("Twin Name"), public("Pair Name"), private("Pair Name", ""),
+		guest("Mix One"), public("Mix One"), public("Mix Two"), guest("Mix Two"),
+	}
+	names := []string{"Ann Lee", "Bo", "Cy Public", "Gus Guest", "Una Claimed", "Twin Name", "Pair Name", "Mix One", "Mix Two"}
+	masked := []string{"A*** L***", "B***", "Cy Public", "Gus Guest", "Una Claimed", "T*** N***", "P*** N***", "Mix One", "Mix Two"}
+	noFace := `"pictureUrl":null`
+	faces := []string{`"pictureUrl":"https://x.test/a.png","participant":0`, noFace + `,"participant":1`, noFace + `,"participant":2`, noFace + `,"participant":3`, noFace + `,"participant":4`, noFace, noFace, noFace, noFace}
+	share := []string{`"shareName":"A*** L***",`, `"shareName":"B***",`, ``, `"shareName":"G*** G***",`, ``, `"shareName":"T*** N***",`, `"shareName":"P*** N***",`, `"shareName":"M*** O***",`, `"shareName":"M*** T***",`}
 	var in, full, hid []string
 	for i, name := range names {
 		in = append(in, `{"name":"`+name+`"}`)

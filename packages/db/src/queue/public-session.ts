@@ -95,15 +95,19 @@ export const MAX_PENDING_REQUESTS_PER_SESSION = 60
  */
 function withResultPictures(
   results: Record<string, unknown> | null,
-  roster: { name: string; pictureUrl: string | null; masked: boolean }[],
+  roster: { name: string; pictureUrl: string | null; masked: boolean; shareMasked: boolean }[],
 ) {
   if (!results) return results
-  // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04). A
-  // name masked elsewhere comes with its masked form as `shareName`, for the Share leaderboard image.
+  // Standings rows show the stored name to everyone, whatever the profile visibility (D-2026-11-25-04).
+  // `shareName` is the masked form for the Share leaderboard image, on the rows of guests and of
+  // registered players who are not public; an unclaimed player is public (D-2026-11-16-04).
   // In the awards and Off Day rows a registered player whose profile is not public stays masked, in the
   // same form as the participant list (B-56). Guests and unclaimed players show as the club shows them. A
-  // name that two roster entries share is masked there when any of them is masked.
+  // name that two roster entries share is masked when any of them is masked.
   const maskedNames = new Set(roster.filter((entry) => entry.masked).map((entry) => entry.name))
+  const shareMaskedNames = new Set(
+    roster.filter((entry) => entry.shareMasked).map((entry) => entry.name),
+  )
   const seen = new Map<string, { pictureUrl: string | null; participant: number }>()
   const clash = new Set<string>()
   roster.forEach((entry, participant) => {
@@ -116,7 +120,7 @@ function withResultPictures(
     const match = typeof name === 'string' && !clash.has(name) ? seen.get(name) : undefined
     return {
       ...row,
-      ...(typeof name === 'string' && maskedNames.has(name)
+      ...(typeof name === 'string' && (mask ? maskedNames : shareMaskedNames).has(name)
         ? { [mask ? 'name' : 'shareName']: maskPublicName(name) }
         : {}),
       pictureUrl: match?.pictureUrl ?? null,
@@ -143,12 +147,34 @@ function withResultPictures(
 
 /**
  * A registered player who is not public is masked in the page's awards and Off Day rows (B-56,
- * D-2026-11-09-07) and on the Share leaderboard image, never in the Standings (D-2026-11-25-04).
+ * D-2026-11-09-07), never in the Standings (D-2026-11-25-04).
  */
 function isResultMasked(
   player: { profileVisibility: string; profileState: string } | null | undefined,
 ) {
   return !!player && player.profileState !== 'unclaimed' && player.profileVisibility !== 'public'
+}
+
+/**
+ * The Share leaderboard image masks Private and Always private players and guests (ranking module,
+ * What a player may share). A guest is a name only (identity module): no player, no shared entry and
+ * no phone. Every other record a club saved is an unclaimed player's, who is public until they
+ * register (D-2026-11-16-04).
+ */
+function isShareMasked(
+  clubPlayer:
+    | {
+        playerId: string | null
+        sharedEntryId: string | null
+        privateInput: { phoneE164: string | null } | null
+        player: { profileVisibility: string; profileState: string } | null
+      }
+    | undefined,
+) {
+  if (!clubPlayer) return false
+  const guest =
+    !clubPlayer.playerId && !clubPlayer.sharedEntryId && !clubPlayer.privateInput?.phoneE164
+  return guest || isResultMasked(clubPlayer.player)
 }
 
 /**
@@ -259,6 +285,10 @@ export async function readPublicSession(slug: string) {
         displayName: true,
         avatarRef: true,
         player: { select: { avatarRef: true, profileVisibility: true, profileState: true } },
+        // Only to tell a guest from an unclaimed player (`isShareMasked`); never in the answer.
+        playerId: true,
+        sharedEntryId: true,
+        privateInput: { select: { phoneE164: true } },
         assessments: { orderBy: { assessedAt: 'desc' }, take: 1, select: { skillLevelId: true } },
       },
     })
@@ -349,6 +379,7 @@ export async function readPublicSession(slug: string) {
                 name: entry.nameSnapshot,
                 pictureUrl: pictureOf(byId.get(entry.clubPlayerId)),
                 masked: isResultMasked(byId.get(entry.clubPlayerId)?.player),
+                shareMasked: isShareMasked(byId.get(entry.clubPlayerId)),
               })),
             )
           : null,

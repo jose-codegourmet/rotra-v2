@@ -11,7 +11,7 @@ import { startInsideOnePeriod } from './standings.ts'
 
 /**
  * The three privacy settings of a registered player (profile visibility, phone privacy, Hide me from
- * Player Information) and the reads they change, for REG-136 to REG-145.
+ * Player Information) and the reads they change, for REG-136 to REG-145 and REG-153.
  */
 
 export type Visibility = 'public' | 'private' | 'always_private'
@@ -127,8 +127,20 @@ export type Face = {
   skillGroup: string | null
   earlierGames: unknown[]
 }
-/** `winChance` is the Win chance dialog's breakdown: `players` are in the order of the team's faces. */
-export type GamePage = { match: { teamA: Face[]; teamB: Face[]; winChance?: object } }
+type WinChanceTeam = {
+  players?: { id: string; rows?: { key: string; value: number }[] | null; rating?: number | null }[]
+  average?: number | null
+}
+/**
+ * The Win chance dialog's breakdown: `players` are in the order of the team's faces. `chance` is the
+ * overall percentage; the rest may be left out for a viewer who may not see it (D-2026-12-26-01).
+ */
+export type WinChance = {
+  chance: { a: number; b: number }
+  teamA?: WinChanceTeam | null
+  teamB?: WinChanceTeam | null
+}
+export type GamePage = { match: { teamA: Face[]; teamB: Face[]; winChance?: WinChance } }
 export const sendGamePage = (viewer: AppClient, matchId: string) =>
   viewer.send<GamePage>('GET', `/api/matches/${matchId}`)
 export const facesOf = ({ body }: ApiReply<GamePage>) => [...body.match.teamA, ...body.match.teamB]

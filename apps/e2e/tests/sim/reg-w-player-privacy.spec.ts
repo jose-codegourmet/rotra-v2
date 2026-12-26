@@ -488,7 +488,7 @@ test("REG-141b the game page's Win chance does not give an Always private player
   }
   // [identity, Profile visibility] "Nobody but the player sees their name, level and games, signed in or
   // not"; "Level, games and stats stay hidden". D-2026-11-27-03 gives the dialog a level row for each
-  // player and makes no exception to this for an Always private one.
+  // player; D-2026-12-26-01 takes an Always private player's rows and rating out of it for everyone else.
   await knownDefect(
     {
       id: 'REG-141b',
@@ -499,6 +499,99 @@ test("REG-141b the game page's Win chance does not give an Always private player
     async () => {
       if (leaks.length > 0)
         throw new Error(`Win chance has the Always private player's level for ${leaks.join('; ')}`)
+    },
+  )
+})
+
+test("REG-141c for an Always private player, the game page's Win chance keeps the overall percentage for everyone and gives only the player their rows and their team's average [known bug: everyone gets them]", async () => {
+  const { people, matchIds } = await newNight('win chance average')
+  const { winner: who, loser: other } = people
+  const guest = await newVisitor()
+  const viewers = [
+    [guest, 'a visitor'],
+    [other.client, 'another Player'],
+  ] as const
+  const read = async (viewer: AppClient, shownName: string, where: string) => {
+    const reply = await sendGamePage(viewer, matchIds[1])
+    expectStatus(reply, 200, where)
+    const { match } = reply.body
+    const side: 'teamA' | 'teamB' = match.teamA.some((f) => f.name === shownName)
+      ? 'teamA'
+      : 'teamB'
+    const place = match[side].findIndex((f) => f.name === shownName)
+    expect(place, `${where}: the face`).toBeGreaterThanOrEqual(0)
+    if (!match.winChance) throw new Error(`${where}: no Win chance`)
+    return { body: reply.body, winChance: match.winChance, side, place }
+  }
+  // Where the whole answer has a number.
+  const pathsOf = (answer: unknown, wanted: number) =>
+    valuesIn(answer)
+      .filter(({ value }) => value === wanted)
+      .map(({ path }) => path)
+  // Every player has a Club win rate row, and here all four are the same ("No record"), so whose it is
+  // cannot be told by its value: the whole breakdown is searched for how many there are.
+  const winRateRows = (winChance: unknown) =>
+    valuesIn(winChance).filter(({ value }) => value === 'club_win_rate').length
+
+  // Public: the same two viewers get the four players' rows and the average. The average and the
+  // partner's rating give the player's rating, and so the level: 2 x 6 - 4 = 8.
+  await setVisibility(who, 'public')
+  const open = await read(guest, who.fullName, 'Public')
+  const openTeam = open.winChance[open.side]
+  const rating = WINNER_LEVEL.value
+  const partnerRating = openTeam?.players?.[1 - open.place]?.rating
+  expect(partnerRating).toBe(4)
+  const average = (rating + 4) / 2
+  expect(openTeam?.average).toBe(average)
+  // Nothing else on the page is that number, so finding it anywhere below is finding the average.
+  expect(pathsOf(open.body, average)).toEqual([`match.winChance.${open.side}.average`])
+  expect(winRateRows(open.winChance)).toBe(4)
+  // 1 / (1 + 10^((4 - 6) / 2)) is 91% for the player's team (D-2026-11-27-02).
+  const percentages = open.side === 'teamA' ? { a: 91, b: 9 } : { a: 9, b: 91 }
+  expect(open.winChance.chance).toMatchObject(percentages)
+  const openToOther = await read(other.client, who.fullName, 'Public, another Player')
+  expect(openToOther.winChance).toEqual(open.winChance)
+
+  // D-2026-12-26-01: "The player themself still sees all of it."
+  await setVisibility(who, 'always_private')
+  const own = await read(who.client, who.fullName, 'the player')
+  expect(own.winChance).toEqual(open.winChance)
+  const ownTeam = own.winChance[own.side]
+  expect(ownTeam?.average).toBe(average)
+  expect(ownTeam?.players?.[own.place]).toMatchObject({
+    rows: [{ key: 'level', value: rating }, { key: 'club_win_rate' }],
+    rating,
+  })
+
+  const leaks: string[] = []
+  for (const [viewer, name] of viewers) {
+    const { body, winChance, side } = await read(viewer, who.masked, name)
+    // "The overall Win chance percentage stays for everyone."
+    expect(winChance.chance, name).toEqual(open.winChance.chance)
+    const found = pathsOf(body, average).map(
+      (path) => `${path.replace(`match.winChance.${side}.`, 'own team ')}=${average}`,
+    )
+    // Another number in its place (0, or the partner alone) is not the team's average either: no number
+    // may be there, only null or nothing.
+    const sent = winChance[side]?.average ?? null
+    if (sent !== null && sent !== average) found.push(`own team average=${sent}`)
+    // The three others' rows are not the player's.
+    const rows = winRateRows(winChance)
+    if (rows > 3) found.push(`Club win rate rows=${rows}`)
+    if (found.length > 0) leaks.push(`${name}: ${found.join(', ')}`)
+  }
+  // D-2026-12-26-01: nobody but the player gets that player's rows, their rating or "the average of that
+  // player's team". The level row and the rating: REG-141b.
+  await knownDefect(
+    {
+      id: 'REG-141c',
+      bug: "the game page's Win chance has an Always private player's rows and team average, for every viewer",
+      match:
+        /^Win chance gives away the Always private player to a visitor: own team average=6, Club win rate rows=4; another Player: own team average=6, Club win rate rows=4$/,
+    },
+    async () => {
+      if (leaks.length > 0)
+        throw new Error(`Win chance gives away the Always private player to ${leaks.join('; ')}`)
     },
   )
 })
@@ -680,6 +773,88 @@ test('REG-145 with Hide me on, a club that saved the player still has them, can 
   expect(page.participantCount).toBe(1)
   expect(page.participants).toMatchObject([{ name: who.masked }])
   expectNone(page, who.names, 'visitor')
+})
+
+// ---------- Player lookup of an Always private player ----------
+
+test("REG-153 another club's Player lookup does not find an Always private player by name, part of a name or nickname [known bug: it does]", async () => {
+  const { join } = await newClub('lookup by name')
+  const who = await join('Ursula', 'Natividad')
+  // A club that has not saved them: one that did never gets them in the results of a name search.
+  const { queue } = await licensedClub(owner(), 'privacy finds by name')
+  using(queue)
+  const [first, last] = who.names as [string, string]
+  const searches = {
+    'full name': who.fullName,
+    'part of the first name': first.slice(2),
+    'last name': last,
+    nickname: who.nickname,
+    'part of the nickname': who.nickname.slice(2),
+    'part of the RTR ID': who.rtrId.slice(1),
+  }
+  const search = async () => {
+    const answers: Record<string, Awaited<ReturnType<typeof lookup>>> = {}
+    for (const [by, typed] of Object.entries(searches)) answers[by] = await lookup(queue, typed)
+    return answers
+  }
+  // What a result tells of them, whatever the field.
+  const secrets = [who.playerId, who.rtrId, ...who.names]
+
+  // [identity, Player lookup] "any part of their name or nickname" (D-2026-12-09-01, which also matches
+  // the RTR ID): D-2026-12-26-02 leaves that as it is for a Private player.
+  await setVisibility(who, 'private')
+  const before = await search()
+  for (const [by, answer] of Object.entries(before)) {
+    expect(answer.players, `${by}, Private`).toHaveLength(1)
+    expect(answer.players[0]?.id, `${by}, Private`).toBe(who.playerId)
+    expectAll(answer, secrets, `${by}, Private`)
+  }
+
+  await setVisibility(who, 'always_private')
+  const found: string[] = []
+  for (const [by, answer] of Object.entries(await search())) {
+    const text = JSON.stringify(answer).toLowerCase()
+    // Only they match these searches, so any result is them, even with everything masked.
+    const isFound =
+      answer.players.length > 0 ||
+      answer.savedName !== null ||
+      secrets.some((secret) => text.includes(secret.toLowerCase()))
+    if (!isFound) continue
+    const same = text === JSON.stringify(before[by]).toLowerCase()
+    found.push(same ? by : `${by} (not the answer of before: ${text})`)
+  }
+  // D-2026-12-26-02: lookup finds an Always private player only by "exactly their RTR ID or exactly their
+  // email" (REG-153b), not by name, part of a name or nickname.
+  await knownDefect(
+    {
+      id: 'REG-153',
+      bug: 'Player lookup finds an Always private player by name, nickname or part of the RTR ID, as if Private',
+      match:
+        /^Player lookup finds the Always private player by full name, part of the first name, last name, nickname, part of the nickname, part of the RTR ID$/,
+    },
+    async () => {
+      if (found.length > 0)
+        throw new Error(`Player lookup finds the Always private player by ${found.join(', ')}`)
+    },
+  )
+})
+
+test("REG-153b another club's Player lookup finds an Always private player by exact RTR ID and by exact email", async () => {
+  const { join } = await newClub('lookup by key')
+  const who = await join('Violeta', 'Ocampo')
+  const { queue } = await licensedClub(owner(), 'privacy finds by key')
+  using(queue)
+  await setVisibility(who, 'always_private')
+  // D-2026-12-26-02. It says that they are found, not which name the result shows, so no name is checked.
+  for (const typed of [who.rtrId, who.email]) {
+    const { players } = await lookup(queue, typed)
+    expect(players, typed).toHaveLength(1)
+    expect(players[0], typed).toMatchObject({
+      id: who.playerId,
+      rtrId: who.rtrId,
+      identity: 'registered',
+    })
+  }
 })
 
 // ---------- The three together ----------

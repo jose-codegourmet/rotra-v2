@@ -256,11 +256,15 @@ SELECT sp.name_snapshot,
        (p.id IS NOT NULL)::bool AS has_profile,
        p.avatar_ref AS profile_avatar_ref,
        cp.avatar_ref AS saved_avatar_ref,
-       (p.id IS NOT NULL AND p.profile_state <> 'unclaimed' AND p.profile_visibility <> 'public')::bool AS result_masked
+       (p.id IS NOT NULL AND p.profile_state <> 'unclaimed' AND p.profile_visibility <> 'public')::bool AS result_masked,
+       ((p.id IS NOT NULL AND p.profile_state <> 'unclaimed' AND p.profile_visibility <> 'public')
+        OR (cp.id IS NOT NULL AND cp.player_id IS NULL AND cp.shared_entry_id IS NULL
+            AND COALESCE(pi.phone_e164, '') = ''))::bool AS share_masked
 FROM session_players sp
 JOIN queue_sessions s ON s.id = sp.session_id
 LEFT JOIN club_players cp ON cp.id = sp.club_player_id AND cp.club_id = s.club_id
 LEFT JOIN players p ON p.id = cp.player_id
+LEFT JOIN club_player_private_inputs pi ON pi.club_player_id = cp.id
 WHERE sp.session_id = $1
   AND sp.released_at IS NULL
   AND sp.no_show_at IS NULL
@@ -275,11 +279,15 @@ type ListPublicSessionRosterRow struct {
 	ProfileAvatarRef pgtype.Text
 	SavedAvatarRef   pgtype.Text
 	ResultMasked     bool
+	ShareMasked      bool
 }
 
 // The live roster in slot order: not released and not a no show. The club player is looked up inside the
 // session's own club; a missing one (or a guest, with no profile) has no picture. result_masked is B-56: a registered
-// player who is not public stays masked on the published results (guests and unclaimed players show as the club shows them).
+// player who is not public stays masked in the published awards and Off Day (guests and unclaimed players show as the club
+// shows them). share_masked is the rule of the Share leaderboard image: the same, plus guests. A guest is a name only: a saved
+// club player with no player, no shared entry (in any state) and no phone. Every other saved record is an unclaimed player's,
+// who is public until they register. The phone is only tested here, never returned.
 func (q *Queries) ListPublicSessionRoster(ctx context.Context, sessionID pgtype.UUID) ([]ListPublicSessionRosterRow, error) {
 	rows, err := q.db.Query(ctx, listPublicSessionRoster, sessionID)
 	if err != nil {
@@ -297,6 +305,7 @@ func (q *Queries) ListPublicSessionRoster(ctx context.Context, sessionID pgtype.
 			&i.ProfileAvatarRef,
 			&i.SavedAvatarRef,
 			&i.ResultMasked,
+			&i.ShareMasked,
 		); err != nil {
 			return nil, err
 		}

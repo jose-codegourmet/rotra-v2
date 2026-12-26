@@ -407,6 +407,104 @@ func TestACachedSnapshotNeverTurnsIntoPublishedResultsEarlyOrStaysAfterTheTTL(t 
 	}
 }
 
+// ---- shareName: the masked name on the Share leaderboard image ----
+
+// checkShareName publishes results that name one player of done-published everywhere, then checks that player over HTTP:
+// always in full in the standings, with shareName as given ("" is no shareName), and award in the awards and Off Day.
+func checkShareName(t *testing.T, pool *pgxpool.Pool, player, shareName, award string) {
+	t.Helper()
+	mutate(t, pool, fmt.Sprintf(`UPDATE session_publications SET public_results = '{
+		"standings": [{"name": "%[1]s"}, {"name": "Not On Roster"}],
+		"awards": {"mvp": {"name": "%[1]s"}, "mostImproved": null},
+		"offDay": [{"name": "%[1]s"}]
+	}'::jsonb WHERE session_id = 'e4000000-0000-4000-8000-000000000004'`, player))
+	h := server(publicreads.Deps{Pool: pool}) // a new server has an empty snapshot cache
+	results := resultsOf(t, h, "done-published").(map[string]any)
+	standings := results["standings"].([]any)
+	check := func(where string, row any, name, share string) {
+		t.Helper()
+		got := row.(map[string]any)
+		if got["name"] != name {
+			t.Errorf("%s name %v, want %q", where, got["name"], name)
+		}
+		if v, has := got["shareName"]; has != (share != "") || (has && v != share) {
+			t.Errorf("%s shareName %v (present: %v), want %q", where, v, has, share)
+		}
+	}
+	check("standings", standings[0], player, shareName)
+	check("standings, not on the roster", standings[1], "Not On Roster", "")
+	check("awards", results["awards"].(map[string]any)["mvp"], award, "")
+	check("Off Day", results["offDay"].([]any)[0], award, "")
+}
+
+// Solo Sam has no players row. A guest is a name only and is masked on the image; any shared entry or phone makes the
+// record an unclaimed player's, who is public. Both show in full in the awards and Off Day.
+func TestShareNameOfASavedPlayerWithNoPlayersRow(t *testing.T) {
+	pool := openSeededWith(t, "publicsession.seed.sql").Raw()
+	const (
+		solo  = "'e3000000-0000-4000-8000-00000000002d'"
+		club  = "'e1000000-0000-4000-8000-00000000000e'"
+		entry = "'ee000000-0000-4000-8000-000000000001'"
+	)
+	reset := []string{
+		"UPDATE club_players SET shared_entry_id = NULL WHERE id = " + solo,
+		"DELETE FROM shared_player_entries WHERE id = " + entry,
+		"DELETE FROM club_player_private_inputs WHERE club_player_id = " + solo,
+	}
+	privateInput := func(phone string) []string {
+		return []string{`INSERT INTO club_player_private_inputs (club_player_id, club_id, phone_e164, captured_at, updated_at)
+			VALUES (` + solo + `, ` + club + `, ` + phone + `, now(), now())`}
+	}
+	// the table's CHECK keeps an email on an open entry only
+	sharedEntry := func(email, claimedBy, claimedAt, retiredAt string) []string {
+		return []string{`INSERT INTO shared_player_entries (id, email, claimed_player_id, claimed_at, retired_at,
+				rtr_id, creating_club_id, location_code_id, country_code, city_code, sync_date, sequence, updated_at)
+			SELECT ` + entry + `, ` + email + `, ` + claimedBy + `, ` + claimedAt + `, ` + retiredAt + `,
+				'RTR-PH-CEB-261101-0001', ` + club + `, id, 'PH', 'CEB', DATE '2026-11-01', 1, now()
+			FROM location_codes WHERE country_code = 'PH' AND city_code = 'CEB'`,
+			"UPDATE club_players SET shared_entry_id = " + entry + " WHERE id = " + solo}
+	}
+	const masked, none = "S*** S***", ""
+	for _, c := range []struct {
+		name      string
+		stored    []string
+		shareName string
+	}{
+		{"guest, a name only", nil, masked},
+		// an empty phone cannot be stored: club_player_private_inputs_phone_check
+		{"guest with a private input and no phone", privateInput("NULL"), masked},
+		{"phone only", privateInput("'+639170000001'"), none},
+		{"open shared entry", sharedEntry("'solo@example.test'", "NULL", "NULL", "NULL"), none},
+		{"retired shared entry", sharedEntry("NULL", "NULL", "NULL", "now()"), none},
+		{"claimed shared entry", sharedEntry("NULL", "'e2000000-0000-4000-8000-000000000006'", "now()", "NULL"), none},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			mutate(t, pool, append(append([]string{}, reset...), c.stored...)...)
+			checkShareName(t, pool, "Solo Sam", c.shareName, "Solo Sam")
+		})
+	}
+}
+
+// Alice Reyes has a players row: only a claimed player who is not public is masked, on the image and in the awards and
+// Off Day alike.
+func TestShareNameOfAPlayerWithAPlayersRow(t *testing.T) {
+	pool := openSeededWith(t, "publicsession.seed.sql").Raw()
+	const full, masked, none = "Alice Reyes", "A*** R***", ""
+	for _, c := range []struct{ state, visibility, shareName, award string }{
+		{"unclaimed", "public", none, full},
+		{"unclaimed", "private", none, full},
+		{"claimed", "public", none, full},
+		{"claimed", "private", masked, masked},
+		{"claimed", "always_private", masked, masked},
+	} {
+		t.Run(c.state+" "+c.visibility, func(t *testing.T) {
+			mutate(t, pool, fmt.Sprintf(`UPDATE players SET profile_state = '%s', profile_visibility = '%s'
+				WHERE id = 'e2000000-0000-4000-8000-000000000001'`, c.state, c.visibility))
+			checkShareName(t, pool, full, c.shareName, c.award)
+		})
+	}
+}
+
 // ---- masked: no full name outside the published results ----
 
 func TestPageNamesAreMaskedEverywhereButThePublishedResults(t *testing.T) {

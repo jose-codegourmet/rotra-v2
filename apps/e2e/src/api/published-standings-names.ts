@@ -4,13 +4,14 @@ import type { AppClient } from './client.ts'
 import { ownClub, unique } from './clubs.ts'
 import { DAY, MINUTE } from './licenses.ts'
 import { clubLink } from './registration.ts'
-import { type OwnProfile, registerPlayer, savedPlayers } from './saved-players.ts'
+import { newEmail, type OwnProfile, registerPlayer, savedPlayers } from './saved-players.ts'
 import { type ProfileVisibility, setVisibility } from './session-page-privacy.ts'
 import type { SessionStanding } from './standings.ts'
 
 /**
  * A finished session whose MVP, Most Improved and Off Day are all registered players without a Public
- * profile, and the public page that publishes it, for REG-154 and REG-154b.
+ * profile, and the public page that publishes it, for REG-154 and REG-154b; and a session of two matches
+ * whose Share leaderboard image has names to mask, for UI-18.
  */
 
 const LEVEL: PlayingLevel = 'intermediate_mid'
@@ -50,6 +51,7 @@ export type NamesNight = {
   risers: [Member, Member]
   /** Private, then Always private: they lost tonight and won every earlier session. */
   fallers: [Member, Member]
+  guests: ClubPlayer[]
   /** A signed-in Player with no saved record in the club, so none of the people above. */
   viewer: AppClient
   /** After everything the night did. */
@@ -71,15 +73,14 @@ export async function namesClub(admin: AppClient) {
 export const ownName = async ({ client }: Member) =>
   (await client.get<{ profile: OwnProfile }>('/api/me/profile')).profile.fullName
 
-/** `opened` gets every signed-in Player, also when this fails halfway. */
-export async function playNamesNight(
-  club: AwardClub,
-  dayZero: number,
-  opened: AppClient[],
-): Promise<NamesNight> {
+/**
+ * Registers Players through the club's invite link, which saves them to the club. `opened` gets every
+ * signed-in Player, also when this fails halfway.
+ */
+async function memberSaver(club: AwardClub, opened: AppClient[]) {
   const { account } = await club.client.get<{ account: { id: string } }>('/api/auth/session')
   const invite = clubLink(account.id, (await ownClub(club.client)).inviteCode)
-  const member = async (name: string, nickname: string, visibility: ProfileVisibility) => {
+  return async (name: string, nickname: string, visibility: ProfileVisibility): Promise<Member> => {
     const token = unique()
     const fullName = words(name, token)
     const { client, profile } = await registerPlayer(
@@ -92,8 +93,46 @@ export async function playNamesNight(
     if (!saved) throw new Error(`[e2e] ${fullName} is not a saved player of the club`)
     return { client, token, visibility, clubPlayerId: saved.id, name: fullName, level: LEVEL }
   }
+}
+
+/**
+ * Finished and not published yet: the Private and Always private players lose both matches to a Public
+ * player, a guest and an unclaimed player.
+ */
+export async function playShareNight(club: AwardClub, opened: AppClient[]) {
+  const member = await memberSaver(club, opened)
+  // Everyone registers before the session: Go refuses a sign-in from a later time.
+  const open = await member('Ana Bautista', 'Annie', 'public')
+  const hidden = await member('Carlo Dizon', 'Caloy', 'private')
+  const alwaysHidden = await member('Elena Flores', 'Ellie', 'always_private')
+  const token = unique()
+  const guest = await club.savePlayer(words('Gina Lopez', token), LEVEL)
+  // Saved with an email, so an unclaimed player: public until they register (D-2026-11-16-04).
+  const unclaimed = await club.savePlayer(words('Hugo Ilagan', unique()), LEVEL, newEmail())
+  const sessionId = await club.play(
+    0,
+    [open, hidden, alwaysHidden, guest, unclaimed],
+    [
+      { winners: [open, guest], losers: [hidden, alwaysHidden] },
+      { winners: [guest, unclaimed], losers: [hidden, alwaysHidden] },
+    ],
+  )
+  return {
+    sessionId,
+    inFull: [open, unclaimed],
+    masked: [hidden, alwaysHidden, { ...guest, token }],
+  }
+}
+
+/** `opened` gets every signed-in Player, also when this fails halfway. */
+export async function playNamesNight(
+  club: AwardClub,
+  dayZero: number,
+  opened: AppClient[],
+): Promise<NamesNight> {
+  const member = await memberSaver(club, opened)
   // Everyone registers before the first session: Go refuses a sign-in from a later time.
-  const open: Member = await member('Ana Bautista', 'Annie', 'public')
+  const open = await member('Ana Bautista', 'Annie', 'public')
   const risers: [Member, Member] = [
     await member('Carlo Dizon', 'Caloy', 'private'),
     await member('Elena Flores', 'Ellie', 'always_private'),
@@ -131,5 +170,5 @@ export async function playNamesNight(
     { winners: [open, g1], losers: [g2, g3] },
   ])
   const endedAt = dayZero + day * DAY + 10 * MINUTE
-  return { sessionId, open, risers, fallers, viewer, endedAt }
+  return { sessionId, open, risers, fallers, guests: [g1, g2, g3], viewer, endedAt }
 }

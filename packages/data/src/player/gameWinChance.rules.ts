@@ -23,16 +23,19 @@ export type GameWinChanceFace = { level: PlayingLevel | null; form?: PlayerForm 
 export type GameWinChance = { winChance: WinChance; upset: boolean }
 
 /**
- * A face whose level this viewer may not have (D-2026-12-26-01): the face stays, its rows and form
- * rating do not. The dialog reads "Hidden" in their place.
+ * A face of a game this viewer gets only the percentage of (D-2026-12-26-01): the face stays, its
+ * rows and form rating do not.
  */
 export type HiddenWinChancePlayer = { id: string; rows: null; rating: null }
-/** A side as one viewer gets it: `average` is null when any face on it is hidden. */
+/** A side as one viewer gets it: `average` is null when any face in the game is hidden. */
 export type GameWinChanceTeam = {
   players: (WinChancePlayerBreakdown | HiddenWinChancePlayer)[]
   average: number | null
 }
-/** A finished game's breakdown as one viewer gets it. Every `WinChanceBreakdown` is one too. */
+/**
+ * A finished game's breakdown as one viewer gets it: in full (every `WinChanceBreakdown` is one), or
+ * with every face and both averages hidden. Never a mix.
+ */
 export type GameWinChanceBreakdown = Omit<WinChanceBreakdown, 'teamA' | 'teamB'> & {
   teamA: GameWinChanceTeam
   teamB: GameWinChanceTeam
@@ -81,25 +84,22 @@ export function gameWinChanceBreakdown(
 }
 
 /**
- * The breakdown without what this viewer may not have (D-2026-12-26-01): the rows and form rating of
- * each hidden face, and the average of a team with one, since it gives the rating away. The chance,
- * the Upset, the other faces and the other team's average do not change. `hiddenA` and `hiddenB` are
- * in the order of the teams' faces.
+ * The breakdown without what this viewer may not have (D-2026-12-26-01). One hidden face on either
+ * side hides the rows and form rating of every face and both averages, since a hidden level could be
+ * worked back from the percentage and the other ratings. The chance, the Upset and the face ids do
+ * not change. `hiddenA` and `hiddenB` are in the order of the teams' faces.
  */
 export function hideWinChanceFaces(
   breakdown: WinChanceBreakdown,
   hiddenA: readonly boolean[],
   hiddenB: readonly boolean[],
 ): GameWinChanceBreakdown {
-  const team = (side: WinChanceTeamBreakdown, hidden: readonly boolean[]): GameWinChanceTeam => ({
-    players: side.players.map((p, i) => (hidden[i] ? { id: p.id, rows: null, rating: null } : p)),
-    average: hidden.some(Boolean) ? null : side.average,
+  if (![...hiddenA, ...hiddenB].some(Boolean)) return breakdown
+  const team = (side: WinChanceTeamBreakdown): GameWinChanceTeam => ({
+    players: side.players.map((p) => ({ id: p.id, rows: null, rating: null })),
+    average: null,
   })
-  return {
-    ...breakdown,
-    teamA: team(breakdown.teamA, hiddenA),
-    teamB: team(breakdown.teamB, hiddenB),
-  }
+  return { ...breakdown, teamA: team(breakdown.teamA), teamB: team(breakdown.teamB) }
 }
 
 /** The pill of a game court from its breakdown. */

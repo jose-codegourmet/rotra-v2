@@ -31166,21 +31166,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -31194,42 +31181,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -31601,21 +31562,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -31629,42 +31577,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -32036,21 +31958,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -32064,42 +31973,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -34097,62 +33980,23 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
@@ -34265,62 +34109,23 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
@@ -34433,62 +34238,23 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
@@ -35046,42 +34812,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -35092,21 +34832,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -35349,42 +35076,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -35395,21 +35096,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -35652,42 +35340,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -35698,21 +35360,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -37152,24 +36801,11 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -37341,24 +36977,11 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -37530,24 +37153,11 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -38429,21 +38039,8 @@
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -38452,42 +38049,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -38597,21 +38168,8 @@
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -38620,42 +38178,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -38765,21 +38297,8 @@
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -38788,42 +38307,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -41136,42 +40629,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -41182,21 +40649,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -41815,42 +41269,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -41861,21 +41289,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -42494,42 +41909,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -42540,21 +41929,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -48102,21 +47478,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -48130,42 +47493,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -48537,21 +47874,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -48565,42 +47889,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -51606,42 +50904,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -51652,21 +50924,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -52285,42 +51544,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -52331,21 +51564,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -54444,21 +53664,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -54472,42 +53679,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -54879,21 +54060,8 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
@@ -54907,42 +54075,16 @@
             "players": [
               {
                 "id": "b0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "lasting": true,
           "upset": false
@@ -56214,42 +55356,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -56260,21 +55376,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null
@@ -56893,42 +55996,16 @@
             "players": [
               {
                 "id": "a0",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               },
               {
                 "id": "a1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
-            "average": 4
+            "average": null
           },
           "teamB": {
             "players": [
@@ -56939,21 +56016,8 @@
               },
               {
                 "id": "b1",
-                "rows": [
-                  {
-                    "key": "level",
-                    "label": "Level",
-                    "detail": "Intermediate Mid",
-                    "value": 4
-                  },
-                  {
-                    "key": "club_win_rate",
-                    "label": "Club win rate",
-                    "detail": "No record · counts as 50%",
-                    "value": 0
-                  }
-                ],
-                "rating": 4
+                "rows": null,
+                "rating": null
               }
             ],
             "average": null

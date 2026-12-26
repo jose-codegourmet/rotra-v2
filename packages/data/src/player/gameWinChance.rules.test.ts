@@ -77,15 +77,25 @@ describe('drawnWinChanceBreakdown', () => {
 describe('hideWinChanceFaces', () => {
   const b = gameWinChanceBreakdown('doubles', [mid, mid], [high, mid], 'left')
   if (!b) throw new Error('no breakdown')
-  it('takes only the hidden face and its team average out', () => {
-    const shown = hideWinChanceFaces(b, [false, false], [true, false])
-    expect(shown).toEqual({
-      ...b,
-      teamB: {
-        players: [{ id: 'b0', rows: null, rating: null }, b.teamB.players[1]],
-        average: null,
-      },
+  const hiddenTeam = (side: 'a' | 'b') => ({
+    players: [0, 1].map((i) => ({ id: gameFaceKey(side, i), rows: null, rating: null })),
+    average: null,
+  })
+  it.each([
+    ['one on side A', [false, true], [false, false]],
+    ['one on side B', [false, false], [true, false]],
+    ['both partners', [true, true], [false, false]],
+    ['one on each side', [true, false], [false, true]],
+  ])('leaves only the percentage with a hidden face: %s', (_, hiddenA, hiddenB) => {
+    const before = structuredClone(b)
+    expect(hideWinChanceFaces(b, hiddenA, hiddenB)).toEqual({
+      chance: before.chance,
+      upset: true,
+      lasting: true,
+      teamA: hiddenTeam('a'),
+      teamB: hiddenTeam('b'),
     })
+    expect(b).toEqual(before)
   })
   it('changes nothing with no hidden face', () => {
     expect(hideWinChanceFaces(b, [false, false], [false, false])).toEqual(b)
@@ -93,8 +103,11 @@ describe('hideWinChanceFaces', () => {
   it('stays hidden when the sides are drawn round', () => {
     const shown = hideWinChanceFaces(b, [false, false], [true, false])
     const drawn = drawnWinChanceBreakdown(shown, ['b1', 'b0'], ['a0', 'a1'])
-    expect(drawn?.teamA.average).toBeNull()
-    expect(drawn?.teamA.players[1]).toEqual({ id: 'b0', rows: null, rating: null })
-    expect(drawn?.teamB.average).toBe(b.teamA.average)
+    expect(drawn?.chance.a).toBe(b.chance.b)
+    expect(drawn?.teamA).toEqual({
+      players: [...hiddenTeam('b').players].reverse(),
+      average: null,
+    })
+    expect(drawn?.teamB).toEqual(hiddenTeam('a'))
   })
 })

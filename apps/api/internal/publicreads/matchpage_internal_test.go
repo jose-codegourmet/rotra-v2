@@ -11,7 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/winchance"
 )
 
-// What the game page's Win chance gives a viewer of an Always private player (D-2026-12-26-01).
+// What the game page's Win chance gives a viewer of a game with an Always private player (D-2026-12-26-01).
 
 // testBreakdown is a doubles game the Favored pair (Team A) lost, so chance and upset both say something.
 func testBreakdown() *winchance.Breakdown {
@@ -41,23 +41,25 @@ func TestHideWinChanceFacesChangesNothingWithNoHiddenFace(t *testing.T) {
 	}
 }
 
-func TestHideWinChanceFacesTakesOnlyTheHiddenPartsOut(t *testing.T) {
+func TestHideWinChanceFacesLeavesOnlyThePercentageWithAnyHiddenFace(t *testing.T) {
 	b := testBreakdown()
 	if !b.Upset {
 		t.Fatal("the test game is not an Upset")
 	}
-	chance, a0, teamB := jsonOf(t, b.Chance), jsonOf(t, b.TeamA.Players[0]), jsonOf(t, b.TeamB)
-	const hiddenA0, hiddenA1 = `{"id":"a0","rows":null,"rating":null}`, `{"id":"a1","rows":null,"rating":null}`
+	want := `{"chance":` + jsonOf(t, b.Chance) +
+		`,"teamA":{"players":[{"id":"a0","rows":null,"rating":null},{"id":"a1","rows":null,"rating":null}],"average":null}` +
+		`,"teamB":{"players":[{"id":"b0","rows":null,"rating":null},{"id":"b1","rows":null,"rating":null}],"average":null}` +
+		`,"lasting":true,"upset":true}`
 	for _, c := range []struct {
-		name    string
-		hiddenA []bool
-		players string
+		name             string
+		hiddenA, hiddenB []bool
 	}{
-		{"one hidden face", []bool{false, true}, a0 + "," + hiddenA1},
-		{"two hidden partners", []bool{true, true}, hiddenA0 + "," + hiddenA1},
+		{"one on side A", []bool{false, true}, []bool{false, false}},
+		{"one on side B", []bool{false, false}, []bool{true, false}},
+		{"both partners", []bool{true, true}, []bool{false, false}},
+		{"one on each side", []bool{true, false}, []bool{false, true}},
 	} {
-		want := `{"chance":` + chance + `,"teamA":{"players":[` + c.players + `],"average":null},"teamB":` + teamB + `,"lasting":true,"upset":true}`
-		if got := jsonOf(t, hideWinChanceFaces(b, c.hiddenA, []bool{false, false})); got != want {
+		if got := jsonOf(t, hideWinChanceFaces(b, c.hiddenA, c.hiddenB)); got != want {
 			t.Errorf("%s:\n got %s\nwant %s", c.name, got, want)
 		}
 	}

@@ -133,10 +133,11 @@ type WinChanceTeam = {
 }
 /**
  * The Win chance dialog's breakdown: `players` are in the order of the team's faces. `chance` is the
- * overall percentage; the rest may be left out for a viewer who may not see it (D-2026-12-26-01).
+ * overall percentage; the rest is null or left out for a viewer who may not see it (D-2026-12-26-01).
  */
 export type WinChance = {
   chance: { a: number; b: number }
+  upset: boolean
   teamA?: WinChanceTeam | null
   teamB?: WinChanceTeam | null
 }

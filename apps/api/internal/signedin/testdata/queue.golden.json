@@ -25340,6 +25340,7 @@
     "body": {
       "player": null,
       "savedName": null,
+      "matches": [],
       "players": []
     }
   },
@@ -25353,6 +25354,7 @@
     "body": {
       "player": null,
       "savedName": null,
+      "matches": [],
       "players": []
     }
   },

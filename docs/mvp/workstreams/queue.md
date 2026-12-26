@@ -162,6 +162,7 @@ Decisions: [D-05](../decisions/2026-11-07.md#d-2026-11-07-05), [D-06](../decisio
 - [D-2026-12-03-02](../decisions/2026-12-03.md#d-2026-12-03-02) — below fair share (minimum × time Present ÷ session length) beats the Exhaustion rule in Generate matches; substituted-in games count toward games in a row; the simulation floor drops only for uncounted minutes (implemented on a branch, not merged).
 - [D-2026-12-03-03](../decisions/2026-12-03.md#d-2026-12-03-03) — the console keeps filling open courts on load; a court fill that places nothing does not bump the queue revision (in progress, separate branch).
 - [D-2026-12-03-04](../decisions/2026-12-03.md#d-2026-12-03-04) — the regression simulation's fairness check counts matches played, not counted games (simulation only; implemented on a branch, not merged).
+- [D-2026-12-26-02](../decisions/2026-12-26.md#d-2026-12-26-02) — Player lookup finds an Always private player only by exact RTR ID or exact email, never by name, part of a name or nickname (not started).
 
 ## Blocking open decisions
 

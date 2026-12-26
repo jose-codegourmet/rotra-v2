@@ -35,6 +35,45 @@ func TestResultsWithPicturesPutsFacesOnNamedRowsOnly(t *testing.T) {
 	}
 }
 
+// Standings rows show every stored name (D-2026-11-25-04); the same people stay masked in the awards and Off Day (B-56),
+// with a name that a masked and an unmasked roster entry share, in either order.
+func TestResultsNamesAreFullInStandingsAndMaskedInAwardsAndOffDay(t *testing.T) {
+	hidden := func(r sqlcgen.ListPublicSessionRosterRow) sqlcgen.ListPublicSessionRosterRow {
+		r.ResultMasked = true
+		return r
+	}
+	roster := []sqlcgen.ListPublicSessionRosterRow{
+		hidden(rosterRow("Ann Lee", "https://x.test/a.png")), hidden(rosterRow("Bo", "")), rosterRow("Cy Public", ""),
+		hidden(rosterRow("Twin Name", "")), rosterRow("Twin Name", ""), rosterRow("Pair Name", ""), hidden(rosterRow("Pair Name", "")),
+	}
+	names := []string{"Ann Lee", "Bo", "Cy Public", "Twin Name", "Pair Name"}
+	masked := []string{"A*** L***", "B***", "Cy Public", "T*** N***", "P*** N***"}
+	faces := []string{`"pictureUrl":"https://x.test/a.png","participant":0`, `"pictureUrl":null,"participant":1`, `"pictureUrl":null,"participant":2`, `"pictureUrl":null`, `"pictureUrl":null`}
+	var in, full, hid []string
+	for i, name := range names {
+		in = append(in, `{"name":"`+name+`"}`)
+		full = append(full, `{"name":"`+name+`","position":1,`+faces[i]+`}`)
+		hid = append(hid, `{"name":"`+masked[i]+`",`+faces[i]+`}`)
+	}
+	rows := strings.Join(in, ",")
+	for i := range names {
+		winner := (i + 1) % len(names) // another person than MVP
+		raw := `{"standings":[` + rows + `],"awards":{"mvp":` + in[i] + `,"mostImproved":` + in[winner] + `},"offDay":[` + rows + `]}`
+		out, err := resultsWithPictures([]byte(raw), roster)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := `{"standings":[` + strings.Join(full, ",") + `],"awards":{"mvp":` + hid[i] + `,"mostImproved":` + hid[winner] + `},"offDay":[` + strings.Join(hid, ",") + `]}`
+		if string(got) != want {
+			t.Errorf("MVP %s\n got %s\nwant %s", names[i], got, want)
+		}
+	}
+}
+
 func TestResultsWithPicturesNoCopyIsNullAndABadCopyIsAnError(t *testing.T) {
 	if out, err := resultsWithPictures(nil, nil); out != nil || err != nil {
 		t.Fatalf("no copy = %v, %v, want null", out, err)

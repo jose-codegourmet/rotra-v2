@@ -6,8 +6,9 @@ gets their fair share of games when real-life disruptions happen. It also checks
 registration and sign-in, Admin-reviewed account requests, session standings and leaderboards, adding a
 club and managing its identity in Admin, club licenses, from payment to expiry and renewal, a club's
 saved players: adding them, finding them with Player lookup, editing, inviting, moving and deleting them,
-and a Queue Session's money: its cost estimate, the tubes taken off stock, the Payments checklist,
-discounts and manual full refunds.
+a Queue Session's money: its cost estimate, the tubes taken off stock, the Payments checklist,
+discounts and manual full refunds, a match's permanent outcome, invalid and not ranked sessions, and the
+session awards.
 Decisions:
 [D-2026-11-12-05](mvp/decisions/2026-11-12.md#d-2026-11-12-05) (the suite),
 [D-2026-11-25-06](mvp/decisions/2026-11-25.md#d-2026-11-25-06) (Go and plain Postgres instead of Supabase).
@@ -24,7 +25,7 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
-- Clubs added by tests: REG-56 to REG-104 add their own clubs through Admin, with a new name and username
+- Clubs added by tests: REG-56 to REG-124 add their own clubs through Admin, with a new name and username
   each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
   has no club delete, so these clubs, their license terms and their sessions stay in the database until
   the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
@@ -42,11 +43,18 @@ Decisions:
   `reg-p-payments.spec.ts` with `payments.ts` (REG-87 to REG-95b) and `reg-q-discounts-refunds.spec.ts` with
   `discounts-refunds.ts` (REG-96 to REG-104d). Every session is in a new club of its own with a Free license,
   and its players are guests. The API speaks centavos and the documents pesos.
+- Match outcome, session validity and award tests (REG-105 to REG-124): three specs in
+  `apps/e2e/tests/sim`, each with its helper file in `apps/e2e/src/api`: `reg-r-match-outcomes.spec.ts` with
+  `match-outcomes.ts` (REG-105 to REG-110), `reg-s-session-validity.spec.ts` with `session-validity.ts`
+  (REG-111 to REG-118) and `reg-t-awards.spec.ts` with `awards.ts` (REG-119 to REG-124). REG-105 to REG-110
+  share one new club, with new guests in every session. REG-111 to REG-118 each have a new club with four
+  registered players of its own. REG-119 to REG-124 share one new club, and REG-123 also needs an earlier
+  session at a second one; both have a yearly license, because the calendar spans almost four months.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
-  address. So in REG-39 to REG-49 and REG-67 to REG-78, which make the accounts they need, each Player
+  address. So in REG-39 to REG-49, REG-67 to REG-78 and REG-111 to REG-118, which make the accounts they need, each Player
   visitor sends its own `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes),
-  so in REG-56 to REG-60 and REG-67 to REG-104 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
+  so in REG-56 to REG-60 and REG-67 to REG-124 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
   the suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
@@ -67,9 +75,17 @@ Decisions:
   server clock to the session's planned start, about 5 to 10 minutes ahead, and put it back. So do the
   tests that start a session and mark it invalid (REG-86c, REG-93b and REG-102b). The cost and the discount
   specs reset the clock in `afterEach` and again in `afterAll`; the payments spec only in `afterAll`.
+- Clock in REG-105 to REG-118: every session starts at its planned start, so the server clock moves there first.
+  The match outcomes spec puts it back only in `afterAll`; the session validity spec before its first test and
+  in `afterEach`.
+- Long jumps in the award tests: REG-119 to REG-124 play one calendar of sessions, from noon (Manila) tomorrow,
+  day 0, to day 112. The earlier sessions are on days 0 to 94, and each test plays its own session, "tonight",
+  on one of days 100 to 112, in file order. The clubs sign in again after a jump of 25 days or more. The spec
+  resets the clock in `afterEach` and again in `afterAll`.
 - Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
-  REG-66 and REG-73 to REG-78 set 5 minutes each, and REG-79 to REG-86c 3 minutes; REG-56 to REG-60, REG-67
-  to REG-72 and REG-87 to REG-104d keep the 2 minutes.
+  REG-66 and REG-73 to REG-78 set 5 minutes each, and REG-79 to REG-86c and REG-111 to REG-124 3 minutes;
+  REG-56 to REG-60, REG-67 to REG-72 and REG-87 to REG-110 keep the 2 minutes. The award tests' `beforeAll`,
+  which plays the earlier sessions, has 10 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
 - The browser journeys renew each page's access pass right after every clock jump (`jumpTo` in
@@ -81,21 +97,24 @@ Decisions:
   call's error carries `[request <id>]`, the Go `request_id` to look for in that slice. The whole log is
   `apps/e2e/.e2e/go-api.log`. REG-50 to REG-55 play their session in `beforeAll`, before that slice
   starts: look for those calls (setup, matches, Session done) in the whole log. When one of them fails,
-  the test it fails has no `go-api-log` attached. When a refusal check in REG-61 to REG-66
+  the test it fails has no `go-api-log` attached. The same goes for the earlier sessions of REG-119 to
+  REG-124, also played in `beforeAll`. When a refusal check in REG-61 to REG-66
   fails, its message may have no request id: look for the call's path in the slice. In REG-67 to REG-78 a
   refusal with the wrong status names its request id, except in REG-72 and in REG-77's check that a
   registered player's details are refused; a wrong error code alone does not name it.
   In REG-87 to REG-104d a refusal with the wrong status names its request id too; REG-83's refused − does not.
+  So does one in REG-105 to REG-110, but not in REG-114 and REG-114b.
 - The apps run **built** (`next build` + `next start`, into `.next-e2e`), locally and on GitHub, so
   the suite tests what ships. Each run builds first (a few minutes). `E2E_DEV=1` runs `next dev`
   instead, for fast restarts while writing a test.
 - The four `ui` journeys (UI-01, UI-08, UI-12, UI-17) run: each creates its Queue Session through the
   browser's session form, and all four pass outright. A known defect is marked with `knownDefect` and passes only while its exact failure happens
-  (marked now, 22 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
-  REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b, REG-73b and REG-82).
+  (marked now, 25 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
+  REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b, REG-73b, REG-82,
+  REG-121d, REG-121e and REG-122).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  the seeded clubs (REG-56 to REG-104 add their own), and the smoke test (last in `sim`) leaves its session
+  the seeded clubs (REG-56 to REG-124 add their own), and the smoke test (last in `sim`) leaves its session
   live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
@@ -106,7 +125,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-104 are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-124 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -153,7 +172,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-104 have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-124 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -211,6 +230,19 @@ guests, 1 court, doubles, 1 h; then it gets Session done, or in REG-86c is marke
 REG-82 sessions are only prepared (1 to 3 courts, 1 h to 2 h 30 min, no roster or 4 guests); REG-83 has no
 session. REG-87 to REG-95b have 2 courts, 2 h and 2 to 5 guests; REG-96 to REG-104d have 1 court, 2 h and 4
 guests (3 in REG-99). Of those, only REG-92, REG-93b, REG-102b and REG-103b start, and they play no match.
+
+REG-105 to REG-110 play sessions of 4 guests, 1 court, doubles, 1 h, with one or two matches.
+
+REG-111 to REG-118 play sessions of 16 players (4 registered, 12 guests), 2 courts (1 in REG-116b), doubles,
+1 h: exactly the ranked minimum. The four registered players play the same two matches in each session that
+plays any (REG-114 and REG-114b play none), and no guest plays. In REG-111 and REG-112 a
+ranked session first gets Session done, then a second one is marked invalid.
+
+The award tests' sessions have 3 courts, doubles, 2 h, and guests as players (unclaimed players in REG-123).
+Players come in fours who only meet each other, except in REG-119b. The earlier sessions that get Session done have
+at least 16 players Present, and setup checks that each finished ranked; the one marked invalid (REG-123b) has
+only its four.
+Each test's own session has 4 to 8 players; the tests do not check whether it is ranked.
 
 ## Several clubs at once
 
@@ -427,6 +459,40 @@ Simulation (`tests/sim`):
 - **REG-104b** recording the same refund twice is accepted and changes nothing the second time: one refund, for that player only.
 - **REG-104c** after each refund collected and against costs count only the cash kept, the refunded amount is shown apart, and the refunded player counts as Unpaid and as still due.
 - **REG-104d** a player with no cash recorded cannot be refunded (409), for the fee or for 0, and nothing changes.
+- **REG-105** another result for a Done match (the other winner, with or without scores, or the same winner with another score) is refused (409); the stored record stays, and the game counts once for each of the four players.
+- **REG-105b** scores sent later for a match that was Done with the winner only are refused (409), and the stored record stays without a score.
+- **REG-105c** the identical result sent again for a Done match leaves the stored record unchanged, and the game counts once; the answer itself is not checked.
+- **REG-106** Mark invalid on a Done match is refused (409); the match stays Done with its winner and scores, and the game still counts.
+- **REG-107** a result for an invalid match is refused (409), with or without scores; the match stays invalid, with no winner, score or counted game.
+- **REG-107b** after Session done another winner for a Done match, Mark invalid on it and a winner for an invalid match are each refused (422); both records and the standings, which count only the Done match, stay.
+- **REG-108** Match done without a winner is refused (422), with or without scores, and the match stays Playing; the winner alone is then accepted, with no score stored.
+- **REG-108b** Match done with a winner and scores is accepted, and the scores read back: 31–24, and 31–33 for Team B.
+- **REG-109** Session done is refused (409) while a match is Playing: the review names it as what blocks, the session stays Active, the match stays Playing and no standings are saved. After Match done it succeeds, and the standings count that game.
+- **REG-110** the same refusal; after Mark invalid Session done succeeds, and the standings list nobody.
+- **REG-111** a session marked invalid after two Done matches changes none of its four registered players' wins and losses, in all four periods, in their own ROTRA leaderboard standing or on the Club leaderboard; those from an earlier ranked session stay.
+- **REG-112** an invalid session and its games are not in its registered players' own game history, which still has the earlier ranked session; its results read is null, so it holds no standings or awards.
+- **REG-113** with Record games off from the start, Session done saves the standings as usual, and each registered player's history lists the session's two games with their results, marked not ranked.
+- **REG-113b** with Record games off, 2 courts and 16 players present, the session's wins and losses are not added to the registered players' own ROTRA leaderboard standing or the Club leaderboard, in any period.
+- **REG-114** Record games can be turned off and on again while the session is Prepared; turning it off once the session is Active is refused (422) and it stays on.
+- **REG-114b** Record games that is off cannot be turned on once the session is Active (422), and stays off.
+- **REG-115** 2 courts but 15 players counted at Session done (a guest who played no match left): Session done turns Record games off, the leaderboards do not change, and the standings and the players' history are kept, the games marked not ranked.
+- **REG-116** 16 players present but 1 court left at Session done: Session done turns Record games off, and the leaderboards do not change.
+- **REG-116b** a session with 1 court sent with Record games on is saved with it off; it is still off at Session done, and the leaderboards do not change.
+- **REG-117** 2 courts and 16 players present, exactly the minimum: Record games stays on, the registered players' own ROTRA leaderboard standing and the Club leaderboard rise by exactly the session's wins and losses in all four periods, and their history marks the games as counted.
+- **REG-118** a player who played and then left still counts toward the 16: with 15 marked present the session stays ranked, and the leaderboards rise as in REG-117.
+- **REG-119** when nobody has two counted games there is no MVP; an invalid match is not a second game.
+- **REG-119b** a player with one counted game is not MVP when others have two, even after beating two much stronger players; the MVP is one of the three with two games.
+- **REG-120** with four earlier sessions at the club, Most Improved and Off Day are empty.
+- **REG-121** with five earlier sessions, Most Improved is the player with the largest rise in win rate, and Off Day lists both players whose win rate dropped by 0.30 or more.
+- **REG-121b** a rise of exactly 0.15 (1/10 to 1/4) is Most Improved, and a drop of exactly 0.30 (3/10 to 0/4) is on Off Day.
+- **REG-121c** rises of up to 0.10 and a drop of 0.25 name nobody.
+- **REG-121d** a rise of exactly 0.15 from 9/20 to 3/5 must be Most Improved (known bug).
+- **REG-121e** a drop of exactly 0.30 from 7/10 to 2/5 must be on Off Day (known bug).
+- **REG-122** an earlier session more than three months old must not count toward the five (known bug).
+- **REG-122b** an earlier session less than three months old (84 days) counts toward the five.
+- **REG-123** an earlier session of the same people at another club does not count toward the five.
+- **REG-123b** an earlier session marked invalid does not count toward the five.
+- **REG-124** tonight's session is not one of the five, and its games are not in the win rate it is compared with.
 
 **Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
 `GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads
@@ -449,6 +515,31 @@ Go refuses it today; the rule is undecided (open ticket
   REG-104d check statuses through the amounts received and the totals.
 - An invalid session's payments read is empty. So REG-93b checks the stored marks in the throwaway database,
   and REG-102b checks the cost read (`GET /api/sessions/{id}/cost`).
+
+**Not decided, only the stored record is checked (REG-105c):** what Go answers when the identical result is sent
+again for a Done match. The test checks that the stored record and the counted games do not change, not the
+answer.
+
+**How the match outcome and session validity tests work around the app:**
+
+- A refused outcome that contradicts the stored one leaves an open sync conflict (see Known app defects), which
+  blocks Session done. So REG-105, REG-105b, REG-106 and REG-107 read the counted games, where they check them,
+  from the Session done review, and the cleanup marks their sessions invalid. REG-107b sends its outcomes after
+  Session done.
+- Go answers an invalid session's results read (`GET /api/sessions/{id}/results`) with a null body. REG-112
+  checks that null; there are no standings or awards to look into.
+- A session with 1 court cannot be saved with Record games on. So REG-116 starts with 2 courts and removes one
+  during play; REG-116b covers the save.
+- The ranked minimum ([D-2026-12-14-02](mvp/decisions/2026-12-14.md#d-2026-12-14-02)) is implemented in Go, and
+  the decision is marked implemented (mockup, mock store, real services). The [sessions](business_logic/product/queue/modules/sessions/README.md#record-games) and
+  [results](business_logic/product/queue/modules/results/README.md#session-standings) modules still say "mockup
+  only".
+
+**Not decided, not checked (REG-119 to REG-124):** which player is MVP, any MVP score, ties, the order of the Off
+Day list, whether a not ranked session counts toward the five earlier sessions (every earlier session that
+gets Session done in the tests is ranked), and whether Most Improved and Off Day need two counted games tonight. Go requires two for all three
+awards; the [results module](business_logic/product/queue/modules/results/README.md#mvp) says it only for MVP.
+In the Most Improved and Off Day tests everyone has at least two.
 
 **No scenario yet:** license refunds, the payment history CSV, and public pages after expiry. For saved
 players: the `delete-impact` read, a registration link used a second time after it registered someone and
@@ -567,6 +658,23 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   Go saves only the item and the tubes on the line, and takes the price from the inventory at each read
   (`estimateForCtx` in `apps/api/internal/signedin/queue_money.go`). The test passes only while the shuttle
   cost is exactly the planned tubes at the new cost per unit.
+- **REG-121d, REG-121e (open, marked):** some changes in win rate of exactly 0.15 or 0.30 name nobody: a rise
+  from 9/20 to 3/5 is not Most Improved (121d), and a drop from 7/10 to 2/5 is not on Off Day (121e). Most
+  Improved is the largest rise of at least 0.15, and Off Day lists every drop of 0.30 or more
+  ([Reference award formula](business_logic/product/queue/modules/results/README.md#reference-award-formula)).
+  Go subtracts the win rates as floating-point decimals, so these changes come out just short of the threshold
+  (`apps/api/internal/rules/sessionresult/sessionresult.go`); those of REG-121b come out exactly on it. Each test
+  passes only while nobody is named for either award.
+  **For the owner:** the prototype compares the same way, and its formula is approved "as is"
+  ([D-2026-11-11-05](mvp/decisions/2026-11-11.md#d-2026-11-11-05)). Whether that covers this rounding is not
+  decided.
+- **REG-122 (open, marked):** a session more than three months old counts toward the five earlier sessions, so
+  Most Improved and Off Day name players who have only four recent ones. The five must be within the preceding
+  three months
+  ([Most Improved and Off Day](business_logic/product/queue/modules/results/README.md#most-improved-and-off-day)).
+  Go's award baseline takes every earlier finished session at the club, with no date limit
+  (`ListPriorSessionSummaries` in `apps/api/internal/db/queries/queue_writes_finalization.sql`). The test passes
+  only while the awards are exactly those that five earlier sessions give.
 - **REG-DEF-01 (fixed 2026-12-04):** Session done returned 500 when a match was On court and never
   started: `dropUnstarted` set `released_at` without `release_operation_id`, which breaks
   `match_court_usage_release_check`. The release now names the Session done command (Go and
@@ -589,6 +697,11 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   loaded it" (unique `active_player_holds_player_id_key`). This was the earlier UI-08 / UI-12 409:
   the UI cleanup left On court matches behind. It now sends them back before marking the session
   invalid, as the sims' `finishSession` does.
+- **Finding, no test:** when a running session's match is Done or invalid and a contradicting outcome is sent, Go
+  refuses it (409) and keeps it as an open sync conflict (`decidedAlready` in
+  `apps/api/internal/queuewrites/match_control.go`). Session done then answers 409 (`open_conflicts`), and no
+  route resolves the conflict, so REG-105 to REG-107 clean up by marking the session invalid. How to resolve two
+  different outcomes is not decided.
 - **Not a defect: UI-17 Send request** stayed open with "Something went wrong" because the POST
   answered 403 `forbidden`: the e2e stack did not set `ROTRA_PLAYER_ORIGINS` on the Go API
   ([environment-setup.md](backend/environment-setup.md)). The stack sets it now; UI-17 runs as an

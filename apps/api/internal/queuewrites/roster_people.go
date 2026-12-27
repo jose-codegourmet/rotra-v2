@@ -215,8 +215,8 @@ func newClubPlayerID(operationID string, in newClubPlayer) pgtype.UUID {
 
 // createClubPlayer creates a new guest or phone-entered player (Q-ROSTER New player). A phone is kept only as private intake
 // awaiting identity resolution after sync; it never reaches roster payloads. An email makes the record unclaimed (or links a
-// registered player); one the club already saved is refused, naming that player. It returns the record and the words for the
-// toast (nil for a guest, and for a retry).
+// registered player and tells them, as a Player lookup add does); one the club already saved is refused, naming that player. It
+// returns the record and the words for the toast (nil for a guest, and for a retry).
 func (t *txn) createClubPlayer(operationID string, in newClubPlayer, at pgtype.Timestamptz) (sqlcgen.ClubPlayer, *string, error) {
 	id := newClubPlayerID(operationID, in)
 	existing, err := t.q.GetQueueClubPlayerOfClub(t.ctx, sqlcgen.GetQueueClubPlayerOfClubParams{ClubID: t.club, ID: id})
@@ -332,6 +332,15 @@ func (t *txn) createClubPlayer(operationID string, in newClubPlayer, at pgtype.T
 		}
 		if err := t.pointRecordAt(id, resolved); err != nil {
 			return existing, nil, err
+		}
+		if resolved.registered {
+			op, err := opUUID(operationID)
+			if err != nil {
+				return existing, nil, err
+			}
+			if err := t.notifySavedPlayer(resolved.playerID, op); err != nil {
+				return existing, nil, err
+			}
 		}
 		words := emailWords(resolved)
 		cp, err := t.q.GetQueueClubPlayerOfClub(t.ctx, sqlcgen.GetQueueClubPlayerOfClubParams{ClubID: t.club, ID: id})

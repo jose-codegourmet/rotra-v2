@@ -26,7 +26,7 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
-- Clubs added by tests: REG-56 to REG-155 and UI-18 add their own clubs through Admin, with a new name and username
+- Clubs added by tests: REG-56 to REG-157, REG-160 and UI-18 add their own clubs through Admin, with a new name and username
   each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
   has no club delete, so these clubs, their license terms and their sessions stay in the database until
   the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
@@ -51,20 +51,22 @@ Decisions:
   share one new club, with new guests in every session. REG-111 to REG-118 each have a new club with four
   registered players of its own. REG-119 to REG-124 share one new club, and REG-123 also needs an earlier
   session at a second one; both have a yearly license, because the calendar spans almost four months.
-- Public page, privacy and publishing tests (REG-125 to REG-155): five specs in `apps/e2e/tests/sim`, each with
+- Public page, privacy and publishing tests (REG-125 to REG-157 and REG-160): seven specs in `apps/e2e/tests/sim`, each with
   its helper file in `apps/e2e/src/api`: `reg-u-session-page-privacy.spec.ts` with `session-page-privacy.ts`
   (REG-125 to REG-131), `reg-v-public-payment-status.spec.ts` with `public-payment-status.ts` (REG-132 to
   REG-135b), `reg-w-player-privacy.spec.ts` with `player-privacy.ts` (REG-136 to REG-145b, REG-153,
-  REG-153b and REG-155), `reg-x-access-publishing.spec.ts` with `access-publishing.ts` (REG-146 to REG-152) and
-  `reg-y-published-standings-names.spec.ts` with `published-standings-names.ts` (REG-154 and REG-154b; UI-18 uses the same helper). Each test makes the clubs
+  REG-153b, REG-155 and REG-157), `reg-x-access-publishing.spec.ts` with `access-publishing.ts` (REG-146 to REG-152),
+  `reg-y-published-standings-names.spec.ts` with `published-standings-names.ts` (REG-154 and REG-154b; UI-18 uses the same helper),
+  `reg-z-lookup-archived.spec.ts` with `lookup-archived.ts` (REG-156) and `reg-za-added-you-notice.spec.ts` with
+  `added-you-notice.ts` (REG-160). Each test makes the clubs
   and players it needs, with a Free license, except REG-148 to REG-152 and REG-154 to REG-154b: each of these two groups
   shares one new club with a yearly license. REG-136 to REG-139, REG-144b and REG-145b need no club, except REG-136b. In the session page, player
   privacy and published names specs each name carries a token of its own, so one search of a whole answer finds any part of it.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
-  address. So in REG-39 to REG-49, REG-67 to REG-78, REG-111 to REG-118, REG-125 to REG-155 and UI-18, which make the accounts they need, each Player
+  address. So in REG-39 to REG-49, REG-67 to REG-78, REG-111 to REG-118, REG-125 to REG-155, REG-157, REG-160 and UI-18, which make the accounts they need, each Player
   visitor that registers sends its own `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes),
-  so in REG-56 to REG-60, REG-67 to REG-155 and UI-18 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
+  so in REG-56 to REG-60, REG-67 to REG-157, REG-160 and UI-18 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
   the suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
@@ -97,13 +99,13 @@ Decisions:
   shared copy on purpose), and so do the reads before publication in REG-148 and REG-150. After a publish,
   REG-148 to REG-152, REG-154 and REG-154b read the page again until it has the new selection, for up to 15 seconds of real time. A
   session that starts does so at its planned start: in REG-125b, REG-126c and REG-129 to REG-131, in REG-135b, in
-  REG-136b, REG-141 to REG-141c and REG-142, and in REG-146 and REG-147. REG-148 to REG-152, and REG-154 with REG-154b, play their sessions in
+  REG-136b, REG-141 to REG-141c, REG-142 and REG-157, and in REG-146 and REG-147. REG-148 to REG-152, and REG-154 with REG-154b, play their sessions in
   `beforeAll`, three hours apart from noon (Manila) tomorrow, and each test then runs 5 minutes later than the
-  one before. All five specs reset the clock in `afterEach`; the payment status spec, REG-148 to REG-152 and the published names spec
-  also in `afterAll`. UI-18 plays its session at noon (Manila) tomorrow and resets the clock before it starts and in `afterEach`.
+  one before. The five specs of REG-125 to REG-155 and REG-157 reset the clock in `afterEach`; the payment status spec, REG-148 to REG-152 and the published names spec
+  also in `afterAll`. The specs of REG-156 and REG-160 move no clock and only reset it before they start. UI-18 plays its session at noon (Manila) tomorrow and resets the clock before it starts and in `afterEach`.
 - Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
   REG-66 and REG-73 to REG-78 set 5 minutes each, and REG-79 to REG-86c, REG-111 to REG-124 and REG-136 to
-  REG-155 3 minutes; REG-56 to REG-60, REG-67 to REG-72, REG-87 to REG-110 and REG-125 to REG-135b keep the 2 minutes. The award tests' `beforeAll`,
+  REG-155, REG-157 and REG-160 3 minutes; REG-56 to REG-60, REG-67 to REG-72, REG-87 to REG-110, REG-125 to REG-135b and REG-156 keep the 2 minutes. The award tests' `beforeAll`,
   which plays the earlier sessions, has 10 minutes; those of REG-148 to REG-152 and of REG-154 and REG-154b have 5. UI-18 sets 5 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
@@ -135,7 +137,7 @@ Decisions:
   REG-121d, REG-121e, REG-122 and REG-140b).
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  the seeded clubs (REG-56 to REG-155 and UI-18 add their own), and the smoke test (last in `sim`) leaves its session
+  the seeded clubs (REG-56 to REG-157, REG-160 and UI-18 add their own), and the smoke test (last in `sim`) leaves its session
   live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
@@ -146,7 +148,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-155 are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-157 and REG-160 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -193,7 +195,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-155 have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-157 and REG-160 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -272,7 +274,7 @@ and one match (in REG-129 and REG-130 it only waits in the Main Queue).
 REG-132 to REG-135b prepare sessions of 1 court (2 in REG-133), doubles, 2 h, with 2 to 6 guests (in REG-134 a
 registered player, an unclaimed one and 2 guests). Only REG-135b starts, and it plays no match.
 
-REG-136b, REG-141 to REG-141c and REG-142 each play one session like those of REG-111 to REG-118, with the same two
+REG-136b, REG-141 to REG-141c, REG-142 and REG-157 each play one session like those of REG-111 to REG-118, with the same two
 matches, and setup checks that it is ranked after Session done. REG-145 only prepares a session (1 court, doubles,
 1 h) with one saved player. The other player privacy tests have no session.
 
@@ -564,8 +566,8 @@ Simulation (`tests/sim`):
 - **REG-140** a club's members list shows a visitor, on the Player and the Queue app, a Public member's name and nickname, and a Private or an Always private one with a masked name only, with no player ID or nickname.
 - **REG-140b** a signed-in Player must see a Private member's name in a club's members list (known bug).
 - **REG-141** the game page shows a visitor a Public player's name, and a Private or an Always private one with a masked name only, with no player ID; another signed-in Player sees the Private one's name. The Always private player's level and earlier games are not on their face for either, and they see their own name.
-- **REG-141b** the game page's Win chance does not give an Always private player's level to a visitor or another Player, and the level cannot be worked back from that game's percentage, the other team's average and the partner's form rating; while the player is Public the same search and the same sum find it.
-- **REG-141c** in a game with an Always private player, a visitor and another Player get only the percentage of the game page's Win chance, with the Upset mark and the four players' cards, the same as while the player was Public: no player's rows or form rating and neither team's average. The player gets the whole breakdown. With a second Always private player in the game, both of them and a visitor get the percentage only.
+- **REG-141b** in a game with an Always private player, the game page gives a visitor and another Player no Win chance percentage and no Upset, for that game and for the earlier game on the page, and no row, form rating or team average, so the player's level cannot be worked out; while the player was Public the same viewers got all of it. The finished mark stays.
+- **REG-141c** an Always private player gets all of the game page's Win chance in their own game, the same as while they were Public; a visitor and another Player get only the finished mark and the four players' places. With a second Always private player in the game, both of them and a visitor get only that too.
 - **REG-142** a Club leaderboard shows a visitor, on the Player and the Queue app and in all four periods, the full name and nickname of a Public, a Private and an Always private player.
 - **REG-143** with the phone hidden, the club's Saved players and another club's Player lookup both mark it hidden and neither answer has the number; shown again, neither marks it.
 - **REG-144** with Hide me on, another club's Player lookup does not find the player by RTR ID, email, name, part of a name or nickname, and the club page's members leave them out, without even a masked row; it found and listed them before.
@@ -584,6 +586,9 @@ Simulation (`tests/sim`):
 - **REG-154** published Standings show every player's full name to a visitor and a signed-in Player, whatever the profile visibility, in the same places and with the same records as the club's; the participant each row points to stays masked.
 - **REG-154b** beside those Standings, MVP, Most Improved, Off Day and the participants stay masked for players without a Public profile, with no part of a name or nickname anywhere else in the answer. The standings rows of Private and Always private players and of the three guests carry the masked name for the Share leaderboard image (`shareName`), and a Public player's has none.
 - **REG-155** with Hide me on, another club's Player lookup answers the player's exact email and exact RTR ID with the same status and body as an email and an RTR ID that belong to nobody; it found them by both before.
+- **REG-156** another club's Player lookup answers the exact email and exact RTR ID of an unclaimed person archived by Admin with the same status and body as an email and an RTR ID that belong to nobody; it found them by both before. The club that saved them still gets its own name for them.
+- **REG-157** a player's list of games gives a visitor and another Player no Win chance percentage and no Upset for a game with an Always private player, who still gets both, on their own list and on another player's; a Private player hides neither. With a second Always private player in the game, the first one and a visitor get neither.
+- **REG-160** a player with Hide me on is told once when a club adds a New player with their email: one "CLUB added you" notice, also when the same add is sent again, and one saved player linked to their account. The club's Player lookup did not find them by that email.
 
 **Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
 `GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads
@@ -789,9 +794,9 @@ test runs on and shows a `defect-fixed` annotation: remove the wrapper and the t
   route and answers every caller as a visitor (`visitorMembers` in `apps/api/internal/publicreads/clubpage.go`).
   The test passes only while the name is exactly the masked one.
 - **REG-141b, REG-141c (fixed 2026-12-26):** the game page's Win chance gave every viewer an Always private player's
-  rows, form rating and team average. Now everyone but that player gets the percentage only, with a known gap across
-  games that no test covers
-  ([D-2026-12-26-01](mvp/decisions/2026-12-26.md#d-2026-12-26-01)). Both run as ordinary tests.
+  rows, form rating and team average ([D-2026-12-26-01](mvp/decisions/2026-12-26.md#d-2026-12-26-01)). Since
+  2026-12-27 everyone but that player gets no percentage and no Upset either
+  ([D-2026-12-27-01](mvp/decisions/2026-12-27.md#d-2026-12-27-01)). Both run as ordinary tests.
 - **REG-153 (fixed 2026-12-26):** Player lookup found an Always private player by name, nickname or part of the RTR ID.
   Now only the exact RTR ID or exact email finds them
   ([D-2026-12-26-02](mvp/decisions/2026-12-26.md#d-2026-12-26-02)). It runs as an ordinary test.

@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 9 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 6
+NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 7
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -537,5 +537,7 @@ NEW: 9 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4
 | [2026-12-15-queue-prepared-matches](2026-12-15-queue-prepared-matches.md) | Queue app: prepare matches into the Main Queue before Start session | queue-grid, match-card, match-lineup-form, player-picker-sheet, swap-picker-sheet, replace-player-sheet, bagging-pair-sheet, auto-queue-workspace, start-session-sheet | IN MOCK APP — #1218 |
 | [2026-12-15-queue-saved-player-cards-filter](2026-12-15-queue-saved-player-cards-filter.md) | Queue app: the six Saved players statistics cards are buttons that filter the list | saved-player-stats-carousel, saved-players-filter-bar | IN MOCK APP — #1221 |
 | [2026-12-26-player-win-chance-hidden](2026-12-26-player-win-chance-hidden.md) | Player app: an Always private player reads "Hidden" in the Win chance dialog | win-chance-dialog | NEW (superseded by 2026-12-26-player-win-chance-percentage-only) |
-| [2026-12-26-player-win-chance-percentage-only](2026-12-26-player-win-chance-percentage-only.md) | Player app: a game with an Always private player shows the Win chance percentage only | win-chance-dialog | NEW |
+| [2026-12-26-player-win-chance-percentage-only](2026-12-26-player-win-chance-percentage-only.md) | Player app: a game with an Always private player shows the Win chance percentage only | win-chance-dialog | NEW (superseded by 2026-12-27-player-win-chance-hidden-percentage) |
+| [2026-12-27-player-win-chance-hidden-percentage](2026-12-27-player-win-chance-hidden-percentage.md) | Player app: Win chance reads "Hidden" in a game with an Always private player | win-chance-dialog, game-row, match-page, vs-card | NEW |
+| [2026-12-27-queue-share-leaderboard-unclaimed-names](2026-12-27-queue-share-leaderboard-unclaimed-names.md) | Share leaderboard: unclaimed players show in full | leaderboard-share-card | MOCKUP ONLY — the real app already behaves this way in real mode |
 <!-- status-index:end -->

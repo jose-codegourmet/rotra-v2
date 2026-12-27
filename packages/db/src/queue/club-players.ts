@@ -349,7 +349,8 @@ const registeredResult = (p: RegisteredRow): DirectoryPlayerDto => ({
  * (`searchPlayersByName`, owner, December 9, 2026), never an Always private player: only their exact
  * RTR ID or email finds them (D-2026-12-26-02). No phone lookup. When this club already saved
  * them, `savedName` is this club's name for them instead. Players who chose Hide me from Player
- * Information (D-2026-11-12-01) are not found: their exact RTR ID or email answers as one nobody has.
+ * Information (D-2026-11-12-01) and people archived by Admin are not found: their exact RTR ID or
+ * email answers as one nobody has.
  */
 export async function lookupPlayer(context: ClubContext, query: string): Promise<PlayerLookupDto> {
   const q = query.trim()
@@ -394,8 +395,8 @@ export async function lookupPlayer(context: ClubContext, query: string): Promise
       savedName:
         (saved.player?.profileState === 'claimed' && saved.player.fullName) || saved.displayName,
     }
-  // Admin Archive: an archived person isn't found (as in mock mode).
-  if (entry?.archivedAt) return NO_MATCH
+  // Admin Archive: an archived unclaimed person isn't found, with the very answer of a key nobody has.
+  if (entry?.archivedAt) return { ...NO_MATCH, matches: await searchPlayersByName(context, q) }
   if (entry) return { player: await unclaimedResult(entry), savedName: null }
   const p = await prisma.player.findFirst({
     where: {

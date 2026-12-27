@@ -426,7 +426,7 @@ type lookupBody struct {
 	Player    *directoryPlayerDTO `json:"player"`
 	SavedName *string             `json:"savedName"`
 	// Matches is the registered and unclaimed people the name search found, best first; [] when none, also for the exact key of a
-	// player who is hidden. Absent when the query was empty, found someone (saved ones too) or found an archived unclaimed person.
+	// player who is hidden or a person archived by Admin. Absent when the query was empty or found someone (saved ones too).
 	Matches *[]directoryPlayerDTO `json:"matches,omitempty"`
 	Players []directoryPlayerDTO  `json:"players"`
 }
@@ -462,8 +462,8 @@ func unclaimedResult(ctx context.Context, q *sqlcgen.Queries, id pgtype.UUID, rt
 
 // lookupPlayer is lookupPlayer: the one ROTRA person whose RTR ID or email is exactly the query (#1019: or, for an unclaimed person only,
 // whose normalized social link is), registered or unclaimed. No phone lookup. When this club already saved them, savedName is this club's
-// name for them instead. Players who chose Hide me from Player Information are not found: their exact RTR ID or
-// email answers as one nobody has. With no exact match, matches lists registered and unclaimed people by any part of their name or
+// name for them instead. Players who chose Hide me from Player Information and people archived by Admin are not found: their exact
+// RTR ID or email answers as one nobody has. With no exact match, matches lists registered and unclaimed people by any part of their name or
 // nickname, best first (searchPlayersByName), never an Always private player: only their exact RTR ID or email finds them
 // (D-2026-12-26-02).
 func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.UUID, query string) (lookupBody, error) {
@@ -562,9 +562,9 @@ func (s *server) lookupPlayer(r *http.Request, q *sqlcgen.Queries, club pgtype.U
 	if savedName != nil {
 		return lookupBody{SavedName: savedName}, nil
 	}
-	// Admin Archive: an archived person isn't found.
+	// Admin Archive: an archived unclaimed person isn't found, with the very answer of a key nobody has.
 	if entry.archived {
-		return lookupBody{}, nil
+		return byName()
 	}
 	if entry.found {
 		d, err := unclaimedResult(ctx, q, entry.id, entry.rtrID)

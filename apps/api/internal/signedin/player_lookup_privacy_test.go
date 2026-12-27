@@ -147,3 +147,65 @@ func TestPlayerLookupOfAHiddenPlayersExactKeyAnswersAsNobody(t *testing.T) {
 		}
 	}
 }
+
+// The same for an unclaimed person archived by Admin: their exact email and RTR ID answer as nobody's, byte for byte, and a club that
+// saved them is answered as before the archive.
+func TestPlayerLookupOfAnArchivedUnclaimedPersonsExactKeyAnswersAsNobody(t *testing.T) {
+	var cases queueCases
+	readJSONFile(t, "queue.cases.json", &cases)
+	e := newEnv(t, cases.Now)
+	e.loadSeed(t, "queue.seed.sql")
+	e.relinkClubs(t)
+
+	// Club 1 saved Una; club 3 saved neither Una nor Uri, who is not archived.
+	const (
+		una = "a6000000-0000-4000-8000-000000000007"
+		uri = "a6000000-0000-4000-8000-000000000008"
+	)
+	saver := e.clubPass(t, "c7000000-0000-4000-8000-000000000001")
+	finder := e.clubPass(t, "c7000000-0000-4000-8000-000000000003")
+	// ask is the status and the body as sent.
+	ask := func(bearer, typed string) (int, string) {
+		t.Helper()
+		rec := e.do(req{path: "/api/players?q=" + url.QueryEscape(typed), app: "club", bearer: bearer})
+		return rec.Code, rec.Body.String()
+	}
+	expectFound := func(typed, id, when string) {
+		t.Helper()
+		if code, body := ask(finder, typed); code != 200 || !strings.Contains(body, id) {
+			t.Errorf("%s, %q: want %s found, got %d %s", when, typed, id, code, body)
+		}
+	}
+
+	keys := []struct{ name, unas, uris, nobodys string }{
+		{"email", "una@example.test", "uri@example.test", "nobody.has.this@example.test"},
+		{"RTR ID", "RTR-PH-CEB-102926-0007", "RTR-PH-MNL-103026-0008", "RTR-ZZ-ZZZ-000000-0000"},
+	}
+	savedBefore := map[string]string{}
+	for _, key := range keys {
+		expectFound(key.unas, una, "before the archive")
+		code, body := ask(saver, key.unas)
+		if saved, _ := decodeJSON(t, []byte(body)).(map[string]any); code != 200 || saved["savedName"] != "Una Alonzo" {
+			t.Fatalf("exact %s, a club that saved her: want the saved name, got %d %s", key.name, code, body)
+		}
+		savedBefore[key.name] = body
+	}
+
+	e.exec(t, `UPDATE shared_player_entries SET archived_at = now() WHERE id = $1`, una)
+
+	for _, key := range keys {
+		nobodyCode, nobodyBody := ask(finder, key.nobodys)
+		if nobodyCode != 200 {
+			t.Errorf("nobody's %s: want 200, got %d %s", key.name, nobodyCode, nobodyBody)
+		}
+		code, body := ask(finder, key.unas)
+		t.Logf("exact %s\n  archived: %d %s\n  nobody:   %d %s", key.name, code, body, nobodyCode, nobodyBody)
+		if code != nobodyCode || body != nobodyBody {
+			t.Errorf("exact %s: the archived person's answer is not nobody's", key.name)
+		}
+		if code, body := ask(saver, key.unas); code != 200 || body != savedBefore[key.name] {
+			t.Errorf("exact %s, a club that saved her: want %s as before, got %d %s", key.name, savedBefore[key.name], code, body)
+		}
+		expectFound(key.uris, uri, "not archived")
+	}
+}

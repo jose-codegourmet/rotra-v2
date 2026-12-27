@@ -81,7 +81,8 @@ function TeamBlock({
 }: {
   label: string
   team: GameWinChanceTeam
-  percent: number
+  /** Null: hidden from this viewer */
+  percent: number | null
   lead: boolean
   strong: boolean
   players: WinChanceDialogProps['players']
@@ -99,11 +100,18 @@ function TeamBlock({
         </span>
         <span className="flex flex-none items-center gap-1.5">
           {accent ? <Chip tone="accent">Favored</Chip> : null}
-          <b
-            className={cn('text-2xl leading-none tabular-nums', accent ? 'text-accent' : 'text-fg')}
-          >
-            {percent}%
-          </b>
+          {percent === null ? (
+            <span className="text-[13px] text-fg2">Hidden</span>
+          ) : (
+            <b
+              className={cn(
+                'text-2xl leading-none tabular-nums',
+                accent ? 'text-accent' : 'text-fg',
+              )}
+            >
+              {percent}%
+            </b>
+          )}
         </span>
       </header>
       {team.players.map((p, i) => (
@@ -124,11 +132,12 @@ function TeamBlock({
  * player's form rating and the rows it adds up from, the team average, and how the percent follows
  * from the gap. Opened from every win chance chip or pill: by the Queue Master in the Queue, by anyone
  * on the game page (D-2026-11-27-03). There, a game with an Always private player other than the viewer
- * shows the percentage only: every player's rows and form rating, and both team averages, read "Hidden"
- * (owner, December 26, 2026). Stacks over an open sheet.
+ * has a null chance and Upset: each team's percent, every player's form rating (without rows) and both
+ * team averages read "Hidden", with no Favored or Upset chip (D-2026-12-26-01; owner, December 27,
+ * 2026). Stacks over an open sheet.
  */
 export function WinChanceDialog({ open, onClose, breakdown, players }: WinChanceDialogProps) {
-  const { chance } = breakdown ?? {}
+  const chance = breakdown?.chance ?? null
   return (
     <Sheet
       open={open && !!breakdown}
@@ -144,23 +153,23 @@ export function WinChanceDialog({ open, onClose, breakdown, players }: WinChance
       wide
       footer={<Button onClick={onClose}>Close</Button>}
     >
-      {breakdown && chance ? (
+      {breakdown ? (
         <>
           <div className="grid grid-cols-1 gap-3 min-[640px]:grid-cols-2">
             <TeamBlock
               label="Team A"
               team={breakdown.teamA}
-              percent={chance.a}
-              lead={chance.favored === 'A'}
-              strong={chance.strong}
+              percent={chance?.a ?? null}
+              lead={chance?.favored === 'A'}
+              strong={!!chance?.strong}
               players={players}
             />
             <TeamBlock
               label="Team B"
               team={breakdown.teamB}
-              percent={chance.b}
-              lead={chance.favored === 'B'}
-              strong={chance.strong}
+              percent={chance?.b ?? null}
+              lead={chance?.favored === 'B'}
+              strong={!!chance?.strong}
               players={players}
             />
           </div>

@@ -16478,13 +16478,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000d",
@@ -16580,13 +16575,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -16626,13 +16616,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -16672,13 +16657,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -16749,13 +16729,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000007",
@@ -16839,13 +16814,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -16954,13 +16924,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000d",
@@ -17054,13 +17019,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -17098,13 +17058,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -17142,13 +17097,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -17218,13 +17168,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000007",
@@ -17306,13 +17251,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -17421,13 +17361,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000d",
@@ -17521,13 +17456,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -17565,13 +17495,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -17609,13 +17534,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -17685,13 +17605,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000007",
@@ -17773,13 +17688,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -18355,13 +18265,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000d",
@@ -18455,13 +18360,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -18499,13 +18399,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -18543,13 +18438,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -18619,13 +18509,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000007",
@@ -18707,13 +18592,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -18784,13 +18664,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000001",
@@ -18828,13 +18703,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -18872,13 +18742,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -18916,13 +18781,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -19026,13 +18886,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -19092,13 +18947,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000001",
@@ -19136,13 +18986,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -19180,13 +19025,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -19224,13 +19064,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -19334,13 +19169,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -19708,13 +19538,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000001",
@@ -19752,13 +19577,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -19796,13 +19616,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -19840,13 +19655,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -19950,13 +19760,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -21601,13 +21406,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000c",
@@ -21703,13 +21503,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -21749,13 +21544,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -21795,13 +21585,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -21924,13 +21709,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -22039,13 +21819,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000c",
@@ -22139,13 +21914,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -22183,13 +21953,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -22227,13 +21992,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -22353,13 +22113,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -22468,13 +22223,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000c",
@@ -22568,13 +22318,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -22612,13 +22357,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -22656,13 +22396,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -22782,13 +22517,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -23326,13 +23056,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000c",
@@ -23426,13 +23151,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -23470,13 +23190,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -23514,13 +23229,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -23640,13 +23350,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -24703,13 +24408,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -24753,13 +24453,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -25678,13 +25373,8 @@
               "counting": "fun",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000d",
@@ -25778,13 +25468,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -25822,13 +25507,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -25866,13 +25546,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -25942,13 +25617,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000007",
@@ -26030,13 +25700,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -26146,13 +25811,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-00000000000c",
@@ -26247,13 +25907,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000006",
@@ -26292,13 +25947,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "a3000000-0000-4000-8000-000000000004",
@@ -26337,13 +25987,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -26464,13 +26109,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "15–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -30955,13 +30595,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31001,13 +30636,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31090,13 +30720,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31136,13 +30761,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31156,12 +30776,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -31193,7 +30808,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -31265,13 +30880,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31309,13 +30919,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31383,13 +30988,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31427,13 +31027,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31488,13 +31083,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31532,13 +31122,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31552,12 +31137,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -31589,7 +31169,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -31661,13 +31241,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31705,13 +31280,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31779,13 +31349,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31823,13 +31388,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31884,13 +31444,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -31928,13 +31483,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -31948,12 +31498,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -31985,7 +31530,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -32059,13 +31604,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -32105,13 +31645,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -32151,13 +31686,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -32216,13 +31746,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -32262,13 +31787,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -32308,13 +31828,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -32453,13 +31968,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -32497,13 +32007,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -32541,13 +32046,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -32604,13 +32104,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -32648,13 +32143,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -32692,13 +32182,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -32837,13 +32322,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -32881,13 +32361,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -32925,13 +32400,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -32988,13 +32458,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -33032,13 +32497,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -33076,13 +32536,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -33970,12 +33425,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -34007,7 +33457,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -34099,12 +33549,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -34136,7 +33581,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -34228,12 +33673,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -34265,7 +33705,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -34693,13 +34133,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -34782,13 +34217,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -34802,12 +34232,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -34839,7 +34264,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -34911,13 +34336,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -34972,13 +34392,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35046,13 +34461,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35066,12 +34476,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -35103,7 +34508,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -35175,13 +34580,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35236,13 +34636,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35310,13 +34705,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35330,12 +34720,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -35367,7 +34752,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -35441,13 +34826,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35522,13 +34902,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35719,13 +35094,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35798,13 +35168,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -35995,13 +35360,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -36074,13 +35434,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -36385,13 +35740,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -36548,13 +35898,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -36713,13 +36058,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -36791,12 +36131,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -36818,7 +36153,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -36890,13 +36225,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -36967,12 +36297,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -36994,7 +36319,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -37066,13 +36391,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -37143,12 +36463,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -37170,7 +36485,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -37258,13 +36573,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -37447,13 +36757,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000008",
@@ -37538,13 +36843,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -37727,13 +37027,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000008",
@@ -37818,13 +37113,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000007",
@@ -38024,12 +37314,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -38061,7 +37346,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -38153,12 +37438,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -38190,7 +37470,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -38282,12 +37562,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -38319,7 +37594,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -38411,13 +37686,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -38457,13 +37727,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -38503,13 +37768,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -38694,13 +37954,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -38738,13 +37993,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -38782,13 +38032,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -38973,13 +38218,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -39017,13 +38257,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -39061,13 +38296,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -39236,13 +38466,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -39282,13 +38507,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -39328,13 +38548,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -39564,13 +38779,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -39608,13 +38818,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -39652,13 +38857,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -39888,13 +39088,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -39932,13 +39127,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -39976,13 +39166,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -40214,13 +39399,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -40260,13 +39440,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -40306,13 +39481,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -40451,13 +39621,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -40497,13 +39662,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -40543,13 +39703,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -40619,12 +39774,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -40656,7 +39806,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -40728,13 +39878,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -40772,13 +39917,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -40816,13 +39956,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -40933,13 +40068,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -40977,13 +40107,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -41021,13 +40146,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -41095,13 +40215,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -41139,13 +40254,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -41183,13 +40293,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -41259,12 +40364,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -41296,7 +40396,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -41368,13 +40468,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -41412,13 +40507,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -41456,13 +40546,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -41573,13 +40658,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -41617,13 +40697,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -41661,13 +40736,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -41735,13 +40805,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -41779,13 +40844,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -41823,13 +40883,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -41899,12 +40954,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000002",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -41936,7 +40986,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -42010,13 +41060,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -42056,13 +41101,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -42102,13 +41142,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -42204,13 +41239,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -42269,13 +41299,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -42315,13 +41340,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -42361,13 +41381,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -42463,13 +41478,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -42608,13 +41618,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -42652,13 +41657,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -42696,13 +41696,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -42796,13 +41791,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -42859,13 +41849,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -42903,13 +41888,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -42947,13 +41927,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -43047,13 +42022,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -43192,13 +42162,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -43236,13 +42201,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -43280,13 +42240,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -43380,13 +42335,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -43443,13 +42393,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -43487,13 +42432,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -43531,13 +42471,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -43631,13 +42566,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -44174,13 +43104,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -44220,13 +43145,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -44266,13 +43186,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -44368,13 +43283,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -44625,13 +43535,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -44669,13 +43574,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -44713,13 +43613,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -44813,13 +43708,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -45070,13 +43960,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -45114,13 +43999,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -45158,13 +44038,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -45258,13 +44133,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -45535,13 +44405,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -45581,13 +44446,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -45627,13 +44487,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -45729,13 +44584,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -45913,13 +44763,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -45957,13 +44802,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -46001,13 +44841,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -46101,13 +44936,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -46285,13 +45115,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -46329,13 +45154,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -46373,13 +45193,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -46473,13 +45288,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-00000000000f",
@@ -47181,13 +45991,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47225,13 +46030,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47299,13 +46099,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47343,13 +46138,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47404,13 +46194,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47448,13 +46233,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47468,12 +46248,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000004",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -47505,7 +46280,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -47577,13 +46352,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47621,13 +46391,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47695,13 +46460,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47739,13 +46499,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47800,13 +46555,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -47844,13 +46594,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -47864,12 +46609,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000005",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -47901,7 +46641,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -48981,13 +47721,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -49060,13 +47795,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -49257,13 +47987,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -49336,13 +48061,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -50363,13 +49083,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -50407,13 +49122,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -50451,13 +49161,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -50568,13 +49273,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -50612,13 +49312,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -50656,13 +49351,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -50730,13 +49420,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -50774,13 +49459,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -50818,13 +49498,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -50894,12 +49569,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000004",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -50931,7 +49601,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -51003,13 +49673,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -51047,13 +49712,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -51091,13 +49751,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -51208,13 +49863,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -51252,13 +49902,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -51296,13 +49941,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -51370,13 +50010,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -51414,13 +50049,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -51458,13 +50088,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -51534,12 +50159,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000005",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -51571,7 +50191,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -52227,13 +50847,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -52271,13 +50886,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -52315,13 +50925,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -52415,13 +51020,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -52478,13 +51078,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -52522,13 +51117,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -52566,13 +51156,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -52666,13 +51251,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -52811,13 +51391,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -52855,13 +51430,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -52899,13 +51469,8 @@
                 "counting": "counted",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -52999,13 +51564,8 @@
                 "counting": "fun",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53062,13 +51622,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -53106,13 +51661,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -53150,13 +51700,8 @@
                 "counting": "counted",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -53250,13 +51795,8 @@
                 "counting": "fun",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53453,13 +51993,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -53499,13 +52034,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53588,13 +52118,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -53634,13 +52159,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53654,12 +52174,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -53691,7 +52206,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -53763,13 +52278,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -53807,13 +52317,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53881,13 +52386,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -53925,13 +52425,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -53986,13 +52481,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54030,13 +52520,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -54050,12 +52535,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -54087,7 +52567,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -54161,13 +52641,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54207,13 +52682,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -54253,13 +52723,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -54318,13 +52783,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54364,13 +52824,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -54410,13 +52865,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -54555,13 +53005,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54599,13 +53044,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -54643,13 +53083,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -54706,13 +53141,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54750,13 +53180,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -54794,13 +53219,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -54941,13 +53361,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -54987,13 +53402,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -55033,13 +53443,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -55178,13 +53583,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -55224,13 +53624,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -55270,13 +53665,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -55346,12 +53736,7 @@
         ],
         "viewerPlayerId": null,
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -55383,7 +53768,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }
@@ -55455,13 +53840,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -55499,13 +53879,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -55543,13 +53918,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -55660,13 +54030,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -55704,13 +54069,8 @@
                 "counting": "not_ranked",
                 "result": "won",
                 "score": "21–15",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -55748,13 +54108,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               }
             ],
             "beforeGame": {
@@ -55822,13 +54177,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000006",
@@ -55866,13 +54216,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000001",
@@ -55910,13 +54255,8 @@
                 "counting": "not_ranked",
                 "result": "lost",
                 "score": "15–21",
-                "winChance": {
-                  "a": 50,
-                  "b": 50,
-                  "favored": null,
-                  "strong": false
-                },
-                "upset": false
+                "winChance": null,
+                "upset": null
               },
               {
                 "id": "a3000000-0000-4000-8000-000000000002",
@@ -55986,12 +54326,7 @@
         ],
         "viewerPlayerId": "d3000000-0000-4000-8000-000000000001",
         "winChance": {
-          "chance": {
-            "a": 50,
-            "b": 50,
-            "favored": null,
-            "strong": false
-          },
+          "chance": null,
           "teamA": {
             "players": [
               {
@@ -56023,7 +54358,7 @@
             "average": null
           },
           "lasting": true,
-          "upset": false
+          "upset": null
         }
       }
     }

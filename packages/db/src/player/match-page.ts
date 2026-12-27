@@ -1,7 +1,6 @@
 import 'server-only'
 import {
   beforeGameRecord,
-  type MatchFaceIdentity,
   matchCounting,
   matchFaceAccess,
   projectMatchFace,
@@ -16,13 +15,12 @@ import {
 } from '@rotra/data/player/game-win-chance'
 import { countYearCountedWins } from '@rotra/data/player/rules'
 import type { PlayerGame, PlayerGamePlayer } from '@rotra/data/player/types'
-import { effectiveVisibility } from '@rotra/data/player/visibility-rules'
 import { publicLevel } from '@rotra/data/public-session/rules'
 import { prisma } from '../client/prisma'
 import { levelCodeFor } from '../queue/session-store'
 import { ServiceError } from '../service/errors'
 import { toIso } from '../service/serialize'
-import { readPlayerMatchHistory } from './projections'
+import { entryIdentity, readPlayerMatchHistory } from './projections'
 import { readClubForms, winChanceFace } from './win-chance'
 
 /** Public reads take an ID from the URL; anything that is not a UUID is simply not found. */
@@ -42,9 +40,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * in this session and its club form before it, the inputs `readPlayerMatchHistory` uses, so the
  * games list and this page agree. The breakdown's rows show each face's level and club win rate as
  * the Win chance dialog draws them; names stay masked through `teamA` / `teamB`. With an Always
- * private player other than the viewer in the game, only the percentage is given: every face's rows
- * and rating, and both averages, are null (D-2026-12-26-01, `hideWinChanceFaces`); the chance and
- * the Upset stay.
+ * private player other than the viewer in a game, its chance and Upset are null, and on the match
+ * every face's rows and rating and both averages too (`hideWinChanceFaces`, D-2026-12-26-01; owner,
+ * December 27, 2026).
  */
 export async function readMatchPage(matchId: string, viewerId: string | null): Promise<MatchPage> {
   if (!UUID.test(matchId)) throw new ServiceError('not_found')
@@ -131,15 +129,9 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
         formOf(byEntry.get(entryId)?.clubPlayerId, session),
       )
 
-    /**
-     * As profile games: a ROTRA player has a profile with an RTR ID, anyone else is a guest. An
-     * unclaimed player is public until they register (D-2026-11-16-04); Always private is kept.
-     */
-    const identity = (entryId: string): MatchFaceIdentity => {
-      const player = byEntry.get(entryId)?.playerAtEntry
-      if (!player?.idAllocation) return { kind: 'guest' }
-      return { kind: 'player', playerId: player.id, visibility: effectiveVisibility(player) }
-    }
+    // As profile games read it.
+    const identity = (entryId: string) => entryIdentity(byEntry.get(entryId))
+    const chanceHidden = (entryId: string) => winChanceHidden(identity(entryId), viewerId)
     const face = (entryId: string) => {
       const entry = byEntry.get(entryId)
       return projectMatchFace(
@@ -159,6 +151,7 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
     const gameOf = (f: Fact): PlayerGame => {
       const partnerPlayers = f.partnerEntryIds.map((id) => courtFace(id, f.matchId))
       const opponentPlayers = f.opponentEntryIds.map((id) => courtFace(id, f.matchId))
+      const left = [f.sessionPlayerId, ...f.partnerEntryIds]
       const drawn = {
         format: f.format,
         counting: countingOf(f),
@@ -175,8 +168,9 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
         score: sideScore(f.teamAScore, f.teamBScore, f.team === 'A' ? 'a' : 'b'),
         ...gameWinChanceFields(
           drawn,
-          [f.sessionPlayerId, ...f.partnerEntryIds].map(chanceFace),
+          left.map(chanceFace),
           f.opponentEntryIds.map(chanceFace),
+          [...left, ...f.opponentEntryIds].some(chanceHidden),
         ),
       }
     }
@@ -224,7 +218,6 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
       side('B').map(chanceFace),
       first.winningTeam === 'A' ? 'left' : 'right',
     )
-    const chanceHidden = (entryId: string) => winChanceHidden(identity(entryId), viewerId)
     return {
       page: {
         matchId,

@@ -12,7 +12,7 @@ import { startInsideOnePeriod } from './standings.ts'
 
 /**
  * The three privacy settings of a registered player (profile visibility, phone privacy, Hide me from
- * Player Information) and the reads they change, for REG-136 to REG-145 and REG-153.
+ * Player Information) and the reads they change, for REG-136 to REG-145, REG-153 and REG-157.
  */
 
 export type Visibility = 'public' | 'private' | 'always_private'
@@ -92,12 +92,16 @@ export async function save<K extends keyof Privacy>(player: AppClient, key: K, v
 
 // ---------- The reads ----------
 
+type Chance = { a: number; b: number; favored: string | null; strong: boolean }
+
 export type Profile = {
   fullName: string
   nickname: string | null
   profileVisibility: Visibility
 }
-export type Games = { id: string; games: { id: string }[] }[]
+/** A game's Win chance pill; both are null for a viewer who may not see them (D-2026-12-26-01). */
+export type GamePill = { winChance?: Chance | null; upset?: boolean | null }
+export type Games = { id: string; games: ({ id: string } & GamePill)[] }[]
 
 /** Any answer comes back from these. */
 export const sendProfile = (viewer: AppClient, playerId: string) =>
@@ -129,7 +133,7 @@ export type Face = {
   opensProfile?: boolean
   name: string
   skillGroup: string | null
-  earlierGames: unknown[]
+  earlierGames: ({ id: string } & GamePill)[]
 }
 type WinChanceTeam = {
   players?: { id: string; rows?: { key: string; value: number }[] | null; rating?: number | null }[]
@@ -137,11 +141,13 @@ type WinChanceTeam = {
 }
 /**
  * The Win chance dialog's breakdown: `players` are in the order of the team's faces. `chance` is the
- * overall percentage; the rest is null or left out for a viewer who may not see it (D-2026-12-26-01).
+ * overall percentage. All but `lasting` (the finished mark) and the face ids is null or left out for a
+ * viewer who may not see it (D-2026-12-26-01; owner, December 27, 2026).
  */
 export type WinChance = {
-  chance: { a: number; b: number }
-  upset: boolean
+  chance: Chance | null
+  upset: boolean | null
+  lasting: boolean
   teamA?: WinChanceTeam | null
   teamB?: WinChanceTeam | null
 }

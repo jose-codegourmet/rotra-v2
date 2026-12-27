@@ -141,3 +141,14 @@ export const WinChanceSingles: Story = {
   globals: { theme: 'dark' },
 }
 export const WinChanceSinglesLight: Story = { ...WinChanceSingles, globals: { theme: 'light' } }
+
+/** An Always private player other than the viewer is in the game: "Hidden" on both teams. */
+export const WinChanceHidden: Story = {
+  args: { winChance: { chance: null, onOpen: () => {} } },
+  globals: { theme: 'dark' },
+}
+export const WinChanceHiddenLight: Story = { ...WinChanceHidden, globals: { theme: 'light' } }
+export const WinChanceHiddenPhone: Story = {
+  ...WinChanceHidden,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
+}

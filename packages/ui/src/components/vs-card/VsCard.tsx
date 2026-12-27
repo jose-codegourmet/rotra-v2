@@ -4,6 +4,7 @@ import type { PlayerGame } from '@rotra/data/player/types'
 import { Avatar } from '@rotra/ui/avatar'
 import { Card } from '@rotra/ui/card'
 import { Chip } from '@rotra/ui/chip'
+import { chipVariants } from '@rotra/ui/chip/variants'
 import { cn } from '@rotra/ui/cn'
 import { MATCH_FORMAT_LABELS } from '@rotra/ui/game-row'
 import { MATCH_COURT_SKILL_RINGS } from '@rotra/ui/match-court'
@@ -32,9 +33,11 @@ export type VsCardProps = {
   /**
    * Win chance (D-2026-11-27-03), `a` = the left team: each team's own percent as a chip beside
    * Won / Lost, in the accent tone at 65% or more. With `onOpen` the chips are buttons that open
-   * the Win chance dialog. Leave it out for a partial game.
+   * the Win chance dialog. A null `chance` (an Always private player other than the viewer is in the
+   * game) reads "Hidden" on both teams, never in the accent tone (owner, December 27, 2026). Leave it
+   * out for a partial game.
    */
-  winChance?: { chance: WinChance; onOpen?: () => void }
+  winChance?: { chance: WinChance | null; onOpen?: () => void }
 }
 
 const TEAM_LABEL = 'text-[11px] font-bold tracking-[0.6px] uppercase'
@@ -42,6 +45,35 @@ const SKILL_LABELS = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
   advanced: 'Advanced',
+}
+
+/** A team's chip when the chance is hidden from this viewer; drawn as `WinChanceChip`, neutral. */
+function HiddenChanceChip({ onOpen }: { onOpen?: () => void }) {
+  const classes = 'flex-none self-center px-[7px] py-px text-xs'
+  if (!onOpen)
+    return (
+      <Chip title="Win chance · Hidden" aria-label="Win chance Hidden" className={classes}>
+        Hidden
+      </Chip>
+    )
+  return (
+    <button
+      type="button"
+      title="Win chance · Hidden"
+      aria-label="Win chance Hidden. Explain"
+      aria-haspopup="dialog"
+      onClick={onOpen}
+      className={cn(
+        chipVariants({ tone: 'neutral' }),
+        classes,
+        'relative cursor-pointer bg-transparent hover:border-accent',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        'touch:before:absolute touch:before:-inset-2 touch:before:content-[""]',
+      )}
+    >
+      Hidden
+    </button>
+  )
 }
 
 function Team({
@@ -99,12 +131,16 @@ function Team({
           )}
         >
           {header}
-          <WinChanceChip
-            chance={winChance.chance}
-            team={side === 'left' ? 'A' : 'B'}
-            onOpen={winChance.onOpen}
-            className="text-xs"
-          />
+          {winChance.chance ? (
+            <WinChanceChip
+              chance={winChance.chance}
+              team={side === 'left' ? 'A' : 'B'}
+              onOpen={winChance.onOpen}
+              className="text-xs"
+            />
+          ) : (
+            <HiddenChanceChip onOpen={winChance.onOpen} />
+          )}
         </div>
       ) : (
         header

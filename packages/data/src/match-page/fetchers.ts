@@ -146,6 +146,7 @@ function mockMatchPage(
     const { identity } = face(person)
     return chanceFaceOf(identity.kind === 'player' ? identity.playerId : null)
   }
+  const chanceHidden = (person: Person) => winChanceHidden(face(person).identity, viewerPlayerId)
   const courtFace = (person: Person, at: number): PlayerGamePlayer => {
     const f = face(person)
     return {
@@ -173,7 +174,12 @@ function mockMatchPage(
     }
     const drawnLeft: Person[] = [person, ...mine]
     const chance = (drawn: Pick<PlayerGame, 'format' | 'counting' | 'result'>) =>
-      gameWinChanceFields(drawn, drawnLeft.map(chanceFace), theirs.map(chanceFace))
+      gameWinChanceFields(
+        drawn,
+        drawnLeft.map(chanceFace),
+        theirs.map(chanceFace),
+        [...drawnLeft, ...theirs].some(chanceHidden),
+      )
     if (person === OWNER) return { ...game, ...base, ...chance(game) }
     // A partial game is the owner's participation; for everyone else it reads at match level.
     const drawn = {
@@ -217,7 +223,6 @@ function mockMatchPage(
     }
   }
   const [teamA, teamB] = sides(match)
-  const chanceHidden = (person: Person) => winChanceHidden(face(person).identity, viewerPlayerId)
   const winChance = gameWinChanceBreakdown(
     match.format,
     teamA.map(chanceFace),

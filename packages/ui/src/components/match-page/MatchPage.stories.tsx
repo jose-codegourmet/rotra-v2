@@ -1,7 +1,7 @@
 import { joseGame, joseSession } from '@rotra/data/fixtures/player-games'
 import { sampleForm } from '@rotra/data/match/win-chance'
 import type { MatchPage as MatchPageData, MatchPagePlayer } from '@rotra/data/match-page/types'
-import { gameWinChanceBreakdown } from '@rotra/data/player/game-win-chance'
+import { gameWinChanceBreakdown, hideWinChanceFaces } from '@rotra/data/player/game-win-chance'
 import type { PlayerGame, PlayerGamePlayer } from '@rotra/data/player/types'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MatchPage } from './MatchPage'
@@ -307,4 +307,42 @@ export const WinChanceDialogOpen: Story = {
 export const WinChanceDialogOpenLight: Story = {
   ...WinChanceDialogOpen,
   globals: { theme: 'light' },
+}
+
+const upsetChance = winChance('left', 'advanced_high')
+/**
+ * The masked player is Always private (owner, December 27, 2026): the pill and both team chips read
+ * “Hidden”, with no Upset pill although the Favored pair lost.
+ */
+export const WinChanceHidden: Story = {
+  args: {
+    page: {
+      ...page,
+      winner: 'a',
+      winChance: upsetChance && hideWinChanceFaces(upsetChance, [false, false], [false, true]),
+    },
+  },
+  globals: { theme: 'dark' },
+}
+export const WinChanceHiddenLight: Story = { ...WinChanceHidden, globals: { theme: 'light' } }
+export const WinChanceHiddenPhone: Story = {
+  ...WinChanceHidden,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
+}
+/** The “Hidden” pill still opens the dialog: “Hidden” for both percents, every rating and average. */
+export const WinChanceHiddenDialogOpen: Story = {
+  ...WinChanceHidden,
+  play: async ({ canvas, userEvent }) => {
+    // The court's pill comes first, then the two team chips.
+    const [pill] = canvas.getAllByRole('button', { name: /^Win chance hidden\. Explain/i })
+    if (pill) await userEvent.click(pill)
+  },
+}
+export const WinChanceHiddenDialogOpenLight: Story = {
+  ...WinChanceHiddenDialogOpen,
+  globals: { theme: 'light' },
+}
+export const WinChanceHiddenDialogOpenPhone: Story = {
+  ...WinChanceHiddenDialogOpen,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
 }

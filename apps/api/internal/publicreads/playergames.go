@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -52,10 +53,16 @@ type gameDTO struct {
 	Counting          string           `json:"counting"`
 	Result            string           `json:"result"`
 	Score             *string          `json:"score"`
-	// WinChance and Upset are only on the Player app's games read (D-2026-11-27-03): the pair chance of a finished game from the lasting
-	// signals, and whether the Favored pair lost. Never on a partial game.
-	WinChance *winChanceDTO `json:"winChance,omitempty"`
-	Upset     *bool         `json:"upset,omitempty"`
+	// Nil sends neither key.
+	*gameChanceDTO
+}
+
+// gameChanceDTO is the winChance and upset keys of a game, only on the Player app's games read and the match page (D-2026-11-27-03): the
+// pair chance of a finished game from the lasting signals, and whether the Favored pair lost. Never on a partial game. Both are null when
+// the chance is hidden from this viewer (D-2026-12-26-01; owner, December 27, 2026).
+type gameChanceDTO struct {
+	WinChance *winChanceDTO `json:"winChance"`
+	Upset     *bool         `json:"upset"`
 }
 
 type winChanceDTO struct {
@@ -63,6 +70,21 @@ type winChanceDTO struct {
 	B       int     `json:"b"`
 	Favored *string `json:"favored"`
 	Strong  bool    `json:"strong"`
+}
+
+// gameChance is gameWinChanceFields for a game that is not partial: nil (no keys) without two sides, both null when hidden.
+func gameChance(g *winchance.Game, hidden bool) *gameChanceDTO {
+	if g == nil {
+		return nil
+	}
+	if hidden {
+		return &gameChanceDTO{}
+	}
+	out := &gameChanceDTO{WinChance: &winChanceDTO{A: g.Chance.A, B: g.Chance.B, Strong: g.Chance.Strong}, Upset: &g.Upset}
+	if g.Chance.Favored != "" {
+		out.WinChance.Favored = &g.Chance.Favored
+	}
+	return out
 }
 
 type historySession struct {
@@ -217,6 +239,7 @@ type entryKey struct{ session, entry, match pgtype.UUID }
 // readHistory is historyFromFacts: valid finalized sessions only, grouped by session, newest first.
 // Games keep the order of the facts (newest played first). Two sessions finalized in the same millisecond
 // have no order in the TypeScript (the database's); here they keep the order of their newest game.
+// With withWinChance, v also decides which games hide their chance (winChanceHidden).
 func readHistory(ctx context.Context, q *sqlcgen.Queries, facts []historyFact, v viewerRef, maskFaces, withWinChance bool) ([]historySession, error) {
 	var sessionIDs []pgtype.UUID
 	seen := map[pgtype.UUID]bool{}
@@ -295,12 +318,13 @@ func readHistory(ctx context.Context, q *sqlcgen.Queries, facts []historyFact, v
 			Score: score(f.Team, f.TeamAScore, f.TeamBScore),
 		}
 		if chanceOf != nil && game.Counting != "partial" {
-			if g := chanceOf(f, bySession[f.SessionID]); g != nil {
-				game.WinChance, game.Upset = &winChanceDTO{A: g.Chance.A, B: g.Chance.B, Strong: g.Chance.Strong}, &g.Upset
-				if g.Chance.Favored != "" {
-					game.WinChance.Favored = &g.Chance.Favored
-				}
-			}
+			// The same faces the chance is read from, as their entries say (a projected face may have lost its player ID).
+			onCourt := slices.Concat([]pgtype.UUID{f.SessionPlayerID}, f.PartnerEntryIds, f.OpponentEntryIds)
+			hidden := slices.ContainsFunc(onCourt, func(id pgtype.UUID) bool {
+				e := entries[id]
+				return entryWinChanceHidden(e.PlayerID, e.HasRtrID, e.ProfileVisibility, e.ProfileState, v)
+			})
+			game.gameChanceDTO = gameChance(chanceOf(f, bySession[f.SessionID]), hidden)
 		}
 		gamesOf[f.SessionID] = append(gamesOf[f.SessionID], game)
 	}

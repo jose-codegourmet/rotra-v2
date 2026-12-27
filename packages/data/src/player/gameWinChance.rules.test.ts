@@ -42,9 +42,16 @@ describe('gameWinChanceFields', () => {
       upset: true,
     })
   })
-  it('gives nothing for a partial game or one side', () => {
-    expect(gameWinChanceFields({ ...game, counting: 'partial' }, [mid], [high])).toEqual({})
-    expect(gameWinChanceFields(game, [mid], [])).toEqual({})
+  it('gives both as null when hidden from the viewer', () => {
+    expect(gameWinChanceFields(game, [mid, mid], [high, high], true)).toEqual({
+      winChance: null,
+      upset: null,
+    })
+  })
+  it.each([false, true])('gives nothing for a partial game or one side (hidden: %s)', (hidden) => {
+    const partial = { ...game, counting: 'partial' } as const
+    expect(gameWinChanceFields(partial, [mid], [high], hidden)).toEqual({})
+    expect(gameWinChanceFields(game, [mid], [], hidden)).toEqual({})
   })
   it('keeps a fun game', () => {
     expect(
@@ -63,8 +70,8 @@ describe('drawnWinChanceBreakdown', () => {
   })
   it('turns the sides round when Team B is drawn on the left', () => {
     const drawn = drawnWinChanceBreakdown(b, ['b1', 'b0'], ['a0', 'a1'])
-    expect(drawn?.chance.a).toBe(b.chance.b)
-    expect(drawn?.chance.favored).toBe('A')
+    expect(drawn?.chance?.a).toBe(b.chance.b)
+    expect(drawn?.chance?.favored).toBe('A')
     expect(drawn?.teamA.average).toBe(b.teamB.average)
     expect(drawn?.upset).toBe(b.upset)
   })
@@ -86,11 +93,11 @@ describe('hideWinChanceFaces', () => {
     ['one on side B', [false, false], [true, false]],
     ['both partners', [true, true], [false, false]],
     ['one on each side', [true, false], [false, true]],
-  ])('leaves only the percentage with a hidden face: %s', (_, hiddenA, hiddenB) => {
+  ])('leaves only the finished mark and the face ids with a hidden face: %s', (_, hiddenA, hiddenB) => {
     const before = structuredClone(b)
     expect(hideWinChanceFaces(b, hiddenA, hiddenB)).toEqual({
-      chance: before.chance,
-      upset: true,
+      chance: null,
+      upset: null,
       lasting: true,
       teamA: hiddenTeam('a'),
       teamB: hiddenTeam('b'),
@@ -103,7 +110,7 @@ describe('hideWinChanceFaces', () => {
   it('stays hidden when the sides are drawn round', () => {
     const shown = hideWinChanceFaces(b, [false, false], [true, false])
     const drawn = drawnWinChanceBreakdown(shown, ['b1', 'b0'], ['a0', 'a1'])
-    expect(drawn?.chance.a).toBe(b.chance.b)
+    expect(drawn).toMatchObject({ chance: null, upset: null, lasting: true })
     expect(drawn?.teamA).toEqual({
       players: [...hiddenTeam('b').players].reverse(),
       average: null,

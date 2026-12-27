@@ -1825,13 +1825,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -1934,13 +1929,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -2007,13 +1997,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -2053,13 +2038,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -2164,13 +2144,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -2273,13 +2248,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -2346,13 +2316,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -2392,13 +2357,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -2503,13 +2463,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -2678,13 +2633,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -2787,13 +2737,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -2860,13 +2805,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -2906,13 +2846,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -3017,13 +2952,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -3126,13 +3056,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -3199,13 +3124,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -3245,13 +3165,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -3356,13 +3271,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -3465,13 +3375,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -3538,13 +3443,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -3584,13 +3484,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -3695,13 +3590,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -3804,13 +3694,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -3877,13 +3762,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -3923,13 +3803,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -4035,13 +3910,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }
@@ -4152,13 +4022,8 @@
               "counting": "fun",
               "result": "lost",
               "score": "9–11",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -4497,13 +4362,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -4570,13 +4430,8 @@
               "counting": "counted",
               "result": "lost",
               "score": "18–21",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000001",
@@ -4726,13 +4581,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–19",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         },
@@ -4834,13 +4684,8 @@
               "counting": "fun",
               "result": "won",
               "score": "11–9",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             },
             {
               "id": "f3000000-0000-4000-8000-000000000003",
@@ -4952,13 +4797,8 @@
               "counting": "counted",
               "result": "won",
               "score": "21–15",
-              "winChance": {
-                "a": 50,
-                "b": 50,
-                "favored": null,
-                "strong": false
-              },
-              "upset": false
+              "winChance": null,
+              "upset": null
             }
           ]
         }

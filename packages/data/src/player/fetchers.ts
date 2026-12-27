@@ -9,6 +9,7 @@ import { unclaimedClubCount } from '../leaderboard/identity'
 import { leaderboardTop } from '../leaderboard/leaderboard.rules'
 import { mockLeaderboard } from '../leaderboard/projection'
 import { playerRequest } from '../leaderboard/request'
+import { winChanceHidden } from '../match-page/matchPage.rules'
 import { checkMockSave } from '../mock/bridge'
 import { MockError } from '../mock/errors'
 import { delay } from '../mock/latency'
@@ -102,6 +103,13 @@ export async function getPlayerGames(
           ),
         }
       : player
+  // By the stored face: a shown one may have lost its id. No id here is a guest, who hides nothing.
+  const chanceHidden = (id: string | null | undefined) =>
+    !!id &&
+    winChanceHidden(
+      { kind: 'player', playerId: id, visibility: profileVisibility(id, state) },
+      viewerId,
+    )
   return (playerProjection(state).games[playerId] ?? []).map((session) => {
     const chanceFace = mockGameWinChanceFaces(state, session)
     return {
@@ -120,6 +128,8 @@ export async function getPlayerGames(
         const opponentFaces = game.opponents.map(face)
         const partnerPlayers = partnerFaces.map(shown)
         const opponentPlayers = opponentFaces.map(shown)
+        const left = [playerId, ...partnerFaces.map((p) => p.playerId)]
+        const right = opponentFaces.map((p) => p.playerId)
         return {
           ...game,
           sessionGameNumber: index + 1,
@@ -130,8 +140,9 @@ export async function getPlayerGames(
           // Win chance (D-2026-11-27-03): the profile owner's side is the left side.
           ...gameWinChanceFields(
             game,
-            [chanceFace(playerId), ...partnerFaces.map((p) => chanceFace(p.playerId))],
-            opponentFaces.map((p) => chanceFace(p.playerId)),
+            left.map(chanceFace),
+            right.map(chanceFace),
+            [...left, ...right].some(chanceHidden),
           ),
         }
       }),

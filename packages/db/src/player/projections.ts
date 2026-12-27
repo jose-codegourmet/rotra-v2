@@ -1,4 +1,5 @@
 import 'server-only'
+import { type MatchFaceIdentity, winChanceHidden } from '@rotra/data/match-page/rules'
 import { gameWinChanceFields } from '@rotra/data/player/game-win-chance'
 import { WINDOW_DAYS, yearGameStats } from '@rotra/data/player/rules'
 import type { PlayerGame, PlayerGamePlayer, ProfileVisibility } from '@rotra/data/player/types'
@@ -545,6 +546,18 @@ type CourtEntry = {
     idAllocation: { rtrId: string } | null
   } | null
 }
+/**
+ * Who an entry is to the match page rules: a ROTRA player has a profile with an RTR ID, anyone else
+ * is a guest. An unclaimed player is public until they register (D-2026-11-16-04); Always private
+ * is kept.
+ */
+export function entryIdentity(
+  entry: Pick<CourtEntry, 'playerAtEntry'> | undefined,
+): MatchFaceIdentity {
+  const player = entry?.playerAtEntry
+  if (!player?.idAllocation) return { kind: 'guest' }
+  return { kind: 'player', playerId: player.id, visibility: effectiveVisibility(player) }
+}
 function courtPlayer(
   entry: CourtEntry | undefined,
   { viewerId = null, maskNames = true }: HistoryAudience,
@@ -567,7 +580,9 @@ function courtPlayer(
  * private identity; names and links are projected for the audience (`courtPlayer`).
  * With `winChance` (ROTRA Player's games read only, D-2026-11-27-03) every game with a full
  * participation and two sides carries `winChance` (`a` = this player's side) and `upset`, from each
- * face's level in that session and its club form before it (`readClubForms`).
+ * face's level in that session and its club form before it (`readClubForms`). Both are null when an
+ * Always private player other than the viewer is on the court (`winChanceHidden`, D-2026-12-26-01;
+ * owner, December 27, 2026).
  */
 async function historyFromFacts(
   tx: Tx,
@@ -674,6 +689,9 @@ async function historyFromFacts(
           const result: PlayerGame['result'] = f.team === f.winningTeam ? 'won' : 'lost'
           const chanceFace = (id: string) =>
             winChanceFace(levelOf.get(id), formOf?.(byId.get(id)?.clubPlayerId, s))
+          const left = [f.sessionPlayerId, ...f.partnerEntryIds]
+          const chanceHidden = (id: string) =>
+            winChanceHidden(entryIdentity(byId.get(id)), audience.viewerId ?? null)
           return {
             id: f.matchId,
             format: f.format,
@@ -693,8 +711,9 @@ async function historyFromFacts(
             ...(formOf
               ? gameWinChanceFields(
                   { format: f.format, counting, result },
-                  [f.sessionPlayerId, ...f.partnerEntryIds].map(chanceFace),
+                  left.map(chanceFace),
                   f.opponentEntryIds.map(chanceFace),
+                  [...left, ...f.opponentEntryIds].some(chanceHidden),
                 )
               : {}),
           }

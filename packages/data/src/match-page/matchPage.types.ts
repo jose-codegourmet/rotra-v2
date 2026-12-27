@@ -42,8 +42,9 @@ export type MatchPage = {
    * for this viewer). Lasting signals only. Missing when the match has no two sides. The page
    * draws it from its own left side with `drawnWinChanceBreakdown`, and not at all when the match
    * is partial (not counted) for the player its court reads from. With an Always private player
-   * other than the viewer in the game, only the percentage is given: every face's rows and rating,
-   * and both averages, are null (D-2026-12-26-01).
+   * other than the viewer in the game, only the finished mark and the face ids are given: the chance,
+   * the Upset, every face's rows and rating, and both averages are null (D-2026-12-26-01; owner,
+   * December 27, 2026).
    */
   winChance?: GameWinChanceBreakdown
 }

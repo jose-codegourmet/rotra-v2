@@ -33,6 +33,11 @@ const wireAccount = {
   phone: '+639170000000',
   email: 'test.player@example.invalid',
   phoneHidden: false,
+  profileVisibility: 'public',
+  hiddenFromDirectory: false,
+  googleEmail: 'test.google@example.invalid',
+  googleLinkedAt: '2026-11-18T08:30:15.123Z',
+  hasPassword: false,
   revision: '4',
 }
 
@@ -122,7 +127,12 @@ describe('Player Information › real mode', () => {
       playerId,
       phone: wireAccount.phone,
       email: wireAccount.email,
-      phoneHidden: false,
+      phoneHidden: wireAccount.phoneHidden,
+      profileVisibility: wireAccount.profileVisibility,
+      hiddenFromDirectory: wireAccount.hiddenFromDirectory,
+      googleEmail: wireAccount.googleEmail,
+      googleLinkedAt: wireAccount.googleLinkedAt,
+      hasPassword: wireAccount.hasPassword,
     })
     reply(401, { error: { code: 'unauthenticated', message: 'Sign in to continue.' } })
     expect(await getMyAccount()).toBeNull()

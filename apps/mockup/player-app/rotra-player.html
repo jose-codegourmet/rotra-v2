@@ -889,6 +889,7 @@ a.srow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Win chance (D-2026-11-27-03): second pill after the format, then Upset in the warn colour. Lists draw it as text only; the Game page draws a button. */
 .gm-wc { font-variant-numeric: tabular-nums; }
 .gm-wc.up { color: var(--warn); }
+.gm-wc.hid { text-transform: none; letter-spacing: 0; } /* reads "Hidden", not small caps */
 button.gm-wc { border: 0; font-family: inherit; cursor: pointer; }
 button.gm-wc:hover { box-shadow: 0 0 0 2px var(--accent); }
 button.gm-wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -944,6 +945,7 @@ button.gm-wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
 .vs-hdrow > .vs-teamhd { flex: 1 1 auto; min-width: 0; width: auto; }
 .vs-team.r .vs-hdrow { flex-direction: row-reverse; }
 button.chip.wc-chip { font-family: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; flex: none; }
+button.chip.wc-chip.hid { background: transparent; } /* neutral, not the browser's button grey */
 button.chip.wc-chip:hover { box-shadow: 0 0 0 2px var(--accent); }
 button.chip.wc-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* P-WIN-CHANCE dialog (D-2026-11-27-03) */
@@ -2137,7 +2139,10 @@ const idByName = (n) => { const a = Object.keys(S.accounts).find((k) => S.accoun
 // form ratings; chance = 1 / (1 + 10^((opponents - own) / 2)), kept between 5% and 95%; Favored = 65% or more; Upset = the Favored
 // pair lost. Same sample data as the Queue mockup: made from the player id; a player with no account or record counts as level only.
 // One function (wcGame) feeds the pill, the team chips and the dialog rows, so the numbers always agree.
+// Owner, December 27, 2026 (changes D-2026-12-26-01): with an Always private player other than the viewer in the game, the Win chance is
+// hidden from this viewer: "Hidden" where every percent was, no Favored and no Upset. Guests and Private players do not count.
 const wcSeed = (pid) => { let h = 7; for (const ch of String(pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const wcHides = (pl) => !!pl.p && !pl.p.guest && !!pl.p.alwaysPrivate && pl.p.id !== S.me;
 function wcPlayer(n) {
   const id = idByName(n), p = id ? profileOf(id) : null, level = p && p.level != null ? p.level : 4;
   const out = { n, id, p, level, rec: false, winRate: 0.5, wr: 0, best: 0, place: 0, trend: 0 };
@@ -2156,12 +2161,17 @@ function wcGame(left, right, res) {
   if (!left.length || !right.length) return null;
   const side = (names) => { const players = names.map(wcPlayer); return { players, avg: players.reduce((t, x) => t + x.rating, 0) / players.length }; };
   const l = side(left), r = side(right);
+  if ([...l.players, ...r.players].some(wcHides)) {
+    for (const t of [l, r]) Object.assign(t, { avg: null, pct: null, fav: false, text: 'Hidden' });
+    return { l, r, fav: null, upset: false, hidden: true, text: 'Hidden' };
+  }
   const a = Math.max(0.05, Math.min(0.95, 1 / (1 + 10 ** ((r.avg - l.avg) / 2))));
   l.pct = Math.round(a * 100); r.pct = 100 - l.pct;
+  l.text = `${l.pct}%`; r.text = `${r.pct}%`;
   const top = Math.max(l.pct, r.pct), fav = top >= 65 ? (l.pct > r.pct ? 'l' : 'r') : null;
   l.fav = fav === 'l'; r.fav = fav === 'r';
   const upset = !!fav && !!res && ((fav === 'l') !== (res === 'W'));
-  return { l, r, fav, upset, text: `${l.pct}% · ${r.pct}%` };
+  return { l, r, fav, upset, hidden: false, text: `${l.text} · ${r.text}` };
 }
 const wcOfGame = (g, whoName) => (g.kind === 'partial' || !whoName ? null : wcGame([whoName, ...g.partner], g.opp, g.res));
 const wcSigned = (v) => { const x = Math.round(v * 100) / 100; return x === 0 ? '0.00' : `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`; };
@@ -2202,7 +2212,7 @@ function gameRow(g, who, ctx = null, at = null, o = {}) {
   const score = g.score ? `<span class="gm-score tnum" aria-label="Score ${g.score}">${g.score}</span>` : '<span class="gm-noscore" title="Winner recorded; score not entered">No score</span>';
   const nm = (n) => (rowMasked(other(n)) ? maskName(n) : n), meName = whoQ && rowMasked(whoQ) ? maskName(meLabel) : meLabel;
   const label = `${esc(g.fmt)}: ${esc(meName)}${g.partner.length ? ` and ${esc(g.partner.map(nm).join(' and '))}` : ''} versus ${esc(g.opp.map(nm).join(' and '))}`;
-  return `<div class="gm${partial ? ' partial' : ''}${o.rings ? ' rings' : ''}"><div class="gm-court ${won ? 'w-left' : 'w-right'}${opens ? ' opens' : ''}" role="group" aria-label="${label}">${gmCourtSVG()}${opens ? `<button type="button" class="gm-open" data-act="openMatch" data-mid="${esc(g.mid)}" aria-label="Open the match page: ${label}"></button>` : ''}<div class="gm-side">${mine}</div><div class="gm-pills"><span class="gm-fmt">${esc(g.fmt)}</span>${wc ? (o.wcMid ? `<button type="button" class="gm-fmt gm-wc" data-act="openWinChance" data-mid="${esc(o.wcMid)}" data-lead="${esc(who.name)}" aria-haspopup="dialog" aria-label="Win chance ${wc.l.pct}% and ${wc.r.pct}%. Explain">${wc.text}</button>` : `<span class="gm-fmt gm-wc" title="Win chance ${wc.text}">${wc.text}</span>`) + (wc.upset ? '<span class="gm-fmt gm-wc up">Upset</span>' : '') : ''}</div>${ctx && !partial ? `<button type="button" class="gm-share" data-act="openShare" data-kind="game" data-sid="${esc(ctx.sid)}" data-gi="${ctx.gi}" aria-label="Share this game" title="Share this game">${I.share}</button>` : ''}<div class="gm-res">${score}${res}</div><div class="gm-side">${theirs}</div></div>${g.note ? `<div class="gm-note small">${esc(g.note)}${g.kind === 'unranked' ? '' : ' · not counted'}</div>` : ''}</div>`;
+  return `<div class="gm${partial ? ' partial' : ''}${o.rings ? ' rings' : ''}"><div class="gm-court ${won ? 'w-left' : 'w-right'}${opens ? ' opens' : ''}" role="group" aria-label="${label}">${gmCourtSVG()}${opens ? `<button type="button" class="gm-open" data-act="openMatch" data-mid="${esc(g.mid)}" aria-label="Open the match page: ${label}"></button>` : ''}<div class="gm-side">${mine}</div><div class="gm-pills"><span class="gm-fmt">${esc(g.fmt)}</span>${wc ? (o.wcMid ? `<button type="button" class="gm-fmt gm-wc${wc.hidden ? ' hid' : ''}" data-act="openWinChance" data-mid="${esc(o.wcMid)}" data-lead="${esc(who.name)}" aria-haspopup="dialog" aria-label="Win chance ${wc.hidden ? wc.text : `${wc.l.text} and ${wc.r.text}`}. Explain">${wc.text}</button>` : `<span class="gm-fmt gm-wc${wc.hidden ? ' hid' : ''}" title="Win chance ${wc.hidden ? '· ' : ''}${wc.text}">${wc.text}</span>`) + (wc.upset ? '<span class="gm-fmt gm-wc up">Upset</span>' : '') : ''}</div>${ctx && !partial ? `<button type="button" class="gm-share" data-act="openShare" data-kind="game" data-sid="${esc(ctx.sid)}" data-gi="${ctx.gi}" aria-label="Share this game" title="Share this game">${I.share}</button>` : ''}<div class="gm-res">${score}${res}</div><div class="gm-side">${theirs}</div></div>${g.note ? `<div class="gm-note small">${esc(g.note)}${g.kind === 'unranked' ? '' : ' · not counted'}</div>` : ''}</div>`;
 }
 // Owner, November 13, 2026: "in profile it should show latest sessions joined · when they click on the session then they will see their matches from there".
 // Replaces the Latest matches card: the four latest sessions this player played in, newest first; a row opens that session's matches in a dialog.
@@ -2289,7 +2299,7 @@ function viewMatch() {
     return `<button type="button" class="vs-p lv-${g}${isOn(x) ? ' on' : ''}" data-act="mtPick" data-n="${esc(x.n)}" aria-pressed="${isOn(x)}" aria-label="${esc(x.shown)}, ${gl}. Show stats">${x.pic}<span class="vs-n"><b>${esc(x.shown)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`; };
   const wcg = partial ? null : wcGame(left.map((x) => x.n), right.map((x) => x.n), drawn.res);
   const vsTeam = (list, side, w) => { const on = list.length > 1 && list.every(isOn), lab = !partial ? (w ? 'Won' : 'Lost') : 'Not counted';
-    const wcs = wcg ? wcg[side] : null, wchip = wcs ? `<button type="button" class="chip wc-chip${wcs.fav ? ' ok' : ''}" data-act="openWinChance" data-mid="${esc(S.viewId)}" data-lead="${esc(lead)}" aria-haspopup="dialog" aria-label="Win chance ${wcs.pct}%${wcs.fav ? ', favored' : ''}. Explain">${wcs.pct}%</button>` : '';
+    const wcs = wcg ? wcg[side] : null, wchip = wcs ? `<button type="button" class="chip wc-chip${wcs.fav ? ' ok' : ''}${wcg.hidden ? ' hid' : ''}" data-act="openWinChance" data-mid="${esc(S.viewId)}" data-lead="${esc(lead)}" aria-haspopup="dialog" aria-label="Win chance ${wcs.text}${wcs.fav ? ', favored' : ''}. Explain">${wcs.text}</button>` : '';
     return `<div class="vs-team ${side}${!partial && w ? ' won' : ''}${on ? ' on' : ''}"><div class="vs-hdrow">${list.length > 1 ? `<button type="button" class="vs-teamhd" data-act="mtPickTeam" data-side="${side}" aria-pressed="${on}" aria-label="${lab} team: show stats for ${esc(list.map((x) => x.shown).join(' and '))}"><span class="label">${lab}</span><span class="vs-both">${on ? 'Showing both' : `See ${list.length === 2 ? 'both' : `all ${list.length}`}`}</span></button>` : `<span class="label">${lab}</span>`}${wchip}</div>${list.map((x) => vsP(x, side)).join('')}</div>`; };
   const vs = `<section class="card vs-card" aria-label="Players"><div class="vs-head"><span class="chip solid">${esc(drawn.fmt)}</span><span class="small muted">Tap a player or a team for stats</span></div>
     <div class="vs-body">${vsTeam(left, 'l', won)}<div class="vs-mid"><span class="vs-badge">VS</span>${drawn.score ? `<span class="vs-score tnum">${esc(drawn.score)}</span>` : '<span class="small muted">No score</span>'}</div>${vsTeam(right, 'r', !won)}</div></section>`;
@@ -5037,10 +5047,8 @@ const SHEETS_WINCHANCE = (sh) => {
   const view = (pl) => { const guest = !pl.p || pl.p.guest, q = guest ? { real: false, name: pl.n } : { real: true, p: pl.p }, hid = faceMasked(q);
     return { hid, name: hid ? maskName(pl.n) : pl.n, short: hid ? maskName(pl.p ? firstName(pl.p) : pl.n.split(' ')[0]) : (pl.p && !guest ? firstName(pl.p) : pl.n.split(' ')[0]),
       pic: avatar(guest ? { id: `x-${pl.n}`, name: hid ? maskName(pl.n) : pl.n, photo: hashStr(pl.n) % 4 !== 0 } : hid ? maskedView(pl.p) : pl.p) }; };
-  // Owner, December 26, 2026 (changes D-2026-12-26-01): with an Always private player other than the viewer in the game, the viewer gets the
-  // percentage only. Every card's rows and form rating, and both team averages, read Hidden. Guests and Private players do not count.
-  const lvHidden = (pl) => !!pl.p && !pl.p.guest && !!pl.p.alwaysPrivate && pl.p.id !== S.me;
-  const pctOnly = [...wc.l.players, ...wc.r.players].some(lvHidden);
+  // A hidden game (see wcGame) also reads Hidden for every player's rows and form rating and for both team averages (D-2026-12-26-01). The
+  // footer stays the same.
   const rows = (pl) => [
     ['Level', LEVELS[pl.level].label, String(pl.level), true],
     ['Club win rate', pl.rec ? `${Math.round(pl.winRate * 100)}%` : 'No record · counts as 50%', wcSigned(pl.wr), true],
@@ -5049,11 +5057,11 @@ const SHEETS_WINCHANCE = (sh) => {
     ['Leaderboard direction', pl.trend > 0 ? 'Rising' : 'Falling', wcSigned(pl.trend), pl.trend !== 0],
   ].filter((r) => r[3]).map((r) => `<div class="wcd-row"><span>${r[0]}</span><span class="d">${esc(r[1])}</span><span class="v">${r[2]}</span></div>`).join('');
   const team = (t) => { const vs = t.players.map(view);
-    return `<section class="wcd-team${t.fav ? ' fav' : ''}" aria-label="${esc(vs.map((v) => v.short).join(' and '))}, ${t.pct}%">
+    return `<section class="wcd-team${t.fav ? ' fav' : ''}" aria-label="${esc(vs.map((v) => v.short).join(' and '))}, ${wc.hidden ? 'win chance hidden' : t.text}">
       <div class="wcd-hd"><b>${esc(vs.map((v) => v.short).join(' & '))}</b></div>
-      <div class="wcd-pct"><span class="big">${t.pct}%</span>${t.fav ? chip('Favored', 'ok') : ''}</div>
-      ${t.players.map((pl, i) => `<div class="wcd-pl"><div class="wcd-who">${vs[i].pic}<span><b>${esc(vs[i].name)}</b><span class="small muted">${pctOnly ? 'Hidden' : `Form rating ${pl.rating.toFixed(1)}`}</span></span></div>${pctOnly ? '' : rows(pl)}</div>`).join('')}
-      <div class="wcd-avg"><span>Team average</span>${pctOnly ? '<span>Hidden</span>' : `<span class="v">${t.avg.toFixed(1)}</span>`}</div></section>`; };
+      <div class="wcd-pct"><span class="${wc.hidden ? 'small muted' : 'big'}">${t.text}</span>${t.fav ? chip('Favored', 'ok') : ''}</div>
+      ${t.players.map((pl, i) => `<div class="wcd-pl"><div class="wcd-who">${vs[i].pic}<span><b>${esc(vs[i].name)}</b><span class="small muted">${wc.hidden ? 'Hidden' : `Form rating ${pl.rating.toFixed(1)}`}</span></span></div>${wc.hidden ? '' : rows(pl)}</div>`).join('')}
+      <div class="wcd-avg"><span>Team average</span>${wc.hidden ? '<span>Hidden</span>' : `<span class="v">${t.avg.toFixed(1)}</span>`}</div></section>`; };
   return sheetWrap(`Win chance${wc.upset ? ` ${chip('Upset', 'warn')}` : ''}`, `<div class="wcd-teams">${team(wc.l)}${team(wc.r)}</div>
     <p class="small muted">Each pair's chance comes from the gap between the two team averages: one level apart is about 76%. Favored means 65% or more. An Upset is a match the Favored pair lost. A finished match is read from the lasting signals only: level, club win rate, best day and leaderboard.</p>`, foot, true);
 };

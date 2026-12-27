@@ -156,3 +156,25 @@ export const WinChanceOpensDialogLight: Story = {
   ...WinChanceOpensDialog,
   globals: { theme: 'light' },
 }
+/**
+ * An Always private player other than the viewer is in the game (owner, December 27, 2026): one
+ * “Hidden” pill in place of the percents, and never an Upset pill.
+ */
+export const WinChanceHidden: Story = {
+  args: { game: { ...withFaces(0, 0), winChance: null, upset: null }, onOpen: () => {} },
+  globals: { theme: 'dark' },
+}
+export const WinChanceHiddenLight: Story = { ...WinChanceHidden, globals: { theme: 'light' } }
+export const WinChanceHiddenPhone: Story = {
+  ...WinChanceHidden,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
+}
+/** On the Game page the “Hidden” pill still opens the Win chance dialog. */
+export const WinChanceHiddenOpensDialog: Story = {
+  args: { ...WinChanceHidden.args, onOpen: undefined, onOpenWinChance: () => {} },
+  globals: { theme: 'dark' },
+}
+export const WinChanceHiddenOpensDialogLight: Story = {
+  ...WinChanceHiddenOpensDialog,
+  globals: { theme: 'light' },
+}

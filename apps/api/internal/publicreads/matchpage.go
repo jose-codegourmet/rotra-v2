@@ -65,13 +65,14 @@ type chanceTeamDTO struct {
 	Average *float64        `json:"average"`
 }
 
-// chanceBreakdownDTO is GameWinChanceBreakdown: winchance.Breakdown with the same keys in the same order, and the hidden parts null.
+// chanceBreakdownDTO is GameWinChanceBreakdown: winchance.Breakdown with the same keys in the same order, and Chance,
+// Upset and the hidden parts of the teams null when any face in the game is hidden.
 type chanceBreakdownDTO struct {
-	Chance  winchance.Chance `json:"chance"`
-	TeamA   chanceTeamDTO    `json:"teamA"`
-	TeamB   chanceTeamDTO    `json:"teamB"`
-	Lasting bool             `json:"lasting"`
-	Upset   bool             `json:"upset"`
+	Chance  *winchance.Chance `json:"chance"`
+	TeamA   chanceTeamDTO     `json:"teamA"`
+	TeamB   chanceTeamDTO     `json:"teamB"`
+	Lasting bool              `json:"lasting"`
+	Upset   *bool             `json:"upset"`
 }
 
 type matchPageDTO struct {
@@ -97,15 +98,22 @@ func matchFaceAccess(guest bool, visibility sqlcgen.ProfileVisibility, playerID 
 	return nameMasked, visibility == sqlcgen.ProfileVisibilityAlwaysPrivate && (!v.ok || v.id != playerID), nameMasked
 }
 
-// winChanceHidden is winChanceHidden: whether a face leaves this viewer only the percentage of the game's Win chance (D-2026-12-26-01),
-// which is an Always private player's, for everyone but themselves. Not levelHidden, which is also true for a guest, who hides nothing here.
+// winChanceHidden is winChanceHidden: whether a face hides the game's Win chance from this viewer (D-2026-12-26-01; owner, December 27,
+// 2026): an Always private player's, for everyone but themselves. Not levelHidden, which is also true for a guest, who hides nothing here.
 func winChanceHidden(guest bool, visibility sqlcgen.ProfileVisibility, playerID pgtype.UUID, v viewerRef) bool {
 	_, levelHidden, _ := matchFaceAccess(guest, visibility, playerID, v)
 	return !guest && levelHidden
 }
 
-// hideWinChanceFaces is hideWinChanceFaces: one hidden face on either side hides the rows and form rating of every face and both averages,
-// since a hidden level could be worked back from the percentage and the other ratings. The chance, the Upset and the face ids do not change.
+// entryWinChanceHidden is winChanceHidden for a session entry, the one rule of the games list and the match page: an entry with no player,
+// or no RTR ID, is a guest.
+func entryWinChanceHidden(playerID pgtype.UUID, hasRtrID bool, visibility sqlcgen.NullProfileVisibility, state sqlcgen.NullPlayerProfileState, v viewerRef) bool {
+	return winChanceHidden(!playerID.Valid || !hasRtrID, effectiveVisibility(visibility, state), playerID, v)
+}
+
+// hideWinChanceFaces is hideWinChanceFaces: one hidden face on either side hides the chance, the Upset, the rows and form rating of every
+// face and both averages: with the other players' ratings from other games of the session, the chance alone gives a hidden level away
+// (owner, December 27, 2026). The finished mark (Lasting) and the face ids do not change.
 // The flags are in the order of the faces.
 func hideWinChanceFaces(b *winchance.Breakdown, hiddenA, hiddenB []bool) *chanceBreakdownDTO {
 	if b == nil {
@@ -125,7 +133,11 @@ func hideWinChanceFaces(b *winchance.Breakdown, hiddenA, hiddenB []bool) *chance
 		}
 		return out
 	}
-	return &chanceBreakdownDTO{Chance: b.Chance, TeamA: team(b.TeamA), TeamB: team(b.TeamB), Lasting: b.Lasting, Upset: b.Upset}
+	out := &chanceBreakdownDTO{TeamA: team(b.TeamA), TeamB: team(b.TeamB), Lasting: b.Lasting}
+	if !hidden {
+		out.Chance, out.Upset = &b.Chance, &b.Upset
+	}
+	return out
 }
 
 // matchCounting is matchCounting: the match-level counting.
@@ -340,6 +352,14 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		return "partial"
 	}
+	chanceHidden := func(ids []pgtype.UUID) []bool {
+		out := make([]bool, len(ids))
+		for i, id := range ids {
+			e := byEntry[id]
+			out[i] = entryWinChanceHidden(e.PlayerID, e.HasRtrID, e.ProfileVisibility, e.ProfileState, v)
+		}
+		return out
+	}
 	gameOf := func(f sqlcgen.ListSessionMatchFactsRow) gameDTO {
 		partnerPlayers := make([]courtPlayerDTO, len(f.PartnerEntryIds))
 		partners := make([]string, len(f.PartnerEntryIds))
@@ -361,12 +381,8 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		if g.Counting != "partial" {
 			left := append([]pgtype.UUID{f.SessionPlayerID}, f.PartnerEntryIds...)
-			if wc := winchance.OfGame(faces(left), faces(f.OpponentEntryIds), g.Result == "won"); wc != nil {
-				g.WinChance, g.Upset = &winChanceDTO{A: wc.Chance.A, B: wc.Chance.B, Strong: wc.Chance.Strong}, &wc.Upset
-				if wc.Chance.Favored != "" {
-					g.WinChance.Favored = &wc.Chance.Favored
-				}
-			}
+			hidden := slices.Contains(chanceHidden(left), true) || slices.Contains(chanceHidden(f.OpponentEntryIds), true)
+			g.gameChanceDTO = gameChance(winchance.OfGame(faces(left), faces(f.OpponentEntryIds), g.Result == "won"), hidden)
 		}
 		return g
 	}
@@ -432,14 +448,6 @@ func readMatchPage(ctx context.Context, q *sqlcgen.Queries, matchID pgtype.UUID,
 		}
 		if !gamesHidden {
 			out.BeforeGame = beforeGameRecord(out.EarlierGames)
-		}
-		return out
-	}
-	chanceHidden := func(ids []pgtype.UUID) []bool {
-		out := make([]bool, len(ids))
-		for i, id := range ids {
-			who := identityOf(id)
-			out[i] = winChanceHidden(who.guest, who.visibility, who.playerID, v)
 		}
 		return out
 	}

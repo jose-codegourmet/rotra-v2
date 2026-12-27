@@ -3,7 +3,7 @@ import type {
   WinChancePlayerBreakdown,
   WinChanceRow,
 } from '@rotra/data/match/win-chance'
-import type { HiddenWinChancePlayer } from '@rotra/data/player/game-win-chance'
+import { hideWinChanceFaces } from '@rotra/data/player/game-win-chance'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { WinChanceDialog, type WinChanceDialogPlayer } from './WinChanceDialog'
@@ -45,8 +45,6 @@ const lasting = (id: string, level: number): WinChancePlayerBreakdown => {
   ]
   return { id, rows, rating: level }
 }
-
-const hidden = (id: string): HiddenWinChancePlayer => ({ id, rows: null, rating: null })
 
 const base: WinChanceBreakdown = {
   chance: { a: 39, b: 61, favored: 'B', strong: false },
@@ -95,22 +93,32 @@ export const GuestPair: Story = {
   },
 }
 /**
- * On the game page, a game with an Always private player (masked name) as anyone else sees it: the
- * percentage only. "Hidden" for every player's form rating and rows, and for both team averages.
+ * On the game page, a game with an Always private player (masked name) as anyone else sees it:
+ * "Hidden" for both percents, every player's form rating (no rows) and both team averages. This game
+ * was a Favored pair's loss; neither the Favored chip nor the Upset chip shows.
  */
 export const HiddenPlayer: Story = {
   args: {
-    breakdown: {
-      chance: { a: 39, b: 61, favored: 'B', strong: false },
-      teamA: { players: [hidden('h1'), hidden('p4')], average: null },
-      teamB: { players: [hidden('p1'), hidden('p2')], average: null },
-      lasting: true,
-      upset: false,
-    },
+    breakdown: hideWinChanceFaces(
+      {
+        chance: { a: 31, b: 69, favored: 'B', strong: true },
+        teamA: { players: [lasting('h1', 4), lasting('p4', 4)], average: 4 },
+        teamB: { players: [lasting('p1', 5), lasting('p2', 5)], average: 5 },
+        lasting: true,
+        upset: true,
+      },
+      [true, false],
+      [false, false],
+    ),
     players: { ...players, h1: { name: 'C*** D***', shortName: 'C***' } },
   },
+  globals: { theme: 'dark' },
 }
 export const HiddenPlayerLight: Story = { ...HiddenPlayer, globals: { theme: 'light' } }
+export const HiddenPlayerPhone: Story = {
+  ...HiddenPlayer,
+  globals: { theme: 'dark', viewport: { value: 'phone' } },
+}
 export const LongNames: Story = {
   args: {
     players: {

@@ -19,12 +19,15 @@ import type { PlayerGame, PlayingLevel } from './player.types'
 /** One person on a side: their level in that game and, with a club record, their lasting form. */
 export type GameWinChanceFace = { level: PlayingLevel | null; form?: PlayerForm }
 
-/** What a drawn game court carries: `a` is the left side. */
-export type GameWinChance = { winChance: WinChance; upset: boolean }
+/**
+ * What a drawn game court carries: `a` is the left side. Both are null when the game's Win chance is
+ * hidden from this viewer (owner, December 27, 2026): the pill reads "Hidden", with no Upset mark.
+ */
+export type GameWinChance = { winChance: WinChance | null; upset: boolean | null }
 
 /**
- * A face of a game this viewer gets only the percentage of (D-2026-12-26-01): the face stays, its
- * rows and form rating do not.
+ * A face of a game whose Win chance is hidden from this viewer (D-2026-12-26-01): the face stays,
+ * its rows and form rating do not.
  */
 export type HiddenWinChancePlayer = { id: string; rows: null; rating: null }
 /** A side as one viewer gets it: `average` is null when any face in the game is hidden. */
@@ -34,9 +37,14 @@ export type GameWinChanceTeam = {
 }
 /**
  * A finished game's breakdown as one viewer gets it: in full (every `WinChanceBreakdown` is one), or
- * with every face and both averages hidden. Never a mix.
+ * with the chance, the Upset, every face and both averages null. Never a mix.
  */
-export type GameWinChanceBreakdown = Omit<WinChanceBreakdown, 'teamA' | 'teamB'> & {
+export type GameWinChanceBreakdown = Omit<
+  WinChanceBreakdown,
+  'chance' | 'upset' | 'teamA' | 'teamB'
+> & {
+  chance: WinChance | null
+  upset: boolean | null
   teamA: GameWinChanceTeam
   teamB: GameWinChanceTeam
 }
@@ -85,9 +93,10 @@ export function gameWinChanceBreakdown(
 
 /**
  * The breakdown without what this viewer may not have (D-2026-12-26-01). One hidden face on either
- * side hides the rows and form rating of every face and both averages, since a hidden level could be
- * worked back from the percentage and the other ratings. The chance, the Upset and the face ids do
- * not change. `hiddenA` and `hiddenB` are in the order of the teams' faces.
+ * side hides the chance, the Upset, the rows and form rating of every face and both averages: with
+ * the other players' ratings from other games of the session, the chance alone gives a hidden level
+ * away (owner, December 27, 2026). The finished mark (`lasting`) and the face ids do not change.
+ * `hiddenA` and `hiddenB` are in the order of the teams' faces.
  */
 export function hideWinChanceFaces(
   breakdown: WinChanceBreakdown,
@@ -99,7 +108,13 @@ export function hideWinChanceFaces(
     players: side.players.map((p) => ({ id: p.id, rows: null, rating: null })),
     average: null,
   })
-  return { ...breakdown, teamA: team(breakdown.teamA), teamB: team(breakdown.teamB) }
+  return {
+    ...breakdown,
+    chance: null,
+    upset: null,
+    teamA: team(breakdown.teamA),
+    teamB: team(breakdown.teamB),
+  }
 }
 
 /** The pill of a game court from its breakdown. */
@@ -108,19 +123,21 @@ export const gameWinChanceOf = (breakdown: WinChanceBreakdown | null): GameWinCh
 
 /**
  * The pill fields of a `PlayerGame` (spread into it). Nothing for a partial game (not counted as a
- * result) or a game without two sides.
+ * result) or a game without two sides. `hidden`: an Always private player other than the viewer is on
+ * the court (`winChanceHidden`), so a game that has the fields has both as null.
  */
 export function gameWinChanceFields(
   game: Pick<PlayerGame, 'format' | 'counting' | 'result'>,
   left: readonly GameWinChanceFace[],
   right: readonly GameWinChanceFace[],
+  hidden = false,
 ): Partial<GameWinChance> {
   if (game.counting === 'partial') return {}
-  return (
-    gameWinChanceOf(
-      gameWinChanceBreakdown(game.format, left, right, game.result === 'won' ? 'left' : 'right'),
-    ) ?? {}
+  const shown = gameWinChanceOf(
+    gameWinChanceBreakdown(game.format, left, right, game.result === 'won' ? 'left' : 'right'),
   )
+  if (!shown) return {}
+  return hidden ? { winChance: null, upset: null } : shown
 }
 
 const flipChance = (chance: WinChance): WinChance => ({
@@ -157,7 +174,7 @@ export function drawnWinChanceBreakdown(
   if (!teamA || !teamB) return null
   return {
     ...breakdown,
-    chance: flipped ? flipChance(breakdown.chance) : breakdown.chance,
+    chance: flipped && breakdown.chance ? flipChance(breakdown.chance) : breakdown.chance,
     teamA,
     teamB,
   }

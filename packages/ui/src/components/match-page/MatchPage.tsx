@@ -258,6 +258,7 @@ function MatchPageContent({
     own && viewer && player.playerId === viewer ? onShareGame : undefined
   const shareCourt = lead ? share(lead) : undefined
   // Win chance (D-2026-11-27-03), read as the court is drawn; never on a partial (not counted) game.
+  // A null chance (an Always private player other than the viewer is in the game) reads “Hidden”.
   const breakdown =
     page.winChance && lead && lead.counting !== 'partial'
       ? drawnWinChanceBreakdown(

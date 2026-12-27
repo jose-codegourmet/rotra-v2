@@ -83,7 +83,9 @@ export const NOT_RANKED_NOTE =
  * person had played in the session, this one included; 2026-11-14 log). A game of a not ranked
  * session keeps its Won / Lost and carries the not ranked note, without “· not counted”. A game
  * with `winChance` shows “41% · 59%” after the format, left side first, then Upset when the
- * Favored side lost (D-2026-11-27-03); a partial game never does.
+ * Favored side lost (D-2026-11-27-03); a partial game never does. A null `winChance` (an Always
+ * private player other than the viewer is in the game) reads “Hidden”, with no Upset (owner, December
+ * 27, 2026).
  */
 export function GameRow({
   game,
@@ -154,14 +156,21 @@ export function GameRow({
     <MatchCourt
       cornerLabel={MATCH_FORMAT_LABELS[game.format]}
       winChance={
-        game.winChance && !partial
-          ? {
-              text: winChanceText(game.winChance),
-              title: winChanceTitle(game.winChance),
-              upset: !!game.upset,
-              onOpen: onOpenWinChance,
-            }
-          : undefined
+        game.winChance === undefined || partial
+          ? undefined
+          : game.winChance === null
+            ? {
+                text: 'Hidden',
+                title: 'Win chance · Hidden',
+                upset: false,
+                onOpen: onOpenWinChance,
+              }
+            : {
+                text: winChanceText(game.winChance),
+                title: winChanceTitle(game.winChance),
+                upset: !!game.upset,
+                onOpen: onOpenWinChance,
+              }
       }
       ariaLabel={`${MATCH_FORMAT_LABELS[game.format]}: ${meLabel}${partners.length ? ` and ${partners.map((p) => p.name).join(' and ')}` : ''} versus ${opponents.map((p) => p.name).join(' and ')}`}
       left={left}

@@ -33,8 +33,8 @@ export function matchFaceAccess(identity: MatchFaceIdentity, viewerPlayerId: str
 }
 
 /**
- * Whether a face leaves this viewer only the percentage of the game's Win chance
- * (D-2026-12-26-01, `hideWinChanceFaces`): an Always private player's, for everyone but themselves.
+ * Whether a face hides the game's Win chance from this viewer (D-2026-12-26-01; owner, December 27,
+ * 2026; `hideWinChanceFaces`): an Always private player's, for everyone but themselves.
  * Not `levelHidden`, which is also true for a guest, who hides nothing here.
  */
 export const winChanceHidden = (identity: MatchFaceIdentity, viewerPlayerId: string | null) =>

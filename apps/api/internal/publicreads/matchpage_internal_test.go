@@ -11,7 +11,7 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/rules/winchance"
 )
 
-// What the game page's Win chance gives a viewer of a game with an Always private player (D-2026-12-26-01).
+// What the Win chance of the game page and the games list gives a viewer of a game with an Always private player (D-2026-12-26-01).
 
 // testBreakdown is a doubles game the Favored pair (Team A) lost, so chance and upset both say something.
 func testBreakdown() *winchance.Breakdown {
@@ -41,15 +41,15 @@ func TestHideWinChanceFacesChangesNothingWithNoHiddenFace(t *testing.T) {
 	}
 }
 
-func TestHideWinChanceFacesLeavesOnlyThePercentageWithAnyHiddenFace(t *testing.T) {
+func TestHideWinChanceFacesLeavesOnlyTheFaceIdsWithAnyHiddenFace(t *testing.T) {
 	b := testBreakdown()
 	if !b.Upset {
 		t.Fatal("the test game is not an Upset")
 	}
-	want := `{"chance":` + jsonOf(t, b.Chance) +
+	want := `{"chance":null` +
 		`,"teamA":{"players":[{"id":"a0","rows":null,"rating":null},{"id":"a1","rows":null,"rating":null}],"average":null}` +
 		`,"teamB":{"players":[{"id":"b0","rows":null,"rating":null},{"id":"b1","rows":null,"rating":null}],"average":null}` +
-		`,"lasting":true,"upset":true}`
+		`,"lasting":true,"upset":null}`
 	for _, c := range []struct {
 		name             string
 		hiddenA, hiddenB []bool
@@ -91,6 +91,60 @@ func TestWinChanceHiddenOnlyForAnAlwaysPrivatePlayerSeenByOthers(t *testing.T) {
 	} {
 		if got := winChanceHidden(c.guest, c.visibility, c.player, c.v); got != c.want {
 			t.Errorf("%s: hidden = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestEntryWinChanceHiddenReadsTheEffectiveVisibility(t *testing.T) {
+	id := pgtype.UUID{Bytes: [16]byte{1}, Valid: true}
+	vis := func(v sqlcgen.ProfileVisibility) sqlcgen.NullProfileVisibility {
+		return sqlcgen.NullProfileVisibility{ProfileVisibility: v, Valid: true}
+	}
+	always, private := vis(sqlcgen.ProfileVisibilityAlwaysPrivate), vis(sqlcgen.ProfileVisibilityPrivate)
+	claimed := sqlcgen.NullPlayerProfileState{PlayerProfileState: sqlcgen.PlayerProfileStateClaimed, Valid: true}
+	unclaimed := sqlcgen.NullPlayerProfileState{}
+	for _, c := range []struct {
+		name       string
+		playerID   pgtype.UUID
+		hasRtrID   bool
+		visibility sqlcgen.NullProfileVisibility
+		state      sqlcgen.NullPlayerProfileState
+		v          viewerRef
+		want       bool
+	}{
+		{"no entry or no player", pgtype.UUID{}, false, sqlcgen.NullProfileVisibility{}, unclaimed, viewerRef{}, false},
+		{"Always private with no RTR ID is a guest", id, false, always, claimed, viewerRef{}, false},
+		{"Always private", id, true, always, claimed, viewerRef{}, true},
+		{"Always private, not registered", id, true, always, unclaimed, viewerRef{}, true},
+		{"Always private, to themself", id, true, always, claimed, viewerRef{id: id, ok: true}, false},
+		{"Private", id, true, private, claimed, viewerRef{}, false},
+	} {
+		if got := entryWinChanceHidden(c.playerID, c.hasRtrID, c.visibility, c.state, c.v); got != c.want {
+			t.Errorf("%s: hidden = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestGameWinChanceIsAbsentNullOrAValue(t *testing.T) {
+	const start = `{"id":"m","format":"doubles","partners":null,"opponents":null,"partnerPlayers":null,"opponentPlayers":null,` +
+		`"counting":"counted","result":"lost","score":null`
+	played := winchance.OfGame([]winchance.Face{{Level: 8}}, []winchance.Face{{Level: -1}}, false)
+	even := winchance.OfGame([]winchance.Face{{Level: 3}}, []winchance.Face{{Level: 3}}, true)
+	for _, c := range []struct {
+		name   string
+		chance *gameChanceDTO
+		want   string
+	}{
+		{"a read without win chance, or a partial game", nil, ""},
+		{"no two sides", gameChance(nil, false), ""},
+		{"no two sides, hidden", gameChance(nil, true), ""},
+		{"hidden", gameChance(played, true), `,"winChance":null,"upset":null`},
+		{"an Upset", gameChance(played, false), `,"winChance":` + jsonOf(t, played.Chance) + `,"upset":true`},
+		{"even", gameChance(even, false), `,"winChance":{"a":50,"b":50,"favored":null,"strong":false},"upset":false`},
+	} {
+		g := gameDTO{ID: "m", Format: "doubles", Counting: "counted", Result: "lost", gameChanceDTO: c.chance}
+		if got, want := jsonOf(t, g), start+c.want+"}"; got != want {
+			t.Errorf("%s:\n got %s\nwant %s", c.name, got, want)
 		}
 	}
 }

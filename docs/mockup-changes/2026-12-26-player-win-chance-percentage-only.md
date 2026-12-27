@@ -9,7 +9,7 @@ Screen ID: P-WIN-CHANCE, on P-MATCH-PAGE
 Artifact: none
 Components: win-chance-dialog
 Supersedes: 2026-12-26-player-win-chance-hidden.md
-Superseded by: none
+Superseded by: 2026-12-27-player-win-chance-hidden-percentage.md
 
 ## What changed
 - In a finished game with an **Always private** player other than the viewer: before, only that player's card and their team's average read "Hidden". Now every player's card reads "Hidden" on the line where "Form rating 4.5" was, with no rows under it, and both team averages read "Hidden". The viewer gets the percentage only.

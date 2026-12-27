@@ -100,11 +100,13 @@ export type PlayerGame = {
   /**
    * Win chance (D-2026-11-27-03): each side's chance as the court is drawn, `a` = the left side
    * (the profile owner's), from the lasting signals only (`gameWinChance.rules`). Missing on a
-   * partial game, on a game without two sides, and on reads outside ROTRA Player.
+   * partial game, on a game without two sides, and on reads outside ROTRA Player. Null when an
+   * Always private player other than the viewer is in the game: it reads "Hidden" (D-2026-12-26-01;
+   * owner, December 27, 2026).
    */
-  winChance?: import('../match/winChance.rules').WinChance
-  /** With `winChance`: the Favored side (65% or more) lost this game. */
-  upset?: boolean
+  winChance?: import('../match/winChance.rules').WinChance | null
+  /** With `winChance`: the Favored side (65% or more) lost this game. Null when that is null. */
+  upset?: boolean | null
 }
 /**
  * One person on a game court, as this viewer may see them (`projectPlayerName`, D-2026-12-15-01).

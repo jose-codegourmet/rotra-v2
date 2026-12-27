@@ -371,6 +371,8 @@ describe('complete flexible Queue Session rules', () => {
       s.sessions[0]!.playersPerCourt = 2
       s.courts = s.courts.slice(0, 1)
       s.matches = []
+      // The store seeds waiters for other prepared sessions (D-2026-12-03-01).
+      s.waitlist = []
     })
     const candidate = readMockState().clubPlayers.find(
       (p) => !fixture.roster.some((r) => r.clubPlayerId === p.id),

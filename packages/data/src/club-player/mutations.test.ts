@@ -101,9 +101,10 @@ describe('Saved players › Add player (no session)', () => {
   it("saves another club's unclaimed player under this club's own name", async () => {
     const found = (await lookupPlayer(unclaimedFixtures.otherClubRtrId)).player
     if (!found) throw new Error('No unclaimed player of another club in the fixtures')
+    // D-2026-11-23-01: the first club's name shows; this club still enters its own.
     expect(found).toMatchObject({
       identity: 'unclaimed',
-      fullName: '',
+      fullName: 'Ivan dela Rosa',
       picture: null,
       suggestion: null,
       ownNameRequired: true,

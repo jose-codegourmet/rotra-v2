@@ -508,7 +508,8 @@ async function addSavedPlayerIn(
 
 /**
  * New guest or phone-entered player (Q-ROSTER · New player). A phone is kept only as private intake
- * awaiting identity resolution after sync (F07.22); it never reaches roster payloads.
+ * awaiting identity resolution after sync (F07.22); it never reaches roster payloads. An email that
+ * links a registered player also tells them, as a Player lookup add does.
  */
 export async function createClubPlayer(
   tx: Tx,
@@ -604,6 +605,8 @@ export async function createClubPlayer(
   if (!resolved) throw new Error('Email resolution failed')
   if (resolved.kind === 'unclaimed' && resolved.created) noteCreatedEntry(tx, resolved.entryId)
   await pointRecordAt(tx, context.clubId, id, resolved)
+  if (resolved.kind === 'registered')
+    await notifySavedPlayer(tx, context.clubId, resolved.playerId, operationId)
   clubPlayer = await tx.clubPlayer.findUniqueOrThrow({
     where: { clubId_id: { clubId: context.clubId, id } },
   })

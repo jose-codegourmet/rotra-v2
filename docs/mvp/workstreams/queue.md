@@ -164,6 +164,10 @@ Decisions: [D-05](../decisions/2026-11-07.md#d-2026-11-07-05), [D-06](../decisio
 - [D-2026-12-03-04](../decisions/2026-12-03.md#d-2026-12-03-04) — the regression simulation's fairness check counts matches played, not counted games (simulation only; implemented on a branch, not merged).
 - [D-2026-12-26-02](../decisions/2026-12-26.md#d-2026-12-26-02) — Player lookup finds an Always private player only by exact RTR ID or exact email, never by name, part of a name or nickname; the exact email or RTR ID of a player with Hide me on answers as one that belongs to nobody (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 - [D-2026-12-26-03](../decisions/2026-12-26.md#d-2026-12-26-03) — published standings on the public session page show full names to everyone; awards, Off Day, participants and the waitlist stay masked, and the Share leaderboard image masks Private and Always private players and guests, with two known gaps (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
+- [D-2026-12-27-02](../decisions/2026-12-27.md#d-2026-12-27-02) — Hide me from Player Information keeps a player out of Player lookup; a club that types their email in New player still links its record to the account and sees it (by design, no code change).
+- [D-2026-12-27-03](../decisions/2026-12-27.md#d-2026-12-27-03) — a registered player whose email a club types in New player gets the "CLUB added you" notice once, with Hide me on or off (built on `go-stack` in Go and TypeScript real mode; not in mock mode, and not for Edit details).
+- [D-2026-12-27-04](../decisions/2026-12-27.md#d-2026-12-27-04) — the exact email, RTR ID or social link of an unclaimed person archived by Admin answers in Player lookup as one that belongs to nobody (built on `go-stack` in Go and TypeScript real mode).
+- [D-2026-12-27-05](../decisions/2026-12-27.md#d-2026-12-27-05) — the Queue prototype's Share leaderboard dialog shows unclaimed players in full; the two known gaps of the image stay, with the reasons (prototype only; no migration).
 
 ## Blocking open decisions
 

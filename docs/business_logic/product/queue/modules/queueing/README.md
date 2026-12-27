@@ -110,7 +110,7 @@ Auto Queue (court filling), Main Queue regeneration, Add match and Make match ar
 
 ### Win chance
 
-**Owner decision, November 27, 2026 ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02); built in the mockup, the mock app and real mode, `@rotra/data` match/winChance.rules.ts; [log](../../../../../mockup-changes/2026-11-27-queue-win-chance.md)).** Every Queue Master match card shows each pair's **Win chance**; the two percents add up to 100. A pair at 65% or more is **Favored** (accent colour). A completed match the Favored pair lost is marked **Upset**. Queue Master only: never on the public page, in the Player app, in results or in exports.
+**Owner decision, November 27, 2026 ([D-2026-11-27-02](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-02); built in the mockup, the mock app and real mode, `@rotra/data` match/winChance.rules.ts; [log](../../../../../mockup-changes/2026-11-27-queue-win-chance.md)).** Every Queue Master match card shows each pair's **Win chance**; the two percents add up to 100. A pair at 65% or more is **Favored** (accent colour). A completed match the Favored pair lost is marked **Upset**. These cards are Queue Master only, and Win chance is never on the public page, in results or in exports. Finished games in ROTRA Player show it since [D-2026-11-27-03](../../../../../mvp/decisions/2026-11-27.md#d-2026-11-27-03) ([rules there](../../../player-information/README.md#win-chance)).
 
 Each player has a form rating in level steps (Beginner Low = 0 … Advanced High = 8; no level = 4):
 

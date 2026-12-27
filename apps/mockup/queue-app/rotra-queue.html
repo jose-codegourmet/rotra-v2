@@ -8107,8 +8107,10 @@ const SHEETS = {
   shareBoard(sh) {
     const s = S.sessions.find((x) => x.id === sh.sid) || cur(), st = standings(s), fmt = SHARE_FMTS.some(([k]) => k === sh.fmt) ? sh.fmt : 'post';
     const per = LB_SHARE_ROWS[fmt], pages = Math.max(1, Math.ceil(st.length / per)), pick = (sh.pick || []).filter((k) => k < pages), n = pick.length;
-    const nameOf = (p) => (p.identity === 'registered' && !alwaysPrivate(p) ? p.name : maskName(p.name));
-    const faceOf = (p) => (p.identity === 'registered' || alwaysPrivate(p) ? avatar(p) : pubAvatar(p));
+    // Owner, December 27, 2026: an unclaimed player is public until they register, so only private players and guests are masked.
+    const inFull = (p) => p.identity !== 'guest' && !alwaysPrivate(p);
+    const nameOf = (p) => (inFull(p) ? p.name : maskName(p.name));
+    const faceOf = (p) => (inFull(p) || alwaysPrivate(p) ? avatar(p) : pubAvatar(p));
     // Artifact comment, same day: for a signed-in player on the session page, their own row is highlighted in the images, the image
     // they're on says "You're here", and the carousel opens on it.
     const me = S.screen === 'public' ? pubViewer()?.id : null, myIdx = me ? st.findIndex((r) => r.pid === me) : -1, myPage = myIdx >= 0 ? Math.floor(myIdx / per) : -1;

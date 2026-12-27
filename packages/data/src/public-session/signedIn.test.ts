@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { applyFullHouseFixtures, FULL_HOUSE_QUEUE_SIZES } from '../fixtures/matchCards'
-import { JOSE_PLAYER_ID } from '../fixtures/players'
+import { JOSE_PLAYER_ID, storyIdentityPlayers } from '../fixtures/players'
 import { setMockLatencyEnabled } from '../mock/latency'
 import { mockStore } from '../mock/store'
 import type { SessionCostEstimate } from '../session-cost/sessionCost.types'
@@ -30,7 +30,7 @@ describe('Public session › Full house, visitor and signed-in versions', () => 
     expect('queue' in page).toBe(false)
   })
 
-  it('shows registered players in full, masks guests, never uncapped for a visitor', async () => {
+  it('shows every name but always-private players to a signed-in player, uncapped', async () => {
     const page = await getSignedInSession(slug, JOSE_PLAYER_ID)
     expect(page.audience).toBe('signed-in')
     expect(page.participants).toHaveLength(page.participantCount ?? -1)
@@ -39,10 +39,14 @@ describe('Public session › Full house, visitor and signed-in versions', () => 
     expect(jose).toMatchObject({ name: 'Jose', masked: false })
     expect(jose?.rtrId).toBeTruthy()
     expect(page.participants.filter((p) => p.isViewer)).toHaveLength(1)
-    const guest = page.participants.find((p) => p.name.startsWith('W***'))
-    expect(guest).toMatchObject({ masked: true, rtrId: null, nickname: null })
-    const unclaimed = page.waitlist.find((p) => p.masked)
-    expect(unclaimed).toMatchObject({ rtrId: null })
+    // D-2026-12-09-02: guests and older unclaimed records show their saved name, with no RTR ID.
+    const guest = page.participants.find((p) => p.name === storyIdentityPlayers.guest.fullName)
+    expect(guest).toMatchObject({ masked: false, rtrId: null, nickname: null })
+    const unclaimed = page.waitlist.find((p) => p.name === storyIdentityPlayers.unclaimed.fullName)
+    expect(unclaimed).toMatchObject({ masked: false, rtrId: null })
+    const masked = [...page.participants, ...page.waitlist].filter((p) => p.masked)
+    expect(masked.length).toBeGreaterThan(0)
+    expect(masked.every((p) => p.profile === 'private' && p.name.includes('***'))).toBe(true)
     expect(page.waitlist.some((p) => !p.masked && p.rtrId)).toBe(true)
   })
 
@@ -164,7 +168,9 @@ describe('Public session › participant profile cards (#731)', () => {
       expect(p.pictureUrl).toBeTruthy()
       expect(p.tonight).toBeUndefined()
     }
-    expect(page.participants.find((p) => p.name.startsWith('W***'))?.profile).toBe('guest')
+    // A guest's full name still opens the Not on ROTRA yet card (D-2026-12-09-02).
+    const guest = page.participants.find((p) => p.name === storyIdentityPlayers.guest.fullName)
+    expect(guest?.profile).toBe('guest')
     expect(page.participants.find((p) => p.isViewer)?.profile).toBe('registered')
     expect(page.participants.find((p) => p.isViewer)?.tonight).toBeDefined()
     expect(page.waitlist.every((p) => p.tonight === undefined)).toBe(true)

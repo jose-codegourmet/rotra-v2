@@ -64,6 +64,9 @@ describe('Admin player management rules', () => {
       noRank: 1,
       registered: 1,
       unclaimed: 1,
+      // Registered players only (D-2026-11-23-07): b is registered and not verified.
+      verified: 0,
+      unverified: 1,
     })
     expect(selectAdminPlayers(rows, { archived: 'archived' }).rows.map((p) => p.id)).toEqual(['c'])
     expect(selectAdminPlayers(rows, { addedFrom: '2026-10-02', addedTo: '2026-10-02' }).total).toBe(

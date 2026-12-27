@@ -138,8 +138,20 @@ describe('withPlaceholderFlag', () => {
 })
 
 describe('the catalog', () => {
-  it('starts empty, without the placeholder', async () => {
+  // D-2026-11-18-01: ROTRA's own flags ship in the catalog, off and with no adder.
+  it('starts with only the Google sign-in flag, off, without the placeholder', async () => {
     const { featureFlags } = await import('../fixtures/featureFlags')
-    expect(featureFlags).toEqual([])
+    expect(featureFlags).toEqual([
+      {
+        key: 'player_google_sign_in',
+        name: 'Google sign-in for players',
+        description:
+          'Players sign in and register with Continue with Google. While off, the Player app uses email and password as before.',
+        on: false,
+        revision: 1,
+        createdAt: '2026-11-18T09:00:00+08:00',
+        createdByEmail: '',
+      },
+    ])
   })
 })

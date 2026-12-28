@@ -3691,5 +3691,359 @@
         "message": "Not found."
       }
     }
+  },
+  "share_late_private": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "share_late_always_private": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "share_late_public": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "Vik Rao",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "Vik Rao",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "share_not_registered": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/vik-club.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/vik-club.png"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "share_private_at_entry": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "V*** R***",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "share_unclaimed_private": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "published": true,
+      "position": 1,
+      "games": {
+        "b6000000-0000-4000-8000-000000000001": {
+          "partners": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Sam Cruz",
+              "picture": "https://example.test/p1.png"
+            },
+            {
+              "name": "U*** O***",
+              "picture": "https://example.test/p3.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000002": {
+          "partners": [],
+          "opponents": [
+            {
+              "name": "Vik Rao",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        },
+        "b6000000-0000-4000-8000-000000000003": {
+          "partners": [
+            {
+              "name": "Player",
+              "picture": null
+            }
+          ],
+          "opponents": [
+            {
+              "name": "Tess Lopez",
+              "picture": "https://example.test/p2.png"
+            },
+            {
+              "name": "Vik Rao",
+              "picture": "https://example.test/p4.png"
+            }
+          ]
+        }
+      }
+    }
   }
 }

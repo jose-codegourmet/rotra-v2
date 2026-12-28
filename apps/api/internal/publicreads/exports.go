@@ -23,6 +23,12 @@ func ClubInitials(name string) UTF16String { return clubInitials(name) }
 // MaskPublicName is maskPublicName() in @rotra/data/public-session/rules.
 func MaskPublicName(name string) string { return maskPublicName(name) }
 
+// MaskedForVisitor is whether a player's name is masked for a caller who is not signed in: Private and Always private
+// players, an unclaimed one counting as Public until they register (isMasked over effectiveVisibility).
+func MaskedForVisitor(visibility sqlcgen.NullProfileVisibility, state sqlcgen.NullPlayerProfileState) bool {
+	return isMasked(effectiveVisibility(visibility, state), viewerRef{}, pgtype.UUID{})
+}
+
 // JSTrim is String.prototype.trim.
 func JSTrim(s string) string { return jsTrim(s) }
 

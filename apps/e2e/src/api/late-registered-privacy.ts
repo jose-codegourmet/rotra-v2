@@ -3,6 +3,7 @@ import { readClock } from '../clock.ts'
 import type { ApiReply, AppClient } from './client.ts'
 import { unique } from './clubs.ts'
 import {
+  type Face,
   facesOf,
   type GamePage,
   type GamePill,
@@ -20,15 +21,18 @@ import { startInsideOnePeriod } from './standings.ts'
 
 /**
  * A person a club saved without an account, who plays a finished game and only then registers and
- * chooses Always private, for REG-161 to REG-161d.
+ * chooses Always private, for REG-161 to REG-161h.
  */
 
 /** How the club has the email the person later registers with. */
 export type EmailGiven = 'when saved' | 'in Edit details, after the game'
 
+/** What an answer may call a person: their full name, or the masked one. */
+export type Named = { fullName: string; masked: string }
+
 export type LateNight = {
   /** The person, by the club's record; in both games, on the winning team. */
-  late: { clubPlayerId: string; fullName: string; masked: string }
+  late: Named & { clubPlayerId: string }
   /** Registered and Always private before the games, and in both of them. */
   control: Person
   /** Registered and Public, and in both games: their list of games is read. */
@@ -185,14 +189,41 @@ const pillText = ({ winChance, upset }: GamePill) => {
   return `${percentages ? `${percentages.join('/')}%` : 'no percentage'}, ${upset == null ? 'no Upset' : `Upset ${upset}`}`
 }
 
+const isNamed =
+  ({ fullName, masked }: Named) =>
+  ({ name }: { name: string }) =>
+    name === fullName || name === masked
+
+/** The one face a person has on a game's page. */
+export function faceOf(reply: ApiReply<GamePage>, person: Named) {
+  const [face, ...more] = facesOf(reply).filter(isNamed(person))
+  if (!face || more.length)
+    throw new Error(`[e2e] the person is not on the page once: ${said(reply)}`)
+  return face as Face & { beforeGame: { wins: number; losses: number } | null }
+}
+
+/** Whether an answer has a person's full name anywhere, or only the masked one. */
+export function nameText(reply: ApiReply<unknown>, { fullName, masked }: Named) {
+  const names = valuesIn(reply.body).map(({ value }) => value)
+  if (names.some((value) => typeof value === 'string' && value.includes(fullName)))
+    return 'the full name'
+  if (!names.includes(masked))
+    throw new Error(`[e2e] the person is not in the answer: ${said(reply)}`)
+  return 'only the masked name'
+}
+
+/** What a game's page shows of a person's earlier games that session, and their record in them. */
+export function earlierText(reply: ApiReply<GamePage>, person: Named) {
+  const { earlierGames, beforeGame } = faceOf(reply, person)
+  return `earlier games ${earlierGames.length}, ${beforeGame ? `record ${beforeGame.wins}-${beforeGame.losses}` : 'no record'}`
+}
+
 /** What a game's page shows of its Win chance and of one person's level row, in words without ids. */
-export function pageText(reply: ApiReply<GamePage>, person: { fullName: string; masked: string }) {
+export function pageText(reply: ApiReply<GamePage>, person: Named) {
   const { teamA, teamB, winChance } = reply.body.match
   if (!winChance) throw new Error(`[e2e] the page has no Win chance: ${said(reply)}`)
-  const isPerson = ({ name }: { name: string }) =>
-    name === person.fullName || name === person.masked
-  if (facesOf(reply).filter(isPerson).length !== 1)
-    throw new Error(`[e2e] the person is not on the page once: ${said(reply)}`)
+  faceOf(reply, person)
+  const isPerson = isNamed(person)
   // The breakdown's players are in the order of the team's faces.
   const [team, at] = teamA.some(isPerson)
     ? [winChance.teamA, teamA.findIndex(isPerson)]

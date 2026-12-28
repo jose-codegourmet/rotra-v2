@@ -8,7 +8,9 @@
     "UPDATE players SET profile_visibility = v.vis::profile_visibility, hidden_from_directory = false FROM (VALUES ('d1000000-0000-4000-8000-000000000001', 'public'), ('d1000000-0000-4000-8000-000000000003', 'always_private'), ('d1000000-0000-4000-8000-000000000004', 'always_private')) AS v(pid, vis) WHERE id = v.pid::uuid",
     "UPDATE club_players SET removed_at = NULL WHERE player_id = 'd1000000-0000-4000-8000-000000000001' AND id <> 'e2000000-0000-4000-8000-000000000013'",
     "UPDATE shared_player_entries SET email = CASE WHEN id IN ('e5000000-0000-4000-8000-000000000003', 'e5000000-0000-4000-8000-000000000004') THEN NULL ELSE 'entry-' || right(id::text, 1) || '@example.test' END, claimed_player_id = CASE WHEN id = 'e5000000-0000-4000-8000-000000000003' THEN 'd1000000-0000-4000-8000-000000000009'::uuid END, claimed_at = CASE WHEN id = 'e5000000-0000-4000-8000-000000000003' THEN TIMESTAMPTZ '2026-11-10 00:00:00+00' END, retired_at = CASE WHEN id = 'e5000000-0000-4000-8000-000000000004' THEN TIMESTAMPTZ '2026-11-11 00:00:00+00' END",
-    "UPDATE club_players SET linked_to_club_player_id = CASE WHEN id = 'e2000000-0000-4000-8000-00000000002b' THEN 'e2000000-0000-4000-8000-00000000002a'::uuid END, removed_at = CASE WHEN id = 'e2000000-0000-4000-8000-000000000026' THEN TIMESTAMPTZ '2026-03-01 00:00:00+00' WHEN id = 'e2000000-0000-4000-8000-000000000028' THEN TIMESTAMPTZ '2026-01-15 00:00:00+00' WHEN id = 'e2000000-0000-4000-8000-00000000002b' THEN TIMESTAMPTZ '2026-02-11 00:00:00+00' END WHERE shared_entry_id IS NOT NULL OR id = 'e2000000-0000-4000-8000-00000000002b'"
+    "UPDATE club_players SET linked_to_club_player_id = CASE WHEN id = 'e2000000-0000-4000-8000-00000000002b' THEN 'e2000000-0000-4000-8000-00000000002a'::uuid END, removed_at = CASE WHEN id = 'e2000000-0000-4000-8000-000000000026' THEN TIMESTAMPTZ '2026-03-01 00:00:00+00' WHEN id = 'e2000000-0000-4000-8000-000000000028' THEN TIMESTAMPTZ '2026-01-15 00:00:00+00' WHEN id = 'e2000000-0000-4000-8000-00000000002b' THEN TIMESTAMPTZ '2026-02-11 00:00:00+00' END WHERE shared_entry_id IS NOT NULL OR id = 'e2000000-0000-4000-8000-00000000002b'",
+    "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-00000000000b'",
+    "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-00000000000b' WHERE id = 'e2000000-0000-4000-8000-000000000031'"
   ],
   "scenarios": {
     "base": [],
@@ -94,6 +96,15 @@
     ],
     "entry_una_has_a_player_row": [
       "UPDATE shared_player_entries SET rtr_id = 'RTR-PH-CEB-102926-0001' WHERE id = 'e5000000-0000-4000-8000-000000000001'"
+    ],
+    "late_private": [
+      "UPDATE players SET profile_visibility = 'private' WHERE id = 'd1000000-0000-4000-8000-00000000000b'"
+    ],
+    "late_public": [
+      "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-00000000000b'"
+    ],
+    "late_not_registered": [
+      "UPDATE club_players SET player_id = NULL WHERE id = 'e2000000-0000-4000-8000-000000000031'"
     ]
   },
   "cases": [
@@ -776,6 +787,158 @@
       "name": "rtr_entry_with_a_players_id_finds_the_player",
       "scenario": "entry_una_has_a_player_row",
       "path": "/api/rtr-ids/RTR-PH-CEB-102926-0001"
+    },
+    {
+      "name": "match_late_always_private_seen_by_visitor",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072"
+    },
+    {
+      "name": "games_cora_late_always_private_seen_by_visitor",
+      "scenario": "base",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games"
+    },
+    {
+      "name": "match_late_always_private_seen_by_cora",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "games_cora_late_always_private_seen_by_cora",
+      "scenario": "base",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "match_late_always_private_seen_by_lena",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "games_cora_late_always_private_seen_by_lena",
+      "scenario": "base",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "match_late_private_seen_by_visitor",
+      "scenario": "late_private",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072"
+    },
+    {
+      "name": "games_cora_late_private_seen_by_visitor",
+      "scenario": "late_private",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games"
+    },
+    {
+      "name": "match_late_private_seen_by_cora",
+      "scenario": "late_private",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "games_cora_late_private_seen_by_cora",
+      "scenario": "late_private",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "match_late_private_seen_by_lena",
+      "scenario": "late_private",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "games_cora_late_private_seen_by_lena",
+      "scenario": "late_private",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "match_late_public_seen_by_visitor",
+      "scenario": "late_public",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072"
+    },
+    {
+      "name": "games_cora_late_public_seen_by_visitor",
+      "scenario": "late_public",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games"
+    },
+    {
+      "name": "match_late_public_seen_by_cora",
+      "scenario": "late_public",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "games_cora_late_public_seen_by_cora",
+      "scenario": "late_public",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "match_late_public_seen_by_lena",
+      "scenario": "late_public",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "games_cora_late_public_seen_by_lena",
+      "scenario": "late_public",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "name": "match_late_not_registered_seen_by_visitor",
+      "scenario": "late_not_registered",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072"
+    },
+    {
+      "name": "games_cora_late_not_registered_seen_by_visitor",
+      "scenario": "late_not_registered",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games"
+    },
+    {
+      "name": "match_late_not_registered_seen_by_cora",
+      "scenario": "late_not_registered",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000072",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "games_cora_late_not_registered_seen_by_cora",
+      "scenario": "late_not_registered",
+      "path": "/api/players/d1000000-0000-4000-8000-00000000000c/games",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "match_moved_record_seen_by_visitor",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000082"
+    },
+    {
+      "name": "match_moved_record_seen_by_cora",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000082",
+      "player": "d9000000-0000-4000-8000-00000000000c"
+    },
+    {
+      "name": "match_moved_record_seen_by_rita",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000082",
+      "player": "d9000000-0000-4000-8000-00000000000e"
+    },
+    {
+      "name": "match_deleted_record_seen_by_visitor",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000092"
+    },
+    {
+      "name": "match_deleted_record_seen_by_cora",
+      "scenario": "base",
+      "path": "/api/matches/f3000000-0000-4000-8000-000000000092",
+      "player": "d9000000-0000-4000-8000-00000000000c"
     }
   ]
 }

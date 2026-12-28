@@ -542,7 +542,8 @@ SELECT e.id, e.club_player_id, e.name_snapshot,
        pl.id AS player_id, pl.avatar_ref, pl.profile_state, pl.profile_visibility,
        (a.player_id IS NOT NULL)::bool AS has_rtr_id
 FROM session_players e
-LEFT JOIN players pl ON pl.id = e.player_id_at_entry
+LEFT JOIN club_players cp ON cp.id = e.club_player_id
+LEFT JOIN players pl ON pl.id = COALESCE(e.player_id_at_entry, cp.player_id)
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.club_id = $1 AND e.session_id = $2
 `
@@ -563,6 +564,7 @@ type ListMatchPageEntriesRow struct {
 	HasRtrID          bool
 }
 
+// The player of an entry is decided as in ListSessionEntries.
 func (q *Queries) ListMatchPageEntries(ctx context.Context, arg ListMatchPageEntriesParams) ([]ListMatchPageEntriesRow, error) {
 	rows, err := q.db.Query(ctx, listMatchPageEntries, arg.ClubID, arg.SessionID)
 	if err != nil {
@@ -813,7 +815,7 @@ SELECT e.id,
        cp.avatar_ref          AS club_avatar_ref
 FROM session_players e
 LEFT JOIN club_players cp ON cp.id = e.club_player_id
-LEFT JOIN players pl ON pl.id = e.player_id_at_entry
+LEFT JOIN players pl ON pl.id = COALESCE(e.player_id_at_entry, cp.player_id)
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.session_id = ANY ($1::uuid[])
 `
@@ -830,6 +832,9 @@ type ListSessionEntriesRow struct {
 	ClubAvatarRef     pgtype.Text
 }
 
+// The player of a session entry is the one it was made for, else the player its club record is linked to now: a person who
+// registered after a game is a player in it like anyone else, not a guest. The entry's own player wins, so a record that
+// now points at someone else never hands them an old game. A deleted record still counts (entryPlayer in projections.ts).
 func (q *Queries) ListSessionEntries(ctx context.Context, sessionIds []pgtype.UUID) ([]ListSessionEntriesRow, error) {
 	rows, err := q.db.Query(ctx, listSessionEntries, sessionIds)
 	if err != nil {

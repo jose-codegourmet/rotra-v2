@@ -20,7 +20,12 @@ import { prisma } from '../client/prisma'
 import { levelCodeFor } from '../queue/session-store'
 import { ServiceError } from '../service/errors'
 import { toIso } from '../service/serialize'
-import { entryIdentity, readPlayerMatchHistory } from './projections'
+import {
+  ENTRY_PLAYER_SELECT,
+  entryIdentity,
+  entryPlayer,
+  readPlayerMatchHistory,
+} from './projections'
 import { readClubForms, winChanceFace } from './win-chance'
 
 /** Public reads take an ID from the URL; anything that is not a UUID is simply not found. */
@@ -95,15 +100,8 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
           id: true,
           clubPlayerId: true,
           nameSnapshot: true,
-          playerAtEntry: {
-            select: {
-              id: true,
-              avatarRef: true,
-              profileState: true,
-              profileVisibility: true,
-              idAllocation: { select: { rtrId: true } },
-            },
-          },
+          clubPlayer: { select: { player: { select: ENTRY_PLAYER_SELECT } } },
+          playerAtEntry: { select: ENTRY_PLAYER_SELECT },
         },
       }),
     ])
@@ -135,7 +133,7 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
     const face = (entryId: string) => {
       const entry = byEntry.get(entryId)
       return projectMatchFace(
-        { name: entry?.nameSnapshot ?? '', picture: entry?.playerAtEntry?.avatarRef ?? null },
+        { name: entry?.nameSnapshot ?? '', picture: entryPlayer(entry)?.avatarRef ?? null },
         identity(entryId),
         viewerId,
       )
@@ -193,7 +191,7 @@ export async function readMatchPage(matchId: string, viewerId: string | null): P
       if (
         !access.gamesHidden &&
         who.kind === 'player' &&
-        byEntry.get(entryId)?.playerAtEntry?.profileState === 'claimed'
+        entryPlayer(byEntry.get(entryId))?.profileState === 'claimed'
       ) {
         yearPlayerIds.add(who.playerId)
       }

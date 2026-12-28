@@ -113,7 +113,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
           "title": "Pick Unclaimed",
           "tap": "Pick Unclaimed in the Account filter and tap a card.",
           "happens": "The cards show an amber dot and the Unclaimed chip; the profile reads \"Saved by your club with their email. Not registered with ROTRA yet\" (or \"with a social link\").",
-          "check": "The card shows your club's own name, nickname, picture and level for them, and the profile has an RTR ID copy button. Each club keeps its own details for an unclaimed player and never sees another club's."
+          "check": "The card shows your club's own name, nickname, picture and level for them, and the profile has an RTR ID copy button. Each club keeps its own details for an unclaimed player; for another club's unclaimed player, Player Information shows you the name and picture of the club that saved them first, never a level, and you still enter your own name for them."
         },
         {
           "number": 4,
@@ -1058,7 +1058,7 @@ export const TUTORIAL_CONTENT: TutorialContent = {
     {
       "group": "skill",
       "question": "What is a win rate, and what does the match win chance mean?",
-      "answer": "A player's win rate is their wins divided by their decided games in valid standard matches (singles or doubles) in valid finished sessions; fun games, games from a not-ranked session, a slot on either side of a mid-game substitution, and invalid matches or sessions do not count. The win chance on your match cards is each pair's chance to win in percent, the two adding up to 100, from each player's form rating: level, club win rate, best day, leaderboard place and direction, tonight's results and Upsets, games in a row and any handicap tonight. A pair at 65% or more is Favored, and a completed match the Favored pair lost is an Upset. Only the Queue Master sees win chance; it is never on the public page, in the Player app, in results or in exports.",
+      "answer": "A player's win rate is their wins divided by their decided games in valid standard matches (singles or doubles) in valid finished sessions; fun games, games from a not-ranked session, a slot on either side of a mid-game substitution, and invalid matches or sessions do not count. The win chance on your match cards is each pair's chance to win in percent, the two adding up to 100, from each player's form rating: level, club win rate, best day, leaderboard place and direction, tonight's results and Upsets, games in a row and any handicap tonight. A pair at 65% or more is Favored, and a completed match the Favored pair lost is an Upset. The win chance on your match cards is for the Queue Master only; players see one on finished games in ROTRA Player, worked out without tonight's results, games in a row or handicap, and it reads Hidden, with no Upset mark, when another player in the game is Always private. It is never on the public page, in results or in exports.",
       "tutorial": "skill-levels"
     },
     {

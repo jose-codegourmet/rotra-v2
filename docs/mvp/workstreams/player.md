@@ -85,8 +85,9 @@ password recovery through Admin-reviewed requests (#491).
 - [D-2026-12-26-03](../decisions/2026-12-26.md#d-2026-12-26-03) — published standings on the public session page show full names to everyone; awards, Off Day, participants and the waitlist stay masked, and the Share leaderboard image masks Private and Always private players and guests, with two known gaps (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 - [D-2026-12-27-01](../decisions/2026-12-27.md#d-2026-12-27-01) — in a game with an Always private player other than the viewer, the Win chance percentage reads "Hidden" and Upset is not shown, on the game's page and in a player's list of games (built on `go-stack`: mockup, Go, TypeScript real mode, mock mode).
 - [D-2026-12-27-02](../decisions/2026-12-27.md#d-2026-12-27-02) — Hide me from Player Information keeps a player out of Player lookup; a club that types their email in New player still links its record to the account and sees it (by design, no code change).
-- [D-2026-12-27-03](../decisions/2026-12-27.md#d-2026-12-27-03) — a registered player whose email a club types in New player gets the "CLUB added you" notice once, with Hide me on or off (built on `go-stack` in Go and TypeScript real mode; not in mock mode, and not for Edit details).
+- [D-2026-12-27-03](../decisions/2026-12-27.md#d-2026-12-27-03) — a registered player whose email a club types in New player gets the "CLUB added you" notice once, with Hide me on or off (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 - [D-2026-12-27-05](../decisions/2026-12-27.md#d-2026-12-27-05) — the Queue prototype's Share leaderboard dialog shows unclaimed players in full; the two known gaps of the image stay, with the reasons (prototype only; no migration).
+- [D-2026-12-28-01](../decisions/2026-12-28.md#d-2026-12-28-01) — a registered player whose email a club adds in Edit details gets the same "CLUB added you" notice once, with Hide me on or off; three overlap gaps are open and accepted (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 
 ## Blocking open decisions
 

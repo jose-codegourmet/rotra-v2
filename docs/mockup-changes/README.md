@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 8
+NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 9
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -540,5 +540,6 @@ NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 
 | [2026-12-26-player-win-chance-percentage-only](2026-12-26-player-win-chance-percentage-only.md) | Player app: a game with an Always private player shows the Win chance percentage only | win-chance-dialog | NEW (superseded by 2026-12-27-player-win-chance-hidden-percentage) |
 | [2026-12-27-player-win-chance-hidden-percentage](2026-12-27-player-win-chance-hidden-percentage.md) | Player app: Win chance reads "Hidden" in a game with an Always private player | win-chance-dialog, game-row, match-page, vs-card | NEW |
 | [2026-12-27-queue-share-leaderboard-unclaimed-names](2026-12-27-queue-share-leaderboard-unclaimed-names.md) | Share leaderboard: unclaimed players show in full | leaderboard-share-card | MOCKUP ONLY — the real app already behaves this way in real mode |
+| [2026-12-28-queue-tutorial-player-lookup-text](2026-12-28-queue-tutorial-player-lookup-text.md) | Tutorials: Player lookup also finds players by name | tutorial-step | MOCKUP ONLY — the Queue app reads the same generated tutorial text, corrected in the same commit, and Player lookup already works this way in real mode |
 | [2026-12-28-queue-tutorial-win-chance-text](2026-12-28-queue-tutorial-win-chance-text.md) | Tutorials and FAQ: who sees Win chance, and what a club sees of another club's unclaimed player | faq-item, tutorial-step | MOCKUP ONLY — the Queue app reads the same generated tutorial text, corrected in the same commit |
 <!-- status-index:end -->

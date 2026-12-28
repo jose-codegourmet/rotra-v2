@@ -37,7 +37,7 @@ Route: /saved-players
 Capture: setup=`role=button[name="Add player"]`; highlight=`role=searchbox[name="Search Player Information"]`
 
 - **Tap:** On the **Player Information** tab, type the player's full RTR ID or full email in **Search Player Information**.
-- **Happens:** ROTRA lists the one player with that RTR ID or email, with their name, RTR ID and rank; a registered player is never found by name.
+- **Happens:** ROTRA lists the one player with that RTR ID or email, with their name, RTR ID and rank. Part of a name or nickname also finds players, except an **Always private** player, who is found only by their exact RTR ID or exact email. A player with **Hide me from Player Information** on is never found.
 - **Check:** The row shows the player you expect. If it says "NAME is already in your saved players.", they are saved already.
 
 ## 4. Save the player

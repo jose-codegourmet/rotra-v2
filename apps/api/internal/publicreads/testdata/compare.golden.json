@@ -1,0 +1,3244 @@
+{
+  "alice_ben_page0": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "C*** O*** N***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "C*** O*** N***"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000005",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": false,
+            "score": "19–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000006",
+                "name": "L*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000006",
+                "pictureUrl": "https://example.test/p6.png",
+                "pictureName": "L*** O***"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000007",
+                "name": "Luke Old",
+                "games": 1,
+                "level": "beginner_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000007",
+                "pictureUrl": "https://example.test/p7.png",
+                "pictureName": "Luke Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000004",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000010",
+                "name": "Gus Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Gus Guest"
+              }
+            ],
+            "meWon": true,
+            "score": "21–10",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000008",
+                "name": "Nia Old",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Nia Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_page1": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 1,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000003",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": true,
+            "score": "21–15",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000004",
+                "name": "Danny",
+                "games": 1,
+                "level": "beginner_high",
+                "playerId": "d1000000-0000-4000-8000-000000000004",
+                "pictureUrl": "https://example.test/p4.png",
+                "pictureName": "Dan Evans"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000011",
+                "name": "Hank Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Hank Guest"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000002",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000009",
+                "name": "H*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000009",
+                "pictureUrl": "https://example.test/p9.png",
+                "pictureName": "H*** O***"
+              }
+            ],
+            "meWon": false,
+            "score": null,
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000012",
+                "name": "Owen Old",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000012",
+                "pictureUrl": "https://example.test/p12.png",
+                "pictureName": "Owen Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000001",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": true,
+            "score": "21–18",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "singles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T10:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_h2h": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "h2h",
+        "page": 0,
+        "pageSize": 3,
+        "total": 4,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "C*** O*** N***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "C*** O*** N***"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000004",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000010",
+                "name": "Gus Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Gus Guest"
+              }
+            ],
+            "meWon": true,
+            "score": "21–10",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000008",
+                "name": "Nia Old",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Nia Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000002",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000009",
+                "name": "H*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000009",
+                "pictureUrl": "https://example.test/p9.png",
+                "pictureName": "H*** O***"
+              }
+            ],
+            "meWon": false,
+            "score": null,
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000012",
+                "name": "Owen Old",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000012",
+                "pictureUrl": "https://example.test/p12.png",
+                "pictureName": "Owen Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_h2h_page1": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "h2h",
+        "page": 1,
+        "pageSize": 3,
+        "total": 4,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000001",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": true,
+            "score": "21–18",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "singles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T10:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_together": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "together",
+        "page": 0,
+        "pageSize": 3,
+        "total": 2,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000005",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": false,
+            "score": "19–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000006",
+                "name": "L*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000006",
+                "pictureUrl": "https://example.test/p6.png",
+                "pictureName": "L*** O***"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000007",
+                "name": "Luke Old",
+                "games": 1,
+                "level": "beginner_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000007",
+                "pictureUrl": "https://example.test/p7.png",
+                "pictureName": "Luke Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000003",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": true,
+            "score": "21–15",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000004",
+                "name": "Danny",
+                "games": 1,
+                "level": "beginner_high",
+                "playerId": "d1000000-0000-4000-8000-000000000004",
+                "pictureUrl": "https://example.test/p4.png",
+                "pictureName": "Dan Evans"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000011",
+                "name": "Hank Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Hank Guest"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "ben_alice_page0": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 2,
+            "otherWins": 4,
+            "myWinRate": 33,
+            "otherWinRate": 67
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 1,
+            "otherWins": 3,
+            "myWinRate": 25,
+            "otherWinRate": 75
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "meWon": false,
+            "score": "20–22",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "C*** O*** N***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "C*** O*** N***"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000005",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": false,
+            "score": "19–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000006",
+                "name": "L*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000006",
+                "pictureUrl": "https://example.test/p6.png",
+                "pictureName": "L*** O***"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000007",
+                "name": "Luke Old",
+                "games": 1,
+                "level": "beginner_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000007",
+                "pictureUrl": "https://example.test/p7.png",
+                "pictureName": "Luke Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000004",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000008",
+                "name": "Nia Old",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Nia Old"
+              }
+            ],
+            "meWon": false,
+            "score": "10–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000010",
+                "name": "Gus Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Gus Guest"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "ben_alice_page1": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 2,
+            "otherWins": 4,
+            "myWinRate": 33,
+            "otherWinRate": 67
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 1,
+            "otherWins": 3,
+            "myWinRate": 25,
+            "otherWinRate": 75
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 1,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000003",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": true,
+            "score": "21–15",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000004",
+                "name": "Danny",
+                "games": 1,
+                "level": "beginner_high",
+                "playerId": "d1000000-0000-4000-8000-000000000004",
+                "pictureUrl": "https://example.test/p4.png",
+                "pictureName": "Dan Evans"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000011",
+                "name": "Hank Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Hank Guest"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000002",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000012",
+                "name": "Owen Old",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000012",
+                "pictureUrl": "https://example.test/p12.png",
+                "pictureName": "Owen Old"
+              }
+            ],
+            "meWon": true,
+            "score": null,
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000009",
+                "name": "H*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000009",
+                "pictureUrl": "https://example.test/p9.png",
+                "pictureName": "H*** O***"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000001",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": false,
+            "score": "18–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "singles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T10:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_cara_public": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "CD",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "Cara Dizon"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000005",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": false,
+            "score": "19–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000006",
+                "name": "L*** O***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000006",
+                "pictureUrl": "https://example.test/p6.png",
+                "pictureName": "L*** O***"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000007",
+                "name": "Luke Old",
+                "games": 1,
+                "level": "beginner_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000007",
+                "pictureUrl": "https://example.test/p7.png",
+                "pictureName": "Luke Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000004",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000010",
+                "name": "Gus Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Gus Guest"
+              }
+            ],
+            "meWon": true,
+            "score": "21–10",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000008",
+                "name": "Nia Old",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Nia Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_ben_lena_public": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 6,
+          "h2h": 4,
+          "together": 2
+        },
+        "stats": {
+          "all": {
+            "games": 6,
+            "myWins": 4,
+            "otherWins": 2,
+            "myWinRate": 67,
+            "otherWinRate": 33
+          },
+          "h2h": {
+            "games": 4,
+            "myWins": 3,
+            "otherWins": 1,
+            "myWinRate": 75,
+            "otherWinRate": 25
+          },
+          "together": {
+            "games": 2,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 50,
+            "otherWinRate": 50
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 6,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "C*** O*** N***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "C*** O*** N***"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000005",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "meWon": false,
+            "score": "19–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000006",
+                "name": "Lena Old",
+                "games": 1,
+                "level": "advanced_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000006",
+                "pictureUrl": "https://example.test/p6.png",
+                "pictureName": "Lena Old"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000007",
+                "name": "Luke Old",
+                "games": 1,
+                "level": "beginner_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000007",
+                "pictureUrl": "https://example.test/p7.png",
+                "pictureName": "Luke Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          },
+          {
+            "id": "a3000000-0000-4000-8000-000000000004",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000010",
+                "name": "Gus Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Gus Guest"
+              }
+            ],
+            "meWon": true,
+            "score": "21–10",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000008",
+                "name": "Nia Old",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Nia Old"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T12:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "alice_eve": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000005",
+            "fullName": "Eve Fox",
+            "nickname": "Evie",
+            "picture": "https://example.test/p5.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "quarter",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "month",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "week",
+                "position": 5,
+                "wins": 0
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000005",
+            "fullName": "Eve Fox",
+            "nickname": "Evie",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 0
+        },
+        "counts": {
+          "all": 1,
+          "h2h": 1,
+          "together": 0
+        },
+        "stats": {
+          "all": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 0,
+            "myWinRate": 100,
+            "otherWinRate": 0
+          },
+          "h2h": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 0,
+            "myWinRate": 100,
+            "otherWinRate": 0
+          },
+          "together": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 1,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "C*** O*** N***",
+                "games": 1,
+                "level": null,
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "C*** O*** N***"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "private_viewer_dan_alice": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000004",
+            "fullName": "Dan Evans",
+            "nickname": "Danny",
+            "picture": "https://example.test/p4.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "quarter",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "month",
+                "position": 5,
+                "wins": 0
+              },
+              {
+                "period": "week",
+                "position": 5,
+                "wins": 0
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000004",
+            "fullName": "D*** E***",
+            "nickname": null,
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 0
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "counts": {
+          "all": 1,
+          "h2h": 1,
+          "together": 0
+        },
+        "stats": {
+          "all": {
+            "games": 1,
+            "myWins": 0,
+            "otherWins": 1,
+            "myWinRate": 0,
+            "otherWinRate": 100
+          },
+          "h2h": {
+            "games": 1,
+            "myWins": 0,
+            "otherWins": 1,
+            "myWinRate": 0,
+            "otherWinRate": 100
+          },
+          "together": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 1,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000003",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000004",
+                "name": "Danny",
+                "games": 1,
+                "level": "beginner_high",
+                "playerId": "d1000000-0000-4000-8000-000000000004",
+                "pictureUrl": "https://example.test/p4.png",
+                "pictureName": "Dan Evans"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000011",
+                "name": "Hank Guest",
+                "games": 1,
+                "level": null,
+                "playerId": null,
+                "pictureUrl": null,
+                "pictureName": "Hank Guest"
+              }
+            ],
+            "meWon": false,
+            "score": "15–21",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T11:30:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "hidden_viewer_cara_alice": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000003",
+            "fullName": "Cara Dizon",
+            "nickname": "CD",
+            "picture": "https://example.test/p3.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "quarter",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "month",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "week",
+                "position": 3,
+                "wins": 1
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000003",
+            "fullName": "C*** D***",
+            "nickname": null,
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 100
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "counts": {
+          "all": 1,
+          "h2h": 0,
+          "together": 1
+        },
+        "stats": {
+          "all": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 100,
+            "otherWinRate": 100
+          },
+          "h2h": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          },
+          "together": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 1,
+            "myWinRate": 100,
+            "otherWinRate": 100
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 1,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "CD",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "Cara Dizon"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": true,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "hidden_viewer_cara_ben": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000003",
+            "fullName": "Cara Dizon",
+            "nickname": "CD",
+            "picture": "https://example.test/p3.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "quarter",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "month",
+                "position": 3,
+                "wins": 1
+              },
+              {
+                "period": "week",
+                "position": 3,
+                "wins": 1
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000003",
+            "fullName": "C*** D***",
+            "nickname": null,
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 100
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "picture": "https://example.test/p2.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "quarter",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "month",
+                "position": 2,
+                "wins": 2
+              },
+              {
+                "period": "week",
+                "position": 2,
+                "wins": 2
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000002",
+            "fullName": "Ben Cruz",
+            "nickname": "Benny",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 33
+        },
+        "counts": {
+          "all": 1,
+          "h2h": 1,
+          "together": 0
+        },
+        "stats": {
+          "all": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 0,
+            "myWinRate": 100,
+            "otherWinRate": 0
+          },
+          "h2h": {
+            "games": 1,
+            "myWins": 1,
+            "otherWins": 0,
+            "myWinRate": 100,
+            "otherWinRate": 0
+          },
+          "together": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 1,
+        "games": [
+          {
+            "id": "a3000000-0000-4000-8000-000000000006",
+            "mine": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000003",
+                "name": "CD",
+                "games": 1,
+                "level": "intermediate_high",
+                "playerId": "d1000000-0000-4000-8000-000000000003",
+                "pictureUrl": "https://example.test/p3.png",
+                "pictureName": "Cara Dizon"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000001",
+                "name": "Ace",
+                "games": 6,
+                "level": "intermediate_mid",
+                "playerId": "d1000000-0000-4000-8000-000000000001",
+                "pictureUrl": "https://example.test/p1.png",
+                "pictureName": "Alice Reyes"
+              }
+            ],
+            "meWon": true,
+            "score": "22–20",
+            "clubId": "c1000000-0000-4000-8000-000000000001",
+            "format": "doubles",
+            "theirs": [
+              {
+                "id": "b1000000-0000-4000-8000-000000000002",
+                "name": "Benny",
+                "games": 6,
+                "level": "intermediate_low",
+                "playerId": "d1000000-0000-4000-8000-000000000002",
+                "pictureUrl": "https://example.test/p2.png",
+                "pictureName": "Ben Cruz"
+              },
+              {
+                "id": "b1000000-0000-4000-8000-000000000005",
+                "name": "Evie",
+                "games": 1,
+                "level": "advanced_low",
+                "playerId": "d1000000-0000-4000-8000-000000000005",
+                "pictureUrl": "https://example.test/p5.png",
+                "pictureName": "Eve Fox"
+              }
+            ],
+            "clubName": "Smash Club",
+            "together": false,
+            "sessionId": "a1000000-0000-4000-8000-000000000001",
+            "finishedAt": "2026-11-18T13:00:00+00:00",
+            "sessionTitle": "Shared Night"
+          }
+        ]
+      }
+    }
+  },
+  "hidden_viewer_lena_alice_no_games": {
+    "status": 200,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "compare": {
+        "viewer": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000006",
+            "fullName": "Lena Go",
+            "nickname": "Lens",
+            "picture": "https://example.test/p6.png",
+            "leaderboardPlaces": []
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000006",
+            "fullName": "L*** G***",
+            "nickname": null,
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": null
+        },
+        "other": {
+          "profile": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "picture": "https://example.test/p1.png",
+            "leaderboardPlaces": [
+              {
+                "period": "year",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "quarter",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "month",
+                "position": 1,
+                "wins": 4
+              },
+              {
+                "period": "week",
+                "position": 1,
+                "wins": 4
+              }
+            ]
+          },
+          "rank": {
+            "playerId": "d1000000-0000-4000-8000-000000000001",
+            "fullName": "Alice Reyes",
+            "nickname": "Ace",
+            "levelIndex": null,
+            "state": "provisional",
+            "updatePending": null,
+            "position": null,
+            "recentCount": 0,
+            "olderCount": 0
+          },
+          "overallWinRate": 67
+        },
+        "counts": {
+          "all": 0,
+          "h2h": 0,
+          "together": 0
+        },
+        "stats": {
+          "all": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          },
+          "h2h": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          },
+          "together": {
+            "games": 0,
+            "myWins": 0,
+            "otherWins": 0,
+            "myWinRate": null,
+            "otherWinRate": null
+          }
+        },
+        "filter": "all",
+        "page": 0,
+        "pageSize": 3,
+        "total": 0,
+        "games": []
+      }
+    }
+  },
+  "hidden_other_alice_cara": {
+    "status": 403,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "message": "You do not have access to this."
+      }
+    }
+  },
+  "hidden_other_late_alice_lena": {
+    "status": 403,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "message": "You do not have access to this."
+      }
+    }
+  },
+  "visitor": {
+    "status": 401,
+    "headers": {
+      "cache-control": "private, no-store",
+      "content-type": "application/json",
+      "vary": "Cookie"
+    },
+    "body": {
+      "error": {
+        "code": "unauthenticated",
+        "message": "Sign in to continue."
+      }
+    }
+  }
+}

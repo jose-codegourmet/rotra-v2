@@ -1,18 +1,21 @@
 import 'server-only'
+import { matchFaceAccess, projectMatchFace } from '@rotra/data/match-page/rules'
 import type {
   ComparePlayer,
   PlayerCompare,
   PlayerCompareFilter,
   PlayerCompareOptions,
   PlayerCompareStats,
+  SharedGamePlayer,
   SharedPlayerGame,
 } from '@rotra/data/player-compare/types'
 import type { PlayerContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
+import type { Prisma } from '../generated/prisma/client'
 import { ServiceError } from '../service/errors'
 import { readLeaderboardPlaces } from './leaderboard'
 import { readVisibleProfile } from './profile'
-import { readPlayerMatchHistory, readPlayerRank } from './projections'
+import { entryIdentity, readPlayerMatchHistory, readPlayerRank } from './projections'
 
 const PAGE_SIZE = 3
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -70,11 +73,82 @@ async function comparePlayer(
   }
 }
 
+const COURT_PLAYER = {
+  id: true,
+  avatarRef: true,
+  profileState: true,
+  profileVisibility: true,
+  idAllocation: { select: { rtrId: true } },
+} as const satisfies Prisma.PlayerSelect
+
+const readCourtEntries = (ids: string[]) =>
+  prisma.sessionPlayer.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      nameSnapshot: true,
+      clubPlayer: { select: { player: { select: COURT_PLAYER } } },
+      playerAtEntry: { select: COURT_PLAYER },
+    },
+  })
+type CourtEntry = Awaited<ReturnType<typeof readCourtEntries>>[number]
+
+/**
+ * A face as the match page shows it to this viewer (`projectMatchFace`). The player of an entry is
+ * the one it was made for, else the player its club record is linked to now (registered after the
+ * game). The name and picture `rotra_player_compare` gives stay only when it names that player and
+ * the viewer may see the name. An entry that is not found is a guest with no name.
+ */
+function projectSharedFace(
+  face: SharedGamePlayer,
+  entry: CourtEntry | undefined,
+  viewerId: string,
+): SharedGamePlayer {
+  const player = entry?.playerAtEntry ?? entry?.clubPlayer.player ?? null
+  const identity = entryIdentity(entry && { ...entry, playerAtEntry: player })
+  const access = matchFaceAccess(identity, viewerId)
+  if (identity.kind === 'player' && !access.nameMasked && face.playerId === identity.playerId)
+    return face
+  const shown = projectMatchFace(
+    { name: entry?.nameSnapshot ?? '', picture: player?.avatarRef ?? null },
+    identity,
+    viewerId,
+  )
+  return {
+    ...face,
+    name: shown.name,
+    pictureName: shown.name,
+    playerId: shown.playerId,
+    pictureUrl: shown.picture,
+    level: access.levelHidden ? null : face.level,
+  }
+}
+
+/** The page's games, with the viewer's rules on the people on court who are not being compared. */
+async function projectSharedGames(games: SharedPlayerGame[], viewerId: string, otherId: string) {
+  const compared = (face: SharedGamePlayer) =>
+    face.playerId === viewerId || face.playerId === otherId
+  const ids = games
+    .flatMap((game) => [...game.mine, ...game.theirs])
+    .filter((face) => !compared(face))
+    .map((face) => face.id)
+  if (!ids.length) return games
+  const byEntry = new Map((await readCourtEntries(ids)).map((entry) => [entry.id, entry]))
+  const project = (face: SharedGamePlayer) =>
+    compared(face) ? face : projectSharedFace(face, byEntry.get(face.id), viewerId)
+  return games.map((game) => ({
+    ...game,
+    mine: game.mine.map(project),
+    theirs: game.theirs.map(project),
+  }))
+}
+
 /**
  * Signed-in P-COMPARE. The caller supplies only the other player; the verified account identifies
  * the viewer. Rank readers are reused unchanged, with their existing provisional/null behavior.
  * One SQL function reads shared final matches; this wrapper aggregates the full record while
  * returning only three game rows. No projection job, cron or finalization side effect is involved.
+ * The other people on court are shown as on the match page (`projectSharedGames`).
  */
 export async function readPlayerCompare(
   context: PlayerContext,
@@ -168,6 +242,6 @@ export async function readPlayerCompare(
     page: row.page,
     pageSize: PAGE_SIZE,
     total: row.total,
-    games: row.games,
+    games: await projectSharedGames(row.games, context.playerId, otherId),
   }
 }

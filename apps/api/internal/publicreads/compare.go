@@ -62,7 +62,34 @@ type compareBody struct {
 	Page     int32           `json:"page"`
 	PageSize int             `json:"pageSize"`
 	Total    int32           `json:"total"`
-	Games    json.RawMessage `json:"games"`
+	Games    []sharedGame    `json:"games"`
+}
+
+// sharedGame is SharedPlayerGame as rotra_player_compare gives it; only its faces are read here, the rest passes through.
+type sharedGame struct {
+	ID           json.RawMessage `json:"id"`
+	Mine         []sharedFace    `json:"mine"`
+	MeWon        json.RawMessage `json:"meWon"`
+	Score        json.RawMessage `json:"score"`
+	ClubID       json.RawMessage `json:"clubId"`
+	Format       json.RawMessage `json:"format"`
+	Theirs       []sharedFace    `json:"theirs"`
+	ClubName     json.RawMessage `json:"clubName"`
+	Together     json.RawMessage `json:"together"`
+	SessionID    json.RawMessage `json:"sessionId"`
+	FinishedAt   json.RawMessage `json:"finishedAt"`
+	SessionTitle json.RawMessage `json:"sessionTitle"`
+}
+
+// sharedFace is SharedGamePlayer: one person on court. ID is their session entry.
+type sharedFace struct {
+	ID          pgtype.UUID `json:"id"`
+	Name        string      `json:"name"`
+	Games       int32       `json:"games"`
+	Level       *string     `json:"level"`
+	PlayerID    pgtype.UUID `json:"playerId"`
+	PictureURL  *string     `json:"pictureUrl"`
+	PictureName string      `json:"pictureName"`
 }
 
 // compareResult is the wire body: { compare }, null for the player themself.
@@ -92,10 +119,67 @@ func compareStat(games, myWins, otherWins int32) compareStats {
 	}
 }
 
+// sharedGames decodes the page's games and applies the viewer's rules to the people on court who are not being compared.
+func sharedGames(ctx context.Context, q *sqlcgen.Queries, raw []byte, viewer, other pgtype.UUID) ([]sharedGame, error) {
+	games := []sharedGame{}
+	if err := json.Unmarshal(raw, &games); err != nil {
+		return nil, fmt.Errorf("decoding shared games: %w", err)
+	}
+	var faces []*sharedFace
+	var ids []pgtype.UUID
+	for i := range games {
+		for _, side := range [][]sharedFace{games[i].Mine, games[i].Theirs} {
+			for j := range side {
+				if f := &side[j]; f.PlayerID != viewer && f.PlayerID != other {
+					faces, ids = append(faces, f), append(ids, f.ID)
+				}
+			}
+		}
+	}
+	if len(faces) == 0 {
+		return games, nil
+	}
+	rows, err := q.ListCompareEntries(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("reading the entries on court: %w", err)
+	}
+	byEntry := make(map[pgtype.UUID]sqlcgen.ListCompareEntriesRow, len(rows))
+	for _, e := range rows {
+		byEntry[e.ID] = e
+	}
+	for _, f := range faces {
+		*f = projectSharedFace(*f, byEntry[f.ID], viewerRef{id: viewer, ok: true})
+	}
+	return games, nil
+}
+
+// projectSharedFace is projectSharedFace in compare.ts: a face as the match page shows it to this viewer (matchFaceAccess). The name and
+// picture rotra_player_compare gives stay only when it names the entry's player and the viewer may see the name. The zero entry (not found)
+// is a guest with no name.
+func projectSharedFace(f sharedFace, e sqlcgen.ListCompareEntriesRow, v viewerRef) sharedFace {
+	guest := !e.PlayerID.Valid || !e.HasRtrID
+	nameMasked, levelHidden, _ := matchFaceAccess(guest, effectiveVisibility(e.ProfileVisibility, e.ProfileState), e.PlayerID, v)
+	if !guest && !nameMasked && f.PlayerID == e.PlayerID {
+		return f
+	}
+	f.Name, f.PlayerID, f.PictureURL = e.NameSnapshot, pgtype.UUID{}, nil
+	if nameMasked {
+		f.Name = maskPublicName(e.NameSnapshot)
+	}
+	f.PictureName = f.Name
+	if !guest {
+		f.PlayerID, f.PictureURL = e.PlayerID, textPtr(e.AvatarRef)
+	}
+	if levelHidden {
+		f.Level = nil
+	}
+	return f
+}
+
 // ReadCompare is readPlayerCompare for a signed-in player and the other player as the caller wrote the ID. It returns
 // nil (a null compare) for the player themself, ErrProfileNotFound for an ID that names no profile and
-// ErrProfileForbidden for an always-private player. The viewer is never used to unmask anyone: rank and history are
-// read as a visitor reads them, as the TypeScript does.
+// ErrProfileForbidden for an always-private player. Rank and history are read as a visitor reads them, as the TypeScript
+// does; the other people on court in the shared games are shown as the match page shows them to the viewer.
 func ReadCompare(ctx context.Context, q *sqlcgen.Queries, viewer pgtype.UUID, otherRaw, filter string, page int64,
 	now time.Time, approved []string) (any, error) {
 
@@ -174,6 +258,10 @@ func ReadCompare(ctx context.Context, q *sqlcgen.Queries, viewer pgtype.UUID, ot
 	if err != nil {
 		return nil, fmt.Errorf("reading shared games: %w", err)
 	}
+	games, err := sharedGames(ctx, q, row.Games, viewer, other)
+	if err != nil {
+		return nil, err
+	}
 	return compareResult{&compareBody{
 		Viewer: vh, Other: oh,
 		Counts: compareCounts{All: row.AllCount, H2H: row.H2hCount, Together: row.TogetherCount},
@@ -182,6 +270,6 @@ func ReadCompare(ctx context.Context, q *sqlcgen.Queries, viewer pgtype.UUID, ot
 			H2H:      compareStat(row.H2hCount, row.H2hMyWins, row.H2hCount-row.H2hMyWins),
 			Together: compareStat(row.TogetherCount, row.TogetherMyWins, row.TogetherMyWins),
 		},
-		Filter: filter, Page: row.Page, PageSize: 3, Total: row.Total, Games: json.RawMessage(row.Games),
+		Filter: filter, Page: row.Page, PageSize: 3, Total: row.Total, Games: games,
 	}}, nil
 }

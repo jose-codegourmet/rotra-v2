@@ -1,6 +1,12 @@
 package publicreads
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgtype"
+
+	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/db/sqlcgen"
+)
 
 func TestComparePercentageRoundsHalfUpAndIsNullWithoutGames(t *testing.T) {
 	if percentage(0, 0) != nil {
@@ -50,5 +56,16 @@ func TestPublicFirstNameAndLevel(t *testing.T) {
 	}
 	if g, l := PublicLevel(nil); g != nil || l != nil {
 		t.Errorf("no level: %v %v", g, l)
+	}
+}
+
+// The seed of the golden cases cannot reach an entry that is not found (rotra_player_compare joins it), so it is checked here.
+func TestSharedFaceOfAnEntryThatIsNotFoundShowsNobody(t *testing.T) {
+	level, picture := "advanced_low", "https://example.test/p.png"
+	id, player, viewer := pgtype.UUID{Bytes: [16]byte{1}, Valid: true}, pgtype.UUID{Bytes: [16]byte{2}, Valid: true}, pgtype.UUID{Bytes: [16]byte{3}, Valid: true}
+	face := sharedFace{ID: id, PlayerID: player, Name: "Nick", PictureName: "Full Name", PictureURL: &picture, Level: &level, Games: 4}
+	got := projectSharedFace(face, sqlcgen.ListCompareEntriesRow{}, viewerRef{id: viewer, ok: true})
+	if want := (sharedFace{ID: id, Games: 4}); got != want {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }

@@ -1124,7 +1124,19 @@
       "shared_player_entries (removed)": [],
       "player_id_counters": [],
       "player_id_counters (removed)": [],
-      "player_notifications": [],
+      "player_notifications": [
+        {
+          "body": "You're in the club's saved players. You can leave from the club page.",
+          "kind": "club",
+          "title": "Smash Club added you",
+          "target": "/clubs/c9000000-0000-4000-8000-000000000001",
+          "read_at": null,
+          "player_id": "d4000000-0000-4000-8000-000000000006",
+          "source_id": "c6000000-0000-4000-8000-000000000001",
+          "created_at": "2026-11-19T04:00:00+00:00",
+          "source_type": "club_player_add"
+        }
+      ],
       "player_notifications (removed)": [],
       "session_match_requests": [],
       "session_match_requests (removed)": [],

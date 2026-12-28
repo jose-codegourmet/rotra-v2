@@ -262,6 +262,12 @@ func (t *txn) updateDetails(id pgtype.UUID, in detailsInput, experience *int64) 
 	if err := t.pointRecordAt(row.ID, resolution); err != nil {
 		return nil, err
 	}
+	if resolution.registered {
+		// This route has no operation id: the record is the notice's source, so one record tells the player once.
+		if err := t.notifySavedPlayer(resolution.playerID, row.ID); err != nil {
+			return nil, err
+		}
+	}
 	return detailsAnswer{ClubPlayerID: row.ID.String(), Message: message + " · " + emailWords(resolution)}, nil
 }
 

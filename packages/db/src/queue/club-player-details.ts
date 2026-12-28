@@ -4,6 +4,7 @@ import { NICKNAME_MAX } from '@rotra/schema/personal-details'
 import type { ClubContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import type { SocialProvider } from '../generated/prisma/client'
+import { notifySavedPlayer } from '../player/notification-events'
 import { currentExperienceMonths, experienceUpdate } from '../player/profile'
 import {
   emailWords,
@@ -21,7 +22,7 @@ import { ServiceError } from '../service/errors'
 import { ownDetailsJson, readOwnDetails } from './club-player-own-details'
 import { type ClubPictureStateDto, clubPictureStateOf } from './club-player-picture'
 import { savedLevelOf, setSavedLevel } from './club-players'
-import { levelCodeFor } from './session-store'
+import { levelCodeFor, type Tx } from './session-store'
 
 const E164 = /^\+639\d{9}$/
 const NOT_EDITABLE = 'This player registered, so they keep their own details.'
@@ -55,8 +56,24 @@ export type ClubPlayerDetailsDto = {
   } | null
 }
 
-async function loadEditable(context: ClubContext, clubPlayerId: string) {
-  const row = await prisma.clubPlayer.findUnique({
+/**
+ * Locks the saved record for the rest of the transaction, then reads it, so another edit, a delete or
+ * a Same person move that got there first is seen. The lock is the one an update of the row takes.
+ */
+async function lockEditable(tx: Tx, context: ClubContext, clubPlayerId: string) {
+  await tx.$queryRaw`
+    SELECT "id" FROM "club_players"
+    WHERE "club_id" = ${context.clubId}::uuid AND "id" = ${clubPlayerId}::uuid
+    FOR NO KEY UPDATE`
+  return loadEditable(context, clubPlayerId, tx)
+}
+
+async function loadEditable(
+  context: ClubContext,
+  clubPlayerId: string,
+  db: Tx | typeof prisma = prisma,
+) {
+  const row = await db.clubPlayer.findUnique({
     where: { clubId_id: { clubId: context.clubId, id: clubPlayerId } },
     select: {
       id: true,
@@ -166,16 +183,16 @@ export async function updateClubPlayerDetails(
   const experience =
     input.experienceYears == null && input.experienceMonths == null ? null : years * 12 + months
 
-  const row = await loadEditable(context, input.clubPlayerId)
-  const unclaimed = isUnclaimed(row)
-  // #1019: a record saved with a social link only has an entry and no email yet: one can be added.
-  const linkOnly = Boolean(row.sharedEntryId && !row.playerId && !row.sharedEntry?.email)
-  const emailOnFile = Boolean(row.sharedEntryId || row.playerId) && !linkOnly
-  const typedEmail = emailOnFile ? '' : (input.email?.trim() ?? '')
-  const email = typedEmail ? normalizeEmail(typedEmail) : null
-  if (typedEmail && !email) throw new ServiceError('invalid', { email: EMAIL_ERROR })
-  const onFile = row.privateInput?.phoneE164 ?? null
   return prisma.$transaction(async (tx) => {
+    const row = await lockEditable(tx, context, input.clubPlayerId)
+    const unclaimed = isUnclaimed(row)
+    // #1019: a record saved with a social link only has an entry and no email yet: one can be added.
+    const linkOnly = Boolean(row.sharedEntryId && !row.playerId && !row.sharedEntry?.email)
+    const emailOnFile = Boolean(row.sharedEntryId || row.playerId) && !linkOnly
+    const typedEmail = emailOnFile ? '' : (input.email?.trim() ?? '')
+    const email = typedEmail ? normalizeEmail(typedEmail) : null
+    if (typedEmail && !email) throw new ServiceError('invalid', { email: EMAIL_ERROR })
+    const onFile = row.privateInput?.phoneE164 ?? null
     const now = new Date()
     await tx.clubPlayer.update({
       where: { clubId_id: { clubId: context.clubId, id: row.id } },
@@ -282,6 +299,10 @@ export async function updateClubPlayerDetails(
     const resolution = known ?? (await resolveEmail(tx, context.clubId, email, now))
     if (!resolution) throw new Error('Email resolution failed')
     await pointRecordAt(tx, context.clubId, row.id, resolution)
+    // This route has no operation id: the record is the notice's source, so one record tells the
+    // player once.
+    if (resolution.kind === 'registered')
+      await notifySavedPlayer(tx, context.clubId, resolution.playerId, row.id)
     return {
       clubPlayerId: row.id,
       message: `${message} · ${emailWords(resolution)}`,

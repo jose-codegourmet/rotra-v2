@@ -1,0 +1,121 @@
+{
+  "now": "2026-11-19T04:00:00.000Z",
+  "reset": [
+    "INSERT INTO feature_flags (key, name, description, value, updated_at) VALUES ('player_google_sign_in', 'Google sign-in for players', 'x', false, now()) ON CONFLICT DO NOTHING",
+    "UPDATE feature_flags SET value = false WHERE key = 'player_google_sign_in'",
+    "UPDATE players SET profile_visibility = 'always_private' WHERE id IN ('d1000000-0000-4000-8000-000000000003', 'd1000000-0000-4000-8000-000000000006')"
+  ],
+  "scenarios": {
+    "base": [],
+    "cara_public": [
+      "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000003'"
+    ],
+    "lena_public": [
+      "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000006'"
+    ]
+  },
+  "cases": [
+    {
+      "name": "alice_ben_page0",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "alice_ben_page1",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare?page=1",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "alice_ben_h2h",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare?filter=h2h",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "alice_ben_h2h_page1",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare?filter=h2h&page=1",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "alice_ben_together",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare?filter=together",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "ben_alice_page0",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000001/compare",
+      "player": "f1000000-0000-4000-8000-000000000002",
+      "scenario": "base"
+    },
+    {
+      "name": "ben_alice_page1",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000001/compare?page=1",
+      "player": "f1000000-0000-4000-8000-000000000002",
+      "scenario": "base"
+    },
+    {
+      "name": "alice_ben_cara_public",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "cara_public"
+    },
+    {
+      "name": "alice_ben_lena_public",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "lena_public"
+    },
+    {
+      "name": "alice_eve",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000005/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "private_viewer_dan_alice",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000001/compare",
+      "player": "f1000000-0000-4000-8000-000000000004",
+      "scenario": "base"
+    },
+    {
+      "name": "hidden_viewer_cara_alice",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000001/compare",
+      "player": "f1000000-0000-4000-8000-000000000003",
+      "scenario": "base"
+    },
+    {
+      "name": "hidden_viewer_cara_ben",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare",
+      "player": "f1000000-0000-4000-8000-000000000003",
+      "scenario": "base"
+    },
+    {
+      "name": "hidden_viewer_lena_alice_no_games",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000001/compare",
+      "player": "f1000000-0000-4000-8000-000000000006",
+      "scenario": "base"
+    },
+    {
+      "name": "hidden_other_alice_cara",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000003/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "hidden_other_late_alice_lena",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000006/compare",
+      "player": "f1000000-0000-4000-8000-000000000001",
+      "scenario": "base"
+    },
+    {
+      "name": "visitor",
+      "path": "/api/players/d1000000-0000-4000-8000-000000000002/compare",
+      "player": null,
+      "scenario": "base"
+    }
+  ]
+}

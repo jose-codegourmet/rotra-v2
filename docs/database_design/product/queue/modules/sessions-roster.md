@@ -215,7 +215,7 @@ Choosing a venue copies its rate into `session_cost_estimates.court_fee_per_cour
 | Field | Type / rule |
 |---|---|
 | `id`, `club_id`, `session_id`, `club_player_id` | UUID keys with scoped FKs |
-| `player_id_at_entry` | Optional global profile FK; no forced profile for guests |
+| `player_id_at_entry` | Optional global profile FK; no forced profile for guests. Registering later does not fill it in: the game's page, a player's list of games, the share card and Compare then use the player the saved record is linked to now (`club_players.player_id`), and this column wins when it is set ([D-2026-12-28-02](../../../../mvp/decisions/2026-12-28.md#d-2026-12-28-02)) |
 | `name_snapshot` | Display at entry |
 | `present` | Operator-controlled boolean; false when added in preparation, true when added to an active session |
 | `present_changed_at` | Timestamp of the last presence change (reset to the start time at session start); feeds the derived wait time |

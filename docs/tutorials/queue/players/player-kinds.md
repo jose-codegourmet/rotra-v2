@@ -38,7 +38,7 @@ Capture: setup=`role=button[name=/Guest. Open profile/] >> nth=0`; setup=`role=b
 
 - **Tap:** Pick **Unclaimed** in the **Account** filter and tap a card.
 - **Happens:** The cards show an amber dot and the **Unclaimed** chip; the profile reads "Saved by your club with their email. Not registered with ROTRA yet" (or "with a social link").
-- **Check:** The card shows your club's own name, nickname, picture and level for them, and the profile has an **RTR ID** copy button. Each club keeps its own details for an unclaimed player and never sees another club's.
+- **Check:** The card shows your club's own name, nickname, picture and level for them, and the profile has an **RTR ID** copy button. Each club keeps its own details for an unclaimed player; for another club's unclaimed player, Player Information shows you the name and picture of the club that saved them first, never a level, and you still enter your own name for them.
 
 ## 4. Pick Registered
 

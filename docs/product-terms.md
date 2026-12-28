@@ -418,7 +418,7 @@ URL segments, component names, and query keys use the same words: `sessions/[ses
 | Invalid match ↔ Invalid session | One game with no credit vs. a whole session with untrusted records |
 | Invalid session ↔ Cancelled session | A session that ran but whose records can't be trusted vs. one called off before it started |
 | Publish ↔ sync | Optional public sharing vs. automatic profile and rank updates |
-| Guest ↔ Unclaimed ↔ Registered ↔ Verified | Name only, one club, no RTR ID vs. saved by a club with an email, has an RTR ID, not registered vs. claimed the account vs. registered and passing the three Google checks. Unclaimed and registered players are found across clubs, by exact RTR ID or exact email only ([D-2026-11-16-04](mvp/decisions/2026-11-16.md#d-2026-11-16-04)) |
+| Guest ↔ Unclaimed ↔ Registered ↔ Verified | Name only, one club, no RTR ID vs. saved by a club with an email, has an RTR ID, not registered vs. claimed the account vs. registered and passing the three Google checks. Unclaimed and registered players are found across clubs, by any part of their name or nickname, or by exact RTR ID or exact email ([D-2026-12-09-01](mvp/decisions/2026-12-09.md#d-2026-12-09-01)); an **Always private** player by exact RTR ID or exact email only ([D-2026-12-26-02](mvp/decisions/2026-12-26.md#d-2026-12-26-02), built in real mode; mock mode still finds them by name); a player who chose Hide me from Player Information, never ([D-2026-12-27-02](mvp/decisions/2026-12-27.md#d-2026-12-27-02)) |
 | Cost estimate ↔ Payments checklist | Planning numbers vs. a manual paid tick. Neither collects money |
 
 ---

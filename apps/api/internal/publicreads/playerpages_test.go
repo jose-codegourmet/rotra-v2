@@ -18,7 +18,8 @@ import (
 	"github.com/jose-codegourmet/rotra-v2/apps/api/internal/publicreads"
 )
 
-// The public player pages: GET /api/players/{playerId} (+ /rank, /games, /clubs) and GET /api/rtr-ids/{rtrId}.
+// The public player pages: GET /api/players/{playerId} (+ /rank, /games, /clubs), GET /api/rtr-ids/{rtrId} and
+// GET /api/matches/{matchId}.
 // Characterized against the real Player Route Handlers: see testdata/tools/capture-playerpages.test.mjs.
 
 const aliceID = "d1000000-0000-4000-8000-000000000001"
@@ -31,6 +32,8 @@ type playerCasesFile struct {
 		Name     string `json:"name"`
 		Scenario string `json:"scenario"`
 		Path     string `json:"path"`
+		// Player is the auth subject of the signed-in Player; empty is a visitor.
+		Player string `json:"player"`
 	} `json:"cases"`
 }
 
@@ -50,9 +53,9 @@ func TestPlayerPagesMatchRouteHandlers(t *testing.T) {
 		t.Fatalf("%d golden cases for %d case definitions: rerun apps/api/testdata/tools/capture-playerpages.test.mjs", len(golden), len(cases.Cases))
 	}
 
-	pool := openSeededWith(t, "playerpages.seed.sql")
+	e := signedInEnv(t, "playerpages.seed.sql", cases.Now)
 	h := server(publicreads.Deps{
-		Pool:    pool.Raw(),
+		Pool:    e.Pool,
 		Limiter: httpapi.NewRateLimiter(1_000_000, nil), // the limit has its own tests
 		Now:     func() time.Time { return cases.Now },
 		// No rank formula is approved in the product (#247); the fixture's stored rows are read as if one were.
@@ -63,11 +66,14 @@ func TestPlayerPagesMatchRouteHandlers(t *testing.T) {
 	for i, c := range cases.Cases {
 		t.Run(c.Name, func(t *testing.T) {
 			for _, stmt := range append(append([]string{}, cases.Reset...), cases.Scenarios[c.Scenario]...) {
-				if _, err := pool.Raw().Exec(ctx, stmt); err != nil {
+				if _, err := e.Pool.Exec(ctx, stmt); err != nil {
 					t.Fatalf("%s: %v", stmt, err)
 				}
 			}
 			rec := get(h, c.Path, fmt.Sprintf("198.51.100.%d", 1+i%250))
+			if c.Player != "" {
+				rec = getAs(t, e, c.Path, c.Player)
+			}
 			want, ok := golden[c.Name]
 			if !ok {
 				t.Fatalf("no golden for %s", c.Name)

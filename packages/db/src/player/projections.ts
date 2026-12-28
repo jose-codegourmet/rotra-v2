@@ -537,24 +537,44 @@ type HistoryAudience = { viewerId?: string | null; maskNames?: boolean }
  */
 type CourtEntry = {
   nameSnapshot: string
-  clubPlayer: { avatarRef: string | null }
-  playerAtEntry: {
-    id: string
-    avatarRef: string | null
-    profileState: string
-    profileVisibility: ProfileVisibility
-    idAllocation: { rtrId: string } | null
-  } | null
+  clubPlayer: { avatarRef: string | null; player: EntryPlayer | null }
+  playerAtEntry: EntryPlayer | null
+}
+type EntryPlayer = {
+  id: string
+  avatarRef: string | null
+  profileState: string
+  profileVisibility: ProfileVisibility
+  idAllocation: { rtrId: string } | null
+}
+/** What the reads need of an entry's player: select it on both `playerAtEntry` and `clubPlayer.player`. */
+export const ENTRY_PLAYER_SELECT = {
+  id: true,
+  avatarRef: true,
+  profileState: true,
+  profileVisibility: true,
+  idAllocation: { select: { rtrId: true } },
+} as const satisfies Prisma.PlayerSelect
+/**
+ * The player of a session entry: the one it was made for, else the player its club record is linked
+ * to now, so a person who registered after a game is a player in it like anyone else, not a guest.
+ * The entry's own player wins: a record that now points at someone else never hands them an old
+ * game. A deleted record still counts. Null: a guest.
+ */
+export function entryPlayer(
+  entry:
+    | { playerAtEntry: EntryPlayer | null; clubPlayer: { player: EntryPlayer | null } }
+    | undefined,
+): EntryPlayer | null {
+  return entry?.playerAtEntry ?? entry?.clubPlayer.player ?? null
 }
 /**
  * Who an entry is to the match page rules: a ROTRA player has a profile with an RTR ID, anyone else
  * is a guest. An unclaimed player is public until they register (D-2026-11-16-04); Always private
  * is kept.
  */
-export function entryIdentity(
-  entry: Pick<CourtEntry, 'playerAtEntry'> | undefined,
-): MatchFaceIdentity {
-  const player = entry?.playerAtEntry
+export function entryIdentity(entry: Parameters<typeof entryPlayer>[0]): MatchFaceIdentity {
+  const player = entryPlayer(entry)
   if (!player?.idAllocation) return { kind: 'guest' }
   return { kind: 'player', playerId: player.id, visibility: effectiveVisibility(player) }
 }
@@ -563,7 +583,7 @@ function courtPlayer(
   { viewerId = null, maskNames = true }: HistoryAudience,
 ): Omit<PlayerGamePlayer, 'sessionGameNumber'> {
   if (!entry) return { name: '', picture: null, playerId: null }
-  const player = entry.playerAtEntry
+  const player = entryPlayer(entry)
   if (!player?.idAllocation)
     return { name: entry.nameSnapshot, picture: entry.clubPlayer.avatarRef ?? null, playerId: null }
   const person = { playerId: player.id, name: entry.nameSnapshot }
@@ -611,16 +631,8 @@ async function historyFromFacts(
         id: true,
         clubPlayerId: true,
         nameSnapshot: true,
-        clubPlayer: { select: { avatarRef: true } },
-        playerAtEntry: {
-          select: {
-            id: true,
-            avatarRef: true,
-            profileState: true,
-            profileVisibility: true,
-            idAllocation: { select: { rtrId: true } },
-          },
-        },
+        clubPlayer: { select: { avatarRef: true, player: { select: ENTRY_PLAYER_SELECT } } },
+        playerAtEntry: { select: ENTRY_PLAYER_SELECT },
       },
     }),
     // Every match of those sessions, oldest first, for the games badge on each face (2026-11-14

@@ -1,12 +1,14 @@
 import 'server-only'
 import { sharePositions } from '@rotra/data/match/match.rules'
+import { effectiveVisibility } from '@rotra/data/player/visibility-rules'
 import { maskPublicName } from '@rotra/data/public-session/rules'
 import type { PlayerContext } from '../auth/account-context'
 import { prisma } from '../client/prisma'
 import type { Prisma } from '../generated/prisma/client'
 import { LIVE_ENTRY, orderedWaitlist } from '../queue/session-store'
 import { toIso } from '../service/serialize'
-import { readPlayerMatchHistory } from './projections'
+import { isMasked } from './masking'
+import { ENTRY_PLAYER_SELECT, entryPlayer, readPlayerMatchHistory } from './projections'
 
 type Tx = Prisma.TransactionClient
 
@@ -130,9 +132,10 @@ export async function readMySessions(context: PlayerContext) {
  * club shared its standings, the player's published standing, and each of the player's own games'
  * other players. Own games are shareable before the club publishes (D-2026-11-13-06), so the
  * people come back for an unpublished session too; only `published` and `position` (Share result)
- * wait for the standings to be shared. Only games the player played are read. A guest (no profile
- * with an RTR ID) shows a masked name and the picture the club set for it (D-2026-11-09-12), else
- * initials, as on the session page.
+ * wait for the standings to be shared. Only games the player played are read. The card is an image
+ * anyone may see, so names are the ones a visitor gets: a guest (no profile with an RTR ID) shows a
+ * masked name and the picture the club set for it (D-2026-11-09-12), else initials, as on the
+ * session page; a Private or Always private player shows a masked name and their own picture.
  */
 export async function readMyShareSession(context: PlayerContext, sessionId: string) {
   const empty = { published: false, position: null, games: {} }
@@ -171,26 +174,23 @@ export async function readMyShareSession(context: PlayerContext, sessionId: stri
       select: {
         id: true,
         nameSnapshot: true,
-        clubPlayer: { select: { avatarRef: true } },
-        playerAtEntry: {
-          select: {
-            avatarRef: true,
-            profileVisibility: true,
-            idAllocation: { select: { rtrId: true } },
-          },
-        },
+        clubPlayer: { select: { avatarRef: true, player: { select: ENTRY_PLAYER_SELECT } } },
+        playerAtEntry: { select: ENTRY_PLAYER_SELECT },
       },
     })
-    // An always-private participant (D-2026-11-12-01) shows a masked name; their picture stays.
+    // Masked as for a visitor, not for the signed-in player who shares; the picture stays.
     const byId = new Map(
-      entries.map((e) => [
-        e.id,
-        !e.playerAtEntry?.idAllocation
-          ? { name: maskPublicName(e.nameSnapshot), picture: e.clubPlayer.avatarRef ?? null }
-          : e.playerAtEntry.profileVisibility === 'always_private'
-            ? { name: maskPublicName(e.nameSnapshot), picture: e.playerAtEntry.avatarRef }
-            : { name: e.nameSnapshot, picture: e.playerAtEntry.avatarRef },
-      ]),
+      entries.map((e) => {
+        const player = entryPlayer(e)
+        return [
+          e.id,
+          !player?.idAllocation
+            ? { name: maskPublicName(e.nameSnapshot), picture: e.clubPlayer.avatarRef ?? null }
+            : isMasked(effectiveVisibility(player), null, player.id)
+              ? { name: maskPublicName(e.nameSnapshot), picture: player.avatarRef }
+              : { name: e.nameSnapshot, picture: player.avatarRef },
+        ]
+      }),
     )
     const participant = (id: string) => byId.get(id) ?? { name: maskPublicName(''), picture: null }
     return {

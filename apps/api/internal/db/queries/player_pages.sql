@@ -172,6 +172,9 @@ LEFT JOIN session_publications sp ON sp.session_id = qs.id
 WHERE qs.id = ANY (@session_ids::uuid[])
   AND qs.state = 'completed';
 
+-- The player of a session entry is the one it was made for, else the player its club record is linked to now: a person who
+-- registered after a game is a player in it like anyone else, not a guest. The entry's own player wins, so a record that
+-- now points at someone else never hands them an old game. A deleted record still counts (entryPlayer in projections.ts).
 -- name: ListSessionEntries :many
 SELECT e.id,
        e.name_snapshot,
@@ -184,7 +187,7 @@ SELECT e.id,
        cp.avatar_ref          AS club_avatar_ref
 FROM session_players e
 LEFT JOIN club_players cp ON cp.id = e.club_player_id
-LEFT JOIN players pl ON pl.id = e.player_id_at_entry
+LEFT JOIN players pl ON pl.id = COALESCE(e.player_id_at_entry, cp.player_id)
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.session_id = ANY (@session_ids::uuid[]);
 
@@ -246,12 +249,14 @@ FROM player_match_facts f
 WHERE f.club_id = @club_id AND f.session_id = @session_id
 ORDER BY f.played_at ASC, f.match_id ASC, f.id ASC;
 
+-- The player of an entry is decided as in ListSessionEntries.
 -- name: ListMatchPageEntries :many
 SELECT e.id, e.club_player_id, e.name_snapshot,
        pl.id AS player_id, pl.avatar_ref, pl.profile_state, pl.profile_visibility,
        (a.player_id IS NOT NULL)::bool AS has_rtr_id
 FROM session_players e
-LEFT JOIN players pl ON pl.id = e.player_id_at_entry
+LEFT JOIN club_players cp ON cp.id = e.club_player_id
+LEFT JOIN players pl ON pl.id = COALESCE(e.player_id_at_entry, cp.player_id)
 LEFT JOIN player_id_allocations a ON a.player_id = pl.id
 WHERE e.club_id = @club_id AND e.session_id = @session_id;
 

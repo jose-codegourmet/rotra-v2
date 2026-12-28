@@ -1,6 +1,6 @@
 // Captures what the public player page reads put on the wire, by running the real Player Route Handlers and
 // the real @rotra/db services (Prisma) against a throwaway local Postgres:
-//   GET /api/players/{playerId}  /rank  /games  /clubs     GET /api/rtr-ids/{rtrId}
+//   GET /api/players/{playerId}  /rank  /games  /clubs     GET /api/rtr-ids/{rtrId}     GET /api/matches/{matchId}
 //
 //   docker run -d --rm --name rotra-capture-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55439:5432 postgres:16-alpine
 //   source ~/.nvm/nvm.sh && nvm use
@@ -18,10 +18,11 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 
-// Only the Supabase session check is replaced: nobody is signed in, so every case is a visitor.
+// Only the Supabase session check is replaced: a case's `player` is the auth subject signed in; without one it is a visitor.
 vi.mock('../../../../packages/db/src/auth/supabase.ts', async (importOriginal) => ({
   ...(await importOriginal()),
-  verifySubject: async () => null,
+  verifySubject: async () =>
+    globalThis.__rotraSubject ? { provider: 'supabase', subject: globalThis.__rotraSubject } : null,
 }))
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -72,6 +73,7 @@ beforeAll(async () => {
   routes.rank = (await import(`${api}/players/[playerId]/rank/route.ts`)).GET
   routes.games = (await import(`${api}/players/[playerId]/games/route.ts`)).GET
   routes.clubs = (await import(`${api}/players/[playerId]/clubs/route.ts`)).GET
+  routes.match = (await import(`${api}/matches/[matchId]/route.ts`)).GET
   routes.rtr = (await import(`${api}/rtr-ids/[rtrId]/route.ts`)).GET
 })
 
@@ -90,6 +92,7 @@ function dispatch(path) {
   const seg = url.pathname.split('/').slice(1).map((s) => decodeURIComponent(s))
   const request = new Request(url)
   if (seg[1] === 'rtr-ids') return routes.rtr(request, { params: Promise.resolve({ rtrId: seg[2] }) })
+  if (seg[1] === 'matches') return routes.match(request, { params: Promise.resolve({ matchId: seg[2] }) })
   const tail = seg[3] ?? 'profile'
   return routes[tail](request, { params: Promise.resolve({ playerId: seg[2] }) })
 }
@@ -101,6 +104,7 @@ test('capture', async () => {
   for (const c of cases.cases) {
     for (const stmt of cases.reset) await db.query(stmt)
     for (const stmt of cases.scenarios[c.scenario]) await db.query(stmt)
+    globalThis.__rotraSubject = c.player
     const res = await dispatch(c.path)
     const text = await res.text()
     let body

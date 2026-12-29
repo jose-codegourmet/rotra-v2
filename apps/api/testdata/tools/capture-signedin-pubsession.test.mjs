@@ -10,7 +10,10 @@
 //     node node_modules/.pnpm/vitest@*/node_modules/vitest/vitest.mjs run --config apps/api/testdata/tools/vitest.capture.config.mjs apps/api/testdata/tools/capture-signedin-pubsession.test.mjs
 //
 // Refuses any host but 127.0.0.1/localhost. It creates its own database (rotra_capture_<n>) and drops it.
-// Output: apps/api/internal/signedin/testdata/pubsession.golden.json (commit it).
+// Output: apps/api/internal/signedin/testdata/pubsession.golden.json and pubsession.privacy.golden.json (commit them).
+//
+// pubsession.privacy.cases.json is written by hand, on the same seed: whose level the access and match-history reads show by
+// profile visibility (Players, Waitlist, Hosts, Courts now, the Queue, a player who registered later). It runs last, with its own reset.
 //
 // Only the Supabase session check is replaced: verifySubject answers the case's player (a case with no player is a
 // visitor), so loadAccountContext, the Google gate and every service run for real. The clock is fixed per case (Date
@@ -40,7 +43,7 @@ if (!adminUrl) throw new Error('Set ROTRA_CAPTURE_DB_URL (a local throwaway Post
 const host = new URL(adminUrl).hostname
 if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) throw new Error(`Refusing non-local host ${host}`)
 
-const cases = JSON.parse(readFileSync(`${testdata}/pubsession.cases.json`, 'utf8'))
+const readCases = (suite) => JSON.parse(readFileSync(`${testdata}/${suite}.cases.json`, 'utf8'))
 const dbName = `rotra_capture_${Date.now()}`
 const dbUrl = (() => {
   const u = new URL(adminUrl)
@@ -99,7 +102,8 @@ function dispatch(c) {
   return (seg[4] === 'options' ? routes.options : routes.request)(request, { params: Promise.resolve({ slug: seg[2] }) })
 }
 
-test('capture', async () => {
+test.each(['pubsession', 'pubsession.privacy'])('capture %s', async (suite) => {
+  const cases = readCases(suite)
   expect(new Set(cases.cases.map((c) => c.name)).size).toBe(cases.cases.length)
   const golden = {}
   for (const c of cases.cases) {
@@ -124,6 +128,6 @@ test('capture', async () => {
     expect(res.status, c.name).not.toBe(500)
     golden[c.name] = { status: res.status, headers: Object.fromEntries([...res.headers.entries()].sort()), body }
   }
-  writeFileSync(`${testdata}/pubsession.golden.json`, `${JSON.stringify(golden, null, 2)}\n`)
+  writeFileSync(`${testdata}/${suite}.golden.json`, `${JSON.stringify(golden, null, 2)}\n`)
   expect(Object.keys(golden).length).toBe(cases.cases.length)
 })

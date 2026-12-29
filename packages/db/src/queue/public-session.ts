@@ -156,6 +156,17 @@ function isResultMasked(
 }
 
 /**
+ * An Always private player's level is hidden from everyone but the player (D-2026-11-12-01). The
+ * same players the signed-in name rule masks (`person`, `peopleFor`): registered and Always private.
+ * The visitor's page has no viewer, so it hides the level for everyone.
+ */
+function isLevelHidden(
+  player: { profileVisibility: string; profileState: string } | null | undefined,
+) {
+  return player?.profileState === 'claimed' && player.profileVisibility === 'always_private'
+}
+
+/**
  * The Share leaderboard image masks Private and Always private players and guests (ranking module,
  * What a player may share). A guest is a name only (identity module): no player, no shared entry and
  * no phone. Every other record a club saved is an unclaimed player's, who is public until they
@@ -293,6 +304,9 @@ export async function readPublicSession(slug: string) {
       },
     })
     const byId = new Map(clubPlayers.map((p) => [p.id, p]))
+    /** A person's level as a visitor may see it: none for an Always private player. */
+    const shownLevel = (clubPlayerId: string, skillLevelId: number | null | undefined) =>
+      isLevelHidden(byId.get(clubPlayerId)?.player) ? null : levelCodeFor(skillLevelId ?? null)
     const capacity = await capacityOf(tx, session)
     const streams = await tx.deviceSessionStream.findMany({
       where: { sessionId: session.id, state: 'open' },
@@ -324,11 +338,14 @@ export async function readPublicSession(slug: string) {
         return {
           name: maskPublicName(entry.nameSnapshot),
           pictureUrl: pictureOf(clubPlayer),
-          ...publicLevel(levelCodeFor(entry.skillLevelId)),
+          ...publicLevel(shownLevel(entry.clubPlayerId, entry.skillLevelId)),
         }
       }),
-      // #474: counts over the same roster as `participants`.
-      skillMix: publicSkillMix(roster.map((entry) => levelCodeFor(entry.skillLevelId))),
+      // #474: counts over the same roster as `participants`. A hidden level counts as No level, or the
+      // counts minus the levels shown would give it away.
+      skillMix: publicSkillMix(
+        roster.map((entry) => shownLevel(entry.clubPlayerId, entry.skillLevelId)),
+      ),
       // The Hosts section (#1006, D-2026-11-22-01): the same masked name and picture as Players. A
       // host who plays is also in `participants`; capacity and counts read the roster only.
       hosts: hostRows.flatMap((host) => {
@@ -344,7 +361,7 @@ export async function readPublicSession(slug: string) {
               ended ? host.nameSnapshot : (placed?.nameSnapshot ?? clubPlayer.displayName),
             ),
             pictureUrl: pictureOf(clubPlayer),
-            ...publicLevel(levelCodeFor(levelId ?? null)),
+            ...publicLevel(shownLevel(host.clubPlayerId, levelId)),
           },
         ]
       }),
@@ -353,7 +370,7 @@ export async function readPublicSession(slug: string) {
         return {
           name: maskPublicName(clubPlayer?.displayName ?? ''),
           pictureUrl: pictureOf(clubPlayer),
-          ...publicLevel(levelCodeFor(w.skillLevelId)),
+          ...publicLevel(shownLevel(w.clubPlayerId, w.skillLevelId)),
         }
       }),
       // D-2026-12-03-01: the ordinary open slots; a reserved slot is a Reserved tile, never Open.
@@ -720,7 +737,8 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
      * D-2026-11-09-02 for a signed-in Player, #731: a registered (claimed) player's full name,
      * nickname and RTR ID, and which card the tile opens. Guests and unclaimed profiles show their
      * roster name too (D-2026-12-09-02). An always-private player (D-2026-11-12-01) is masked for
-     * everyone but themselves, keeps their picture and opens the private card.
+     * everyone but themselves, keeps their picture and opens the private card. Whoever is masked
+     * here shows no level either (`levelFor`).
      */
     const person = (entry: { clubPlayerId: string; nameSnapshot: string }) => {
       const club = people.get(entry.clubPlayerId)
@@ -765,6 +783,13 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
             : ('guest' as const),
       }
     }
+    const levelFor = ({ masked }: { masked: boolean }, skillLevelId: number | null | undefined) =>
+      masked ? null : levelCodeFor(skillLevelId ?? null)
+    const withLevel = <T extends { masked: boolean }>(
+      who: T,
+      pictureUrl: string | null,
+      skillLevelId: number | null | undefined,
+    ) => ({ ...who, pictureUrl, ...publicLevel(levelFor(who, skillLevelId)) })
     const byId = new Map(roster.map((entry) => [entry.id, entry]))
     // Only waiting lineups. No presence, court holds, games, scores, contacts or operator notes.
     // None before Start: prepared matches are the Queue Master's only (#1218, D-2026-12-15-04).
@@ -803,7 +828,7 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       const index = entry ? roster.indexOf(entry) : -1
       return {
         name: publicFirstName(who?.name ?? maskPublicName(entry?.nameSnapshot ?? '')),
-        level: levelCodeFor(entry?.skillLevelId ?? null),
+        level: who ? levelFor(who, entry?.skillLevelId) : null,
         pictureUrl: entry ? (pictures.get(entry.clubPlayerId) ?? null) : null,
         masked: who?.masked ?? true,
         isViewer: who?.isViewer ?? false,
@@ -870,19 +895,19 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
       // A signed-in Player sees the whole roster, whether or not they hold a slot
       // (D-2026-11-25-05); the 12-tile cap is the visitor's page only.
       fullRoster: true,
-      participants: roster.map((entry) => ({
-        ...person(entry),
-        pictureUrl: pictures.get(entry.clubPlayerId) ?? null,
-        ...publicLevel(levelCodeFor(entry.skillLevelId)),
-      })),
-      waitlist: waitlist.map((entry) => ({
-        ...person({
-          clubPlayerId: entry.clubPlayerId,
-          nameSnapshot: waitingNames.get(entry.clubPlayerId) ?? '',
-        }),
-        pictureUrl: pictures.get(entry.clubPlayerId) ?? null,
-        ...publicLevel(levelCodeFor(entry.skillLevelId)),
-      })),
+      participants: roster.map((entry) =>
+        withLevel(person(entry), pictures.get(entry.clubPlayerId) ?? null, entry.skillLevelId),
+      ),
+      waitlist: waitlist.map((entry) =>
+        withLevel(
+          person({
+            clubPlayerId: entry.clubPlayerId,
+            nameSnapshot: waitingNames.get(entry.clubPlayerId) ?? '',
+          }),
+          pictures.get(entry.clubPlayerId) ?? null,
+          entry.skillLevelId,
+        ),
+      ),
       // Epic #1002 (#1006): the Hosts section, the same name, picture and card as Players.
       hosts: hostRows.flatMap((host) => {
         const who = hostPlayers.find((p) => p.id === host.clubPlayerId)
@@ -890,13 +915,7 @@ export async function readPlayerSessionAccess(context: PlayerContext, slug: stri
         const placed = roster.find((r) => r.clubPlayerId === who.id)
         const nameSnapshot = ended ? host.nameSnapshot : (placed?.nameSnapshot ?? who.displayName)
         const levelId = placed?.skillLevelId ?? who.assessments[0]?.skillLevelId ?? null
-        return [
-          {
-            ...person({ clubPlayerId: who.id, nameSnapshot }),
-            pictureUrl: pictureOf(who),
-            ...publicLevel(levelCodeFor(levelId)),
-          },
-        ]
+        return [withLevel(person({ clubPlayerId: who.id, nameSnapshot }), pictureOf(who), levelId)]
       }),
       courtsNow,
       queue: matches.map((match) => {
@@ -1147,7 +1166,8 @@ export async function readPublicMatchHistory(
       const participant = indexes.get(id)
       return {
         name: publicFirstName(person?.name ?? ''),
-        level: levels.get(id) ?? null,
+        // Whoever is masked for this viewer (an Always private player) shows no level either.
+        level: person && !person.masked ? (levels.get(id) ?? null) : null,
         pictureUrl: person?.pictureUrl ?? null,
         masked: person?.masked ?? true,
         isViewer: person?.isViewer ?? false,

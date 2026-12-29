@@ -1,0 +1,395 @@
+{
+ "now": "2026-11-19T04:00:00.000Z",
+ "subjects": {
+  "alice": "f1000000-0000-4000-8000-000000000001",
+  "ben": "f1000000-0000-4000-8000-000000000002",
+  "cara": "f1000000-0000-4000-8000-000000000003",
+  "dan": "f1000000-0000-4000-8000-000000000004",
+  "eli": "f1000000-0000-4000-8000-000000000005",
+  "fay": "f1000000-0000-4000-8000-000000000006",
+  "nia": "f1000000-0000-4000-8000-000000000008"
+ },
+ "passwordless": [],
+ "reset": [
+  "INSERT INTO feature_flags (key, name, description, value, updated_at) VALUES ('player_google_sign_in', 'Google sign-in for players', 'x', false, now()) ON CONFLICT DO NOTHING",
+  "UPDATE feature_flags SET value = false WHERE key = 'player_google_sign_in'",
+  "DELETE FROM session_slot_transfers",
+  "UPDATE queue_sessions SET state = 'prepared', started_at = NULL WHERE id = 'a1000000-0000-4000-8000-000000000004'",
+  "UPDATE queue_sessions SET state = 'active' WHERE id = 'a1000000-0000-4000-8000-000000000001'",
+  "UPDATE matches SET queue_position = match_no WHERE session_id = 'a1000000-0000-4000-8000-000000000004'",
+  "UPDATE club_players SET gender = NULL WHERE gender IS NOT NULL",
+  "UPDATE players SET gender = NULL WHERE gender IS NOT NULL",
+  "UPDATE club_players SET saved_skill_level_id = NULL, saved_level_at = NULL WHERE saved_skill_level_id IS NOT NULL",
+  "UPDATE queue_sessions SET level_restriction = 'all', beginner_slots = NULL, intermediate_slots = NULL, advanced_slots = NULL",
+  "DELETE FROM session_hosts WHERE id::text LIKE 'f1000000-%'",
+  "DELETE FROM club_assessments WHERE id::text LIKE 'f2000000-%'",
+  "UPDATE club_players SET player_id = NULL WHERE id IN ('e1000000-0000-4000-8000-000000000008', 'e1000000-0000-4000-8000-000000000009')",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000001'",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000002'",
+  "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000003'",
+  "UPDATE players SET profile_visibility = 'private' WHERE id = 'd1000000-0000-4000-8000-000000000004'",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000005'",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000006'",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000007'",
+  "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000008'"
+ ],
+ "scenarios": {
+  "hosts": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000004', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'c1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-00000000000b', 'e1000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-10-01 00:00:05+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-18 16:00:00+00', now(), now())"
+  ],
+  "cara_public": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000004', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'c1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-00000000000b', 'e1000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-10-01 00:00:05+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-18 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000003'"
+  ],
+  "cara_private": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000004', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'c1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-00000000000b', 'e1000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-10-01 00:00:05+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-18 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'private' WHERE id = 'd1000000-0000-4000-8000-000000000003'"
+  ],
+  "eli_always_private": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000004', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'c1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-00000000000b', 'e1000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-10-01 00:00:05+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-18 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000005'"
+  ],
+  "ben_always_private": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000004', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000005', 'e1000000-0000-4000-8000-000000000003', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000003', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'c1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000005', 'c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-00000000000b', 'e1000000-0000-4000-8000-000000000002', TIMESTAMPTZ '2026-10-01 00:00:05+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-18 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000002'"
+  ],
+  "late_ivy_public": [
+   "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-000000000008' WHERE id = 'e1000000-0000-4000-8000-000000000009'"
+  ],
+  "late_ivy_always_private": [
+   "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-000000000008' WHERE id = 'e1000000-0000-4000-8000-000000000009'",
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000008'"
+  ],
+  "late_hal_public": [
+   "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-000000000008' WHERE id = 'e1000000-0000-4000-8000-000000000008'"
+  ],
+  "late_hal_always_private": [
+   "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-000000000008' WHERE id = 'e1000000-0000-4000-8000-000000000008'",
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000008'"
+  ]
+ },
+ "approved": [
+  "rank-test-v1"
+ ],
+ "cases": [
+  {
+   "name": "hosts_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_access_live-now_cara",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_access_live-now_nia",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_access_waitlist-night_alice",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_access_waitlist-night_cara",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_history_done-unshared_ben",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_history_done-unshared_cara",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_access_live-now_cara",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_access_live-now_nia",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_access_waitlist-night_alice",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_access_waitlist-night_cara",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_history_done-unshared_ben",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_history_done-unshared_cara",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_access_live-now_cara",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_access_live-now_nia",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_access_waitlist-night_alice",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_access_waitlist-night_cara",
+   "path": "/api/public-sessions/waitlist-night/access",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_history_done-unshared_ben",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_history_done-unshared_cara",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "eli_always_private_history_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "eli_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "eli_always_private_history_done-shared_eli",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "eli_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "eli_always_private_history_done-shared_nia",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "eli_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_access_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_access_done-shared_ben",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_access_live-now_ben",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_history_done-unshared_alice",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_history_done-unshared_ben",
+   "path": "/api/public-sessions/done-unshared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_access_live-now_nia",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_access_live-now_alice",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_access_live-now_nia",
+   "path": "/api/public-sessions/live-now/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_public_access_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_hal_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_public_access_done-shared_nia",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_hal_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_public_history_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_hal_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_public_history_done-shared_nia",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_hal_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_always_private_access_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_hal_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_always_private_access_done-shared_nia",
+   "path": "/api/public-sessions/done-shared/access",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_hal_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_always_private_history_done-shared_alice",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_hal_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_hal_always_private_history_done-shared_nia",
+   "path": "/api/public-sessions/done-shared/match-history",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_hal_always_private",
+   "origin": "http://localhost:9000"
+  }
+ ]
+}

@@ -188,10 +188,17 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		}
 		return p
 	}
+	// Whoever is masked for this viewer (an Always private player) shows no level either.
+	levelFor := func(p participantDTO, level pgtype.Int2) *string {
+		if p.Masked {
+			return nil
+		}
+		return levelOf(level)
+	}
 	rosterPerson := func(e sqlcgen.ListSessionRosterRowsRow) participantDTO {
 		p := person(e.ClubPlayerID, e.NameSnapshot)
 		p.PictureURL = pictureOf(e.ClubPlayerID)
-		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelOf(e.SkillLevelID))
+		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelFor(p, e.SkillLevelID))
 		return p
 	}
 	// A signed-in Player sees the whole roster, whether or not they hold a slot (D-2026-11-25-05); the 12-tile cap is the
@@ -211,7 +218,7 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		p := person(e.ClubPlayerID, e.NameSnapshot)
 		i := index[id]
 		return faceDTO{
-			Name: publicreads.PublicFirstName(p.Name), Level: levelOf(e.SkillLevelID), PictureURL: pictureOf(e.ClubPlayerID),
+			Name: publicreads.PublicFirstName(p.Name), Level: levelFor(p, e.SkillLevelID), PictureURL: pictureOf(e.ClubPlayerID),
 			Masked: p.Masked, IsViewer: p.IsViewer, Participant: &i,
 		}
 	}
@@ -254,7 +261,7 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 	for _, w := range waitlist {
 		p := person(w.ClubPlayerID, linked[w.ClubPlayerID].DisplayName)
 		p.PictureURL = pictureOf(w.ClubPlayerID)
-		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelOf(w.SkillLevelID))
+		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelFor(p, w.SkillLevelID))
 		dto.Waitlist = append(dto.Waitlist, p)
 	}
 	// Epic #1002 (#1006): the Hosts section, the same name, picture and card as Players. A finished session shows the name a
@@ -283,7 +290,7 @@ func (s *server) readSessionAccess(r *http.Request, q *sqlcgen.Queries, who view
 		}
 		p := person(host.ClubPlayerID, name)
 		p.PictureURL = pictureOf(host.ClubPlayerID)
-		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelOf(level))
+		p.SkillGroup, p.LevelLabel = publicreads.PublicLevel(levelFor(p, level))
 		dto.Hosts = append(dto.Hosts, p)
 	}
 	// Only waiting lineups, in queue order (a match with no position last). No presence, court holds, games, scores,
@@ -661,9 +668,13 @@ func (s *server) readMatchHistory(r *http.Request, q *sqlcgen.Queries, who viewe
 	face := func(id string) faceDTO {
 		uid, _ := parseUUIDString(id)
 		p, ok := people[uid]
-		f := faceDTO{Name: publicreads.PublicFirstName(""), Level: levels[id], Masked: true}
+		f := faceDTO{Name: publicreads.PublicFirstName(""), Masked: true}
 		if ok {
-			f = faceDTO{Name: publicreads.PublicFirstName(p.name), Level: levels[id], PictureURL: p.pictureURL, Masked: p.masked, IsViewer: p.isViewer}
+			f = faceDTO{Name: publicreads.PublicFirstName(p.name), PictureURL: p.pictureURL, Masked: p.masked, IsViewer: p.isViewer}
+			// Whoever is masked for this viewer (an Always private player) shows no level either.
+			if !p.masked {
+				f.Level = levels[id]
+			}
 		}
 		if i, listed := indexes[id]; listed {
 			f.Participant = &i

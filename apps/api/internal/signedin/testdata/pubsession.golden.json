@@ -57,8 +57,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -274,7 +274,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -311,7 +311,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -480,8 +480,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -697,7 +697,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -734,7 +734,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -1326,8 +1326,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -1543,7 +1543,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -1580,7 +1580,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -1749,8 +1749,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -1966,7 +1966,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -2003,7 +2003,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -2172,8 +2172,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -2389,7 +2389,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -2426,7 +2426,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -2595,8 +2595,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -2812,7 +2812,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -2849,7 +2849,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -3917,8 +3917,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -4005,8 +4005,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -4093,8 +4093,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -4175,8 +4175,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -4257,8 +4257,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -7332,7 +7332,7 @@
           "teamB": [
             {
               "name": "C***",
-              "level": "intermediate_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -8072,8 +8072,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -8289,7 +8289,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -8326,7 +8326,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -8493,8 +8493,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -8710,7 +8710,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -8747,7 +8747,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -14914,8 +14914,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -15038,8 +15038,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -15162,8 +15162,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -15292,8 +15292,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -15416,8 +15416,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "beginner",
-          "levelLabel": "Beginner Mid"
+          "skillGroup": null,
+          "levelLabel": null
         }
       ],
       "hosts": [],
@@ -15519,8 +15519,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -15736,7 +15736,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -15773,7 +15773,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -16058,8 +16058,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -16275,7 +16275,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -16312,7 +16312,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -22840,8 +22840,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -23057,7 +23057,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -23094,7 +23094,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -23263,8 +23263,8 @@
           "isViewer": false,
           "profile": "private",
           "pictureUrl": "https://example.test/p3.png",
-          "skillGroup": "advanced",
-          "levelLabel": "Advanced Mid"
+          "skillGroup": null,
+          "levelLabel": null
         },
         {
           "bannerKey": "court",
@@ -23480,7 +23480,7 @@
           "teamA": [
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,
@@ -23517,7 +23517,7 @@
             },
             {
               "name": "C***",
-              "level": "advanced_mid",
+              "level": null,
               "pictureUrl": "https://example.test/p3.png",
               "masked": true,
               "isViewer": false,

@@ -80,6 +80,7 @@ duplicate issues merely because a related epic is open.
 - [D-2026-11-16-04](../decisions/2026-11-16.md#d-2026-11-16-04) — unclaimed players have an email and an RTR ID; Admin can edit the email and change the RTR ID (registration place and date), which cascades; mockup, components, mock data and the Admin screens wired (#923, #926); real mode built in P15.8 (#927): the Players list carries unclaimed entries and Details required, the email edit and the RTR ID change (registered and unclaimed) replace the old RTR ID on every record with no alias; migration `20261118000500_shared_player_entries` written and applied locally, not yet to the shared database.
 - [D-2026-11-11-11](../decisions/2026-11-11.md#d-2026-11-11-11) — profile banners, 15 per page, upload progress, avatar photo viewer.
 - [D-2026-11-07-04](../decisions/2026-11-07.md#d-2026-11-07-04) — scope freeze.
+- [D-2026-12-29-07](../decisions/2026-12-29.md#d-2026-12-29-07) — unlinking a saved record from the wrong registered player starts as a UI in the Admin prototype ([jose-codegourmet/rotra-v2#1285](https://github.com/jose-codegourmet/rotra-v2/issues/1285)); not started.
 
 ## Blocking open decisions
 

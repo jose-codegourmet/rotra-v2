@@ -218,7 +218,11 @@ func (p *publicSessions) build(ctx context.Context, slug string) (snapshot, erro
 				return fmt.Errorf("reading published results: %w", err)
 			}
 		}
-		dto = sessionPage(s, labels, roster, orderedWaitlist(waitRows), hostRows, results)
+		hidden, err := hiddenLevels(ctx, q, roster, waitRows, hostRows)
+		if err != nil {
+			return err
+		}
+		dto = sessionPage(s, labels, roster, orderedWaitlist(waitRows), hostRows, results, hidden)
 		dto.AmountDue = amountDue
 		return nil
 	})
@@ -232,15 +236,59 @@ func (p *publicSessions) build(ctx context.Context, slug string) (snapshot, erro
 	return snapshot{body: body, version: version, session: uuid.UUID(session.Bytes)}, nil
 }
 
+// hiddenLevels is isLevelHidden: the saved players whose level this page never shows, by club player ID. They are the registered
+// Always private players (D-2026-11-12-01), the same ones the signed-in reads mask. The page has no viewer, so it hides the level
+// for everyone. Only a record of the session's own club links to a player here (HasProfile), as for the picture.
+func hiddenLevels(ctx context.Context, q *sqlcgen.Queries, roster []sqlcgen.ListPublicSessionRosterRow,
+	waitlist []sqlcgen.ListPublicSessionWaitlistRow, hostRows []sqlcgen.ListPublicSessionHostsRow) (map[pgtype.UUID]bool, error) {
+	ids := make([]pgtype.UUID, 0, len(roster)+len(waitlist)+len(hostRows))
+	add := func(id pgtype.UUID, hasProfile bool) {
+		if hasProfile {
+			ids = append(ids, id)
+		}
+	}
+	for _, e := range roster {
+		add(e.ClubPlayerID, e.HasProfile)
+	}
+	for _, w := range waitlist {
+		add(w.ClubPlayerID, w.HasProfile)
+	}
+	for _, h := range hostRows {
+		add(h.ClubPlayerID, h.HasProfile)
+	}
+	hidden := map[pgtype.UUID]bool{}
+	if len(ids) == 0 {
+		return hidden, nil
+	}
+	people, err := q.ListRosterPeople(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("reading profile visibility: %w", err)
+	}
+	for _, p := range people {
+		if p.ProfileState.PlayerProfileState == sqlcgen.PlayerProfileStateClaimed && p.ProfileVisibility.ProfileVisibility == sqlcgen.ProfileVisibilityAlwaysPrivate {
+			hidden[p.ID] = true
+		}
+	}
+	return hidden, nil
+}
+
 func sessionPage(s sqlcgen.GetPublicSessionBySlugRow, labels []string, roster []sqlcgen.ListPublicSessionRosterRow,
-	waitlist []sqlcgen.ListPublicSessionWaitlistRow, hostRows []sqlcgen.ListPublicSessionHostsRow, results *orderedObject) publicSessionDTO {
+	waitlist []sqlcgen.ListPublicSessionWaitlistRow, hostRows []sqlcgen.ListPublicSessionHostsRow, results *orderedObject, hidden map[pgtype.UUID]bool) publicSessionDTO {
+	// shown is a person's level as a visitor may see it: none for an Always private player.
+	shown := func(clubPlayer pgtype.UUID, level pgtype.Int2) pgtype.Int2 {
+		if hidden[clubPlayer] {
+			return pgtype.Int2{}
+		}
+		return level
+	}
 	capacity := len(labels) * int(s.PlayersPerCourt)
 	participants := make([]publicPerson, 0, min(len(roster), 12))
 	levels := make([]pgtype.Int2, 0, len(roster))
 	for i, entry := range roster {
-		levels = append(levels, entry.SkillLevelID)
+		// A hidden level counts as No level, or the counts minus the levels shown would give it away.
+		levels = append(levels, shown(entry.ClubPlayerID, entry.SkillLevelID))
 		if i < 12 { // the page shows the first twelve; skillMix and the count cover everyone
-			participants = append(participants, newPublicPerson(maskPublicName(entry.NameSnapshot), pictureOf(entry.HasProfile, entry.ProfileAvatarRef, entry.SavedAvatarRef), entry.SkillLevelID))
+			participants = append(participants, newPublicPerson(maskPublicName(entry.NameSnapshot), pictureOf(entry.HasProfile, entry.ProfileAvatarRef, entry.SavedAvatarRef), shown(entry.ClubPlayerID, entry.SkillLevelID)))
 		}
 	}
 	people := make([]publicPerson, 0, len(waitlist))
@@ -249,7 +297,7 @@ func sessionPage(s sqlcgen.GetPublicSessionBySlugRow, labels []string, roster []
 		if w.ClubPlayerDisplayName.Valid {
 			name = w.ClubPlayerDisplayName.String
 		}
-		people = append(people, newPublicPerson(maskPublicName(name), pictureOf(w.HasProfile, w.ProfileAvatarRef, w.SavedAvatarRef), w.SkillLevelID))
+		people = append(people, newPublicPerson(maskPublicName(name), pictureOf(w.HasProfile, w.ProfileAvatarRef, w.SavedAvatarRef), shown(w.ClubPlayerID, w.SkillLevelID)))
 	}
 	// The Hosts section (#1006): the same masked name and picture as Players. A host who plays is also in `participants`; capacity and
 	// counts read the roster only. A finished session shows the name the row froze with.
@@ -277,7 +325,7 @@ func sessionPage(s sqlcgen.GetPublicSessionBySlugRow, labels []string, roster []
 				name = roster[placed].NameSnapshot
 			}
 		}
-		hosts = append(hosts, newPublicPerson(maskPublicName(name), pictureOf(h.HasProfile, h.ProfileAvatarRef, h.SavedAvatarRef), level))
+		hosts = append(hosts, newPublicPerson(maskPublicName(name), pictureOf(h.HasProfile, h.ProfileAvatarRef, h.SavedAvatarRef), shown(h.ClubPlayerID, level)))
 	}
 	status := string(s.State)
 	if s.State == sqlcgen.QueueSessionStateFinalizing {

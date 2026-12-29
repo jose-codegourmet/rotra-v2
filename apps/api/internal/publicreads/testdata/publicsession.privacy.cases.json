@@ -1,0 +1,148 @@
+{
+ "reset": [
+  "UPDATE session_publications SET state = 'details', deleted_at = NULL, published_snapshot_id = NULL, published_slides = ARRAY[]::result_slide[], include_off_day = false, public_results = NULL, published_at = NULL WHERE id = 'e7000000-0000-4000-8000-000000000008'",
+  "UPDATE session_publications SET state = 'published', deleted_at = NULL, published_snapshot_id = 'ec000000-0000-4000-8000-000000000001', published_slides = ARRAY['standings','awards']::result_slide[], include_off_day = true, public_results = '{\"standings\":[{\"position\":1,\"name\":\"Alice Reyes\",\"wins\":5,\"losses\":1,\"games\":6},{\"position\":2,\"name\":\"Mika\",\"wins\":4,\"losses\":2,\"games\":6},{\"position\":3,\"name\":\"Twin Name\",\"wins\":3,\"losses\":3,\"games\":6},{\"position\":4,\"name\":\"Jose Adrian\",\"wins\":2.0,\"losses\":4,\"games\":6},{\"position\":5,\"name\":\"Not On Roster\",\"wins\":1,\"losses\":5,\"games\":6},{\"position\":6,\"name\":\"alice reyes\",\"wins\":0,\"losses\":6,\"games\":6}],\"awards\":{\"mvp\":{\"name\":\"Alice Reyes\"},\"mostImproved\":{\"name\":\"Mika\",\"priorSessions\":3}},\"offDay\":[{\"name\":\"Solo Sam\",\"priorSessions\":2},{\"name\":\"Twin Name\",\"priorSessions\":0}]}'::jsonb, published_at = TIMESTAMPTZ '2026-11-14 17:00:00+00' WHERE id = 'e7000000-0000-4000-8000-000000000001'",
+  "UPDATE session_publications SET state = 'details', deleted_at = NULL WHERE id = 'e7000000-0000-4000-8000-000000000002'",
+  "UPDATE session_players SET released_at = TIMESTAMPTZ '2026-11-02 00:00:00+00', release_reason = 'demoted' WHERE id = 'e5000000-0000-4000-8000-00000000000f'",
+  "UPDATE session_players SET released_at = NULL, release_reason = NULL, no_show_at = NULL WHERE id IN ('e5000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000002')",
+  "INSERT INTO session_waitlist (id, club_id, session_id, club_player_id, skill_level_id, added_at, updated_at) VALUES ('e6000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000012', 1, TIMESTAMPTZ '2026-11-02 10:00:00+00', TIMESTAMPTZ '2026-11-01 00:00:00+00') ON CONFLICT DO NOTHING",
+  "UPDATE queue_sessions SET updated_at = TIMESTAMPTZ '2026-11-10 08:00:00.123456+00', title = 'Open Night' WHERE id = 'e4000000-0000-4000-8000-000000000001'",
+  "UPDATE queue_sessions SET state = 'active', finalized_at = NULL WHERE id = 'e4000000-0000-4000-8000-00000000000c'",
+  "UPDATE clubs SET name = 'Rally Club', logo_ref = 'https://example.test/club1.png' WHERE id = 'e1000000-0000-4000-8000-000000000001'",
+  "DELETE FROM session_hosts WHERE id::text LIKE 'f1000000-%'",
+  "DELETE FROM club_assessments WHERE id::text LIKE 'f2000000-%'",
+  "DELETE FROM club_players WHERE id::text LIKE 'f3000000-%'",
+  "DELETE FROM session_shuttle_plan_lines WHERE id::text LIKE 'f4000000-%'",
+  "DELETE FROM session_cost_estimates WHERE session_id::text LIKE 'e4000000-%'",
+  "DELETE FROM inventory_items WHERE id::text LIKE 'f5000000-%'",
+  "UPDATE queue_sessions SET level_restriction = 'all', beginner_slots = NULL, intermediate_slots = NULL, advanced_slots = NULL, expected_players = NULL",
+  "UPDATE session_publications SET public_results = jsonb_set(public_results, '{standings}', '[{\"name\":5,\"wins\":1},{\"position\":3},\"str\",[1],{\"name\":\"Alice Reyes\",\"pictureUrl\":\"old\",\"participant\":99},1.50,1e2,{\"name\":\"Mika\",\"extra\":{\"deep\":[1,{\"k\":null}]}}]'::jsonb) WHERE id = 'e7000000-0000-4000-8000-000000000009'",
+  "UPDATE session_players SET is_free = false WHERE id::text LIKE 'e5000000-%'",
+  "UPDATE session_players SET released_at = NULL, release_reason = NULL WHERE session_id = 'e4000000-0000-4000-8000-000000000001' AND id NOT IN ('e5000000-0000-4000-8000-00000000000f', 'e5000000-0000-4000-8000-000000000010', 'e5000000-0000-4000-8000-000000000011')",
+  "UPDATE club_players SET player_id = NULL WHERE id = 'e3000000-0000-4000-8000-000000000005'",
+  "DELETE FROM players WHERE id = 'e2000000-0000-4000-8000-000000000007'",
+  "UPDATE players SET profile_visibility = 'public', profile_state = 'claimed' WHERE id::text LIKE 'e2000000-%'"
+ ],
+ "scenarios": {
+  "everyone_public": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ('f3000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000007', 'Hosty Lone', now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000018', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())"
+  ],
+  "everyone_private": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ('f3000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000007', 'Hosty Lone', now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000018', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'private'"
+  ],
+  "always_private_participants": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ('f3000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000007', 'Hosty Lone', now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000018', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000004'",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000003'"
+  ],
+  "always_private_waiting_and_hosting": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ('f3000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000007', 'Hosty Lone', now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000018', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000006'"
+  ],
+  "always_private_host_not_playing": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "INSERT INTO club_players (id, club_id, player_id, display_name, added_at, updated_at) VALUES ('f3000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000007', 'Hosty Lone', now(), now())",
+   "INSERT INTO club_assessments (id, club_id, club_player_id, session_id, session_player_id, skill_level_id, source_operation_id, assessed_at, accepted_revision, actor_club_id) VALUES ('f2000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e5000000-0000-4000-8000-000000000001', 7, 'f2000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:00+00', 1, 'e1000000-0000-4000-8000-000000000001')",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000001', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000007', TIMESTAMPTZ '2026-10-01 00:00:01+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000002', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'e3000000-0000-4000-8000-000000000018', TIMESTAMPTZ '2026-10-01 00:00:02+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000001', 'e4000000-0000-4000-8000-000000000001', 'f3000000-0000-4000-8000-000000000001', TIMESTAMPTZ '2026-10-01 00:00:03+00', NULL, 'Hosted Then', NULL, now(), now())",
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000007'"
+  ],
+  "always_private_on_a_finished_session": [
+   "INSERT INTO session_hosts (id, club_id, session_id, club_player_id, assigned_at, removed_at, name_snapshot, frozen_at, created_at, updated_at) VALUES ('f1000000-0000-4000-8000-000000000004', 'e1000000-0000-4000-8000-00000000000e', 'e4000000-0000-4000-8000-000000000004', 'e3000000-0000-4000-8000-000000000028', TIMESTAMPTZ '2026-10-01 00:00:04+00', NULL, 'Hosted Then', TIMESTAMPTZ '2026-11-14 16:00:00+00', now(), now())",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000001'"
+  ],
+  "late_registrant_public": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "UPDATE club_players SET player_id = 'e2000000-0000-4000-8000-000000000007' WHERE id = 'e3000000-0000-4000-8000-000000000005'"
+  ],
+  "late_registrant_always_private": [
+   "INSERT INTO players (id, full_name, profile_visibility, profile_state, updated_at) VALUES ('e2000000-0000-4000-8000-000000000007', 'Seventh Player', 'public', 'claimed', now())",
+   "UPDATE club_players SET player_id = 'e2000000-0000-4000-8000-000000000007' WHERE id = 'e3000000-0000-4000-8000-000000000005'",
+   "UPDATE players SET profile_visibility = 'always_private', profile_state = 'claimed' WHERE id = 'e2000000-0000-4000-8000-000000000007'"
+  ]
+ },
+ "cases": [
+  {
+   "name": "everyone_public_open",
+   "scenario": "everyone_public",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "everyone_public_done",
+   "scenario": "everyone_public",
+   "path": "/api/public-sessions/done-published"
+  },
+  {
+   "name": "everyone_private_open",
+   "scenario": "everyone_private",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "everyone_private_done",
+   "scenario": "everyone_private",
+   "path": "/api/public-sessions/done-published"
+  },
+  {
+   "name": "always_private_participants_open",
+   "scenario": "always_private_participants",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "always_private_participants_done",
+   "scenario": "always_private_participants",
+   "path": "/api/public-sessions/done-published"
+  },
+  {
+   "name": "always_private_waiting_and_hosting_open",
+   "scenario": "always_private_waiting_and_hosting",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "always_private_host_not_playing_open",
+   "scenario": "always_private_host_not_playing",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "always_private_on_a_finished_session_done",
+   "scenario": "always_private_on_a_finished_session",
+   "path": "/api/public-sessions/done-published"
+  },
+  {
+   "name": "late_registrant_public_open",
+   "scenario": "late_registrant_public",
+   "path": "/api/public-sessions/open-night"
+  },
+  {
+   "name": "late_registrant_always_private_open",
+   "scenario": "late_registrant_always_private",
+   "path": "/api/public-sessions/open-night"
+  }
+ ]
+}

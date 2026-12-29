@@ -7,7 +7,10 @@
 //     node node_modules/.pnpm/vitest@*/node_modules/vitest/vitest.mjs run --config apps/api/testdata/tools/vitest.capture.config.mjs apps/api/testdata/tools/capture-publicsession.test.mjs
 //
 // Refuses any host but 127.0.0.1/localhost. It creates its own database (rotra_capture_<n>) and drops it.
-// Output: apps/api/internal/publicreads/testdata/publicsession.golden.json (commit it).
+// Output: apps/api/internal/publicreads/testdata/publicsession.golden.json and publicsession.privacy.golden.json (commit them).
+//
+// publicsession.privacy.cases.json is written by hand, on the same seed: whose level a visitor sees by profile visibility
+// (participants, waitlist, Hosts, Skill mix, a player who registered later). It runs last, with its own reset.
 //
 // Nothing in this read depends on the clock (every instant on the page is a stored value), so no clock is faked.
 // A path segment that is not valid percent-encoding never reaches the handler (Next answers 400 itself), so
@@ -30,7 +33,7 @@ if (!adminUrl) throw new Error('Set ROTRA_CAPTURE_DB_URL (a local throwaway Post
 const host = new URL(adminUrl).hostname
 if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) throw new Error(`Refusing non-local host ${host}`)
 
-const cases = JSON.parse(readFileSync(`${testdata}/publicsession.cases.json`, 'utf8'))
+const readCases = (suite) => JSON.parse(readFileSync(`${testdata}/${suite}.cases.json`, 'utf8'))
 const dbName = `rotra_capture_${Date.now()}`
 const dbUrl = (() => {
   const u = new URL(adminUrl)
@@ -76,7 +79,8 @@ function dispatch(path) {
   return route(new Request(url), { params: Promise.resolve({ slug }) })
 }
 
-test('capture', async () => {
+test.each(['publicsession', 'publicsession.privacy'])('capture %s', async (suite) => {
+  const cases = readCases(suite)
   const golden = {}
   const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
   for (const c of cases.cases) {
@@ -97,6 +101,6 @@ test('capture', async () => {
     }
   }
   quiet.mockRestore()
-  writeFileSync(`${testdata}/publicsession.golden.json`, `${JSON.stringify(golden, null, 1)}\n`)
+  writeFileSync(`${testdata}/${suite}.golden.json`, `${JSON.stringify(golden, null, 1)}\n`)
   expect(Object.keys(golden).length).toBe(cases.cases.length)
 })

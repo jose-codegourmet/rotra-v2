@@ -27,7 +27,7 @@ Decisions:
   players are created through the product's own routes, which write their sign-in rows in Go. The seed
   makes three clubs: the first with 12 registered players, the other two with 4 each (guests fill the
   rest of a roster).
-- Clubs added by tests: REG-56 to REG-157, REG-160 to REG-162, REG-170 to REG-170c and UI-18 add their own clubs through Admin, with a new name and username
+- Clubs added by tests: REG-56 to REG-157, REG-160 to REG-162, REG-170 to REG-175 and UI-18 add their own clubs through Admin, with a new name and username
   each time, and use the seeded clubs for nothing but REG-60's Queue Master and Player sign-ins. ROTRA
   has no club delete, so these clubs, their license terms and their sessions stay in the database until
   the next `make e2e` rebuilds it. Some never get a license. The clubs that REG-65b to REG-65g see
@@ -52,7 +52,7 @@ Decisions:
   share one new club, with new guests in every session. REG-111 to REG-118 each have a new club with four
   registered players of its own. REG-119 to REG-124 share one new club, and REG-123 also needs an earlier
   session at a second one; both have a yearly license, because the calendar spans almost four months.
-- Public page, privacy and publishing tests (REG-125 to REG-157, REG-160 to REG-162 and REG-170 to REG-170c): ten specs in `apps/e2e/tests/sim`, each with
+- Public page, privacy and publishing tests (REG-125 to REG-157, REG-160 to REG-162 and REG-170 to REG-175): eleven specs in `apps/e2e/tests/sim`, each with
   its helper file in `apps/e2e/src/api`: `reg-u-session-page-privacy.spec.ts` with `session-page-privacy.ts`
   (REG-125 to REG-131), `reg-v-public-payment-status.spec.ts` with `public-payment-status.ts` (REG-132 to
   REG-135b), `reg-w-player-privacy.spec.ts` with `player-privacy.ts` (REG-136 to REG-145b, REG-153,
@@ -60,16 +60,18 @@ Decisions:
   `reg-y-published-standings-names.spec.ts` with `published-standings-names.ts` (REG-154 and REG-154b; UI-18 uses the same helper),
   `reg-z-lookup-archived.spec.ts` with `lookup-archived.ts` (REG-156), `reg-za-added-you-notice.spec.ts` with
   `added-you-notice.ts` (REG-160), `reg-zb-late-registered-privacy.spec.ts` with `late-registered-privacy.ts` (REG-161 to
-  REG-161h), `reg-zc-edit-details-notice.spec.ts` with `edit-details-notice.ts` (REG-162) and
-  `reg-ze-compare-privacy.spec.ts` with `compare-privacy.ts` and `late-registered-privacy.ts` (REG-170 to REG-170c). Each test makes the clubs
+  REG-161h), `reg-zc-edit-details-notice.spec.ts` with `edit-details-notice.ts` (REG-162),
+  `reg-ze-compare-privacy.spec.ts` with `compare-privacy.ts` and `late-registered-privacy.ts` (REG-170 to REG-170c) and
+  `reg-zf-session-level-privacy.spec.ts` with `session-level-privacy.ts`, `session-page-privacy.ts` and `late-registered-privacy.ts` (REG-171 to REG-175;
+  REG-175 also reads the page in a browser). Each test makes the clubs
   and players it needs, with a Free license, except REG-148 to REG-152 and REG-154 to REG-154b: each of these two groups
   shares one new club with a yearly license. REG-136 to REG-139, REG-144b and REG-145b need no club, except REG-136b. In the session page, player
   privacy and published names specs each name carries a token of its own, so one search of a whole answer finds any part of it.
 - Network addresses: Go allows 30 registrations and claims together, and 30 reset calls (the request and
   the link's use), per address per hour, and the seed's 20 registrations all come from the suite's own
-  address. So in REG-39 to REG-49, REG-67 to REG-78, REG-111 to REG-118, REG-125 to REG-155, REG-157, REG-160 to REG-162, REG-170 to REG-170c and UI-18, which make the accounts they need, each Player
+  address. So in REG-39 to REG-49, REG-67 to REG-78, REG-111 to REG-118, REG-125 to REG-155, REG-157, REG-160 to REG-162, REG-170 to REG-175 and UI-18, which make the accounts they need, each Player
   visitor that registers sends its own `X-Forwarded-For` address. Go also limits sign-ins per address (100 in 15 minutes),
-  so in REG-56 to REG-60, REG-67 to REG-157, REG-160 to REG-162, REG-170 to REG-170c and UI-18 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
+  so in REG-56 to REG-60, REG-67 to REG-157, REG-160 to REG-162, REG-170 to REG-175 and UI-18 each Queue sign-in of an added club sends its own address too; the Admin sign-ins there use the suite's own. REG-61 to REG-66 sign in from
   the suite's own address.
 - Clocks: the three app servers and the Go API each have a virtual clock, and `setClock`, `advanceClock`
   and `resetClock` move all four together. The Go clock exists only in the binary built with
@@ -97,18 +99,18 @@ Decisions:
   day 0, to day 112. The earlier sessions are on days 0 to 94, and each test plays its own session, "tonight",
   on one of days 100 to 112, in file order. The clubs sign in again after a jump of 25 days or more. The spec
   resets the clock in `afterEach` and again in `afterAll`.
-- Clock in REG-125 to REG-157, REG-160 to REG-162 and REG-170 to REG-170c: Go shares one copy of the visitor's session page for about 10 seconds, so the
+- Clock in REG-125 to REG-157, REG-160 to REG-162 and REG-170 to REG-175: Go shares one copy of the visitor's session page for about 10 seconds, so the
   session page spec moves the clock 11 seconds before a visitor's read (except one in REG-125b, which reads the
-  shared copy on purpose), and so do the reads before publication in REG-148 and REG-150. After a publish,
+  shared copy on purpose), and so do the reads before publication in REG-148 and REG-150 and the visitor's reads in REG-171, REG-173 and REG-174. REG-175 moves it a minute before each page it opens. After a publish,
   REG-148 to REG-152, REG-154 and REG-154b read the page again until it has the new selection, for up to 15 seconds of real time. A
   session that starts does so at its planned start: in REG-125b, REG-126c and REG-129 to REG-131, in REG-135b, in
-  REG-136b, REG-141 to REG-141c, REG-142, REG-157, REG-161 to REG-161h and REG-170 to REG-170c, and in REG-146 and REG-147. REG-148 to REG-152, and REG-154 with REG-154b, play their sessions in
+  REG-136b, REG-141 to REG-141c, REG-142, REG-157, REG-161 to REG-161h, REG-170 to REG-170c and REG-172 to REG-175, and in REG-146 and REG-147. REG-148 to REG-152, and REG-154 with REG-154b, play their sessions in
   `beforeAll`, three hours apart from noon (Manila) tomorrow, and each test then runs 5 minutes later than the
-  one before. The five specs of REG-125 to REG-155 and REG-157, and those of REG-161 to REG-161h and REG-170 to REG-170c, reset the clock in `afterEach`; the payment status spec, REG-148 to REG-152 and the published names spec
+  one before. The five specs of REG-125 to REG-155 and REG-157, and those of REG-161 to REG-161h and REG-170 to REG-175, reset the clock in `afterEach`; the payment status spec, REG-148 to REG-152 and the published names spec
   also in `afterAll`. The specs of REG-156, REG-160 and REG-162 move no clock and only reset it before they start. UI-18 plays its session at noon (Manila) tomorrow and resets the clock before it starts and in `afterEach`.
 - Timeouts: a test has 2 minutes (`playwright.config.ts`) unless its spec sets its own limit. REG-61 to
   REG-66 and REG-73 to REG-78 set 5 minutes each, and REG-79 to REG-86c, REG-111 to REG-124 and REG-136 to
-  REG-155, REG-157, REG-160 to REG-162 and REG-170 to REG-170c 3 minutes; REG-56 to REG-60, REG-67 to REG-72, REG-87 to REG-110, REG-125 to REG-135b and REG-156 keep the 2 minutes. The award tests' `beforeAll`,
+  REG-155, REG-157, REG-160 to REG-162 and REG-170 to REG-175 3 minutes; REG-56 to REG-60, REG-67 to REG-72, REG-87 to REG-110, REG-125 to REG-135b and REG-156 keep the 2 minutes. The award tests' `beforeAll`,
   which plays the earlier sessions, has 10 minutes; those of REG-148 to REG-152 and of REG-154 and REG-154b have 5. UI-18 sets 5 minutes.
 - The simulation client does what the real apps do: on 401 `expired` (the access pass lives 15 minutes
   on the test clock) it refreshes once and retries.
@@ -138,13 +140,13 @@ Decisions:
   (marked now, 26 tests, all in `sim`: REG-42, REG-47b, REG-57b, REG-58c, REG-58d, REG-58e, REG-62b,
   REG-62c, REG-62d, REG-63b, REG-63c, REG-65b to REG-65g, REG-69d, REG-70b, REG-71b, REG-73b, REG-82,
   REG-121d, REG-121e, REG-122 and REG-140b).
-- Size of the suite on `go-stack`, counted on December 28, 2026: 268 tests in 37 files (1 `setup`, 261 `sim`, 6 `ui`), 26 of them marked
+- Size of the suite on `go-stack`, counted on December 29, 2026: 273 tests in 38 files (1 `setup`, 266 `sim`, 6 `ui`), 26 of them marked
   as known defects and none skipped. Counted with `playwright test --list` in `apps/e2e` (nothing runs), the titles there that have
   `[known bug`, and a search of the specs for `skip`, `fixme` and `skipUntilInGo` calls. The specs call `knownDefect` in only 20 places,
   because some calls serve more than one test.
 - One session at a time: a club cannot start a Queue Session while another of its sessions is running
   (Start session is disabled with "TITLE is already running. One session at a time."). All runs share
-  the seeded clubs (REG-56 to REG-157, REG-160 to REG-162, REG-170 to REG-170c and UI-18 add their own), and the smoke test (last in `sim`) leaves its session
+  the seeded clubs (REG-56 to REG-157, REG-160 to REG-162, REG-170 to REG-175 and UI-18 add their own), and the smoke test (last in `sim`) leaves its session
   live in the first one. So before Start session each
   journey finishes any session still running (Session done through the API, as the Queue Master would;
   the sims' `finishRunningSessions`), then waits until no other session is running or finalizing.
@@ -155,7 +157,7 @@ Decisions:
 
 ## Pass rules
 
-REG-39 to REG-157, REG-160 to REG-162 and REG-170 to REG-170c are not held to these rules; they have their own checks (see the Scenario index).
+REG-39 to REG-157, REG-160 to REG-162 and REG-170 to REG-175 are not held to these rules; they have their own checks (see the Scenario index).
 
 - Every player reaches floor(minimum × (minutes Present − uncounted minutes) ÷ session minutes) counted
   games ([D-2026-12-03-02](mvp/decisions/2026-12-03.md#d-2026-12-03-02)). Uncounted minutes are the
@@ -202,7 +204,7 @@ E2E_WATCH=0 make e2e-ui                      # UI mode without the browser
 
 In `make e2e-ui` you can re-run tests freely; to start from a clean database, close UI mode and run it again (prepare reseeds).
 
-REG-39 to REG-157, REG-160 to REG-162 and REG-170 to REG-170c have no watch mode: no Queue Master browser opens for them.
+REG-39 to REG-157, REG-160 to REG-162 and REG-170 to REG-175 have no watch mode: no Queue Master browser opens for them.
 
 Off by default for `make e2e` and CI: no browser starts. A watched run takes about 2.5 times as
 long (REG-01: about 56 s against 21 s) and its trace is 50-180 MB.
@@ -285,9 +287,12 @@ REG-136b, REG-141 to REG-141c, REG-142 and REG-157 each play one session like th
 matches, and setup checks that it is ranked after Session done. REG-145 only prepares a session (1 court, doubles,
 1 h) with one saved player. The other player privacy tests have no session.
 
-REG-161 to REG-161h and REG-170 to REG-170c each play one session of that same kind, with the same two matches. One of the four players in them is
+REG-161 to REG-161h, REG-170 to REG-170c and REG-174 each play one session of that same kind, with the same two matches. One of the four players in them is
 a saved player with no account, who registers after Session done (in REG-170 and REG-170c they never do). Setup checks that both matches were played, not that
 the session is ranked. REG-162 has no session.
+
+REG-171 to REG-173 and REG-175 each prepare one session like those of REG-125 to REG-131, with four players on the roster
+and one on the waitlist. REG-171 does not start it; the others start it with one match.
 
 REG-146 and REG-147 start a session of the same 16 players and 2 courts and play no match. REG-148 to REG-152 share
 one night of 8 players and 13 matches (3 courts, doubles, 2 h), one of them a registered Player who is in only two
@@ -612,6 +617,11 @@ Simulation (`tests/sim`):
 - **REG-170** two players compare: an Always private player who was in their games shows a masked name and no level, with the name, player ID and picture the game's page gives. The counts and stats are the same as while that player is Public, when Compare does show the name and level.
 - **REG-170b** the same for a person who registered after the games and chose Always private. Before they register, Compare shows their saved name with no level and no player ID. The counts and stats do not change.
 - **REG-170c** an Always private player can compare, and sees their own name and level. Another Player who compares with them is refused (403), and a visitor cannot compare with anyone (401).
+- **REG-171** a visitor gets no level for an Always private player in Players, Waitlist and Hosts of the public session page, and Skill mix counts them as No level. While they were Private the page gave their level. Public, Private and unclaimed players keep theirs.
+- **REG-172** another signed-in Player gets no level for them in Players, Waitlist, Hosts, the Queue and Courts now, with or without a slot in the session. The Always private player gets their own level, and not that of another one.
+- **REG-173** after Session done, Match history gives a Player who played with them no level for them, and gives them their own. The finished session's page hides it too, from a visitor and that Player.
+- **REG-174** the same for a person who registered after the session and chose Always private: the level the club gave them is hidden from a visitor and another Player, and they still get it themselves. Before that, and while they are Private, it shows.
+- **REG-175** in a browser, the session page still draws an Always private player for a visitor and a signed-in Player, with no level on their tile. A visitor's Skill mix counts one more with no level; for the signed-in Player their profile card has no level and their face in Courts now reads "No level yet".
 
 **Not decided, not checked (REG-57b, REG-65 to REG-65g):** whether Go must refuse `GET /api/license` and
 `GET /api/sessions` to a club with no license or an expired one. The Queue app's license gate reads

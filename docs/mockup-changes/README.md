@@ -176,7 +176,7 @@ Regenerate with `node docs/mockup-changes/status-index.mjs`. It fails on a missi
 `--check` only reports whether the index is stale.
 
 <!-- status-index:start -->
-NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 9
+NEW: 11 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 4 · MOCKUP ONLY: 9
 
 | Log | Change | Components | Status |
 |---|---|---|---|
@@ -542,4 +542,5 @@ NEW: 10 · IN PROGRESS: 1 · IN MOCK APP: 314 · IN REAL MODE: 24 · CANCELLED: 
 | [2026-12-27-queue-share-leaderboard-unclaimed-names](2026-12-27-queue-share-leaderboard-unclaimed-names.md) | Share leaderboard: unclaimed players show in full | leaderboard-share-card | MOCKUP ONLY — the real app already behaves this way in real mode |
 | [2026-12-28-queue-tutorial-player-lookup-text](2026-12-28-queue-tutorial-player-lookup-text.md) | Tutorials: Player lookup also finds players by name | tutorial-step | MOCKUP ONLY — the Queue app reads the same generated tutorial text, corrected in the same commit, and Player lookup already works this way in real mode |
 | [2026-12-28-queue-tutorial-win-chance-text](2026-12-28-queue-tutorial-win-chance-text.md) | Tutorials and FAQ: who sees Win chance, and what a club sees of another club's unclaimed player | faq-item, tutorial-step | MOCKUP ONLY — the Queue app reads the same generated tutorial text, corrected in the same commit |
+| [2026-12-29-queue-always-private-level-hidden](2026-12-29-queue-always-private-level-hidden.md) | Public session page: an Always private player's level is hidden from everyone but them | public-participant-tile, public-hosts, match-court, public-session-queue, skill-distribution-bar | NEW |
 <!-- status-index:end -->

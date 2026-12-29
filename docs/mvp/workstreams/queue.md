@@ -169,6 +169,8 @@ Decisions: [D-05](../decisions/2026-11-07.md#d-2026-11-07-05), [D-06](../decisio
 - [D-2026-12-27-04](../decisions/2026-12-27.md#d-2026-12-27-04) — the exact email, RTR ID or social link of an unclaimed person archived by Admin answers in Player lookup as one that belongs to nobody (built on `go-stack` in Go and TypeScript real mode).
 - [D-2026-12-27-05](../decisions/2026-12-27.md#d-2026-12-27-05) — the Queue prototype's Share leaderboard dialog shows unclaimed players in full; the two known gaps of the image stay, with the reasons (prototype only; no migration).
 - [D-2026-12-28-01](../decisions/2026-12-28.md#d-2026-12-28-01) — a registered player whose email a club adds in Edit details gets the same "CLUB added you" notice once, with Hide me on or off; three overlap gaps are open and accepted (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
+- [D-2026-12-29-01](../decisions/2026-12-29.md#d-2026-12-29-01) — the public session page, the signed-in `access` read and Match history give nobody else an Always private player's level (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
+- [D-2026-12-29-05](../decisions/2026-12-29.md#d-2026-12-29-05) — the locks for saved-player writes stay held and are redone in a later batch, with the registration design.
 
 ## Blocking open decisions
 

@@ -156,6 +156,7 @@ Owner decision, November 7, 2026 (#475).
 - Masking happens on the server: the full name never enters the public page payload, tooltips or
   accessibility labels. The avatar's initials come from the masked name.
 - Owner decision, November 8, 2026: the public page shows each confirmed participant's level as a thick colored ring (with a small gap) around their picture (blue Beginner, yellow Intermediate, red Advanced; hovering shows “Beginner Mid”), not as text. This replaces the earlier rule that the page never tied a participant to a level. A participant with no level shows no level label. The waitlist still shows masked names only.
+- **Always private players show no level** (owner, December 29, 2026; [D-2026-12-29-01](../../../../../mvp/decisions/2026-12-29.md#d-2026-12-29-01), built in real mode, not in mock mode). The public session page, the signed-in `access` read behind it (Players, Waitlist, Hosts, Courts now and the Queue) and Match history give nobody else an Always private player's level: their ring is the No level one. Signed in, the player still gets their own level. Private and Public players keep theirs. My night and the match request reads still send it ([Still open, December 29](../../../../../mvp/decisions/2026-12-29.md#still-open-december-29)).
 - For a signed-in Player, a registered participant's tile linked to that player's ROTRA profile by RTR ID (owner request, November 9, 2026). **Changed November 11, 2026** ([D-2026-11-11-11](../../../../../mvp/decisions/2026-11-11.md#d-2026-11-11-11), #731/#715; [log](../../../../../mockup-changes/2026-11-11-queue-participant-profile-tap.md)): every participant tile, on the Participants grid and the waitlist, is a button for a signed-in ROTRA player (in this session or not) and opens a **profile card** inside the page instead of leaving it. The card shows what that player's own profile settings allow:
   - **Registered, public or private:** the full card: banner, picture (tap for the full photo), the display name (nickname, else full name) with the full name under it when there is a nickname and a Copy RTR ID button ([D-2026-11-13-04](../../../../../mvp/decisions/2026-11-13.md#d-2026-11-13-04)), **Registered**, level badge, a **Tonight ·** status taken from the live session (Playing · Court N, On court · getting ready · Court N, Queued · #N, Free, Away; none when they are not on tonight's roster), shown since November 13, 2026 as a short pill under the picture with the full line as its tooltip, **About** (Registered in, RTR ID) and **Latest stats** (left out when the player turned off Show my profile stats, whoever looks: the Queue Master and Admin included; the year as a chip; split in two on the podium's green grid background: the left 30% is **Win rate**, a big accent percentage with a pixel fire beside it that grows with the rate; the right 70% has “Latest stats” and the year over Games, Wins and Losses, [mockup log](../../../../../mockup-changes/2026-11-13-profile-stats-redesign.md)) (games, wins, losses, win rate for this calendar year, reset on January 1, or “No games yet this year”; [D-2026-11-13-03](../../../../../mvp/decisions/2026-11-13.md#d-2026-11-13-03)), with **Share profile** and **Open ROTRA profile** (both the button and a small icon right of the name open the ROTRA profile in a new tab; owner, November 13, 2026, [log](../../../../../mockup-changes/2026-11-13-profile-card-open-share.md)). A player with Private visibility is shown to signed-in players, as decided on November 9.
   - **Always private:** only the picture and banner are public. The card shows them with the masked name, a **Private profile** chip and a **Private** section: “This player has chosen to keep their ROTRA profile private. You can see their picture and banner; their name, level and games stay between them and the Queue Master.” No level, status, About or Stats. Their tile shows their real picture to signed-in viewers, not initials. This overrides the #715 proposal that always-private hides the picture too.
@@ -170,12 +171,15 @@ Owner request, November 7, 2026 (#474).
 
 - The public page shows how many confirmed participants are Beginner, Intermediate and Advanced,
   plus how many have no level yet, as one aggregate **Skill mix** bar. The bar itself is counts only (hovering a segment shows its count, never
-  names). Since November 8, 2026 each participant also shows their own level; the list is still not
+  names). Since November 8, 2026 each participant also shows their own level, except an Always private
+  player ([D-2026-12-29-01](../../../../../mvp/decisions/2026-12-29.md#d-2026-12-29-01), real mode); the list is still not
   grouped or ordered by level.
 - Scope: exactly the confirmed participants the public list shows (never the waitlist or join
   requests). Each level maps to its skill group the same way as the roster's **Group by: Skill
-  group**; a missing level counts as **No level**, never as a guess.
-- The server (and the mock server) computes the counts. The public page payload carries each confirmed participant's masked name and level label, never the full name.
+  group**; a missing level counts as **No level**, never as a guess. In real mode an Always private
+  player counts as **No level** too, for every viewer, so the counts do not give their level away. The
+  owner has not confirmed this count yet ([Still open, December 29](../../../../../mvp/decisions/2026-12-29.md#still-open-december-29)).
+- The server (and the mock server) computes the counts. The public page payload carries each confirmed participant's masked name and level label (no level for an Always private player, real mode), never the full name.
   The participant list keeps roster order (when each person was confirmed).
 - Hidden when nobody is confirmed. It refreshes with the public page itself.
 - The **Has a ROTRA profile** label is no longer shown on the public page (owner request, November 8, 2026); the level takes its place.
@@ -270,7 +274,8 @@ Epic #1009, owner decisions on #1015 (November 22, 2026), [D-2026-11-22-04](../.
 
 Owner decision, November 8, 2026: **Queue for any signed-in Player; full roster only for confirmed
 participants. Preserve individual level rings.** The ring decision supersedes #569's earlier request
-to hide individual levels. All participant and waitlist names remain masked, including the full roster.
+to hide individual levels. Since December 29, 2026 an Always private player's level is hidden from others
+([D-2026-12-29-01](../../../../../mvp/decisions/2026-12-29.md#d-2026-12-29-01), real mode). All participant and waitlist names remain masked, including the full roster.
 **Superseded in part on November 9, 2026** by [D-2026-11-09-02](../../../../../mvp/decisions/2026-11-09.md#d-2026-11-09-02): names and the roster cap now follow [Public participant names](#public-participant-names); the Queue and login round-trip rules below stand. [D-2026-11-09-04](../../../../../mvp/decisions/2026-11-09.md#d-2026-11-09-04) adds **Courts now** and the **My night** card (own standing only, refresh only, no live updates) to the signed-in page.
 
 - Any enabled registered Player account can read this public session's **waiting queue**, in queue

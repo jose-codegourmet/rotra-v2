@@ -171,6 +171,8 @@ Decisions: [D-05](../decisions/2026-11-07.md#d-2026-11-07-05), [D-06](../decisio
 - [D-2026-12-28-01](../decisions/2026-12-28.md#d-2026-12-28-01) — a registered player whose email a club adds in Edit details gets the same "CLUB added you" notice once, with Hide me on or off; three overlap gaps are open and accepted (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 - [D-2026-12-29-01](../decisions/2026-12-29.md#d-2026-12-29-01) — the public session page, the signed-in `access` read and Match history give nobody else an Always private player's level (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 - [D-2026-12-29-05](../decisions/2026-12-29.md#d-2026-12-29-05) — the locks for saved-player writes stay held and are redone in a later batch, with the registration design.
+- [D-2026-12-30-01](../decisions/2026-12-30.md#d-2026-12-30-01) — Skill mix counts an Always private player under No level for every viewer, confirmed.
+- [D-2026-12-30-02](../decisions/2026-12-30.md#d-2026-12-30-02) — My night, the match request and the match request options give nobody else an Always private player's level either (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 
 ## Blocking open decisions
 

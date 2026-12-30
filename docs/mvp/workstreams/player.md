@@ -93,6 +93,8 @@ password recovery through Admin-reviewed requests (#491).
 - [D-2026-12-29-04](../decisions/2026-12-29.md#d-2026-12-29-04) — guests show no level in Compare, confirmed.
 - [D-2026-12-29-05](../decisions/2026-12-29.md#d-2026-12-29-05) — the locks for saved-player writes stay held and are redone in a later batch, with the registration design.
 - [D-2026-12-29-06](../decisions/2026-12-29.md#d-2026-12-29-06) — a late registrant's own history: design first, build in a later batch; the option is not decided.
+- [D-2026-12-30-01](../decisions/2026-12-30.md#d-2026-12-30-01) — Skill mix counts an Always private player under No level for every viewer, confirmed.
+- [D-2026-12-30-02](../decisions/2026-12-30.md#d-2026-12-30-02) — My night, the match request and the match request options give nobody else an Always private player's level either (built on `go-stack` in Go and TypeScript real mode; not in mock mode).
 
 ## Blocking open decisions
 

@@ -12,8 +12,9 @@
 // Refuses any host but 127.0.0.1/localhost. It creates its own database (rotra_capture_<n>) and drops it.
 // Output: apps/api/internal/signedin/testdata/pubsession.golden.json and pubsession.privacy.golden.json (commit them).
 //
-// pubsession.privacy.cases.json is written by hand, on the same seed: whose level the access and match-history reads show by
-// profile visibility (Players, Waitlist, Hosts, Courts now, the Queue, a player who registered later). It runs last, with its own reset.
+// pubsession.privacy.cases.json is written by hand, on the same seed: whose level the access, my-night, match-history,
+// match-request and match-request/options reads show by profile visibility (Players, Waitlist, Hosts, Courts now, the Queue,
+// partners and opponents, picked players, a player who registered later). It runs last, with its own reset.
 //
 // Only the Supabase session check is replaced: verifySubject answers the case's player (a case with no player is a
 // visitor), so loadAccountContext, the Google gate and every service run for real. The clock is fixed per case (Date

@@ -305,7 +305,8 @@ export async function readMyMatchRequest(context: PlayerContext, slug: string) {
       const entry = byId.get(id)
       return {
         name: publicFirstName(person?.name ?? ''),
-        level: entry ? levelCodeFor(entry.skillLevelId) : null,
+        // Whoever is masked for this viewer (an Always private player) shows no level either.
+        level: entry && person && !person.masked ? levelCodeFor(entry.skillLevelId) : null,
         pictureUrl: person?.pictureUrl ?? null,
         masked: person?.masked ?? true,
         isViewer: person?.isViewer ?? false,
@@ -355,7 +356,8 @@ export async function readMatchRequestOptions(context: PlayerContext, slug: stri
           name,
           shortName: person?.nickname || publicFirstName(name),
           pictureUrl: person?.pictureUrl ?? null,
-          level: r.level ?? null,
+          // Whoever is masked for this viewer (an Always private player) shows no level either.
+          level: person && !person.masked ? (r.level ?? null) : null,
           games: countedGames(r.id, ctx.matches),
           playingOn: busy ? courtNames(busy, courts) : null,
           restMinutes: waitMinutes(r, ctx.matches, session.startedAt?.getTime() ?? null),

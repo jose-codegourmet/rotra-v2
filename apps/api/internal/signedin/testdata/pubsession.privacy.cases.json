@@ -91,6 +91,21 @@
   "late_hal_always_private": [
    "UPDATE club_players SET player_id = 'd1000000-0000-4000-8000-000000000008' WHERE id = 'e1000000-0000-4000-8000-000000000008'",
    "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000008'"
+  ],
+  "ben_public": [
+   "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000002'"
+  ],
+  "ben_private": [
+   "UPDATE players SET profile_visibility = 'private' WHERE id = 'd1000000-0000-4000-8000-000000000002'"
+  ],
+  "fay_public": [
+   "UPDATE players SET profile_visibility = 'public' WHERE id = 'd1000000-0000-4000-8000-000000000006'"
+  ],
+  "fay_private": [
+   "UPDATE players SET profile_visibility = 'private' WHERE id = 'd1000000-0000-4000-8000-000000000006'"
+  ],
+  "fay_always_private": [
+   "UPDATE players SET profile_visibility = 'always_private' WHERE id = 'd1000000-0000-4000-8000-000000000006'"
   ]
  },
  "approved": [
@@ -389,6 +404,426 @@
    "path": "/api/public-sessions/done-shared/match-history",
    "player": "f1000000-0000-4000-8000-000000000008",
    "scenario": "late_hal_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_night_live-now_ben",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_request_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_request_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_public_options_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_night_live-now_ben",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_request_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_request_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_private_options_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_night_live-now_ben",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_request_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_request_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "ben_always_private_options_live-now_ben",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "ben_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_night_live-now_eli",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_night_live-now_fay",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_request_live-now_eli",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_public_options_live-now_fay",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_night_live-now_eli",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_night_live-now_fay",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_request_live-now_eli",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_private_options_live-now_fay",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_night_live-now_dan",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000004",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_night_live-now_eli",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_night_live-now_fay",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_request_live-now_eli",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000005",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "fay_always_private_options_live-now_fay",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000006",
+   "scenario": "fay_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_public_options_live-now_cara",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "cara_private_options_live-now_cara",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "cara_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "hosts_options_live-now_cara",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000003",
+   "scenario": "hosts",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_night_live-now_ben",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_night_live-now_nia",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_request_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_public_options_live-now_nia",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_public",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_night_live-now_alice",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_night_live-now_ben",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000002",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_night_live-now_nia",
+   "path": "/api/public-sessions/live-now/my-night",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_request_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_options_live-now_alice",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000001",
+   "scenario": "late_ivy_always_private",
+   "origin": "http://localhost:9000"
+  },
+  {
+   "name": "late_ivy_always_private_options_live-now_nia",
+   "path": "/api/public-sessions/live-now/match-request/options",
+   "player": "f1000000-0000-4000-8000-000000000008",
+   "scenario": "late_ivy_always_private",
    "origin": "http://localhost:9000"
   }
  ]

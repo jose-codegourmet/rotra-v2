@@ -7706,7 +7706,7 @@
           "name": "C*** D***",
           "shortName": "C***",
           "pictureUrl": "https://example.test/p3.png",
-          "level": "advanced_mid",
+          "level": null,
           "games": 0,
           "playingOn": "Court 3 + Court 4",
           "restMinutes": 60
@@ -7808,7 +7808,7 @@
           "name": "C*** D***",
           "shortName": "C***",
           "pictureUrl": "https://example.test/p3.png",
-          "level": "advanced_mid",
+          "level": null,
           "games": 0,
           "playingOn": "Court 3 + Court 4",
           "restMinutes": 60
@@ -9384,7 +9384,7 @@
           "name": "C*** D***",
           "shortName": "C***",
           "pictureUrl": "https://example.test/p3.png",
-          "level": "advanced_mid",
+          "level": null,
           "games": 0,
           "playingOn": "Court 3 + Court 4",
           "restMinutes": 60
@@ -9484,7 +9484,7 @@
           "name": "C*** D***",
           "shortName": "C***",
           "pictureUrl": "https://example.test/p3.png",
-          "level": "advanced_mid",
+          "level": null,
           "games": 0,
           "playingOn": "Court 3 + Court 4",
           "restMinutes": 60

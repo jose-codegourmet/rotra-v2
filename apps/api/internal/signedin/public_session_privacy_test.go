@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
-// Whose level the access and match-history reads show, by profile visibility and viewer: pubsession.privacy.cases.json on the
-// pubsession seed, against what the Route Handlers answer (testdata/tools/capture-signedin-pubsession.test.mjs).
+// Whose level the access, my-night, match-history, match-request and match-request/options reads show, by profile visibility
+// and viewer: pubsession.privacy.cases.json on the pubsession seed, against what the Route Handlers answer
+// (testdata/tools/capture-signedin-pubsession.test.mjs).
 func TestSessionPageReadsHideAlwaysPrivateLevels(t *testing.T) {
 	var cases playerCases
 	readJSONFile(t, "pubsession.privacy.cases.json", &cases)

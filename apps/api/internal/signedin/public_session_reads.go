@@ -534,9 +534,13 @@ func (s *server) readMyNight(r *http.Request, q *sqlcgen.Queries, who viewer) (a
 	face := func(id string) faceDTO {
 		uid, _ := parseUUIDString(id)
 		p, ok := people[uid]
-		f := faceDTO{Name: publicreads.PublicFirstName(""), Level: levels[id], Masked: true}
+		f := faceDTO{Name: publicreads.PublicFirstName(""), Masked: true}
 		if ok {
-			f = faceDTO{Name: publicreads.PublicFirstName(p.name), Level: levels[id], PictureURL: p.pictureURL, Masked: p.masked, IsViewer: p.isViewer}
+			f = faceDTO{Name: publicreads.PublicFirstName(p.name), PictureURL: p.pictureURL, Masked: p.masked, IsViewer: p.isViewer}
+			// Whoever is masked for this viewer (an Always private player) shows no level either.
+			if !p.masked {
+				f.Level = levels[id]
+			}
 		}
 		return f
 	}
@@ -787,7 +791,8 @@ func readOpenMatchRequest(ctx context.Context, q *sqlcgen.Queries, ls *loadedSes
 			if ok {
 				f = faceDTO{Name: publicreads.PublicFirstName(p.name), PictureURL: p.pictureURL, Masked: p.masked, IsViewer: p.isViewer}
 			}
-			if e, found := byID[id]; found {
+			// Whoever is masked for this viewer (an Always private player) shows no level either.
+			if e, found := byID[id]; found && ok && !p.masked {
 				f.Level = levelOf(e.SkillLevelID)
 			}
 			return &f
@@ -882,11 +887,15 @@ func (s *server) readMatchRequestOptions(r *http.Request, q *sqlcgen.Queries, wh
 			short = *nick
 		}
 		row := requestPlayerDTO{
-			ID: p.ID, Name: name, ShortName: short, Level: p.Level, Games: match.CountedGames(p.ID, ls.matches),
+			ID: p.ID, Name: name, ShortName: short, Games: match.CountedGames(p.ID, ls.matches),
 			RestMin: match.WaitMinutes(p, ls.matches, msPtr(ls.row.StartedAt), now),
 		}
 		if ok {
 			row.PictureURL = person.pictureURL
+			// Whoever is masked for this viewer (an Always private player) shows no level either.
+			if !person.masked {
+				row.Level = p.Level
+			}
 		}
 		for _, m := range ls.matches {
 			if m.HoldsCourt() && slices.Contains(m.AllPlayers(), p.ID) {

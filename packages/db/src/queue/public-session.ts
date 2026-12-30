@@ -1016,7 +1016,8 @@ export async function readMyNight(context: PlayerContext, slug: string) {
       const person = people.get(id)
       return {
         name: publicFirstName(person?.name ?? ''),
-        level: levels.get(id) ?? null,
+        // Whoever is masked for this viewer (an Always private player) shows no level either.
+        level: person && !person.masked ? (levels.get(id) ?? null) : null,
         pictureUrl: person?.pictureUrl ?? null,
         masked: person?.masked ?? true,
         isViewer: person?.isViewer ?? false,
